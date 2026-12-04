@@ -1,0 +1,29 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Gradle and Kotlin
+.gradle/
+build/
+.kotlin/
+local.properties
+
+# Android signing and secrets
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# Node
+node_modules/
+dist/
+.pnpm-store/
+
+# Secrets and env
+.env
+.env.*
+!.env.example
+infra/secrets/
