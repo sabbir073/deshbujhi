@@ -17,13 +17,24 @@ var publicRoutes = map[string]bool{
 	"POST /v1/auth/logout":  true,
 }
 
+// optionalAuthRoutes work with or without an access token. A valid token is used,
+// a missing one is fine, a bad one is still refused.
+var optionalAuthRoutes = map[string]bool{
+	"POST /v1/auth/google": true,
+}
+
 func (s *Server) authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if publicRoutes[r.Method+" "+r.URL.Path] {
 			next.ServeHTTP(w, r)
 			return
 		}
-		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		header := r.Header.Get("Authorization")
+		if header == "" && optionalAuthRoutes[r.Method+" "+r.URL.Path] {
+			next.ServeHTTP(w, r)
+			return
+		}
+		token, ok := strings.CutPrefix(header, "Bearer ")
 		if !ok || token == "" {
 			writeProblem(w, http.StatusUnauthorized, "unauthorized", "")
 			return
@@ -35,6 +46,15 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), identityKey, identity)))
 	})
+}
+
+// optionalIdentity returns the signed-in player of a route that also works without one.
+func optionalIdentity(ctx context.Context) *auth.Identity {
+	identity, ok := ctx.Value(identityKey).(auth.Identity)
+	if !ok {
+		return nil
+	}
+	return &identity
 }
 
 // identityFrom returns the signed-in player. It is only called from protected operations.

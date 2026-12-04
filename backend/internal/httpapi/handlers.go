@@ -18,6 +18,7 @@ const (
 	maxOSVersionLen    = 32
 	maxModelLen        = 64
 	maxRefreshTokenLen = 128
+	maxIDTokenLen      = 4096
 )
 
 func (s *Server) GetHealth(w http.ResponseWriter, r *http.Request) {
@@ -36,25 +37,12 @@ func (s *Server) GuestSignIn(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	osVersion := strings.TrimSpace(req.Device.OsVersion)
-	model := strings.TrimSpace(req.Device.Model)
-	switch {
-	case req.InstallId == uuid.Nil:
-		writeProblem(w, http.StatusBadRequest, "invalid_install_id", "")
-		return
-	case req.Device.AppVersion < 1,
-		osVersion == "" || len(osVersion) > maxOSVersionLen,
-		model == "" || len(model) > maxModelLen:
-		writeProblem(w, http.StatusBadRequest, "invalid_device", "")
+	device, ok := readDevice(w, req.InstallId, req.Device)
+	if !ok {
 		return
 	}
 
-	userID, tokens, err := s.auth.SignInGuest(r.Context(), auth.Device{
-		InstallID:  req.InstallId,
-		AppVersion: int32(req.Device.AppVersion),
-		OSVersion:  osVersion,
-		Model:      model,
-	})
+	userID, tokens, err := s.auth.SignInGuest(r.Context(), device)
 	if err != nil {
 		s.internalError(w, r, "guest sign-in", err)
 		return
@@ -65,6 +53,69 @@ func (s *Server) GuestSignIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, AuthSession{Tokens: toAuthTokens(tokens), Me: me})
+}
+
+func (s *Server) GoogleSignIn(w http.ResponseWriter, r *http.Request) {
+	var req GoogleSignInRequest
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	if req.IdToken == "" || len(req.IdToken) > maxIDTokenLen {
+		writeProblem(w, http.StatusBadRequest, "invalid_id_token", "")
+		return
+	}
+	device, ok := readDevice(w, req.InstallId, req.Device)
+	if !ok {
+		return
+	}
+
+	userID, tokens, outcome, err := s.auth.SignInGoogle(r.Context(), req.IdToken, device, optionalIdentity(r.Context()))
+	switch {
+	case errors.Is(err, auth.ErrInvalidGoogleToken):
+		writeProblem(w, http.StatusUnauthorized, "invalid_google_token", "")
+		return
+	case errors.Is(err, auth.ErrAccountUnavailable):
+		writeProblem(w, http.StatusForbidden, "account_unavailable", "")
+		return
+	case errors.Is(err, auth.ErrGoogleSignInOff):
+		writeProblem(w, http.StatusServiceUnavailable, "google_sign_in_unavailable", "")
+		return
+	case err != nil:
+		s.internalError(w, r, "google sign-in", err)
+		return
+	}
+	me, err := s.loadMe(r.Context(), userID)
+	if err != nil {
+		s.internalError(w, r, "load profile", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, GoogleSignInSession{
+		Tokens:  toAuthTokens(tokens),
+		Me:      me,
+		Outcome: GoogleSignInSessionOutcome(outcome),
+	})
+}
+
+// readDevice checks the device part of a sign-in request and writes the problem when it is bad.
+func readDevice(w http.ResponseWriter, installID uuid.UUID, info DeviceInfo) (auth.Device, bool) {
+	osVersion := strings.TrimSpace(info.OsVersion)
+	model := strings.TrimSpace(info.Model)
+	switch {
+	case installID == uuid.Nil:
+		writeProblem(w, http.StatusBadRequest, "invalid_install_id", "")
+		return auth.Device{}, false
+	case info.AppVersion < 1,
+		osVersion == "" || len(osVersion) > maxOSVersionLen,
+		model == "" || len(model) > maxModelLen:
+		writeProblem(w, http.StatusBadRequest, "invalid_device", "")
+		return auth.Device{}, false
+	}
+	return auth.Device{
+		InstallID:  installID,
+		AppVersion: int32(info.AppVersion),
+		OSVersion:  osVersion,
+		Model:      model,
+	}, true
 }
 
 func (s *Server) RefreshTokens(w http.ResponseWriter, r *http.Request) {

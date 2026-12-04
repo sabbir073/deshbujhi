@@ -14,13 +14,17 @@ type Config struct {
 	DatabaseMaxConns int32
 	// JWTSigningKey is the base64-encoded 32-byte Ed25519 seed that signs access tokens.
 	JWTSigningKey string
+	// GoogleClientID is the OAuth "Web application" client ID that Google ID tokens
+	// must be issued for. Empty turns Google sign-in off.
+	GoogleClientID string
 }
 
 func Load() (Config, error) {
 	cfg := Config{
-		HTTPAddr:      getenv("HTTP_ADDR", ":8080"),
-		DatabaseURL:   os.Getenv("DATABASE_URL"),
-		JWTSigningKey: os.Getenv("JWT_SIGNING_KEY"),
+		HTTPAddr:       getenv("HTTP_ADDR", ":8080"),
+		DatabaseURL:    os.Getenv("DATABASE_URL"),
+		JWTSigningKey:  os.Getenv("JWT_SIGNING_KEY"),
+		GoogleClientID: os.Getenv("GOOGLE_CLIENT_ID"),
 	}
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL is required")

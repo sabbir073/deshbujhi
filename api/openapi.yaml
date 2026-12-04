@@ -56,6 +56,40 @@ paths:
         "400":
           $ref: "#/components/responses/Problem"
 
+  /v1/auth/google:
+    post:
+      operationId: googleSignIn
+      tags: [auth]
+      summary: Sign in with a Google ID token
+      description: >
+        A Google account that already has a player gets that player back. Otherwise,
+        when the request carries the access token of a guest, that guest account becomes
+        the Google player and keeps all its progress. With no guest, a new player is made.
+      security:
+        - {}
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoogleSignInRequest"
+      responses:
+        "200":
+          description: Signed in.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoogleSignInSession"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "503":
+          $ref: "#/components/responses/Problem"
+
   /v1/auth/refresh:
     post:
       operationId: refreshTokens
@@ -394,6 +428,36 @@ components:
           description: Random ID created by the app on first launch. Not a hardware or advertising ID.
         device:
           $ref: "#/components/schemas/DeviceInfo"
+
+    GoogleSignInRequest:
+      type: object
+      required: [id_token, install_id, device]
+      properties:
+        id_token:
+          type: string
+          maxLength: 4096
+          description: The ID token Google gave the app for the Web client ID of this server.
+        install_id:
+          type: string
+          format: uuid
+        device:
+          $ref: "#/components/schemas/DeviceInfo"
+
+    GoogleSignInSession:
+      type: object
+      required: [tokens, me, outcome]
+      properties:
+        tokens:
+          $ref: "#/components/schemas/AuthTokens"
+        me:
+          $ref: "#/components/schemas/Me"
+        outcome:
+          type: string
+          enum: [linked, signed_in, created]
+          description: >
+            linked: the guest account now belongs to the Google account.
+            signed_in: the existing player of the Google account was signed in.
+            created: a new player was made.
 
     RefreshRequest:
       type: object

@@ -48,11 +48,14 @@ type Tokens struct {
 type Service struct {
 	db     *pgxpool.Pool
 	issuer *TokenIssuer
+	google *GoogleVerifier
 	now    func() time.Time
 }
 
-func NewService(db *pgxpool.Pool, issuer *TokenIssuer, now func() time.Time) *Service {
-	return &Service{db: db, issuer: issuer, now: now}
+// NewService takes a nil google verifier when Google sign-in is not set up;
+// guests still work then.
+func NewService(db *pgxpool.Pool, issuer *TokenIssuer, google *GoogleVerifier, now func() time.Time) *Service {
+	return &Service{db: db, issuer: issuer, google: google, now: now}
 }
 
 // SignInGuest creates a new guest account with a profile, a device and a first token pair.

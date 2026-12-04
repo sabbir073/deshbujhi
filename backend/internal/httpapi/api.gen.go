@@ -34,6 +34,27 @@ func (e AreaType) Valid() bool {
 	}
 }
 
+// Defines values for GoogleSignInSessionOutcome.
+const (
+	Created  GoogleSignInSessionOutcome = "created"
+	Linked   GoogleSignInSessionOutcome = "linked"
+	SignedIn GoogleSignInSessionOutcome = "signed_in"
+)
+
+// Valid indicates whether the value is a known member of the GoogleSignInSessionOutcome enum.
+func (e GoogleSignInSessionOutcome) Valid() bool {
+	switch e {
+	case Created:
+		return true
+	case Linked:
+		return true
+	case SignedIn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthDatabase.
 const (
 	HealthDatabaseDown HealthDatabase = "down"
@@ -239,6 +260,27 @@ type DeviceInfo struct {
 	OsVersion  string `json:"os_version"`
 }
 
+// GoogleSignInRequest defines model for GoogleSignInRequest.
+type GoogleSignInRequest struct {
+	Device DeviceInfo `json:"device"`
+
+	// IdToken The ID token Google gave the app for the Web client ID of this server.
+	IdToken   string             `json:"id_token"`
+	InstallId openapi_types.UUID `json:"install_id"`
+}
+
+// GoogleSignInSession defines model for GoogleSignInSession.
+type GoogleSignInSession struct {
+	Me Me `json:"me"`
+
+	// Outcome linked: the guest account now belongs to the Google account. signed_in: the existing player of the Google account was signed in. created: a new player was made.
+	Outcome GoogleSignInSessionOutcome `json:"outcome"`
+	Tokens  AuthTokens                 `json:"tokens"`
+}
+
+// GoogleSignInSessionOutcome linked: the guest account now belongs to the Google account. signed_in: the existing player of the Google account was signed in. created: a new player was made.
+type GoogleSignInSessionOutcome string
+
 // GuestSignInRequest defines model for GuestSignInRequest.
 type GuestSignInRequest struct {
 	Device DeviceInfo `json:"device"`
@@ -380,6 +422,9 @@ type SaveAnswersJSONRequestBody = AnswerSheet
 // SubmitAttemptJSONRequestBody defines body for SubmitAttempt for application/json ContentType.
 type SubmitAttemptJSONRequestBody = AnswerSheet
 
+// GoogleSignInJSONRequestBody defines body for GoogleSignIn for application/json ContentType.
+type GoogleSignInJSONRequestBody = GoogleSignInRequest
+
 // GuestSignInJSONRequestBody defines body for GuestSignIn for application/json ContentType.
 type GuestSignInJSONRequestBody = GuestSignInRequest
 
@@ -406,6 +451,9 @@ type ServerInterface interface {
 	// SubmitAttempt Submit the round and get the result
 	// (POST /v1/attempts/{attemptId}/submit)
 	SubmitAttempt(w http.ResponseWriter, r *http.Request, attemptId AttemptId)
+	// GoogleSignIn Sign in with a Google ID token
+	// (POST /v1/auth/google)
+	GoogleSignIn(w http.ResponseWriter, r *http.Request)
 	// GuestSignIn Create a guest account for a fresh install
 	// (POST /v1/auth/guest)
 	GuestSignIn(w http.ResponseWriter, r *http.Request)
@@ -459,6 +507,12 @@ func (_ Unimplemented) GetAttemptReview(w http.ResponseWriter, r *http.Request, 
 // SubmitAttempt Submit the round and get the result
 // (POST /v1/attempts/{attemptId}/submit)
 func (_ Unimplemented) SubmitAttempt(w http.ResponseWriter, r *http.Request, attemptId AttemptId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GoogleSignIn Sign in with a Google ID token
+// (POST /v1/auth/google)
+func (_ Unimplemented) GoogleSignIn(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -610,6 +664,20 @@ func (siw *ServerInterfaceWrapper) SubmitAttempt(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SubmitAttempt(w, r, attemptId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GoogleSignIn operation middleware
+func (siw *ServerInterfaceWrapper) GoogleSignIn(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GoogleSignIn(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -881,6 +949,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/auth/guest", wrapper.GuestSignIn)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/auth/google", wrapper.GoogleSignIn)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/auth/refresh", wrapper.RefreshTokens)

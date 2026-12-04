@@ -143,6 +143,50 @@ func (q *Queries) GetRefreshTokenForUpdate(ctx context.Context, tokenHash []byte
 	return i, err
 }
 
+const getUserByIdentity = `-- name: GetUserByIdentity :one
+SELECT u.id, u.status
+FROM user_identities i
+         JOIN users u ON u.id = i.user_id
+WHERE i.provider = $1
+  AND i.subject = $2
+`
+
+type GetUserByIdentityParams struct {
+	Provider string
+	Subject  string
+}
+
+type GetUserByIdentityRow struct {
+	ID     uuid.UUID
+	Status UserStatus
+}
+
+func (q *Queries) GetUserByIdentity(ctx context.Context, arg GetUserByIdentityParams) (GetUserByIdentityRow, error) {
+	row := q.db.QueryRow(ctx, getUserByIdentity, arg.Provider, arg.Subject)
+	var i GetUserByIdentityRow
+	err := row.Scan(&i.ID, &i.Status)
+	return i, err
+}
+
+const getUserForLink = `-- name: GetUserForLink :one
+SELECT status, is_guest
+FROM users
+WHERE id = $1
+    FOR UPDATE
+`
+
+type GetUserForLinkRow struct {
+	Status  UserStatus
+	IsGuest bool
+}
+
+func (q *Queries) GetUserForLink(ctx context.Context, id uuid.UUID) (GetUserForLinkRow, error) {
+	row := q.db.QueryRow(ctx, getUserForLink, id)
+	var i GetUserForLinkRow
+	err := row.Scan(&i.Status, &i.IsGuest)
+	return i, err
+}
+
 const insertRefreshToken = `-- name: InsertRefreshToken :one
 INSERT INTO refresh_tokens (user_id, device_id, family_id, token_hash, expires_at)
 VALUES ($1, $2, $3, $4, $5)
@@ -170,6 +214,28 @@ func (q *Queries) InsertRefreshToken(ctx context.Context, arg InsertRefreshToken
 	return id, err
 }
 
+const linkIdentity = `-- name: LinkIdentity :exec
+INSERT INTO user_identities (user_id, provider, subject, email)
+VALUES ($1, $2, $3, $4)
+`
+
+type LinkIdentityParams struct {
+	UserID   uuid.UUID
+	Provider string
+	Subject  string
+	Email    *string
+}
+
+func (q *Queries) LinkIdentity(ctx context.Context, arg LinkIdentityParams) error {
+	_, err := q.db.Exec(ctx, linkIdentity,
+		arg.UserID,
+		arg.Provider,
+		arg.Subject,
+		arg.Email,
+	)
+	return err
+}
+
 const markRefreshTokenRotated = `-- name: MarkRefreshTokenRotated :exec
 UPDATE refresh_tokens
 SET revoked_at  = $2,
@@ -185,6 +251,17 @@ type MarkRefreshTokenRotatedParams struct {
 
 func (q *Queries) MarkRefreshTokenRotated(ctx context.Context, arg MarkRefreshTokenRotatedParams) error {
 	_, err := q.db.Exec(ctx, markRefreshTokenRotated, arg.ID, arg.RevokedAt, arg.ReplacedBy)
+	return err
+}
+
+const markUserRegistered = `-- name: MarkUserRegistered :exec
+UPDATE users
+SET is_guest = false
+WHERE id = $1
+`
+
+func (q *Queries) MarkUserRegistered(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, markUserRegistered, id)
 	return err
 }
 
@@ -212,6 +289,22 @@ func (q *Queries) RevokeRefreshFamilyByTokenHash(ctx context.Context, tokenHash 
 	return err
 }
 
+const setDisplayName = `-- name: SetDisplayName :exec
+UPDATE profiles
+SET display_name = $2
+WHERE user_id = $1
+`
+
+type SetDisplayNameParams struct {
+	UserID      uuid.UUID
+	DisplayName string
+}
+
+func (q *Queries) SetDisplayName(ctx context.Context, arg SetDisplayNameParams) error {
+	_, err := q.db.Exec(ctx, setDisplayName, arg.UserID, arg.DisplayName)
+	return err
+}
+
 const touchDevice = `-- name: TouchDevice :exec
 UPDATE devices
 SET last_seen_at = now()
@@ -220,6 +313,24 @@ WHERE id = $1
 
 func (q *Queries) TouchDevice(ctx context.Context, id uuid.UUID) error {
 	_, err := q.db.Exec(ctx, touchDevice, id)
+	return err
+}
+
+const touchIdentityEmail = `-- name: TouchIdentityEmail :exec
+UPDATE user_identities
+SET email = $3
+WHERE provider = $1
+  AND subject = $2
+`
+
+type TouchIdentityEmailParams struct {
+	Provider string
+	Subject  string
+	Email    *string
+}
+
+func (q *Queries) TouchIdentityEmail(ctx context.Context, arg TouchIdentityEmailParams) error {
+	_, err := q.db.Exec(ctx, touchIdentityEmail, arg.Provider, arg.Subject, arg.Email)
 	return err
 }
 

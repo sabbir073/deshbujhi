@@ -42,10 +42,11 @@ func (c *fakeClock) Advance(d time.Duration) {
 }
 
 type testEnv struct {
-	url   string
-	db    *pgxpool.Pool
-	clock *fakeClock
-	game  *game.Service
+	url    string
+	db     *pgxpool.Pool
+	clock  *fakeClock
+	game   *game.Service
+	google *fakeGoogle
 }
 
 // newTestEnv starts a throwaway PostgreSQL 18, applies all migrations and serves the API.
@@ -84,11 +85,12 @@ func newTestEnv(t *testing.T) *testEnv {
 		t.Fatalf("token issuer: %v", err)
 	}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	google := newFakeGoogle(t)
 	gameService := game.NewService(db, logger, clock.Now)
-	srv := httptest.NewServer(NewRouter(logger, db, auth.NewService(db, issuer, clock.Now), gameService))
+	srv := httptest.NewServer(NewRouter(logger, db, auth.NewService(db, issuer, google.verifier(clock.Now), clock.Now), gameService))
 	t.Cleanup(srv.Close)
 
-	return &testEnv{url: srv.URL, db: db, clock: clock, game: gameService}
+	return &testEnv{url: srv.URL, db: db, clock: clock, game: gameService, google: google}
 }
 
 type response struct {

@@ -58,7 +58,13 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	authService := auth.NewService(db, issuer, time.Now)
+	var google *auth.GoogleVerifier
+	if cfg.GoogleClientID != "" {
+		google = auth.NewGoogleVerifier(cfg.GoogleClientID, auth.GoogleKeysURL, time.Now)
+	} else {
+		logger.Warn("GOOGLE_CLIENT_ID is not set, Google sign-in is off")
+	}
+	authService := auth.NewService(db, issuer, google, time.Now)
 	gameService := game.NewService(db, logger, time.Now)
 
 	// Rounds whose time ran out while the app was closed are marked here.

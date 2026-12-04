@@ -78,3 +78,36 @@ FROM users u
          JOIN profiles p ON p.user_id = u.id
 WHERE u.id = $1
   AND u.status = 'active';
+
+-- name: GetUserByIdentity :one
+SELECT u.id, u.status
+FROM user_identities i
+         JOIN users u ON u.id = i.user_id
+WHERE i.provider = $1
+  AND i.subject = $2;
+
+-- name: GetUserForLink :one
+SELECT status, is_guest
+FROM users
+WHERE id = $1
+    FOR UPDATE;
+
+-- name: LinkIdentity :exec
+INSERT INTO user_identities (user_id, provider, subject, email)
+VALUES ($1, $2, $3, $4);
+
+-- name: TouchIdentityEmail :exec
+UPDATE user_identities
+SET email = $3
+WHERE provider = $1
+  AND subject = $2;
+
+-- name: MarkUserRegistered :exec
+UPDATE users
+SET is_guest = false
+WHERE id = $1;
+
+-- name: SetDisplayName :exec
+UPDATE profiles
+SET display_name = $2
+WHERE user_id = $1;
