@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
+	"github.com/sabbir073/deshbujhi/backend/internal/game"
 )
 
 const (
@@ -25,13 +26,14 @@ type Server struct {
 	logger *slog.Logger
 	db     *pgxpool.Pool
 	auth   *auth.Service
+	game   *game.Service
 }
 
 var _ ServerInterface = (*Server)(nil)
 
 // NewRouter builds the full HTTP handler for the API.
-func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service) http.Handler {
-	srv := &Server{logger: logger, db: db, auth: authService}
+func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service, gameService *game.Service) http.Handler {
+	srv := &Server{logger: logger, db: db, auth: authService, game: gameService}
 
 	r := chi.NewRouter()
 	r.Use(requestID)

@@ -13,6 +13,7 @@ tags:
   - name: system
   - name: auth
   - name: me
+  - name: play
 
 paths:
   /health:
@@ -116,7 +117,194 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/levels/{number}:
+    get:
+      operationId: getLevel
+      tags: [play]
+      summary: A level the player has reached, with their five round states
+      description: The player's question set for the level is drawn the first time the level is opened.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LevelNumber"
+      responses:
+        "200":
+          description: Level and rounds.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Level"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/levels/{number}/reset:
+    post:
+      operationId: resetLevel
+      tags: [play]
+      summary: Draw a fresh question set and start the level again from round 1
+      description: A pass, its comment and every best score are kept. A round still running on this level is submitted first.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LevelNumber"
+      responses:
+        "200":
+          description: The level with its new rounds.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Level"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/levels/{number}/rounds/{round}/attempts:
+    post:
+      operationId: startAttempt
+      tags: [play]
+      summary: Start a round, or resume the one already running
+      description: >
+        The timer starts on the server when this call succeeds. Calling it again
+        for the same round while the timer runs returns the same attempt with the
+        answers saved so far. Replaying a round draws ten fresh questions.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LevelNumber"
+        - name: round
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: The running attempt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Attempt"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/attempts/{attemptId}/answers:
+    put:
+      operationId: saveAnswers
+      tags: [play]
+      summary: Save the whole answer sheet so far
+      description: Answers can change freely until the round is submitted. An older sheet never overwrites a newer one.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AttemptId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerSheet"
+      responses:
+        "204":
+          description: Saved.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/attempts/{attemptId}/submit:
+    post:
+      operationId: submitAttempt
+      tags: [play]
+      summary: Submit the round and get the result
+      description: >
+        Safe to repeat: a second call returns the stored result. A final answer
+        sheet may be sent in the body. A round is also submitted by the server
+        when its time runs out.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AttemptId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerSheet"
+      responses:
+        "200":
+          description: Result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptOutcome"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/attempts/{attemptId}/review:
+    get:
+      operationId: getAttemptReview
+      tags: [play]
+      summary: Answer review of a submitted round, wrong answers first
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AttemptId"
+      responses:
+        "200":
+          description: Review.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptReview"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
 components:
+  parameters:
+    LevelNumber:
+      name: number
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    AttemptId:
+      name: attemptId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
   securitySchemes:
     bearerAuth:
       type: http
@@ -277,3 +465,278 @@ components:
           type: integer
         shields:
           type: integer
+
+    RoundStatus:
+      type: string
+      enum: [locked, open, passed]
+
+    QuestionType:
+      type: string
+      enum: [mcq, true_false, match, order, scenario]
+
+    PairSide:
+      type: string
+      enum: [left, right]
+
+    Round:
+      type: object
+      required: [round_no, status, best_score, best_stars]
+      properties:
+        round_no:
+          type: integer
+        status:
+          $ref: "#/components/schemas/RoundStatus"
+        best_score:
+          type: integer
+          description: Best number of correct answers ever, kept across resets.
+        best_stars:
+          type: integer
+          minimum: 0
+          maximum: 3
+
+    Level:
+      type: object
+      required:
+        - number
+        - title_bn
+        - title_en
+        - time_limit_seconds
+        - questions_per_round
+        - pass_percent
+        - passed
+        - comment_bn
+        - rounds
+      properties:
+        number:
+          type: integer
+        title_bn:
+          type: string
+        title_en:
+          type: string
+        time_limit_seconds:
+          type: integer
+        questions_per_round:
+          type: integer
+        pass_percent:
+          type: integer
+        passed:
+          type: boolean
+        comment_bn:
+          type: string
+          nullable: true
+          description: The comment the player won by passing the level.
+        rounds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Round"
+
+    Answers:
+      type: object
+      description: >
+        Question id to the chosen item ids. One id for a single choice, the ids
+        in the chosen order for an ordering question, and left, right, left,
+        right for match pairs.
+      additionalProperties:
+        type: array
+        maxItems: 24
+        items:
+          type: string
+          format: uuid
+
+    AnswerSheet:
+      type: object
+      required: [seq, answers]
+      properties:
+        seq:
+          type: integer
+          minimum: 1
+          description: Rises by one with every change on the phone.
+        answers:
+          $ref: "#/components/schemas/Answers"
+
+    QuestionItem:
+      type: object
+      required: [id, text_bn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        text_bn:
+          type: string
+        side:
+          $ref: "#/components/schemas/PairSide"
+
+    Question:
+      type: object
+      required: [id, type, prompt_bn, prompt_en, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: "#/components/schemas/QuestionType"
+        prompt_bn:
+          type: string
+        prompt_en:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionItem"
+
+    Attempt:
+      type: object
+      required:
+        - id
+        - level_number
+        - round_no
+        - started_at
+        - deadline_at
+        - time_limit_seconds
+        - questions
+        - answers
+        - answers_seq
+      properties:
+        id:
+          type: string
+          format: uuid
+        level_number:
+          type: integer
+        round_no:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        deadline_at:
+          type: string
+          format: date-time
+          description: Compare with the X-Server-Time header, never with the phone's clock.
+        time_limit_seconds:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        answers:
+          $ref: "#/components/schemas/Answers"
+        answers_seq:
+          type: integer
+
+    AttemptResult:
+      type: object
+      required:
+        - attempt_id
+        - level_number
+        - round_no
+        - correct_count
+        - total
+        - passed
+        - stars
+        - time_taken_seconds
+        - auto_submitted
+        - xp_awarded
+        - coins_awarded
+      properties:
+        attempt_id:
+          type: string
+          format: uuid
+        level_number:
+          type: integer
+        round_no:
+          type: integer
+        correct_count:
+          type: integer
+        total:
+          type: integer
+        passed:
+          type: boolean
+        stars:
+          type: integer
+          minimum: 0
+          maximum: 3
+        time_taken_seconds:
+          type: integer
+        auto_submitted:
+          type: boolean
+        xp_awarded:
+          type: integer
+        coins_awarded:
+          type: integer
+
+    AttemptOutcome:
+      type: object
+      required: [result, next_round_unlocked, level_passed, level_comment_bn, streak_current]
+      properties:
+        result:
+          $ref: "#/components/schemas/AttemptResult"
+        next_round_unlocked:
+          type: integer
+          nullable: true
+        level_passed:
+          type: boolean
+          description: True only on the submit that passes the level for the first time.
+        level_comment_bn:
+          type: string
+          nullable: true
+        streak_current:
+          type: integer
+
+    ReviewItem:
+      type: object
+      required: [id, text_bn, is_correct]
+      properties:
+        id:
+          type: string
+          format: uuid
+        text_bn:
+          type: string
+        side:
+          $ref: "#/components/schemas/PairSide"
+        is_correct:
+          type: boolean
+        correct_position:
+          type: integer
+          description: Place of this step in the right order, for ordering questions.
+        pair_key:
+          type: integer
+          description: Items with the same key belong together, for match questions.
+
+    ReviewQuestion:
+      type: object
+      required: [id, type, prompt_bn, prompt_en, explanation_bn, correct, selected, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: "#/components/schemas/QuestionType"
+        prompt_bn:
+          type: string
+        prompt_en:
+          type: string
+          nullable: true
+        explanation_bn:
+          type: string
+        correct:
+          type: boolean
+        selected:
+          type: array
+          items:
+            type: string
+            format: uuid
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewItem"
+
+    AttemptReview:
+      type: object
+      required: [result, questions]
+      properties:
+        result:
+          $ref: "#/components/schemas/AttemptResult"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewQuestion"

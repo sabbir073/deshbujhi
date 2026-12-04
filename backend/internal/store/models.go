@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type AppLanguage string
@@ -98,6 +97,180 @@ func (ns NullAreaType) Value() (driver.Value, error) {
 	return string(ns.AreaType), nil
 }
 
+type PairSide string
+
+const (
+	PairSideLeft  PairSide = "left"
+	PairSideRight PairSide = "right"
+)
+
+func (e *PairSide) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = PairSide(s)
+	case string:
+		*e = PairSide(s)
+	default:
+		return fmt.Errorf("unsupported scan type for PairSide: %T", src)
+	}
+	return nil
+}
+
+type NullPairSide struct {
+	PairSide PairSide
+	Valid    bool // Valid is true if PairSide is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullPairSide) Scan(value interface{}) error {
+	if value == nil {
+		ns.PairSide, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.PairSide.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullPairSide) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.PairSide), nil
+}
+
+type QuestionStatus string
+
+const (
+	QuestionStatusDraft     QuestionStatus = "draft"
+	QuestionStatusInReview  QuestionStatus = "in_review"
+	QuestionStatusPublished QuestionStatus = "published"
+	QuestionStatusRetired   QuestionStatus = "retired"
+)
+
+func (e *QuestionStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = QuestionStatus(s)
+	case string:
+		*e = QuestionStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for QuestionStatus: %T", src)
+	}
+	return nil
+}
+
+type NullQuestionStatus struct {
+	QuestionStatus QuestionStatus
+	Valid          bool // Valid is true if QuestionStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullQuestionStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.QuestionStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.QuestionStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullQuestionStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.QuestionStatus), nil
+}
+
+type QuestionType string
+
+const (
+	QuestionTypeMcq       QuestionType = "mcq"
+	QuestionTypeTrueFalse QuestionType = "true_false"
+	QuestionTypeScenario  QuestionType = "scenario"
+	QuestionTypeOrder     QuestionType = "order"
+	QuestionTypeMatch     QuestionType = "match"
+)
+
+func (e *QuestionType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = QuestionType(s)
+	case string:
+		*e = QuestionType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for QuestionType: %T", src)
+	}
+	return nil
+}
+
+type NullQuestionType struct {
+	QuestionType QuestionType
+	Valid        bool // Valid is true if QuestionType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullQuestionType) Scan(value interface{}) error {
+	if value == nil {
+		ns.QuestionType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.QuestionType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullQuestionType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.QuestionType), nil
+}
+
+type RoundStatus string
+
+const (
+	RoundStatusLocked RoundStatus = "locked"
+	RoundStatusOpen   RoundStatus = "open"
+	RoundStatusPassed RoundStatus = "passed"
+)
+
+func (e *RoundStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = RoundStatus(s)
+	case string:
+		*e = RoundStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for RoundStatus: %T", src)
+	}
+	return nil
+}
+
+type NullRoundStatus struct {
+	RoundStatus RoundStatus
+	Valid       bool // Valid is true if RoundStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullRoundStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.RoundStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.RoundStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullRoundStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.RoundStatus), nil
+}
+
 type UserStatus string
 
 const (
@@ -148,6 +321,21 @@ type AppConfig struct {
 	UpdatedBy *uuid.UUID
 }
 
+type CoinTransaction struct {
+	ID        uuid.UUID
+	UserID    uuid.UUID
+	Amount    int32
+	Reason    string
+	RefID     *uuid.UUID
+	CreatedAt time.Time
+}
+
+type DailyActivity struct {
+	UserID         uuid.UUID
+	Day            time.Time
+	RoundsFinished int32
+}
+
 type Device struct {
 	ID         uuid.UUID
 	UserID     uuid.UUID
@@ -168,6 +356,32 @@ type District struct {
 	DivisionEn string
 }
 
+type Level struct {
+	ID                int32
+	Number            int32
+	TitleBn           string
+	TitleEn           string
+	TargetDifficulty  int16
+	BankSizeTarget    int32
+	Rounds            int32
+	QuestionsPerRound int32
+	TimeLimitSeconds  int32
+	PassPercent       int32
+	MinToPublish      int32
+	IsPublished       bool
+	PublishedAt       *time.Time
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+}
+
+type LevelComment struct {
+	ID        uuid.UUID
+	LevelID   int32
+	TextBn    string
+	IsActive  bool
+	CreatedAt time.Time
+}
+
 type Profile struct {
 	UserID         uuid.UUID
 	Username       string
@@ -182,9 +396,36 @@ type Profile struct {
 	StreakCurrent  int32
 	StreakBest     int32
 	Shields        int32
-	LastPlayedDate pgtype.Date
+	LastPlayedDate *time.Time
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
+}
+
+type Question struct {
+	ID            uuid.UUID
+	LevelID       int32
+	Type          QuestionType
+	PromptBn      string
+	PromptEn      *string
+	ExplanationBn string
+	ActionCard    []byte
+	Difficulty    int16
+	Status        QuestionStatus
+	Version       int32
+	PublishedAt   *time.Time
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+}
+
+type QuestionItem struct {
+	ID              uuid.UUID
+	QuestionID      uuid.UUID
+	TextBn          string
+	SortOrder       int16
+	IsCorrect       bool
+	CorrectPosition *int16
+	PairKey         *int16
+	PairSide        *PairSide
 }
 
 type RefreshToken struct {
@@ -197,6 +438,26 @@ type RefreshToken struct {
 	CreatedAt  time.Time
 	RevokedAt  *time.Time
 	ReplacedBy *uuid.UUID
+}
+
+type RoundAttempt struct {
+	ID            uuid.UUID
+	UserID        uuid.UUID
+	LevelID       int32
+	SetID         uuid.UUID
+	RoundNo       int16
+	QuestionIds   []uuid.UUID
+	StartedAt     time.Time
+	DeadlineAt    time.Time
+	Answers       []byte
+	AnswersSeq    int32
+	SubmittedAt   *time.Time
+	AutoSubmitted bool
+	CorrectCount  *int16
+	Passed        *bool
+	Stars         *int16
+	XpAwarded     int32
+	CoinsAwarded  int32
 }
 
 type User struct {
@@ -213,4 +474,45 @@ type UserIdentity struct {
 	Subject  string
 	Email    *string
 	LinkedAt time.Time
+}
+
+type UserLevelProgress struct {
+	UserID     uuid.UUID
+	LevelID    int32
+	PassedAt   *time.Time
+	CommentID  *uuid.UUID
+	ResetCount int32
+}
+
+type UserLevelSet struct {
+	ID          uuid.UUID
+	UserID      uuid.UUID
+	LevelID     int32
+	SetNo       int32
+	QuestionIds []uuid.UUID
+	IsCurrent   bool
+	CreatedAt   time.Time
+}
+
+type UserRound struct {
+	SetID   uuid.UUID
+	RoundNo int16
+	Status  RoundStatus
+}
+
+type UserRoundBest struct {
+	UserID        uuid.UUID
+	LevelID       int32
+	RoundNo       int16
+	BestScore     int16
+	BestStars     int16
+	FirstPassedAt *time.Time
+}
+
+type UserSeenQuestion struct {
+	UserID      uuid.UUID
+	QuestionID  uuid.UUID
+	TimesSeen   int32
+	LastSeenAt  time.Time
+	LastCorrect *bool
 }

@@ -20,6 +20,7 @@ import (
 
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 	"github.com/sabbir073/deshbujhi/backend/internal/database"
+	"github.com/sabbir073/deshbujhi/backend/internal/game"
 )
 
 // fakeClock lets tests move time forward to check expiry rules.
@@ -44,6 +45,7 @@ type testEnv struct {
 	url   string
 	db    *pgxpool.Pool
 	clock *fakeClock
+	game  *game.Service
 }
 
 // newTestEnv starts a throwaway PostgreSQL 18, applies all migrations and serves the API.
@@ -82,10 +84,11 @@ func newTestEnv(t *testing.T) *testEnv {
 		t.Fatalf("token issuer: %v", err)
 	}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	srv := httptest.NewServer(NewRouter(logger, db, auth.NewService(db, issuer, clock.Now)))
+	gameService := game.NewService(db, logger, clock.Now)
+	srv := httptest.NewServer(NewRouter(logger, db, auth.NewService(db, issuer, clock.Now), gameService))
 	t.Cleanup(srv.Close)
 
-	return &testEnv{url: srv.URL, db: db, clock: clock}
+	return &testEnv{url: srv.URL, db: db, clock: clock, game: gameService}
 }
 
 type response struct {

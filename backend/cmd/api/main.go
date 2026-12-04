@@ -14,8 +14,11 @@ import (
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 	"github.com/sabbir073/deshbujhi/backend/internal/config"
 	"github.com/sabbir073/deshbujhi/backend/internal/database"
+	"github.com/sabbir073/deshbujhi/backend/internal/game"
 	"github.com/sabbir073/deshbujhi/backend/internal/httpapi"
 )
+
+const autoSubmitInterval = 5 * time.Second
 
 func main() {
 	// The runtime image has no shell or curl, so the container health check calls the binary itself.
@@ -56,10 +59,14 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 	authService := auth.NewService(db, issuer, time.Now)
+	gameService := game.NewService(db, logger, time.Now)
+
+	// Rounds whose time ran out while the app was closed are marked here.
+	go gameService.RunAutoSubmit(ctx, autoSubmitInterval)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           httpapi.NewRouter(logger, db, authService),
+		Handler:           httpapi.NewRouter(logger, db, authService, gameService),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
@@ -87,8 +88,134 @@ func (e Language) Valid() bool {
 	}
 }
 
+// Defines values for PairSide.
+const (
+	Left  PairSide = "left"
+	Right PairSide = "right"
+)
+
+// Valid indicates whether the value is a known member of the PairSide enum.
+func (e PairSide) Valid() bool {
+	switch e {
+	case Left:
+		return true
+	case Right:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QuestionType.
+const (
+	Match     QuestionType = "match"
+	Mcq       QuestionType = "mcq"
+	Order     QuestionType = "order"
+	Scenario  QuestionType = "scenario"
+	TrueFalse QuestionType = "true_false"
+)
+
+// Valid indicates whether the value is a known member of the QuestionType enum.
+func (e QuestionType) Valid() bool {
+	switch e {
+	case Match:
+		return true
+	case Mcq:
+		return true
+	case Order:
+		return true
+	case Scenario:
+		return true
+	case TrueFalse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoundStatus.
+const (
+	Locked RoundStatus = "locked"
+	Open   RoundStatus = "open"
+	Passed RoundStatus = "passed"
+)
+
+// Valid indicates whether the value is a known member of the RoundStatus enum.
+func (e RoundStatus) Valid() bool {
+	switch e {
+	case Locked:
+		return true
+	case Open:
+		return true
+	case Passed:
+		return true
+	default:
+		return false
+	}
+}
+
+// AnswerSheet defines model for AnswerSheet.
+type AnswerSheet struct {
+	// Answers Question id to the chosen item ids. One id for a single choice, the ids in the chosen order for an ordering question, and left, right, left, right for match pairs.
+	Answers Answers `json:"answers"`
+
+	// Seq Rises by one with every change on the phone.
+	Seq int `json:"seq"`
+}
+
+// Answers Question id to the chosen item ids. One id for a single choice, the ids in the chosen order for an ordering question, and left, right, left, right for match pairs.
+type Answers map[string][]openapi_types.UUID
+
 // AreaType defines model for AreaType.
 type AreaType string
+
+// Attempt defines model for Attempt.
+type Attempt struct {
+	// Answers Question id to the chosen item ids. One id for a single choice, the ids in the chosen order for an ordering question, and left, right, left, right for match pairs.
+	Answers    Answers `json:"answers"`
+	AnswersSeq int     `json:"answers_seq"`
+
+	// DeadlineAt Compare with the X-Server-Time header, never with the phone's clock.
+	DeadlineAt       time.Time          `json:"deadline_at"`
+	Id               openapi_types.UUID `json:"id"`
+	LevelNumber      int                `json:"level_number"`
+	Questions        []Question         `json:"questions"`
+	RoundNo          int                `json:"round_no"`
+	StartedAt        time.Time          `json:"started_at"`
+	TimeLimitSeconds int                `json:"time_limit_seconds"`
+}
+
+// AttemptOutcome defines model for AttemptOutcome.
+type AttemptOutcome struct {
+	LevelCommentBn *string `json:"level_comment_bn"`
+
+	// LevelPassed True only on the submit that passes the level for the first time.
+	LevelPassed       bool          `json:"level_passed"`
+	NextRoundUnlocked *int          `json:"next_round_unlocked"`
+	Result            AttemptResult `json:"result"`
+	StreakCurrent     int           `json:"streak_current"`
+}
+
+// AttemptResult defines model for AttemptResult.
+type AttemptResult struct {
+	AttemptId        openapi_types.UUID `json:"attempt_id"`
+	AutoSubmitted    bool               `json:"auto_submitted"`
+	CoinsAwarded     int                `json:"coins_awarded"`
+	CorrectCount     int                `json:"correct_count"`
+	LevelNumber      int                `json:"level_number"`
+	Passed           bool               `json:"passed"`
+	RoundNo          int                `json:"round_no"`
+	Stars            int                `json:"stars"`
+	TimeTakenSeconds int                `json:"time_taken_seconds"`
+	Total            int                `json:"total"`
+	XpAwarded        int                `json:"xp_awarded"`
+}
+
+// AttemptReview defines model for AttemptReview.
+type AttemptReview struct {
+	Questions []ReviewQuestion `json:"questions"`
+	Result    AttemptResult    `json:"result"`
+}
 
 // AuthSession defines model for AuthSession.
 type AuthSession struct {
@@ -135,6 +262,20 @@ type HealthStatus string
 // Language defines model for Language.
 type Language string
 
+// Level defines model for Level.
+type Level struct {
+	// CommentBn The comment the player won by passing the level.
+	CommentBn         *string `json:"comment_bn"`
+	Number            int     `json:"number"`
+	PassPercent       int     `json:"pass_percent"`
+	Passed            bool    `json:"passed"`
+	QuestionsPerRound int     `json:"questions_per_round"`
+	Rounds            []Round `json:"rounds"`
+	TimeLimitSeconds  int     `json:"time_limit_seconds"`
+	TitleBn           string  `json:"title_bn"`
+	TitleEn           string  `json:"title_en"`
+}
+
 // Me defines model for Me.
 type Me struct {
 	AreaType      *AreaType          `json:"area_type"`
@@ -153,6 +294,9 @@ type Me struct {
 	XpTotal       int64              `json:"xp_total"`
 }
 
+// PairSide defines model for PairSide.
+type PairSide string
+
 // Problem defines model for Problem.
 type Problem struct {
 	// Code Stable machine-readable code that clients map to a translated message.
@@ -163,10 +307,78 @@ type Problem struct {
 	Type   string  `json:"type"`
 }
 
+// Question defines model for Question.
+type Question struct {
+	Id       openapi_types.UUID `json:"id"`
+	Items    []QuestionItem     `json:"items"`
+	PromptBn string             `json:"prompt_bn"`
+	PromptEn *string            `json:"prompt_en"`
+	Type     QuestionType       `json:"type"`
+}
+
+// QuestionItem defines model for QuestionItem.
+type QuestionItem struct {
+	Id     openapi_types.UUID `json:"id"`
+	Side   *PairSide          `json:"side,omitempty"`
+	TextBn string             `json:"text_bn"`
+}
+
+// QuestionType defines model for QuestionType.
+type QuestionType string
+
 // RefreshRequest defines model for RefreshRequest.
 type RefreshRequest struct {
 	RefreshToken string `json:"refresh_token"`
 }
+
+// ReviewItem defines model for ReviewItem.
+type ReviewItem struct {
+	// CorrectPosition Place of this step in the right order, for ordering questions.
+	CorrectPosition *int               `json:"correct_position,omitempty"`
+	Id              openapi_types.UUID `json:"id"`
+	IsCorrect       bool               `json:"is_correct"`
+
+	// PairKey Items with the same key belong together, for match questions.
+	PairKey *int      `json:"pair_key,omitempty"`
+	Side    *PairSide `json:"side,omitempty"`
+	TextBn  string    `json:"text_bn"`
+}
+
+// ReviewQuestion defines model for ReviewQuestion.
+type ReviewQuestion struct {
+	Correct       bool                 `json:"correct"`
+	ExplanationBn string               `json:"explanation_bn"`
+	Id            openapi_types.UUID   `json:"id"`
+	Items         []ReviewItem         `json:"items"`
+	PromptBn      string               `json:"prompt_bn"`
+	PromptEn      *string              `json:"prompt_en"`
+	Selected      []openapi_types.UUID `json:"selected"`
+	Type          QuestionType         `json:"type"`
+}
+
+// Round defines model for Round.
+type Round struct {
+	// BestScore Best number of correct answers ever, kept across resets.
+	BestScore int         `json:"best_score"`
+	BestStars int         `json:"best_stars"`
+	RoundNo   int         `json:"round_no"`
+	Status    RoundStatus `json:"status"`
+}
+
+// RoundStatus defines model for RoundStatus.
+type RoundStatus string
+
+// AttemptId defines model for AttemptId.
+type AttemptId = openapi_types.UUID
+
+// LevelNumber defines model for LevelNumber.
+type LevelNumber = int
+
+// SaveAnswersJSONRequestBody defines body for SaveAnswers for application/json ContentType.
+type SaveAnswersJSONRequestBody = AnswerSheet
+
+// SubmitAttemptJSONRequestBody defines body for SubmitAttempt for application/json ContentType.
+type SubmitAttemptJSONRequestBody = AnswerSheet
 
 // GuestSignInJSONRequestBody defines body for GuestSignIn for application/json ContentType.
 type GuestSignInJSONRequestBody = GuestSignInRequest
@@ -182,6 +394,15 @@ type ServerInterface interface {
 	// GetHealth Liveness and database check
 	// (GET /health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
+	// SaveAnswers Save the whole answer sheet so far
+	// (PUT /v1/attempts/{attemptId}/answers)
+	SaveAnswers(w http.ResponseWriter, r *http.Request, attemptId AttemptId)
+	// GetAttemptReview Answer review of a submitted round, wrong answers first
+	// (GET /v1/attempts/{attemptId}/review)
+	GetAttemptReview(w http.ResponseWriter, r *http.Request, attemptId AttemptId)
+	// SubmitAttempt Submit the round and get the result
+	// (POST /v1/attempts/{attemptId}/submit)
+	SubmitAttempt(w http.ResponseWriter, r *http.Request, attemptId AttemptId)
 	// GuestSignIn Create a guest account for a fresh install
 	// (POST /v1/auth/guest)
 	GuestSignIn(w http.ResponseWriter, r *http.Request)
@@ -191,6 +412,15 @@ type ServerInterface interface {
 	// RefreshTokens Exchange a refresh token for a new token pair
 	// (POST /v1/auth/refresh)
 	RefreshTokens(w http.ResponseWriter, r *http.Request)
+	// GetLevel A level the player has reached, with their five round states
+	// (GET /v1/levels/{number})
+	GetLevel(w http.ResponseWriter, r *http.Request, number LevelNumber)
+	// ResetLevel Draw a fresh question set and start the level again from round 1
+	// (POST /v1/levels/{number}/reset)
+	ResetLevel(w http.ResponseWriter, r *http.Request, number LevelNumber)
+	// StartAttempt Start a round, or resume the one already running
+	// (POST /v1/levels/{number}/rounds/{round}/attempts)
+	StartAttempt(w http.ResponseWriter, r *http.Request, number LevelNumber, round int)
 	// GetMe The signed-in player's own profile
 	// (GET /v1/me)
 	GetMe(w http.ResponseWriter, r *http.Request)
@@ -202,6 +432,24 @@ type Unimplemented struct{}
 // GetHealth Liveness and database check
 // (GET /health)
 func (_ Unimplemented) GetHealth(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SaveAnswers Save the whole answer sheet so far
+// (PUT /v1/attempts/{attemptId}/answers)
+func (_ Unimplemented) SaveAnswers(w http.ResponseWriter, r *http.Request, attemptId AttemptId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetAttemptReview Answer review of a submitted round, wrong answers first
+// (GET /v1/attempts/{attemptId}/review)
+func (_ Unimplemented) GetAttemptReview(w http.ResponseWriter, r *http.Request, attemptId AttemptId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SubmitAttempt Submit the round and get the result
+// (POST /v1/attempts/{attemptId}/submit)
+func (_ Unimplemented) SubmitAttempt(w http.ResponseWriter, r *http.Request, attemptId AttemptId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -220,6 +468,24 @@ func (_ Unimplemented) Logout(w http.ResponseWriter, r *http.Request) {
 // RefreshTokens Exchange a refresh token for a new token pair
 // (POST /v1/auth/refresh)
 func (_ Unimplemented) RefreshTokens(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetLevel A level the player has reached, with their five round states
+// (GET /v1/levels/{number})
+func (_ Unimplemented) GetLevel(w http.ResponseWriter, r *http.Request, number LevelNumber) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ResetLevel Draw a fresh question set and start the level again from round 1
+// (POST /v1/levels/{number}/reset)
+func (_ Unimplemented) ResetLevel(w http.ResponseWriter, r *http.Request, number LevelNumber) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// StartAttempt Start a round, or resume the one already running
+// (POST /v1/levels/{number}/rounds/{round}/attempts)
+func (_ Unimplemented) StartAttempt(w http.ResponseWriter, r *http.Request, number LevelNumber, round int) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -243,6 +509,84 @@ func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetHealth(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveAnswers operation middleware
+func (siw *ServerInterfaceWrapper) SaveAnswers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "attemptId" -------------
+	var attemptId AttemptId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "attemptId", chi.URLParam(r, "attemptId"), &attemptId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "attemptId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveAnswers(w, r, attemptId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAttemptReview operation middleware
+func (siw *ServerInterfaceWrapper) GetAttemptReview(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "attemptId" -------------
+	var attemptId AttemptId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "attemptId", chi.URLParam(r, "attemptId"), &attemptId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "attemptId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAttemptReview(w, r, attemptId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SubmitAttempt operation middleware
+func (siw *ServerInterfaceWrapper) SubmitAttempt(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "attemptId" -------------
+	var attemptId AttemptId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "attemptId", chi.URLParam(r, "attemptId"), &attemptId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "attemptId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SubmitAttempt(w, r, attemptId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -285,6 +629,93 @@ func (siw *ServerInterfaceWrapper) RefreshTokens(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RefreshTokens(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetLevel operation middleware
+func (siw *ServerInterfaceWrapper) GetLevel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "number" -------------
+	var number LevelNumber
+
+	err = runtime.BindStyledParameterWithOptions("simple", "number", chi.URLParam(r, "number"), &number, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLevel(w, r, number)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ResetLevel operation middleware
+func (siw *ServerInterfaceWrapper) ResetLevel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "number" -------------
+	var number LevelNumber
+
+	err = runtime.BindStyledParameterWithOptions("simple", "number", chi.URLParam(r, "number"), &number, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ResetLevel(w, r, number)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartAttempt operation middleware
+func (siw *ServerInterfaceWrapper) StartAttempt(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "number" -------------
+	var number LevelNumber
+
+	err = runtime.BindStyledParameterWithOptions("simple", "number", chi.URLParam(r, "number"), &number, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "number", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "round" -------------
+	var round int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "round", chi.URLParam(r, "round"), &round, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "round", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartAttempt(w, r, number, round)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -436,6 +867,24 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/me", wrapper.GetMe)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/levels/{number}", wrapper.GetLevel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/levels/{number}/reset", wrapper.ResetLevel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/levels/{number}/rounds/{round}/attempts", wrapper.StartAttempt)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/v1/attempts/{attemptId}/answers", wrapper.SaveAnswers)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/attempts/{attemptId}/submit", wrapper.SubmitAttempt)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/attempts/{attemptId}/review", wrapper.GetAttemptReview)
 	})
 
 	return r
