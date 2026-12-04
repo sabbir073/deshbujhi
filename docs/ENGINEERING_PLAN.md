@@ -1,12 +1,14 @@
 # Desh Bujhi engineering plan
 
+*Version 2, 5 December 2026: API in Go, admin in Next.js, self-hosted crash reports, app ID `com.smartlab.deshbujhi`, Docker Desktop until the VPS is ready.*
+
 *Version 1, 5 December 2026. Covers the Android app, the self-hosted backend, the admin web panel and the public website. iOS comes later and reuses the same backend.*
 
 **Sources of truth, in order:** the product plan (`spec/Desh Bujhi final app plan.md`, "the product plan"), the Figma file [Desh Bujhi app design](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB) (~90 app screens, 23 admin screens, motion specs, art), then this document. When they disagree on *what* the product does, the product plan wins. This document decides *how* it is built.
 
 **What changed from the product plan:** Supabase is dropped. Everything runs as Docker containers on one VPS with our own domain, developed first on Docker Desktop on the Smart_Lab PC. Section 8 of the product plan (the data model and server functions) is kept as the functional spec and re-implemented on plain PostgreSQL with our own API.
 
-Items marked **[ASK]** are choices that belong to the product owner. Everything else is decided here, with the reason, and can be changed.
+Decisions marked "decided" were confirmed by the product owner; everything else is decided here with the reason, and can be changed.
 
 ---
 
@@ -17,9 +19,9 @@ Items marked **[ASK]** are choices that belong to the product owner. Everything 
  (Kotlin, Compose)         │
                            ▼
  Admin panel ───────►  Caddy (TLS, reverse proxy, static files, caching)
- (React SPA)               │
+ (Next.js)                 ├──► admin    Next.js server (admin UI)
  Public site ──────────────┤
- (static HTML)             ├──► api      Ktor (Kotlin) REST API + scheduled jobs
+ (static HTML)             ├──► api      Go REST API + background jobs (River)
                            │       │
                            │       ├──► postgres  PostgreSQL 18 (all data)
                            │       ├──► valkey    leaderboards, rate limits, caches, locks
@@ -36,7 +38,7 @@ One domain, four hostnames:
 |---|---|
 | `deshbujhi.com` | Public website, privacy policy, terms, account deletion page, share and duel link landing pages, `/.well-known/assetlinks.json` for Android App Links |
 | `api.deshbujhi.com` | Player API (`/v1/...`) and admin API (`/admin/v1/...`) |
-| `admin.deshbujhi.com` | Admin panel (static SPA); its `/api` path is proxied to the admin API so the session cookie stays first-party |
+| `admin.deshbujhi.com` | Admin panel (Next.js); its `/api` path is proxied to the admin API so the session cookie stays first-party |
 | `media.deshbujhi.com` | Images through imgproxy, cached by Caddy |
 
 Staging uses the same layout under `staging.` subdomains.
@@ -45,70 +47,64 @@ Staging uses the same layout under `staging.` subdomains.
 
 ## 2. Stack decisions
 
-### 2.1 Backend: Kotlin + Ktor **[ASK, recommended]**
+### 2.1 Backend: Go (decided, 5 December 2026)
 
 | Layer | Choice | Why |
 |---|---|---|
-| Language | Kotlin (JVM 21) | Same language as the Android app; API request and response models live in one shared module used by both, so the app and server can never drift apart |
-| HTTP framework | Ktor 3 (Netty engine) | Lightweight, coroutine-based, made by JetBrains, first-class kotlinx.serialization |
-| Database access | Exposed (DSL, not DAO) + raw SQL for the hot paths | Type-safe SQL without an ORM's hidden queries |
-| Migrations | Flyway, plain `.sql` files in Git | Reviewable, repeatable, runs on API start-up |
-| Connection pool | HikariCP | Standard |
-| Scheduled jobs | db-scheduler (PostgreSQL-backed) | Cluster-safe jobs without another container: leaderboards, leagues, reminders, auto-submit, stats, clean-up |
-| Cache, rate limits, leaderboards | Valkey 8 (open-source Redis fork) | Sorted sets make live leaderboards cheap |
-| Auth tokens | Our own JWT (access) + opaque rotating refresh tokens | No third-party auth server needed; see section 5 |
-| Password hashing (admins) | Argon2id | Current best practice |
+| Language | Go 1.27 | Compiled, fast, low and steady memory use (tens of MB), simple concurrency; a single static binary in a ~20 MB container |
+| HTTP | `net/http` with the chi router | Standard library speed, idiomatic middleware, no framework lock-in |
+| API contract | OpenAPI 3.1 spec written first (`api/openapi.yaml`); server interfaces generated with oapi-codegen | One contract; the Next.js and Android clients are generated from the same file, so they can't drift from the server |
+| Database access | pgx v5 + sqlc (SQL written by hand, Go code generated) | Fastest PostgreSQL driver for Go, type-safe queries, no ORM surprises |
+| Migrations | goose, plain `.sql` files in Git, embedded in the binary | Reviewable, run on start-up |
+| Background jobs | River (PostgreSQL-backed job queue) | Transactional, cluster-safe jobs without another service: auto-submit, reminders, leaderboards, leagues, stats, clean-up |
+| Cache, rate limits, leaderboards | Valkey 8 through valkey-go | Sorted sets make live leaderboards cheap |
+| Auth tokens | Our own JWT (EdDSA) + opaque rotating refresh tokens | No third-party auth server; see section 5 |
+| Password hashing (admins) | Argon2id (`golang.org/x/crypto/argon2`) | Current best practice |
 | Push | FCM HTTP v1 API with a service account | The only reliable push on Android |
-| Logs | JSON to stdout, collected by Docker | Simple, greppable, rotates |
-| API docs | OpenAPI 3.1 generated from the Ktor routes | The admin panel's TypeScript client is generated from it |
+| Logs | `log/slog` JSON to stdout | Standard library, structured |
+| Metrics | Prometheus client | Request rates, latency, job health |
 
-**Alternative:** Node.js + TypeScript (Fastify, Drizzle ORM, BullMQ). Equally workable, and the admin panel would share its language instead. I recommend Kotlin because the Android app is the main product and a shared model module removes a whole class of bugs. RAM cost of the JVM (~250 MB) is fine on the VPS in section 11.
+**Scale.** Each API container is stateless, so more containers (or a second VPS behind a load balancer) add capacity. PostgreSQL carries the durable work and Valkey absorbs the hot reads (leaderboards, config, home data). For a million registered players, the design choices in sections 4, 6.4 and 10 (server-side marking in one transaction, partitioned tables, cached boards, batched stats) matter more than the language; Go leaves the most headroom per server.
 
-### 2.2 Admin panel: React SPA (decided)
+**Considered:** NestJS (Node.js) shares a language with Next.js but needs several times more CPU and memory per request. Kotlin/Ktor shares models with Android but uses ~250 MB of RAM per instance. The generated OpenAPI clients give us the main benefit of both.
 
-Vite + React 19 + TypeScript, TanStack Router and Query, TanStack Table for the big lists, react-hook-form + zod for the editors, Tailwind CSS 4 + shadcn/ui components themed to the Figma admin screens, Recharts for the overview charts.
+### 2.2 Admin panel: Next.js (decided, 5 December 2026)
 
-Why not Next.js (the product plan's suggestion, item E5): the admin panel is behind a login, needs no SEO or server rendering, and a static build served by Caddy means one less Node container to run, patch and secure on the VPS.
+Next.js 16 (App Router) + React + TypeScript, TanStack Query and TanStack Table for the big lists, react-hook-form + zod for the editors, Tailwind CSS 4 + shadcn/ui themed to the Figma admin screens, Recharts for charts. Built as a `standalone` output and run as its own small container. The API client is generated from `api/openapi.yaml`. Route handlers proxy `/api/*` to the Go admin API so the admin session cookie stays first-party.
 
 ### 2.3 Public website (decided)
 
-Plain static HTML and CSS (no framework) in Bangla and English: home, privacy, terms, disclaimer and sources, contact, account deletion, `/d/{code}` duel landing, `/u/{username}` share landing. The deletion page uses a small script that calls the API (sign in with Google, or a one-time code sent in the app). Served by Caddy.
+Plain static HTML and CSS (no framework) in Bangla and English: home, privacy, terms, disclaimer and sources, contact, account deletion, `/d/{code}` duel landing, `/u/{username}` share landing. The deletion page uses a small script that calls the API (sign in with Google, or a one-time code shown in the app). Served by Caddy.
 
 ### 2.4 Android (decided, details in section 7)
 
-Kotlin 2.4, Jetpack Compose with Material 3 (themed from the Figma tokens), Navigation 3, Hilt, Retrofit 3 + OkHttp 5 + kotlinx.serialization, Room, DataStore, WorkManager, Coil 3, Credential Manager for Google sign-in, Firebase Messaging only, Play Integrity, Play In-App Review and In-App Updates. `minSdk 26` (Android 8.0, product plan E8), `compileSdk 37`, `targetSdk 37` (Play currently requires 36 or higher for new apps).
+Application ID **`com.smartlab.deshbujhi`** (decided; permanent after the first Play upload). Kotlin 2.5, Jetpack Compose with Material 3 (themed from the Figma tokens), Navigation 3, Hilt, Retrofit 3 + OkHttp 5 + kotlinx.serialization (models generated from `api/openapi.yaml`), Room, DataStore, WorkManager, Coil 3, Credential Manager for Google sign-in, Firebase Messaging only, Play Integrity, Play In-App Review and In-App Updates. `minSdk 26` (Android 8.0, product plan E8), `compileSdk 37`, `targetSdk 37` (Play requires 36 or higher for new apps).
 
-### 2.5 Crash reports and analytics **[ASK]**
+### 2.5 Crash reports and analytics: self-hosted (decided, 5 December 2026)
 
-| Option | What it means |
-|---|---|
-| **A. Self-hosted (recommended)** | Crash and error reports go to a GlitchTip container (Sentry-compatible, much lighter than Sentry). Analytics events go to our own API and land in a PostgreSQL `analytics_events` table that the admin overview reads. All data stays on our VPS, the Data safety form is simpler, and the app avoids the Firebase Analytics and Crashlytics SDKs. |
-| B. Firebase | Crashlytics and Google Analytics for Firebase. Zero ops work and good dashboards, but data goes to Google, the app grows by roughly 1 to 2 MB, and the admin overview still needs its own event pipeline for the numbers in product plan section 6.1. |
-
-Push uses Firebase Cloud Messaging in both options, because Android has no reliable self-hosted alternative.
+Crash and error reports from the app, API and admin panel go to a GlitchTip container (Sentry-compatible, far lighter than Sentry); the app uses the small Sentry Android core SDK pointed at it. Analytics events go to our own API and land in a PostgreSQL `analytics_events` table that the admin overview reads. All data stays on our server, the Data safety form stays simple, and the app carries no Firebase Analytics or Crashlytics. Push still uses Firebase Cloud Messaging, because Android has no reliable self-hosted alternative.
 
 ### 2.6 Versions
 
-Every dependency is pinned in one place (`gradle/libs.versions.toml` for Android and the backend, `package.json` for the admin panel, image tags with digests in `compose.yaml`). All are the latest stable releases when the project is scaffolded, checked against each project's release page. Renovate opens weekly update pull requests so they stay current. Known current lines (December 2026): Kotlin 2.4.x, Android Gradle Plugin 9.5.x, Gradle 9.x, Ktor 3.x, PostgreSQL 18, Valkey 8, Caddy 2.
+Every dependency is pinned in one place (`go.mod`, `android/gradle/libs.versions.toml`, `admin/package.json`, image tags in `compose.yaml`). All are the latest stable releases when added, checked against each project's release page. Renovate opens weekly update pull requests so they stay current. Current lines (December 2026): Go 1.27, pgx 5.13, chi 5.5, River 0.51, sqlc 1.31, Next.js 16.5, Kotlin 2.5, Android Gradle Plugin 9.5, Gradle 9.9, PostgreSQL 18, Valkey 8, Caddy 2.
 
 ---
 
 ## 3. Repository layout
 
-One Git monorepo, so a change to an API model, its server code, the app and the admin panel lands in one commit.
+One Git monorepo ([sabbir073/deshbujhi](https://github.com/sabbir073/deshbujhi)), so a change to the API contract, its server code, the app and the admin panel lands in one commit.
 
 ```
 deshbujhi/
 ├── docs/                    engineering plan, ADRs, runbooks, API notes
-├── shared/
-│   └── api-models/          Kotlin module: request/response DTOs, enums, validation constants
-├── backend/                 Ktor server (Gradle), Flyway migrations, seed data, tests
-├── admin/                   React admin SPA (pnpm), generated API client
+├── api/openapi.yaml         the API contract (source of truth for server and clients)
+├── backend/                 Go API: cmd/, internal/, migrations/, queries/ (sqlc), tests
+├── admin/                   Next.js admin panel (pnpm), generated API client
 ├── web/                     static public website
 ├── android/                 Android Studio project (Gradle), multi-module
 ├── infra/
 │   ├── compose.yaml         base services
-│   ├── compose.dev.yaml     local overrides (ports, Mailpit, hot reload)
+│   ├── compose.dev.yaml     local overrides (ports, Mailpit)
 │   ├── compose.prod.yaml    production overrides (limits, read-only, secrets)
 │   ├── caddy/Caddyfile
 │   ├── backup/              pgBackRest + restic config and scripts
@@ -117,8 +113,6 @@ deshbujhi/
 ├── design/                  assets exported from Figma (SVG sources, WebP), token export
 └── .github/workflows/       CI
 ```
-
-The Android and backend builds share one Gradle version catalog; `android/` stays its own Gradle build so Android Studio opens it directly, and it consumes `shared/api-models` as an included build.
 
 ---
 
@@ -143,7 +137,7 @@ The tables of product plan section 8 are kept with the same names and fields. Ch
 
 Players can never read answers: the API serves questions through a projection that leaves out `is_correct`, `correct_position` and `pair_key`, and the database role the API uses for player requests has no grant on raw answer columns in views used for player reads (defence in depth).
 
-The full schema is written as Flyway migrations (`backend/src/main/resources/db/migration`) and documented with an ER diagram in `docs/data-model.md`.
+The full schema is written as goose migrations (`backend/migrations`) and documented with an ER diagram in `docs/data-model.md`.
 
 ---
 
@@ -186,7 +180,7 @@ Email and password (Argon2id) plus **mandatory TOTP** two-factor, invite-only. S
 
 ### 6.1 Conventions
 
-- REST over HTTPS, JSON (kotlinx.serialization), base path `/v1` for players and `/admin/v1` for the admin panel.
+- REST over HTTPS, JSON, base path `/v1` for players and `/admin/v1` for the admin panel.
 - Errors follow RFC 9457 `application/problem+json` with a stable `code` (for example `round_deadline_passed`) that the app maps to Bangla and English messages.
 - Cursor pagination (`?cursor=&limit=`), `ETag` + `If-None-Match` on content that rarely changes (levels, banners, config).
 - `Idempotency-Key` header on every write the app may retry (submit, report, purchase with coins).
@@ -376,11 +370,11 @@ A helper script `scripts/phone.ps1` will do steps 1 and 2.
 | Service | Image | Notes |
 |---|---|---|
 | caddy | `caddy:2` | TLS, reverse proxy, serves admin SPA and website, caches media |
-| api | our image, built by CI (JDK 21 runtime, distroless or Alpine-based) | Runs migrations at start; health endpoint `/health` |
+| api | our image, built by CI (static Go binary on distroless) | Runs migrations at start; health endpoint `/health` |
 | postgres | `postgres:18` | Tuned for the VPS size; WAL archiving to off-site storage |
 | valkey | `valkey/valkey:8` | Persistence on (AOF) for leaderboards; rebuilt from PostgreSQL if lost |
 | imgproxy | `ghcr.io/imgproxy/imgproxy` | Signed URLs only |
-| glitchtip (+ worker) | `glitchtip/glitchtip` | Only if crash reports are self-hosted (section 2.5) |
+| glitchtip (+ worker) | `glitchtip/glitchtip` | Self-hosted crash and error reports (section 2.5) |
 | backup | our small image with pgBackRest and restic | Nightly full and continuous WAL; media snapshot |
 | mailpit | `axllent/mailpit` | Local development only: catches admin emails |
 
@@ -405,7 +399,7 @@ Start with one VPS: 4 vCPU, 8 GB RAM, 160 GB NVMe, Ubuntu 26.04 LTS, in a region
 ### 11.5 Monitoring
 
 - Uptime checks on `/health` for API, admin and website from an outside service, alerting by email or Telegram.
-- Errors: GlitchTip or Crashlytics (section 2.5) for app, API and admin panel.
+- Errors: GlitchTip (section 2.5) for app, API and admin panel.
 - Metrics: the API exposes Prometheus metrics; a small Prometheus + Grafana pair runs on the VPS behind the admin auth for request rates, latency, database load, job runs and disk space, with alerts on disk over 80%, error rate spikes and failed backups.
 
 ---
@@ -427,14 +421,14 @@ Start with one VPS: 4 vCPU, 8 GB RAM, 160 GB NVMe, Ubuntu 26.04 LTS, in a region
 | Layer | What and how |
 |---|---|
 | Backend unit | Game rules (scoring, stars, XP, streak, unseen-first picking, unlocks) as pure functions with exhaustive tests |
-| Backend integration | Ktor `testApplication` against a real PostgreSQL in Testcontainers; every endpoint, every permission, "a player can never see answers", deadlines, idempotency, double-submit |
+| Backend integration | Go `httptest` against a real PostgreSQL started by testcontainers-go; every endpoint, every permission, "a player can never see answers", deadlines, idempotency, double-submit |
 | Load | k6 script: 10,000 players starting rounds within 10 minutes; target p95 round start under 1 second (product plan Phase 3) |
 | Android unit | ViewModels and repositories with fakes, coroutine test dispatchers and Turbine |
 | Android UI | Compose UI tests for the round flow, review, level screen; Roborazzi screenshot tests for key screens in Bangla, English, light and dark |
 | Android device | The timer edge cases from product plan Phase 7 (background, lock, kill, clock change, offline, submit at 0:00) on your phone and low-cost test phones |
 | Admin | Vitest for forms and logic, Playwright for sign-in, question create-review-publish, bulk import |
 | Accessibility | Compose accessibility checks in tests, TalkBack pass, 200% font scale pass |
-| Static checks | Kotlin: ktlint, detekt, Android Lint (warnings as errors on release); TypeScript: ESLint and `tsc --noEmit` |
+| Static checks | Go: `go vet`, staticcheck, golangci-lint; Kotlin: ktlint, detekt, Android Lint (warnings as errors on release); TypeScript: ESLint and `tsc --noEmit` |
 
 Every bug found gets a test that reproduces it before it is fixed.
 
@@ -442,7 +436,7 @@ Every bug found gets a test that reproduces it before it is fixed.
 
 ## 14. CI (GitHub Actions)
 
-- On pull request: backend build, tests (Testcontainers), detekt; Android build, unit tests, lint, screenshot tests, APK size check; admin type check, lint, tests, build; Trivy image scan.
+- On pull request: backend build, tests (testcontainers-go), golangci-lint, govulncheck, OpenAPI spec lint; Android build, unit tests, lint, screenshot tests, APK size check; admin type check, lint, tests, build; Trivy image scan.
 - On main: the above plus a staging deploy.
 - On tag `vX.Y.Z`: production images, a signed release AAB uploaded to the Play internal testing track with the Gradle Play Publisher plugin (the service account key is a CI secret).
 - Renovate for dependency updates.
@@ -465,7 +459,7 @@ Each milestone ends with something runnable and tested.
 
 | # | Milestone | Done when |
 |---|---|---|
-| M0 | Repo, Docker stack (Caddy, PostgreSQL, Valkey, imgproxy, Mailpit), API skeleton with health, migrations, CI skeleton | `docker compose up` gives a healthy API on Docker Desktop |
+| M0 | Repo, OpenAPI contract skeleton, Docker stack (Caddy, PostgreSQL, Valkey, imgproxy, GlitchTip, Mailpit), Go API skeleton with health, migrations, CI skeleton | `docker compose up` gives a healthy API on Docker Desktop |
 | M1 | Schema for content and players, seed (64 districts, 20 levels, sample questions marked as test), guest and Google auth, admin auth with 2FA | Tokens issued and refreshed; admin can sign in |
 | M2 | Game engine: level sets, start, autosave, submit, auto-submit, replay, reset, review, XP, stars, coins, streak | Integration tests cover every rule in product plan section 2 |
 | M3 | Android foundation: modules, design system from Figma, fonts, navigation, splash, onboarding, guest and Google sign-in, home, level, round (all 5 types), result, review | A full round played on your phone against the local backend |
@@ -483,11 +477,8 @@ Content work (4,000 questions, comments, office cards, daily challenges) runs in
 
 ## 17. What I need from you
 
-**Decisions (section 2):**
-1. Backend language: Kotlin + Ktor (recommended) or Node.js + TypeScript.
-2. Crash reports and analytics: self-hosted (recommended) or Firebase.
-3. Android application ID, which can never change after the first Play upload: `com.deshbujhi.app` recommended.
-4. VPS provider and whether `deshbujhi.com` is registered (not needed until M9).
+**Decisions:**
+Answered on 5 December 2026: API in Go, admin in Next.js, self-hosted crash reports, app ID `com.smartlab.deshbujhi`, deploy on Docker Desktop until you provide the VPS (provider and domain still to come, needed at M9).
 
 **Accounts you will need to create (I will give exact steps when we reach them):**
 - Firebase project (for push) and its `google-services.json`. Needed at M6.

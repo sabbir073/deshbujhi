@@ -1,0 +1,87 @@
+# Base services shared by local development and production.
+# Local:      docker compose -f infra/compose.yaml -f infra/compose.dev.yaml --env-file infra/.env up -d --build
+# Production: docker compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file infra/.env up -d
+name: deshbujhi
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: deshbujhi
+      POSTGRES_USER: deshbujhi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
+      TZ: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deshbujhi -d deshbujhi"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes", "--save", ""]
+    volumes:
+      - valkeydata:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    environment:
+      HTTP_ADDR: ":8080"
+      DATABASE_URL: postgres://deshbujhi:${POSTGRES_PASSWORD}@postgres:5432/deshbujhi?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/api", "healthcheck"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  imgproxy:
+    image: ghcr.io/imgproxy/imgproxy:latest
+    restart: unless-stopped
+    environment:
+      IMGPROXY_LOCAL_FILESYSTEM_ROOT: /media
+      IMGPROXY_KEY: ${IMGPROXY_KEY:?set IMGPROXY_KEY in infra/.env}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:?set IMGPROXY_SALT in infra/.env}
+      IMGPROXY_ENFORCE_WEBP: "true"
+      IMGPROXY_MAX_SRC_RESOLUTION: "25"
+    volumes:
+      - media:/media:ro
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      imgproxy:
+        condition: service_started
+
+volumes:
+  pgdata:
+  valkeydata:
+  media:
+  caddydata:
+  caddyconfig:

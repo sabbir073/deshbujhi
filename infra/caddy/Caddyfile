@@ -1,0 +1,20 @@
+# Local: one site on :80 with path routing.
+# Production (M9) replaces this with the four hostnames from docs/ENGINEERING_PLAN.md section 1.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	handle /media/* {
+		uri strip_prefix /media
+		reverse_proxy imgproxy:8080
+	}
+
+	handle {
+		reverse_proxy api:8080
+	}
+}
