@@ -46,7 +46,8 @@
     <string name="result_passed_body">Round %1$s passed!</string>
     <string name="result_passed_next_body">Round %1$s passed! Round %2$s is now open.</string>
     <string name="result_level_passed_body">You passed every round of level %1$s!</string>
-    <string name="result_failed_title">Almost there!</string>
+    <string name="result_close_title">So close!</string>
+    <string name="result_failed_title">Keep going!</string>
     <string name="result_failed_body">Try again with new questions. You can do it.</string>
     <string name="result_score">%1$s/%2$s</string>
     <string name="result_score_passed">Passed!</string>

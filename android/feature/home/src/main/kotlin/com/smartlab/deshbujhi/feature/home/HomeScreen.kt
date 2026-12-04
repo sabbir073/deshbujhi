@@ -364,6 +364,8 @@ private fun RoundNode(round: Round, questionsPerRound: Int, onClick: () -> Unit)
             }
         }
         Text(label, style = DeshTheme.typography.labelMedium, color = colors.textPrimary)
+        // After a reset the round is open again, but the stars it earned before stay.
+        if (round.status != RoundStatus.PASSED && round.bestStars > 0) StarRow(round.bestStars)
         when (round.status) {
             RoundStatus.PASSED -> {
                 StarRow(round.bestStars)

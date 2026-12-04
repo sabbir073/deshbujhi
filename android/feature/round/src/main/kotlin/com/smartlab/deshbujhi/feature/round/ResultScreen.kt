@@ -185,7 +185,13 @@ private fun ResultHero(state: ResultUiState.Ready) {
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Text(
-            stringResource(if (result.passed) R.string.result_passed_title else R.string.result_failed_title),
+            stringResource(
+                when {
+                    result.passed -> R.string.result_passed_title
+                    result.correctCount * 10 >= result.total * CLOSE_SCORE_TENTHS -> R.string.result_close_title
+                    else -> R.string.result_failed_title
+                },
+            ),
             style = DeshTheme.typography.headline,
             color = Color.White,
         )
@@ -256,6 +262,8 @@ private fun RewardTile(iconRes: Int, tint: Color, value: String, label: String, 
 /** Seconds as minutes and seconds, for example 04:07. */
 internal fun clockTime(seconds: Int): String = "%02d:%02d".format(seconds / 60, seconds % 60)
 
+// From seven in ten a failed round counts as a near miss.
+private const val CLOSE_SCORE_TENTHS = 7
 private const val FULL_TURN = 360f
 private const val TOP_OF_RING = -90f
 private const val TRACK_ALPHA = 0.18f

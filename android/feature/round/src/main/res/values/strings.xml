@@ -46,7 +46,8 @@
     <string name="result_passed_body">রাউন্ড %1$s পাস!</string>
     <string name="result_passed_next_body">রাউন্ড %1$s পাস! রাউন্ড %2$s এখন খোলা।</string>
     <string name="result_level_passed_body">লেভেল %1$s-এর সব রাউন্ড পাস করেছেন!</string>
-    <string name="result_failed_title">প্রায় হয়ে গেছে!</string>
+    <string name="result_close_title">প্রায় হয়ে গেছে!</string>
+    <string name="result_failed_title">হাল ছাড়বেন না!</string>
     <string name="result_failed_body">নতুন প্রশ্ন নিয়ে আবার চেষ্টা করুন। আপনি পারবেন।</string>
     <string name="result_score">%1$s/%2$s</string>
     <string name="result_score_passed">পাস!</string>

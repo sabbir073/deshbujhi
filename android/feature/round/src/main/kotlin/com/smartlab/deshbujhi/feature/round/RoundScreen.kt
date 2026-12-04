@@ -5,18 +5,19 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -321,7 +322,6 @@ private fun QuestionNavigator(state: RoundUiState.Playing, onGoTo: (Int) -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -330,8 +330,11 @@ private fun QuestionNavigator(state: RoundUiState.Playing, onGoTo: (Int) -> Unit
             val current = index == state.index
             val label = stringResource(R.string.round_go_to_question, localDigits(index + 1))
             Box(
+                // Equal shares of the row, so all ten fit on a narrow phone.
                 modifier = Modifier
-                    .size(28.dp)
+                    .weight(1f)
+                    .widthIn(max = 40.dp)
+                    .aspectRatio(1f)
                     .clip(Radius.sm)
                     .background(if (answered) colors.primary else colors.surface)
                     .border(
