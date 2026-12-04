@@ -2,6 +2,7 @@ package game
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -970,6 +971,16 @@ func shuffledItems(attemptID uuid.UUID, kind store.QuestionType, rows []store.Qu
 				return 0
 			}
 		})
+	case store.QuestionTypeOrder:
+		slices.SortFunc(rows, byShuffle)
+		// A shuffle can land on the right order by chance, which would give the
+		// answer away. Moving the first step to the end breaks it.
+		inOrder := slices.IsSortedFunc(rows, func(a, b store.QuestionItem) int {
+			return cmp.Compare(derefPosition(a.CorrectPosition), derefPosition(b.CorrectPosition))
+		})
+		if inOrder && len(rows) > 1 {
+			rows = append(rows[1:], rows[0])
+		}
 	default:
 		slices.SortFunc(rows, byShuffle)
 	}
@@ -978,6 +989,13 @@ func shuffledItems(attemptID uuid.UUID, kind store.QuestionType, rows []store.Qu
 		items = append(items, Item{ID: row.ID, TextBn: row.TextBn, Side: row.PairSide})
 	}
 	return items
+}
+
+func derefPosition(position *int16) int16 {
+	if position == nil {
+		return 0
+	}
+	return *position
 }
 
 func storedResult(attempt store.RoundAttempt, level store.Level) Result {

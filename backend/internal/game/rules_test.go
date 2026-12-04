@@ -198,3 +198,28 @@ func TestDhakaDay(t *testing.T) {
 		t.Errorf("got %s, want %s", got, want)
 	}
 }
+
+func TestOrderQuestionNeverArrivesSolved(t *testing.T) {
+	steps := make([]store.QuestionItem, 4)
+	for i := range steps {
+		position := int16(i + 1)
+		steps[i] = store.QuestionItem{ID: uuid.New(), CorrectPosition: &position}
+	}
+
+	// Many attempts, so the shuffles that land on the right order by chance are covered.
+	for range 500 {
+		shown := shuffledItems(uuid.New(), store.QuestionTypeOrder, steps)
+		if len(shown) != len(steps) {
+			t.Fatalf("got %d steps, want %d", len(shown), len(steps))
+		}
+		solved := true
+		for i, item := range shown {
+			if item.ID != steps[i].ID {
+				solved = false
+			}
+		}
+		if solved {
+			t.Fatal("steps were shown in the right order")
+		}
+	}
+}
