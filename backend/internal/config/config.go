@@ -12,15 +12,21 @@ type Config struct {
 	HTTPAddr         string
 	DatabaseURL      string
 	DatabaseMaxConns int32
+	// JWTSigningKey is the base64-encoded 32-byte Ed25519 seed that signs access tokens.
+	JWTSigningKey string
 }
 
 func Load() (Config, error) {
 	cfg := Config{
-		HTTPAddr:    getenv("HTTP_ADDR", ":8080"),
-		DatabaseURL: os.Getenv("DATABASE_URL"),
+		HTTPAddr:      getenv("HTTP_ADDR", ":8080"),
+		DatabaseURL:   os.Getenv("DATABASE_URL"),
+		JWTSigningKey: os.Getenv("JWT_SIGNING_KEY"),
 	}
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL is required")
+	}
+	if cfg.JWTSigningKey == "" {
+		return Config{}, errors.New("JWT_SIGNING_KEY is required")
 	}
 
 	maxConns, err := strconv.ParseInt(getenv("DATABASE_MAX_CONNS", "20"), 10, 32)

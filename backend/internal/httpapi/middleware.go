@@ -13,7 +13,10 @@ import (
 
 type ctxKey int
 
-const requestIDKey ctxKey = iota
+const (
+	requestIDKey ctxKey = iota
+	identityKey
+)
 
 // requestID accepts a well-formed X-Request-Id from the client or makes a new one,
 // and echoes it back so app logs and server logs can be matched.

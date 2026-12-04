@@ -1,0 +1,279 @@
+openapi: 3.0.3
+info:
+  title: Desh Bujhi API
+  version: 0.1.0
+  description: >
+    The contract between the Go API, the Android app and the admin panel.
+    Server interfaces and client models are generated from this file.
+servers:
+  - url: http://localhost:8080
+    description: Local Docker stack
+
+tags:
+  - name: system
+  - name: auth
+  - name: me
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [system]
+      summary: Liveness and database check
+      responses:
+        "200":
+          description: The API and its database are reachable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: The database is not reachable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+
+  /v1/auth/guest:
+    post:
+      operationId: guestSignIn
+      tags: [auth]
+      summary: Create a guest account for a fresh install
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuestSignInRequest"
+      responses:
+        "201":
+          description: Guest account created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "400":
+          $ref: "#/components/responses/Problem"
+
+  /v1/auth/refresh:
+    post:
+      operationId: refreshTokens
+      tags: [auth]
+      summary: Exchange a refresh token for a new token pair
+      description: >
+        Refresh tokens are single use. Using a rotated token again revokes every
+        token of that sign-in, except within a short grace window that covers a
+        retry after a lost response.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: New token pair.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Revoke every token of this sign-in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "204":
+          description: Signed out. Also returned for an unknown token.
+        "400":
+          $ref: "#/components/responses/Problem"
+
+  /v1/me:
+    get:
+      operationId: getMe
+      tags: [me]
+      summary: The signed-in player's own profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Problem:
+      description: Error (RFC 9457 problem details).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+          description: Stable machine-readable code that clients map to a translated message.
+        detail:
+          type: string
+
+    Health:
+      type: object
+      required: [status, database]
+      properties:
+        status:
+          type: string
+          enum: [up, down]
+        database:
+          type: string
+          enum: [up, down]
+
+    DeviceInfo:
+      type: object
+      required: [app_version, os_version, model]
+      properties:
+        app_version:
+          type: integer
+          minimum: 1
+          description: Android versionCode.
+        os_version:
+          type: string
+          maxLength: 32
+        model:
+          type: string
+          maxLength: 64
+
+    GuestSignInRequest:
+      type: object
+      required: [install_id, device]
+      properties:
+        install_id:
+          type: string
+          format: uuid
+          description: Random ID created by the app on first launch. Not a hardware or advertising ID.
+        device:
+          $ref: "#/components/schemas/DeviceInfo"
+
+    RefreshRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+          maxLength: 128
+
+    AuthTokens:
+      type: object
+      required: [access_token, access_expires_at, refresh_token, refresh_expires_at]
+      properties:
+        access_token:
+          type: string
+        access_expires_at:
+          type: string
+          format: date-time
+        refresh_token:
+          type: string
+        refresh_expires_at:
+          type: string
+          format: date-time
+
+    AuthSession:
+      type: object
+      required: [tokens, me]
+      properties:
+        tokens:
+          $ref: "#/components/schemas/AuthTokens"
+        me:
+          $ref: "#/components/schemas/Me"
+
+    Language:
+      type: string
+      enum: [bn, en]
+
+    AreaType:
+      type: string
+      enum: [city_corporation, pourashava, union_parishad]
+
+    Me:
+      type: object
+      required:
+        - id
+        - is_guest
+        - username
+        - display_name
+        - avatar_url
+        - district_id
+        - area_type
+        - language
+        - xp_total
+        - coins
+        - current_level
+        - streak_current
+        - streak_best
+        - shields
+      properties:
+        id:
+          type: string
+          format: uuid
+        is_guest:
+          type: boolean
+        username:
+          type: string
+        display_name:
+          type: string
+        avatar_url:
+          type: string
+          nullable: true
+        district_id:
+          type: integer
+          nullable: true
+        area_type:
+          allOf:
+            - $ref: "#/components/schemas/AreaType"
+          nullable: true
+        language:
+          $ref: "#/components/schemas/Language"
+        xp_total:
+          type: integer
+          format: int64
+        coins:
+          type: integer
+        current_level:
+          type: integer
+        streak_current:
+          type: integer
+        streak_best:
+          type: integer
+        shields:
+          type: integer

@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 	"github.com/sabbir073/deshbujhi/backend/internal/config"
 	"github.com/sabbir073/deshbujhi/backend/internal/database"
 	"github.com/sabbir073/deshbujhi/backend/internal/httpapi"
@@ -50,9 +51,15 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 
+	issuer, err := auth.NewTokenIssuer(cfg.JWTSigningKey, time.Now)
+	if err != nil {
+		return err
+	}
+	authService := auth.NewService(db, issuer, time.Now)
+
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           httpapi.NewRouter(logger, db),
+		Handler:           httpapi.NewRouter(logger, db, authService),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,

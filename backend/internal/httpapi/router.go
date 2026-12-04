@@ -1,4 +1,5 @@
 // Package httpapi holds the HTTP router, middleware and handlers.
+// Request and response types and the ServerInterface are generated from api/openapi.yaml.
 package httpapi
 
 import (
@@ -9,6 +10,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 )
 
 const (
@@ -17,8 +20,19 @@ const (
 	maxBodyBytes     = 1 << 20
 )
 
+// Server implements the generated ServerInterface.
+type Server struct {
+	logger *slog.Logger
+	db     *pgxpool.Pool
+	auth   *auth.Service
+}
+
+var _ ServerInterface = (*Server)(nil)
+
 // NewRouter builds the full HTTP handler for the API.
-func NewRouter(logger *slog.Logger, db *pgxpool.Pool) http.Handler {
+func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service) http.Handler {
+	srv := &Server{logger: logger, db: db, auth: authService}
+
 	r := chi.NewRouter()
 	r.Use(requestID)
 	r.Use(middleware.RealIP)
@@ -35,9 +49,13 @@ func NewRouter(logger *slog.Logger, db *pgxpool.Pool) http.Handler {
 		writeProblem(w, http.StatusMethodNotAllowed, "method_not_allowed", "")
 	})
 
-	r.Get("/health", healthHandler(db))
-
-	return r
+	return HandlerWithOptions(srv, ChiServerOptions{
+		BaseRouter:  r,
+		Middlewares: []MiddlewareFunc{srv.authenticate},
+		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
+			writeProblem(w, http.StatusBadRequest, "invalid_parameter", err.Error())
+		},
+	})
 }
 
 // serverTime tells clients the server's clock, so round timers never trust the phone's clock.

@@ -1,0 +1,80 @@
+-- name: CreateUser :one
+INSERT INTO users (is_guest)
+VALUES ($1)
+RETURNING id;
+
+-- name: CreateProfile :exec
+INSERT INTO profiles (user_id, username, display_name)
+VALUES ($1, $2, $3);
+
+-- name: UpsertDevice :one
+INSERT INTO devices (user_id, install_id, app_version, os_version, model)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (user_id, install_id) DO UPDATE
+    SET app_version  = EXCLUDED.app_version,
+        os_version   = EXCLUDED.os_version,
+        model        = EXCLUDED.model,
+        last_seen_at = now()
+RETURNING id;
+
+-- name: TouchDevice :exec
+UPDATE devices
+SET last_seen_at = now()
+WHERE id = $1;
+
+-- name: InsertRefreshToken :one
+INSERT INTO refresh_tokens (user_id, device_id, family_id, token_hash, expires_at)
+VALUES ($1, $2, $3, $4, $5)
+RETURNING id;
+
+-- name: GetRefreshTokenForUpdate :one
+SELECT rt.id,
+       rt.user_id,
+       rt.device_id,
+       rt.family_id,
+       rt.expires_at,
+       rt.revoked_at,
+       rt.replaced_by,
+       u.status,
+       u.is_guest
+FROM refresh_tokens rt
+         JOIN users u ON u.id = rt.user_id
+WHERE rt.token_hash = $1
+    FOR UPDATE OF rt;
+
+-- name: MarkRefreshTokenRotated :exec
+UPDATE refresh_tokens
+SET revoked_at  = $2,
+    replaced_by = $3
+WHERE id = $1;
+
+-- name: RevokeRefreshFamily :exec
+UPDATE refresh_tokens
+SET revoked_at = now()
+WHERE family_id = $1
+  AND revoked_at IS NULL;
+
+-- name: RevokeRefreshFamilyByTokenHash :exec
+UPDATE refresh_tokens
+SET revoked_at = now()
+WHERE revoked_at IS NULL
+  AND family_id = (SELECT f.family_id FROM refresh_tokens f WHERE f.token_hash = $1);
+
+-- name: GetMe :one
+SELECT u.id,
+       u.is_guest,
+       p.username,
+       p.display_name,
+       p.district_id,
+       p.area_type,
+       p.language,
+       p.xp_total,
+       p.coins,
+       p.current_level,
+       p.streak_current,
+       p.streak_best,
+       p.shields
+FROM users u
+         JOIN profiles p ON p.user_id = u.id
+WHERE u.id = $1
+  AND u.status = 'active';
