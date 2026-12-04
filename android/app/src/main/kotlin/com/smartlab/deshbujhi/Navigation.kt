@@ -1,0 +1,78 @@
+package com.smartlab.deshbujhi
+
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.smartlab.deshbujhi.feature.home.HomeRoute
+import com.smartlab.deshbujhi.feature.round.ResultRoute
+import com.smartlab.deshbujhi.feature.round.ReviewRoute
+import com.smartlab.deshbujhi.feature.round.RoundRoute
+import java.util.UUID
+import kotlinx.serialization.Serializable
+
+@Serializable
+private data object Home : NavKey
+
+/**
+ * [launchId] is new for every visit, so a round screen that Android restores
+ * picks its round up again instead of starting another one.
+ */
+@Serializable
+private data class Round(val level: Int, val round: Int, val launchId: String) : NavKey
+
+@Serializable
+private data class Result(val attemptId: String) : NavKey
+
+@Serializable
+private data class Review(val attemptId: String) : NavKey
+
+@Composable
+fun DeshBujhiNavigation() {
+    val backStack = rememberNavBackStack(Home)
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<Home> {
+                HomeRoute(onPlayRound = { level, round -> backStack.add(newRound(level, round)) })
+            }
+            entry<Round> { key ->
+                RoundRoute(
+                    levelNumber = key.level,
+                    roundNumber = key.round,
+                    launchId = key.launchId,
+                    onFinished = { attemptId -> backStack.replaceTop(Result(attemptId)) },
+                    onLeave = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<Result> { key ->
+                ResultRoute(
+                    attemptId = key.attemptId,
+                    onPlayRound = { level, round -> backStack.replaceTop(newRound(level, round)) },
+                    onReview = { backStack.add(Review(key.attemptId)) },
+                    onBackToLevel = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<Review> { key ->
+                ReviewRoute(attemptId = key.attemptId, onClose = { backStack.removeLastOrNull() })
+            }
+        },
+    )
+}
+
+private fun newRound(level: Int, round: Int) = Round(level, round, UUID.randomUUID().toString())
+
+// The finished screen leaves the stack, so back from its replacement goes to the level.
+private fun NavBackStack<NavKey>.replaceTop(key: NavKey) {
+    this[lastIndex] = key
+}

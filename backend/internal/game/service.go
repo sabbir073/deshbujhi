@@ -27,6 +27,7 @@ var (
 	ErrRoundLocked       = errors.New("round locked")
 	ErrAttemptInProgress = errors.New("another round is in progress")
 	ErrAttemptNotFound   = errors.New("attempt not found")
+	ErrNoActiveAttempt   = errors.New("no round is running")
 	ErrAttemptSubmitted  = errors.New("attempt already submitted")
 	ErrAttemptRunning    = errors.New("attempt not submitted yet")
 	ErrDeadlinePassed    = errors.New("round deadline passed")
@@ -280,6 +281,48 @@ func (s *Service) StartAttempt(ctx context.Context, userID uuid.UUID, levelNumbe
 		return err
 	})
 	return attempt, err
+}
+
+// ActiveAttempt returns the round whose timer is running, so the app can pick it up
+// again after it was closed. A round whose time ran out is submitted here first.
+func (s *Service) ActiveAttempt(ctx context.Context, userID uuid.UUID) (Attempt, error) {
+	var (
+		attempt Attempt
+		found   bool
+	)
+	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := store.New(tx)
+		profile, err := lockProfile(ctx, q, userID)
+		if err != nil {
+			return err
+		}
+		active, err := q.GetActiveAttempt(ctx, userID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("load active attempt: %w", err)
+		}
+		if s.now().After(active.DeadlineAt.Add(deadlineGrace)) {
+			// Commit the result, then report that nothing is running.
+			_, err := s.finish(ctx, q, userID, profile, active, true)
+			return err
+		}
+		level, err := q.GetLevelByID(ctx, active.LevelID)
+		if err != nil {
+			return fmt.Errorf("load level: %w", err)
+		}
+		attempt, err = attemptView(ctx, q, active, level)
+		found = err == nil
+		return err
+	})
+	if err != nil {
+		return Attempt{}, err
+	}
+	if !found {
+		return Attempt{}, ErrNoActiveAttempt
+	}
+	return attempt, nil
 }
 
 // SaveAnswers stores the player's answers so far. The app sends the whole answer

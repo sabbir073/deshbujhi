@@ -24,6 +24,7 @@ var playProblems = []struct {
 	{game.ErrRoundLocked, http.StatusForbidden, "round_locked"},
 	{game.ErrAttemptInProgress, http.StatusConflict, "attempt_in_progress"},
 	{game.ErrAttemptNotFound, http.StatusNotFound, "attempt_not_found"},
+	{game.ErrNoActiveAttempt, http.StatusNotFound, "no_active_attempt"},
 	{game.ErrAttemptSubmitted, http.StatusConflict, "attempt_submitted"},
 	{game.ErrAttemptRunning, http.StatusConflict, "attempt_not_submitted"},
 	{game.ErrDeadlinePassed, http.StatusConflict, "deadline_passed"},
@@ -62,6 +63,15 @@ func (s *Server) StartAttempt(w http.ResponseWriter, r *http.Request, number Lev
 	attempt, err := s.game.StartAttempt(r.Context(), identityFrom(r.Context()).UserID, number, round)
 	if err != nil {
 		s.playError(w, r, "start round", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, toAttempt(attempt))
+}
+
+func (s *Server) GetActiveAttempt(w http.ResponseWriter, r *http.Request) {
+	attempt, err := s.game.ActiveAttempt(r.Context(), identityFrom(r.Context()).UserID)
+	if err != nil {
+		s.playError(w, r, "load running round", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, toAttempt(attempt))

@@ -1,0 +1,22 @@
+package com.smartlab.deshbujhi.core.model
+
+/** Every failure the data layer hands to the screens. */
+sealed class AppError(message: String? = null, cause: Throwable? = null) : Exception(message, cause) {
+
+    /** No connection, or the server could not be reached in time. */
+    class Offline(cause: Throwable) : AppError(cause = cause)
+
+    /** The server refused the request. [code] is stable and maps to a translated message. */
+    class Server(val status: Int, val code: String) : AppError("$status $code")
+
+    class Unexpected(cause: Throwable) : AppError(cause = cause)
+}
+
+object ErrorCodes {
+    const val LEVEL_COMING_SOON = "level_coming_soon"
+    const val LEVEL_NOT_READY = "level_not_ready"
+    const val NO_ACTIVE_ATTEMPT = "no_active_attempt"
+    const val ATTEMPT_IN_PROGRESS = "attempt_in_progress"
+    const val ATTEMPT_SUBMITTED = "attempt_submitted"
+    const val DEADLINE_PASSED = "deadline_passed"
+}

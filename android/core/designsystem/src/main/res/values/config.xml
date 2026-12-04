@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Numbers are shown with Bangla digits in Bangla and Latin digits in English. -->
+    <bool name="use_bangla_digits">true</bool>
+</resources>

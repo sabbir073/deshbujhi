@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_greeting">Welcome</string>
+    <string name="home_streak">Streak</string>
+    <string name="home_coins">Coins</string>
+    <string name="home_xp">XP</string>
+    <string name="home_level_number">Level %1$s</string>
+    <string name="home_rounds_passed">%1$s/%2$s passed</string>
+    <string name="home_round_number">Round %1$s</string>
+    <string name="home_round_play">Play</string>
+    <string name="home_round_locked">Locked</string>
+    <string name="home_round_best">%1$s/%2$s</string>
+    <string name="home_reset">Reset</string>
+    <string name="home_level_passed">Level passed!</string>
+    <string name="home_all_levels_passed_title">New levels are coming!</string>
+    <string name="home_all_levels_passed_body">You have passed every level so far. New levels will show up here. Until then you can replay earlier rounds.</string>
+    <string name="home_no_levels_title">Levels are being made</string>
+    <string name="home_no_levels_body">The first level is not published yet. Please check again a little later.</string>
+    <string name="home_offline_title">No internet</string>
+    <string name="home_offline_body">Check your connection and try again.</string>
+    <string name="home_error_title">Something went wrong</string>
+    <string name="home_error_body">Please try again in a moment.</string>
+    <string name="home_retry">Try again</string>
+
+    <string name="home_start_title">Start round %1$s?</string>
+    <string name="home_start_rule_time">%1$s minutes, the timer does not stop</string>
+    <string name="home_start_rule_pass">%1$s questions, %2$s right to pass</string>
+    <string name="home_start_rule_change">You can change answers until you submit</string>
+    <string name="home_start_confirm">Start</string>
+    <string name="home_start_later">Later</string>
+
+    <string name="home_reset_title">Reset level %1$s?</string>
+    <string name="home_reset_body">You will play this level\'s rounds again from the start with new questions. Your pass, best scores and rewards stay.</string>
+    <string name="home_reset_confirm">Reset</string>
+    <string name="home_cancel">Cancel</string>
+    <string name="home_reset_failed">Could not reset. Please try again.</string>
+</resources>

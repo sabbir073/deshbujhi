@@ -623,6 +623,36 @@ func TestRoundTimer(t *testing.T) {
 		}
 	})
 
+	t.Run("the running round can be picked up again until its time is over", func(t *testing.T) {
+		token := env.signInGuest(t).Tokens.AccessToken
+		none := env.do(t, http.MethodGet, "/v1/attempts/active", nil, bearer(token))
+		if none.status != http.StatusNotFound || none.problemCode(t) != "no_active_attempt" {
+			t.Fatalf("before any round: %d %s", none.status, none.body)
+		}
+
+		started := env.startRound(t, token, 1, 1)
+		res := env.do(t, http.MethodGet, "/v1/attempts/active", nil, bearer(token))
+		if res.status != http.StatusOK {
+			t.Fatalf("running round: status = %d, body = %s", res.status, res.body)
+		}
+		var active Attempt
+		res.decode(t, &active)
+		if active.Id != started.Id || len(active.Questions) != 10 {
+			t.Errorf("active round = %s with %d questions", active.Id, len(active.Questions))
+		}
+
+		env.clock.Advance(10*time.Minute + 20*time.Second)
+		over := env.do(t, http.MethodGet, "/v1/attempts/active", nil, bearer(token))
+		if over.status != http.StatusNotFound {
+			t.Fatalf("after the deadline: %d %s", over.status, over.body)
+		}
+		// Asking closed the round, so its review is ready.
+		review := env.do(t, http.MethodGet, "/v1/attempts/"+started.Id.String()+"/review", nil, bearer(token))
+		if review.status != http.StatusOK {
+			t.Errorf("review of the timed-out round: %d %s", review.status, review.body)
+		}
+	})
+
 	t.Run("an untouched round that times out does not count as playing", func(t *testing.T) {
 		token := env.signInGuest(t).Tokens.AccessToken
 		dead := env.startRound(t, token, 1, 1)

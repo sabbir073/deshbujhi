@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="round_header">লেভেল %1$s · রাউন্ড %2$s</string>
+    <string name="round_question_count">প্রশ্ন %1$s/%2$s</string>
+    <string name="round_close">রাউন্ড বন্ধ করুন</string>
+    <string name="round_time_left">বাকি সময় %1$s</string>
+    <string name="round_go_to_question">প্রশ্ন %1$s</string>
+    <string name="round_last_minute">শেষ ১ মিনিট! %1$sটি প্রশ্নের উত্তর বাকি</string>
+    <string name="round_hint_choice">একটি সঠিক উত্তর বাছুন</string>
+    <string name="round_hint_true_false">সত্য না মিথ্যা?</string>
+    <string name="round_hint_order">সঠিক ক্রমে সাজান</string>
+    <string name="round_hint_match">জোড়া মেলান</string>
+    <string name="round_hint_changeable">জমা দেওয়ার আগে উত্তর বদলানো যাবে</string>
+    <string name="round_option_letters" translatable="false">কখগঘঙচ</string>
+    <string name="round_move_up">উপরে নিন</string>
+    <string name="round_move_down">নিচে নিন</string>
+    <string name="round_previous">আগের</string>
+    <string name="round_next">পরের</string>
+    <string name="round_submit">জমা দিন</string>
+
+    <string name="round_submit_title">উত্তর জমা দেবেন?</string>
+    <string name="round_submit_all_answered">সব %1$sটি প্রশ্নের উত্তর দেওয়া হয়েছে।</string>
+    <string name="round_submit_some_left">%1$sটি উত্তর দেওয়া হয়েছে, %2$sটি বাকি। বাকি প্রশ্ন ভুল ধরা হবে।</string>
+    <string name="round_submit_back">ফিরে দেখি</string>
+
+    <string name="round_time_up_title">সময় শেষ!</string>
+    <string name="round_time_up_body">আপনার দেওয়া উত্তরগুলো জমা হয়ে গেছে।</string>
+    <string name="round_see_result">ফলাফল দেখুন</string>
+
+    <string name="round_leave_title">রাউন্ড ছেড়ে যাবেন?</string>
+    <string name="round_leave_body">টাইমার থামবে না। সময় শেষ হওয়ার আগে ফিরে এলে আবার চালিয়ে যেতে পারবেন।</string>
+    <string name="round_leave_stay">খেলা চালিয়ে যান</string>
+    <string name="round_leave_confirm">ছেড়ে যান</string>
+
+    <string name="round_submit_failed">জমা দেওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="round_error_offline_title">ইন্টারনেট নেই</string>
+    <string name="round_error_offline_body">সংযোগ ঠিক আছে কি না দেখে আবার চেষ্টা করুন।</string>
+    <string name="round_error_busy_title">অন্য একটি রাউন্ড চলছে</string>
+    <string name="round_error_busy_body">আগে সেই রাউন্ডটি শেষ করুন, তারপর এটি খেলুন।</string>
+    <string name="round_error_title">রাউন্ড শুরু করা যায়নি</string>
+    <string name="round_error_body">একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="round_retry">আবার চেষ্টা করুন</string>
+    <string name="round_back">ফিরে যান</string>
+
+    <string name="result_passed_title">দারুণ!</string>
+    <string name="result_passed_body">রাউন্ড %1$s পাস!</string>
+    <string name="result_passed_next_body">রাউন্ড %1$s পাস! রাউন্ড %2$s এখন খোলা।</string>
+    <string name="result_level_passed_body">লেভেল %1$s-এর সব রাউন্ড পাস করেছেন!</string>
+    <string name="result_failed_title">প্রায় হয়ে গেছে!</string>
+    <string name="result_failed_body">নতুন প্রশ্ন নিয়ে আবার চেষ্টা করুন। আপনি পারবেন।</string>
+    <string name="result_score">%1$s/%2$s</string>
+    <string name="result_score_passed">পাস!</string>
+    <string name="result_score_failed">এবার পাস হয়নি</string>
+    <string name="result_time_taken">সময় লেগেছে %1$s</string>
+    <string name="result_error_title">ফলাফল আনা যায়নি</string>
+    <string name="result_xp">এক্সপি</string>
+    <string name="result_coins">কয়েন</string>
+    <string name="result_streak">দিনের ধারা</string>
+    <string name="result_next_round">পরের রাউন্ড</string>
+    <string name="result_play_again">আবার খেলুন</string>
+    <string name="result_review">উত্তর ও ব্যাখ্যা দেখুন</string>
+    <string name="result_back_to_level">লেভেলে ফিরুন</string>
+
+    <string name="review_title">উত্তর পর্যালোচনা</string>
+    <string name="review_close">বন্ধ করুন</string>
+    <string name="review_correct">ঠিক</string>
+    <string name="review_wrong">ভুল</string>
+    <string name="review_time">সময়</string>
+    <string name="review_not_answered">উত্তর দেওয়া হয়নি</string>
+    <string name="review_your_answer">আপনার উত্তর</string>
+    <string name="review_right_answer">সঠিক উত্তর</string>
+    <string name="review_right_order">সঠিক ক্রম</string>
+    <string name="review_right_pairs">সঠিক জোড়া</string>
+    <string name="review_why">কেন?</string>
+</resources>

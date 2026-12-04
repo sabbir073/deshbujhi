@@ -394,6 +394,9 @@ type ServerInterface interface {
 	// GetHealth Liveness and database check
 	// (GET /health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
+	// GetActiveAttempt The round whose timer is running right now, if any
+	// (GET /v1/attempts/active)
+	GetActiveAttempt(w http.ResponseWriter, r *http.Request)
 	// SaveAnswers Save the whole answer sheet so far
 	// (PUT /v1/attempts/{attemptId}/answers)
 	SaveAnswers(w http.ResponseWriter, r *http.Request, attemptId AttemptId)
@@ -432,6 +435,12 @@ type Unimplemented struct{}
 // GetHealth Liveness and database check
 // (GET /health)
 func (_ Unimplemented) GetHealth(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetActiveAttempt The round whose timer is running right now, if any
+// (GET /v1/attempts/active)
+func (_ Unimplemented) GetActiveAttempt(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -509,6 +518,20 @@ func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetHealth(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetActiveAttempt operation middleware
+func (siw *ServerInterfaceWrapper) GetActiveAttempt(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetActiveAttempt(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -876,6 +899,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/levels/{number}/rounds/{round}/attempts", wrapper.StartAttempt)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/attempts/active", wrapper.GetActiveAttempt)
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/v1/attempts/{attemptId}/answers", wrapper.SaveAnswers)

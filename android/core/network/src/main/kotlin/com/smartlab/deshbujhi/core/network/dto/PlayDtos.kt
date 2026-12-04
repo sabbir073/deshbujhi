@@ -1,0 +1,109 @@
+package com.smartlab.deshbujhi.core.network.dto
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class RoundDto(
+    @SerialName("round_no") val roundNo: Int,
+    val status: String,
+    @SerialName("best_score") val bestScore: Int,
+    @SerialName("best_stars") val bestStars: Int,
+)
+
+@Serializable
+data class LevelDto(
+    val number: Int,
+    @SerialName("title_bn") val titleBn: String,
+    @SerialName("title_en") val titleEn: String,
+    @SerialName("time_limit_seconds") val timeLimitSeconds: Int,
+    @SerialName("questions_per_round") val questionsPerRound: Int,
+    @SerialName("pass_percent") val passPercent: Int,
+    val passed: Boolean,
+    @SerialName("comment_bn") val commentBn: String? = null,
+    val rounds: List<RoundDto>,
+)
+
+@Serializable
+data class QuestionItemDto(
+    val id: String,
+    @SerialName("text_bn") val textBn: String,
+    val side: String? = null,
+)
+
+@Serializable
+data class QuestionDto(
+    val id: String,
+    val type: String,
+    @SerialName("prompt_bn") val promptBn: String,
+    val items: List<QuestionItemDto>,
+)
+
+@Serializable
+data class AttemptDto(
+    val id: String,
+    @SerialName("level_number") val levelNumber: Int,
+    @SerialName("round_no") val roundNo: Int,
+    @SerialName("deadline_at") val deadlineAt: String,
+    @SerialName("time_limit_seconds") val timeLimitSeconds: Int,
+    val questions: List<QuestionDto>,
+    val answers: Map<String, List<String>> = emptyMap(),
+    @SerialName("answers_seq") val answersSeq: Int = 0,
+)
+
+@Serializable
+data class AnswerSheetDto(
+    val seq: Int,
+    val answers: Map<String, List<String>>,
+)
+
+@Serializable
+data class AttemptResultDto(
+    @SerialName("attempt_id") val attemptId: String,
+    @SerialName("level_number") val levelNumber: Int,
+    @SerialName("round_no") val roundNo: Int,
+    @SerialName("correct_count") val correctCount: Int,
+    val total: Int,
+    val passed: Boolean,
+    val stars: Int,
+    @SerialName("time_taken_seconds") val timeTakenSeconds: Int,
+    @SerialName("auto_submitted") val autoSubmitted: Boolean,
+    @SerialName("xp_awarded") val xpAwarded: Int,
+    @SerialName("coins_awarded") val coinsAwarded: Int,
+)
+
+@Serializable
+data class AttemptOutcomeDto(
+    val result: AttemptResultDto,
+    @SerialName("next_round_unlocked") val nextRoundUnlocked: Int? = null,
+    @SerialName("level_passed") val levelPassed: Boolean,
+    @SerialName("level_comment_bn") val levelCommentBn: String? = null,
+    @SerialName("streak_current") val streakCurrent: Int,
+)
+
+@Serializable
+data class ReviewItemDto(
+    val id: String,
+    @SerialName("text_bn") val textBn: String,
+    val side: String? = null,
+    @SerialName("is_correct") val isCorrect: Boolean,
+    @SerialName("correct_position") val correctPosition: Int? = null,
+    @SerialName("pair_key") val pairKey: Int? = null,
+)
+
+@Serializable
+data class ReviewQuestionDto(
+    val id: String,
+    val type: String,
+    @SerialName("prompt_bn") val promptBn: String,
+    @SerialName("explanation_bn") val explanationBn: String,
+    val correct: Boolean,
+    val selected: List<String>,
+    val items: List<ReviewItemDto>,
+)
+
+@Serializable
+data class AttemptReviewDto(
+    val result: AttemptResultDto,
+    val questions: List<ReviewQuestionDto>,
+)

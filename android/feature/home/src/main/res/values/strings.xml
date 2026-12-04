@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_greeting">শুভেচ্ছা</string>
+    <string name="home_streak">ধারা</string>
+    <string name="home_coins">কয়েন</string>
+    <string name="home_xp">এক্সপি</string>
+    <string name="home_level_number">লেভেল %1$s</string>
+    <string name="home_rounds_passed">%1$s/%2$s পাস</string>
+    <string name="home_round_number">রাউন্ড %1$s</string>
+    <string name="home_round_play">খেলুন</string>
+    <string name="home_round_locked">বন্ধ</string>
+    <string name="home_round_best">%1$s/%2$s</string>
+    <string name="home_reset">রিসেট</string>
+    <string name="home_level_passed">লেভেল পাস!</string>
+    <string name="home_all_levels_passed_title">নতুন লেভেল আসছে!</string>
+    <string name="home_all_levels_passed_body">আপনি এখনকার সব লেভেল পাস করেছেন। নতুন লেভেল এলে এখানেই পাবেন। ততক্ষণ আগের রাউন্ডগুলো আবার খেলতে পারেন।</string>
+    <string name="home_no_levels_title">লেভেল তৈরি হচ্ছে</string>
+    <string name="home_no_levels_body">প্রথম লেভেল এখনো প্রকাশ হয়নি। একটু পরে আবার দেখুন।</string>
+    <string name="home_offline_title">ইন্টারনেট নেই</string>
+    <string name="home_offline_body">সংযোগ ঠিক আছে কি না দেখে আবার চেষ্টা করুন।</string>
+    <string name="home_error_title">কিছু একটা ঠিকমতো হয়নি</string>
+    <string name="home_error_body">একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="home_retry">আবার চেষ্টা করুন</string>
+
+    <string name="home_start_title">রাউন্ড %1$s শুরু করবেন?</string>
+    <string name="home_start_rule_time">%1$s মিনিট সময়, টাইমার থামবে না</string>
+    <string name="home_start_rule_pass">%1$sটি প্রশ্ন, %2$sটি ঠিক হলে পাস</string>
+    <string name="home_start_rule_change">জমা দেওয়ার আগে উত্তর বদলানো যাবে</string>
+    <string name="home_start_confirm">শুরু করুন</string>
+    <string name="home_start_later">পরে</string>
+
+    <string name="home_reset_title">লেভেল %1$s রিসেট করবেন?</string>
+    <string name="home_reset_body">এই লেভেলের রাউন্ডগুলো আবার শুরু থেকে খেলবেন, নতুন প্রশ্ন নিয়ে। পাস, সেরা স্কোর ও অর্জন থেকে যাবে।</string>
+    <string name="home_reset_confirm">রিসেট করুন</string>
+    <string name="home_cancel">বাতিল</string>
+    <string name="home_reset_failed">রিসেট করা যায়নি। আবার চেষ্টা করুন।</string>
+</resources>

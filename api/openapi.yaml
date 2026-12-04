@@ -204,6 +204,28 @@ paths:
         "409":
           $ref: "#/components/responses/Problem"
 
+  /v1/attempts/active:
+    get:
+      operationId: getActiveAttempt
+      tags: [play]
+      summary: The round whose timer is running right now, if any
+      description: >
+        Lets the app pick a round up again after it was closed, without the risk
+        of starting a new one. A round whose time ran out is submitted first.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The running attempt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Attempt"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
   /v1/attempts/{attemptId}/answers:
     put:
       operationId: saveAnswers

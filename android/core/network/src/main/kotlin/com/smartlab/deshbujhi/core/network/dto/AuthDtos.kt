@@ -1,0 +1,55 @@
+package com.smartlab.deshbujhi.core.network.dto
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class DeviceInfoDto(
+    @SerialName("app_version") val appVersion: Int,
+    @SerialName("os_version") val osVersion: String,
+    val model: String,
+)
+
+@Serializable
+data class GuestSignInRequest(
+    @SerialName("install_id") val installId: String,
+    val device: DeviceInfoDto,
+)
+
+@Serializable
+data class RefreshRequest(
+    @SerialName("refresh_token") val refreshToken: String,
+)
+
+@Serializable
+data class AuthTokensDto(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("refresh_token") val refreshToken: String,
+)
+
+@Serializable
+data class AuthSessionDto(
+    val tokens: AuthTokensDto,
+    val me: MeDto,
+)
+
+@Serializable
+data class MeDto(
+    val id: String,
+    @SerialName("is_guest") val isGuest: Boolean,
+    val username: String,
+    @SerialName("display_name") val displayName: String,
+    @SerialName("avatar_url") val avatarUrl: String? = null,
+    @SerialName("xp_total") val xpTotal: Long,
+    val coins: Int,
+    @SerialName("current_level") val currentLevel: Int,
+    @SerialName("streak_current") val streakCurrent: Int,
+    @SerialName("streak_best") val streakBest: Int,
+    val shields: Int,
+)
+
+@Serializable
+data class ProblemDto(
+    val status: Int = 0,
+    val code: String = "",
+)

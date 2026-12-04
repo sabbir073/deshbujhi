@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="round_header">Level %1$s · Round %2$s</string>
+    <string name="round_question_count">Question %1$s/%2$s</string>
+    <string name="round_close">Close the round</string>
+    <string name="round_time_left">Time left %1$s</string>
+    <string name="round_go_to_question">Question %1$s</string>
+    <string name="round_last_minute">Last minute! %1$s questions not answered yet</string>
+    <string name="round_hint_choice">Pick the one right answer</string>
+    <string name="round_hint_true_false">True or false?</string>
+    <string name="round_hint_order">Put these in the right order</string>
+    <string name="round_hint_match">Match the pairs</string>
+    <string name="round_hint_changeable">You can change answers until you submit</string>
+    <string name="round_option_letters" translatable="false">ABCDEF</string>
+    <string name="round_move_up">Move up</string>
+    <string name="round_move_down">Move down</string>
+    <string name="round_previous">Back</string>
+    <string name="round_next">Next</string>
+    <string name="round_submit">Submit</string>
+
+    <string name="round_submit_title">Submit your answers?</string>
+    <string name="round_submit_all_answered">All %1$s questions are answered.</string>
+    <string name="round_submit_some_left">%1$s answered, %2$s left. Unanswered questions count as wrong.</string>
+    <string name="round_submit_back">Look again</string>
+
+    <string name="round_time_up_title">Time is up!</string>
+    <string name="round_time_up_body">The answers you gave have been submitted.</string>
+    <string name="round_see_result">See the result</string>
+
+    <string name="round_leave_title">Leave the round?</string>
+    <string name="round_leave_body">The timer does not stop. Come back before time runs out and you can carry on.</string>
+    <string name="round_leave_stay">Keep playing</string>
+    <string name="round_leave_confirm">Leave</string>
+
+    <string name="round_submit_failed">Could not submit. Check your internet and try again.</string>
+    <string name="round_error_offline_title">No internet</string>
+    <string name="round_error_offline_body">Check your connection and try again.</string>
+    <string name="round_error_busy_title">Another round is running</string>
+    <string name="round_error_busy_body">Finish that round first, then play this one.</string>
+    <string name="round_error_title">Could not start the round</string>
+    <string name="round_error_body">Please try again in a moment.</string>
+    <string name="round_retry">Try again</string>
+    <string name="round_back">Go back</string>
+
+    <string name="result_passed_title">Great!</string>
+    <string name="result_passed_body">Round %1$s passed!</string>
+    <string name="result_passed_next_body">Round %1$s passed! Round %2$s is now open.</string>
+    <string name="result_level_passed_body">You passed every round of level %1$s!</string>
+    <string name="result_failed_title">Almost there!</string>
+    <string name="result_failed_body">Try again with new questions. You can do it.</string>
+    <string name="result_score">%1$s/%2$s</string>
+    <string name="result_score_passed">Passed!</string>
+    <string name="result_score_failed">Not passed this time</string>
+    <string name="result_time_taken">Time taken %1$s</string>
+    <string name="result_error_title">Could not load the result</string>
+    <string name="result_xp">XP</string>
+    <string name="result_coins">Coins</string>
+    <string name="result_streak">Day streak</string>
+    <string name="result_next_round">Next round</string>
+    <string name="result_play_again">Play again</string>
+    <string name="result_review">See answers and explanations</string>
+    <string name="result_back_to_level">Back to the level</string>
+
+    <string name="review_title">Answer review</string>
+    <string name="review_close">Close</string>
+    <string name="review_correct">Right</string>
+    <string name="review_wrong">Wrong</string>
+    <string name="review_time">Time</string>
+    <string name="review_not_answered">Not answered</string>
+    <string name="review_your_answer">Your answer</string>
+    <string name="review_right_answer">Right answer</string>
+    <string name="review_right_order">Right order</string>
+    <string name="review_right_pairs">Right pairs</string>
+    <string name="review_why">Why?</string>
+</resources>
