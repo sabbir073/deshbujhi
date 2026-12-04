@@ -1,4 +1,4 @@
-﻿# Desh Bujhi engineering plan
+# Desh Bujhi engineering plan
 
 *Version 2, 5 December 2026: API in Go, admin in Next.js, self-hosted crash reports, app ID `com.smartlab.deshbujhi`, Docker Desktop until the VPS is ready.*
 
@@ -15,18 +15,18 @@ Decisions marked "decided" were confirmed by the product owner; everything else 
 ## 1. System overview
 
 ```
- Android app â”€â”€HTTPS/JSONâ”€â”€â”
- (Kotlin, Compose)         â”‚
-                           â–¼
- Admin panel â”€â”€â”€â”€â”€â”€â”€â–º  Caddy (TLS, reverse proxy, static files, caching)
- (Next.js)                 â”œâ”€â”€â–º admin    Next.js server (admin UI)
- Public site â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
- (static HTML)             â”œâ”€â”€â–º api      Go REST API + background jobs (River)
-                           â”‚       â”‚
-                           â”‚       â”œâ”€â”€â–º postgres  PostgreSQL 18 (all data)
-                           â”‚       â”œâ”€â”€â–º valkey    leaderboards, rate limits, caches, locks
-                           â”‚       â””â”€â”€â–º /data/media (Docker volume, uploaded images)
-                           â””â”€â”€â–º imgproxy  resizes and converts media on the fly (WebP/AVIF)
+ Android app ──HTTPS/JSON──┐
+ (Kotlin, Compose)         │
+                           ▼
+ Admin panel ───────►  Caddy (TLS, reverse proxy, static files, caching)
+ (Next.js)                 ├──► admin    Next.js server (admin UI)
+ Public site ──────────────┤
+ (static HTML)             ├──► api      Go REST API + background jobs (River)
+                           │       │
+                           │       ├──► postgres  PostgreSQL 18 (all data)
+                           │       ├──► valkey    leaderboards, rate limits, caches, locks
+                           │       └──► /data/media (Docker volume, uploaded images)
+                           └──► imgproxy  resizes and converts media on the fly (WebP/AVIF)
 
  Outside services (cannot be self-hosted): Firebase Cloud Messaging (push),
  Google Sign-In, Play Integrity API, an AI model API (question drafts), an SMTP relay (admin email).
@@ -96,22 +96,22 @@ One Git monorepo ([sabbir073/deshbujhi](https://github.com/sabbir073/deshbujhi))
 
 ```
 deshbujhi/
-â”œâ”€â”€ docs/                    engineering plan, ADRs, runbooks, API notes
-â”œâ”€â”€ api/openapi.yaml         the API contract (source of truth for server and clients)
-â”œâ”€â”€ backend/                 Go API: cmd/, internal/, migrations/, queries/ (sqlc), tests
-â”œâ”€â”€ admin/                   Next.js admin panel (pnpm), generated API client
-â”œâ”€â”€ web/                     static public website
-â”œâ”€â”€ android/                 Android Studio project (Gradle), multi-module
-â”œâ”€â”€ infra/
-â”‚   â”œâ”€â”€ compose.yaml         base services
-â”‚   â”œâ”€â”€ compose.dev.yaml     local overrides (ports, Mailpit)
-â”‚   â”œâ”€â”€ compose.prod.yaml    production overrides (limits, read-only, secrets)
-â”‚   â”œâ”€â”€ caddy/Caddyfile
-â”‚   â”œâ”€â”€ backup/              pgBackRest + restic config and scripts
-â”‚   â””â”€â”€ scripts/             deploy, restore, rotate-secrets
-â”œâ”€â”€ content/                 question import templates, style guide, seed CSVs
-â”œâ”€â”€ design/                  assets exported from Figma (SVG sources, WebP), token export
-â””â”€â”€ .github/workflows/       CI
+├── docs/                    engineering plan, ADRs, runbooks, API notes
+├── api/openapi.yaml         the API contract (source of truth for server and clients)
+├── backend/                 Go API: cmd/, internal/, migrations/, queries/ (sqlc), tests
+├── admin/                   Next.js admin panel (pnpm), generated API client
+├── web/                     static public website
+├── android/                 Android Studio project (Gradle), multi-module
+├── infra/
+│   ├── compose.yaml         base services
+│   ├── compose.dev.yaml     local overrides (ports, Mailpit)
+│   ├── compose.prod.yaml    production overrides (limits, read-only, secrets)
+│   ├── caddy/Caddyfile
+│   ├── backup/              pgBackRest + restic config and scripts
+│   └── scripts/             deploy, restore, rotate-secrets
+├── content/                 question import templates, style guide, seed CSVs
+├── design/                  assets exported from Figma (SVG sources, WebP), token export
+└── .github/workflows/       CI
 ```
 
 ---
@@ -146,7 +146,7 @@ The full schema is written as goose migrations (`backend/migrations`) and docume
 ### 5.1 Guest first
 
 1. First launch: the app creates a random `install_id` (UUID kept in DataStore; not an advertising or hardware ID).
-2. `POST /v1/auth/guest` with the install ID and a Play Integrity token. The server checks the verdict, creates a `users` row with `is_guest = true`, a profile with a generated name (for example "à¦…à¦¤à¦¿à¦¥à¦¿ à§ªà§®à§¨à§§"), and returns an access token (JWT, 15 minutes) and a refresh token (opaque, 90 days, rotating).
+2. `POST /v1/auth/guest` with the install ID and a Play Integrity token. The server checks the verdict, creates a `users` row with `is_guest = true`, a profile with a generated name (for example "অতিথি ৪৮২১"), and returns an access token (JWT, 15 minutes) and a refresh token (opaque, 90 days, rotating).
 3. The player can play Level 1 at once.
 
 ### 5.2 Google sign-in and linking
@@ -167,7 +167,7 @@ Guest-only accounts with no activity for 180 days are deleted by a nightly job (
 
 ### 5.4 Account deletion (Play policy)
 
-- In app: Settings â†’ Delete account â†’ explanation â†’ confirm. `DELETE /v1/me` marks the account deleted, revokes tokens, removes the profile from leaderboards at once and erases personal data (name, username, avatar, identities, devices, FCM tokens, friends, class memberships) within 24 hours by a job. Anonymous aggregates (question accuracy counts) are kept because they cannot identify anyone.
+- In app: Settings → Delete account → explanation → confirm. `DELETE /v1/me` marks the account deleted, revokes tokens, removes the profile from leaderboards at once and erases personal data (name, username, avatar, identities, devices, FCM tokens, friends, class memberships) within 24 hours by a job. Anonymous aggregates (question accuracy counts) are kept because they cannot identify anyone.
 - On the web: `deshbujhi.com/delete-account` lets a player sign in with Google, or enter a one-time code shown in the app, and request the same deletion. This URL goes in the Play Console.
 
 ### 5.5 Admin sign-in
@@ -231,7 +231,7 @@ All rules from product plan section 2 are enforced only on the server:
 
 ### 7.1 Architecture
 
-Recommended app architecture (UI â†’ ViewModel â†’ repository â†’ data sources), unidirectional data flow, `StateFlow` UI state, one-off effects as events, Kotlin coroutines and Flow throughout.
+Recommended app architecture (UI → ViewModel → repository → data sources), unidirectional data flow, `StateFlow` UI state, one-off effects as events, Kotlin coroutines and Flow throughout.
 
 Modules (a lean version of Google's Now in Android layout; each module has one job, builds in parallel, and keeps feature code apart):
 
@@ -309,7 +309,7 @@ Compose BOM + Material 3, Navigation 3, Lifecycle ViewModel Compose, Hilt + KSP,
 
 ### 7.8 Testing on your phone over wireless debugging
 
-1. Phone and PC on the same Wi-Fi. Developer options â†’ Wireless debugging â†’ Pair with code; `adb pair <ip:port>` then `adb connect <ip:port>`, or pair from Android Studio's device manager.
+1. Phone and PC on the same Wi-Fi. Developer options → Wireless debugging → Pair with code; `adb pair <ip:port>` then `adb connect <ip:port>`, or pair from Android Studio's device manager.
 2. `adb reverse tcp:8080 tcp:8080` so the phone's `localhost:8080` reaches the API in Docker on the PC. This also works over wireless debugging and avoids opening Windows firewall ports.
 3. Run the `debug` variant from Android Studio.
 
@@ -410,7 +410,7 @@ Start with one VPS: 4 vCPU, 8 GB RAM, 160 GB NVMe, Ubuntu 26.04 LTS, in a region
 - **Question editor:** one form with a type switch (MCQ, true/false, scenario, order, match), live phone preview using the same layout as the app, required source and quote, difficulty, topic, office, law, location note, action card.
 - **Bulk import:** download the Excel/CSV template, upload, see a row-by-row error report, then commit the valid rows as drafts. Parsing happens on the server.
 - **AI draft tool:** pick a source passage; the API calls the AI model with a fixed prompt per question type and stores results in `ai_drafts`, then into the review queue as drafts. The API key stays on the server. Drafts can never be published without a human reviewer, and writers cannot publish their own questions.
-- **Review workflow:** Draft â†’ In review â†’ Published â†’ Retired, second review required for law levels (13 to 18), enforced by the API.
+- **Review workflow:** Draft → In review → Published → Retired, second review required for law levels (13 to 18), enforced by the API.
 - **Coverage meter:** a level cannot be published under its minimum published question count.
 - **Everything editable without an app release:** level rules, XP and coin values, reminder copy and time, feature switches, minimum app version, maintenance message.
 
@@ -448,7 +448,7 @@ Every bug found gets a test that reproduces it before it is fixed.
 1. Internal testing track from the first working build, for you and the team.
 2. Closed testing with at least 12 testers for 14 days in a row (needed for personal developer accounts created after November 2023), as in product plan Phase 7.
 3. Store listing, Data safety, content rating (13+), government information declaration, account deletion URL, privacy policy URL, reviewer notes explaining guest play.
-4. Production with staged rollout 10% â†’ 50% â†’ 100%, watching crash-free rate and API errors.
+4. Production with staged rollout 10% → 50% → 100%, watching crash-free rate and API errors.
 5. Versioning: `versionName` follows semantic versioning; `versionCode` derived from it in Gradle.
 
 ---
