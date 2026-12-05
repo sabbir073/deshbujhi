@@ -13,12 +13,13 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/Icon";
 import { Table, Td, Th } from "@/components/ui/Table";
 import { useLevels } from "@/lib/api/content";
+import { useEvents } from "@/lib/api/events";
 import { useCan } from "@/lib/api/hooks";
 import { useOffices } from "@/lib/api/offices";
 import { QUESTIONS_PER_PAGE, useQuestions } from "@/lib/api/questions";
 import type { QuestionFilters, QuestionStatus, QuestionType } from "@/lib/api/questions";
 import { bn, bnPercent } from "@/lib/format";
-import { questionStatusBadges, questionTypeLabels, questionTypes } from "@/lib/questions";
+import { placeFromValue, placeValue, questionStatusBadges, questionTypeLabels, questionTypes } from "@/lib/questions";
 import { useDebounced } from "@/lib/useDebounced";
 
 /** The filters picked with the chips. The search and the page are kept beside them. */
@@ -27,10 +28,12 @@ type Chosen = Omit<QuestionFilters, "search" | "page">;
 const statuses = Object.keys(questionStatusBadges) as QuestionStatus[];
 
 function QuestionsList() {
-  // A link from a level opens the list narrowed to that level.
-  const fromLink = Number(useSearchParams().get("level"));
+  // A link from a level or a special day opens the list narrowed to it.
+  const params = useSearchParams();
+  const fromLink = Number(params.get("level"));
   const [filters, setFilters] = useState<Chosen>({
     level: Number.isInteger(fromLink) && fromLink > 0 ? fromLink : null,
+    event: params.get("event"),
     type: null,
     status: null,
     office: null,
@@ -48,6 +51,8 @@ function QuestionsList() {
   const questions = useQuestions({ ...filters, search, page });
 
   const levels = useLevels();
+  const events = useEvents();
+  const place = filters.event ? { level_number: 0, event_key: filters.event } : filters.level === null ? null : { level_number: filters.level };
   const offices = useOffices();
   const canWrite = useCan("write_questions");
 
@@ -90,15 +95,25 @@ function QuestionsList() {
         </label>
         <FilterChip
           label="Level"
-          value={filters.level === null ? "" : String(filters.level)}
-          shown={filters.level === null ? "" : bn(filters.level)}
-          onChange={(value) => narrow({ level: value ? Number(value) : null })}
+          value={place ? placeValue(place) : ""}
+          shown={place === null ? "" : place.event_key ? "Special day" : bn(place.level_number)}
+          onChange={(value) => {
+            const picked = value ? placeFromValue(value) : null;
+            narrow({ level: picked && !picked.event_key ? picked.level_number : null, event: picked?.event_key ?? null });
+          }}
         >
           {levels.data?.items.map((level) => (
-            <option key={level.id} value={level.number}>
+            <option key={level.id} value={placeValue({ level_number: level.number })}>
               {bn(level.number)} · {level.title_bn}
             </option>
           ))}
+          {events.data?.items.map((event) => (
+            <option key={event.key} value={placeValue({ level_number: 0, event_key: event.key })}>
+              Special day · {event.title_bn}
+            </option>
+          ))}
+          {/* A day from a link shows as picked while the list of days still loads. */}
+          {filters.event && !events.data && <option value={placeValue({ level_number: 0, event_key: filters.event })}>Special day</option>}
         </FilterChip>
         <FilterChip
           label="Type"
@@ -166,7 +181,7 @@ function QuestionsList() {
                       {question.prompt_bn}
                     </Link>
                   </Td>
-                  <Td>{bn(question.level_number)}</Td>
+                  <Td>{question.event_key ? "Special" : bn(question.level_number)}</Td>
                   <Td>{questionTypeLabels[question.type]}</Td>
                   <Td>{question.correct_percent === null ? "—" : bnPercent(question.correct_percent)}</Td>
                   <Td>

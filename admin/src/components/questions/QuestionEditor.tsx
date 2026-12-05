@@ -15,7 +15,8 @@ import { useOffices } from "@/lib/api/offices";
 import { useLastStepRefusal, useQuestionStep, useSaveQuestion } from "@/lib/api/questions";
 import type { Question, QuestionInput } from "@/lib/api/questions";
 import { errorMessage } from "@/lib/messages";
-import { emptyQuestion, questionTypeLabels, questionTypes, withType } from "@/lib/questions";
+import { emptyQuestion, placeLabel, questionTypeLabels, questionTypes, withType } from "@/lib/questions";
+import type { QuestionPlace } from "@/lib/questions";
 
 import { HistoryCard } from "./HistoryCard";
 import { OptionsEditor } from "./OptionsEditor";
@@ -35,6 +36,7 @@ function inputOf(question: Question): QuestionInput {
   return {
     type: question.type,
     level_number: question.level_number,
+    event_key: question.event_key,
     prompt_bn: question.prompt_bn,
     prompt_en: question.prompt_en,
     explanation_bn: question.explanation_bn,
@@ -55,15 +57,15 @@ function inputOf(question: Question): QuestionInput {
 type Props = {
   /** The question to change, or null to write a new one. */
   question: Question | null;
-  /** The level a new question starts in. */
-  levelNumber?: number;
+  /** The level or special day a new question starts in. */
+  place?: QuestionPlace;
 };
 
 /** One editor for the five types of question. The tabs pick the type. */
-export function QuestionEditor({ question, levelNumber = 1 }: Props) {
+export function QuestionEditor({ question, place = { level_number: 1 } }: Props) {
   const router = useRouter();
   const saved = question ? inputOf(question) : null;
-  const [input, setInput] = useState<QuestionInput>(saved ?? emptyQuestion(levelNumber));
+  const [input, setInput] = useState<QuestionInput>(saved ?? emptyQuestion(place));
 
   const canWrite = useCan("write_questions");
   const offices = useOffices();
@@ -101,8 +103,8 @@ export function QuestionEditor({ question, levelNumber = 1 }: Props) {
 
   const hasOptions = input.type === "mcq" || input.type === "scenario" || input.type === "true_false";
   const subtitle = question
-    ? `Level ${input.level_number} · version ${question.version} · ${statusWords[status]}`
-    : `Level ${input.level_number} · draft`;
+    ? `${placeLabel(input)} · version ${question.version} · ${statusWords[status]}`
+    : `${placeLabel(input)} · draft`;
 
   return (
     <>

@@ -45,11 +45,30 @@ export const MAX_QUESTION_DIFFICULTY = 5;
 
 const blankOptions = (count: number) => Array.from({ length: count }, () => ({ text_bn: "", correct: false }));
 
-/** A new, empty question for a level. */
-export function emptyQuestion(levelNumber: number): QuestionInput {
+/** Where a question belongs: a level, or a special day when the level number is 0. */
+export type QuestionPlace = { level_number: number; event_key?: string };
+
+/** A place as the value of a select: "level:3" or "event:victory_day_2026". */
+export function placeValue(place: QuestionPlace): string {
+  return place.event_key ? `event:${place.event_key}` : `level:${place.level_number}`;
+}
+
+export function placeFromValue(value: string): QuestionPlace {
+  if (value.startsWith("event:")) return { level_number: 0, event_key: value.slice("event:".length) };
+  return { level_number: Number(value.slice("level:".length)), event_key: undefined };
+}
+
+/** "Level 4", or "Special day" for a question of a special day. */
+export function placeLabel(place: QuestionPlace): string {
+  return place.event_key ? "Special day" : `Level ${place.level_number}`;
+}
+
+/** A new, empty question for a level or a special day. */
+export function emptyQuestion(place: QuestionPlace): QuestionInput {
   return {
     type: "mcq",
-    level_number: levelNumber,
+    level_number: place.level_number,
+    event_key: place.event_key,
     prompt_bn: "",
     prompt_en: "",
     explanation_bn: "",

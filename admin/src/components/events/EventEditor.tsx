@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
@@ -144,6 +145,14 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
       </div>
 
       {missing && <Notice tone="gold">{missing}</Notice>}
+      <div className="flex items-center gap-2">
+        <ButtonLink variant="secondary" icon="add" href={`/questions/new?event=${event.key}`}>
+          Write a question
+        </ButtonLink>
+        <ButtonLink variant="ghost" href={`/questions?event=${event.key}`}>
+          Questions of the quiz
+        </ButtonLink>
+      </div>
       {save.isError && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
       {save.isSuccess && !changed && <Notice tone="success">Saved.</Notice>}
       {canWrite && (

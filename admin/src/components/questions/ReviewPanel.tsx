@@ -13,7 +13,7 @@ import { useReviewQuestion } from "@/lib/api/questions";
 import type { Question, ReviewDecision } from "@/lib/api/questions";
 import { bn } from "@/lib/format";
 import { errorMessage } from "@/lib/messages";
-import { optionLetters, questionTypeLabels } from "@/lib/questions";
+import { optionLetters, placeLabel, questionTypeLabels } from "@/lib/questions";
 
 /** What a reviewer confirms before approving. The second line depends on the type. */
 function checklistFor(question: Question): string[] {
@@ -104,7 +104,7 @@ export function ReviewPanel({ question, canDecide, onDecided }: Props) {
     <Card className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="primary">{questionTypeLabels[question.type]}</Badge>
-        <Badge tone="neutral">Level {question.level_number}</Badge>
+        <Badge tone="neutral">{placeLabel(question)}</Badge>
         {question.area_note && <Badge tone="gold">{question.area_note}</Badge>}
         {question.needs_two_approvals && (
           <Badge tone="info">{question.first_approval ? "Second approval" : "Needs two approvals"}</Badge>

@@ -17,6 +17,8 @@ export type ReviewDecision = Schemas["ReviewDecision"]["decision"];
 export type QuestionFilters = {
   search: string;
   level: number | null;
+  /** The key of a special day, to see the questions of its quiz. */
+  event: string | null;
   type: QuestionType | null;
   status: QuestionStatus | null;
   office: string | null;
@@ -43,6 +45,7 @@ export function useQuestions(filters: QuestionFilters) {
             query: {
               search: filters.search || undefined,
               level: filters.level ?? undefined,
+              event: filters.event ?? undefined,
               type: filters.type ?? undefined,
               status: filters.status ?? undefined,
               office: filters.office ?? undefined,

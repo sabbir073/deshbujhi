@@ -14,11 +14,11 @@ import { useQuestion, useQuestionStep, useReviewQueue } from "@/lib/api/question
 import type { ReviewItem } from "@/lib/api/questions";
 import { bn, longAge, shortAge } from "@/lib/format";
 import { errorMessage } from "@/lib/messages";
-import { questionOriginLabels } from "@/lib/questions";
+import { placeLabel, questionOriginLabels } from "@/lib/questions";
 
 /** "Level 21 · AI draft · 1 h", and who has taken the question. */
 function itemLine(item: ReviewItem, myId: string | undefined): string {
-  const parts = [`Level ${item.level_number}`, questionOriginLabels[item.origin], shortAge(item.submitted_at)];
+  const parts = [placeLabel(item), questionOriginLabels[item.origin], shortAge(item.submitted_at)];
   if (item.first_approved) parts.push("2nd approval");
   if (item.assigned_to) parts.push(item.assigned_to.id === myId ? "yours" : item.assigned_to.name);
   return parts.join(" · ");

@@ -1865,7 +1865,10 @@ export interface components {
             /** @description The short number people use for the question, shown as Q-1182. */
             number: number;
             prompt_bn: string;
+            /** @description 0 for a question of a special day. */
             level_number: number;
+            /** @description The special day the question belongs to. Left out for a question of a level. */
+            event_key?: string;
             type: components["schemas"]["QuestionType"];
             /** @description How often players answered it right in rounds. Null while nobody answered it. */
             correct_percent: number | null;
@@ -1893,7 +1896,10 @@ export interface components {
         };
         QuestionInput: {
             type: components["schemas"]["QuestionType"];
+            /** @description The level the question belongs to. 0 for a question of a special day, which names its event_key. */
             level_number: number;
+            /** @description The special day whose quiz asks the question. Only with level_number 0. */
+            event_key?: string;
             prompt_bn: string;
             prompt_en: string;
             /** @description Why the answer is right, shown after the round. */
@@ -1972,7 +1978,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             prompt_bn: string;
+            /** @description 0 for a question of a special day. */
             level_number: number;
+            /** @description The special day the question belongs to. Left out for a question of a level. */
+            event_key?: string;
             origin: components["schemas"]["QuestionOrigin"];
             /** Format: date-time */
             submitted_at: string;
@@ -3378,6 +3387,8 @@ export interface operations {
                 search?: string;
                 /** @description The number of a level. */
                 level?: number;
+                /** @description The key of a special day, to list the questions of its quiz. */
+                event?: string;
                 type?: components["schemas"]["QuestionType"];
                 status?: components["schemas"]["QuestionStatus"];
                 /** @description The key of an office. */

@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 import { Card, CardTitle } from "@/components/ui/Card";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { useLevels, useSources } from "@/lib/api/content";
+import { useEvents } from "@/lib/api/events";
 import type { QuestionInput } from "@/lib/api/questions";
 import { bn } from "@/lib/format";
-import { MAX_QUESTION_DIFFICULTY } from "@/lib/questions";
+import { MAX_QUESTION_DIFFICULTY, placeFromValue, placeLabel, placeValue } from "@/lib/questions";
 
 type Props = {
   value: QuestionInput;
@@ -33,6 +34,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export function SourceCard({ value, onChange, disabled }: Props) {
   const sources = useSources();
   const levels = useLevels();
+  const events = useEvents();
   const source = sources.data?.find((item) => item.id === value.source_id);
 
   return (
@@ -88,16 +90,25 @@ export function SourceCard({ value, onChange, disabled }: Props) {
       <Row label="Level">
         <select
           disabled={disabled}
-          value={value.level_number}
-          onChange={(event) => onChange({ ...value, level_number: Number(event.target.value) })}
+          value={placeValue(value)}
+          onChange={(event) => onChange({ ...value, ...placeFromValue(event.target.value) })}
           className={`${small} max-w-[190px]`}
         >
           {levels.data?.items.map((level) => (
-            <option key={level.id} value={level.number}>
+            <option key={level.id} value={placeValue({ level_number: level.number })}>
               {bn(level.number)} · {level.title_bn}
             </option>
           ))}
-          {!levels.data && <option value={value.level_number}>{bn(value.level_number)}</option>}
+          {events.data && events.data.items.length > 0 && (
+            <optgroup label="Special days">
+              {events.data.items.map((event) => (
+                <option key={event.key} value={placeValue({ level_number: 0, event_key: event.key })}>
+                  {event.title_bn}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {(!levels.data || (value.event_key && !events.data)) && <option value={placeValue(value)}>{placeLabel(value)}</option>}
         </select>
       </Row>
       <Row label="Difficulty">

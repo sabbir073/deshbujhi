@@ -5,7 +5,7 @@ import { emptyQuestion } from "./questions";
 
 describe("answerOf", () => {
   it("gives the correct option", () => {
-    const question = emptyQuestion(1);
+    const question = emptyQuestion({ level_number: 1 });
     question.options = [
       { text_bn: "থানায়", correct: false },
       { text_bn: "ভূমি অফিসে", correct: true },
@@ -14,8 +14,8 @@ describe("answerOf", () => {
   });
 
   it("gives the steps in order and the pairs side by side", () => {
-    expect(answerOf({ ...emptyQuestion(1), type: "order", steps: ["আবেদন", "শুনানি", "আদেশ"] })).toBe("আবেদন → শুনানি → আদেশ");
-    expect(answerOf({ ...emptyQuestion(1), type: "match", pairs: [{ left_bn: "৯৯৯", right_bn: "জরুরি সেবা" }] })).toBe(
+    expect(answerOf({ ...emptyQuestion({ level_number: 1 }), type: "order", steps: ["আবেদন", "শুনানি", "আদেশ"] })).toBe("আবেদন → শুনানি → আদেশ");
+    expect(answerOf({ ...emptyQuestion({ level_number: 1 }), type: "match", pairs: [{ left_bn: "৯৯৯", right_bn: "জরুরি সেবা" }] })).toBe(
       "৯৯৯ = জরুরি সেবা",
     );
   });
@@ -39,7 +39,7 @@ it("counts the decisions", () => {
   const draft = (decision: "open" | "kept" | "discarded") => ({
     id: decision,
     decision,
-    question: emptyQuestion(1),
+    question: emptyQuestion({ level_number: 1 }),
     quote_found: true,
   });
   expect(decisionsLine([draft("kept"), draft("open"), draft("open"), draft("discarded")])).toBe(
