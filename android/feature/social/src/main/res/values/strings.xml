@@ -210,4 +210,11 @@
     <string name="league_tile_coins">কয়েন</string>
     <string name="league_place_other">%1$sতম</string>
     <string name="league_ladder">লিগের ধাপ: %1$s</string>
+    <string name="friends_duel_invited">%1$s আপনাকে ডুয়েলে ডেকেছে</string>
+    <string name="friends_duel_with">%1$s-এর সঙ্গে ডুয়েল</string>
+    <string name="friends_duel_your_turn">আপনার খেলা বাকি · চাপ দিয়ে খেলুন</string>
+    <string name="friends_duel_their_turn">%1$s খেললেই ফল জানা যাবে</string>
+    <string name="friends_duel_won">আপনি জিতেছেন · ফল দেখুন</string>
+    <string name="friends_duel_lost">%1$s জিতেছে · ফল দেখুন</string>
+    <string name="friends_duel_draw">সমান সমান · ফল দেখুন</string>
 </resources>

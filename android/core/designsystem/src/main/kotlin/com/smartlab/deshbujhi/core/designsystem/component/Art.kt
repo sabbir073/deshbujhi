@@ -191,3 +191,9 @@ private const val RING_GRADIENT_INSET = 1f / 7f
 fun LeagueEmblem(size: Dp, modifier: Modifier = Modifier) {
     Image(painterResource(R.drawable.league_emblem), contentDescription = null, modifier = modifier.size(size))
 }
+
+/** The picture for questions mixed from several levels. */
+@Composable
+fun MixedArt(size: Dp, modifier: Modifier = Modifier) {
+    Image(painterResource(R.drawable.art_topic_mixed), contentDescription = null, modifier = modifier.size(size))
+}

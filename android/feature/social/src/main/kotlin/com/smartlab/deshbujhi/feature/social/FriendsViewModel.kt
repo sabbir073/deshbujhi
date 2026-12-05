@@ -2,8 +2,11 @@ package com.smartlab.deshbujhi.feature.social
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.DuelRepository
 import com.smartlab.deshbujhi.core.data.FriendsRepository
 import com.smartlab.deshbujhi.core.model.AppError
+import com.smartlab.deshbujhi.core.model.Duel
+import com.smartlab.deshbujhi.core.model.DuelState
 import com.smartlab.deshbujhi.core.model.FriendList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -19,14 +22,22 @@ sealed interface FriendsUiState {
 
     data class Failed(val offline: Boolean) : FriendsUiState
 
-    /** [answering] holds the players whose request is being answered right now. */
-    data class Ready(val list: FriendList, val answering: Set<String> = emptySet()) : FriendsUiState
+    /**
+     * [answering] holds the players whose request is being answered right now.
+     * [duels] are the duels worth a look: the open ones and the ones just decided.
+     */
+    data class Ready(
+        val list: FriendList,
+        val answering: Set<String> = emptySet(),
+        val duels: List<Duel> = emptyList(),
+    ) : FriendsUiState
 }
 
 /** The player's friends and the requests that wait for an answer. */
 @HiltViewModel
 class FriendsViewModel @Inject constructor(
     private val friends: FriendsRepository,
+    private val duels: DuelRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<FriendsUiState>(FriendsUiState.Loading)
@@ -62,13 +73,27 @@ class FriendsViewModel @Inject constructor(
         }
     }
 
+    /** Open duels, and decided ones until the day they were open for is over. */
+    private fun worthALook(duel: Duel): Boolean = when (duel.state) {
+        DuelState.OPEN -> true
+        DuelState.SETTLED -> duels.millisUntil(duel.expiresAtEpochMillis) > 0
+        DuelState.EXPIRED -> false
+    }
+
     private suspend fun reload() {
         _state.value = try {
             val answering = (_state.value as? FriendsUiState.Ready)?.answering.orEmpty()
-            FriendsUiState.Ready(friends.friends(), answering)
+            val list = friends.friends()
+            // The friends are the point of the screen; it shows without the duels when those fail.
+            val latest = runCatching { duels.duels() }.getOrDefault(emptyList())
+            FriendsUiState.Ready(list, answering, latest.filter(::worthALook).take(MAX_DUELS))
         } catch (e: AppError) {
             // An old list is better than an error over it.
             (_state.value as? FriendsUiState.Ready) ?: FriendsUiState.Failed(offline = e is AppError.Offline)
         }
+    }
+
+    private companion object {
+        const val MAX_DUELS = 3
     }
 }

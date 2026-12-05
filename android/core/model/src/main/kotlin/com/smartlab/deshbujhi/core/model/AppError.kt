@@ -30,4 +30,8 @@ object ErrorCodes {
     const val PLAYER_NOT_FOUND = "player_not_found"
     const val CANNOT_ADD_SELF = "cannot_add_self"
     const val FRIEND_LIMIT = "friend_limit"
+    const val DUEL_NOT_FOUND = "duel_not_found"
+    const val DUEL_NOT_READY = "duel_not_ready"
+    const val DUEL_OVER = "duel_over"
+    const val DUEL_PART_DONE = "duel_part_done"
 }

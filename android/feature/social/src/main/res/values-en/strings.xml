@@ -210,4 +210,11 @@
     <string name="league_tile_coins">Coins</string>
     <string name="league_place_other">%1$sth</string>
     <string name="league_ladder">League ladder: %1$s</string>
+    <string name="friends_duel_invited">%1$s has challenged you</string>
+    <string name="friends_duel_with">Duel with %1$s</string>
+    <string name="friends_duel_your_turn">Your turn · tap to play</string>
+    <string name="friends_duel_their_turn">The result comes when %1$s has played</string>
+    <string name="friends_duel_won">You won · see the result</string>
+    <string name="friends_duel_lost">%1$s won · see the result</string>
+    <string name="friends_duel_draw">A draw · see the result</string>
 </resources>

@@ -80,6 +80,7 @@ fun LeaderboardRoute(
     onOpenPlayer: (String) -> Unit,
     onAddFriend: () -> Unit,
     onDuel: (String) -> Unit,
+    onOpenDuel: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LeaderboardViewModel = hiltViewModel(),
 ) {
@@ -117,7 +118,7 @@ fun LeaderboardRoute(
         ) {
             ScopeTabs(state.scope, onSelect = viewModel::select)
             if (friends) {
-                FriendsPane(onOpenPlayer, onAddFriend, onDuel)
+                FriendsPane(onOpenPlayer, onAddFriend, onDuel, onOpenDuel)
             } else when (val board = state.board) {
                 BoardState.Loading -> LoadingScreen()
                 is BoardState.Failed -> MessageScreen(

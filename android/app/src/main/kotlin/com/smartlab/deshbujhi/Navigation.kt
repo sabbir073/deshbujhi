@@ -22,6 +22,8 @@ import com.smartlab.deshbujhi.feature.start.ReminderRoute
 import com.smartlab.deshbujhi.feature.start.SignInRoute
 import com.smartlab.deshbujhi.feature.start.SplashRoute
 import com.smartlab.deshbujhi.feature.round.DailyRoute
+import com.smartlab.deshbujhi.feature.round.DuelInviteRoute
+import com.smartlab.deshbujhi.feature.round.DuelRoute
 import com.smartlab.deshbujhi.feature.round.EventRoute
 import com.smartlab.deshbujhi.feature.round.MistakesRoute
 import com.smartlab.deshbujhi.feature.round.PracticeRoute
@@ -91,6 +93,14 @@ private data class Player(val userId: String) : NavKey
 @Serializable
 private data object AddFriend : NavKey
 
+/** Choosing whom to challenge; [rivalId] is the player the screen was opened for. */
+@Serializable
+private data class DuelInvite(val rivalId: String?) : NavKey
+
+/** One duel, from the invitation to the result. */
+@Serializable
+private data class DuelMatch(val code: String) : NavKey
+
 /** A practice of the player's mistakes; [level] 0 draws from every level. */
 @Serializable
 private data class Practice(val level: Int) : NavKey
@@ -127,14 +137,30 @@ fun DeshBujhiNavigation() {
                     onEditProfile = { backStack.add(ProfileSetup) },
                     onOpenPlayer = { userId -> backStack.add(Player(userId)) },
                     onAddFriend = { backStack.add(AddFriend) },
-                    onDuel = { },
+                    onDuel = { userId -> backStack.add(DuelInvite(userId)) },
+                    onOpenDuel = { code -> backStack.add(DuelMatch(code)) },
                 )
             }
             entry<Player> { key ->
                 PlayerRoute(
                     userId = key.userId,
                     onBack = { backStack.removeLastOrNull() },
-                    onDuel = { },
+                    onDuel = { userId -> backStack.add(DuelInvite(userId)) },
+                )
+            }
+            entry<DuelInvite> { key ->
+                DuelInviteRoute(
+                    rivalId = key.rivalId,
+                    onClose = { backStack.removeLastOrNull() },
+                    onSent = { code -> backStack.replaceTop(DuelMatch(code)) },
+                    onAddFriend = { backStack.replaceTop(AddFriend) },
+                )
+            }
+            entry<DuelMatch> { key ->
+                DuelRoute(
+                    code = key.code,
+                    onClose = { backStack.removeLastOrNull() },
+                    onOpenDuel = { code -> backStack.replaceTop(DuelMatch(code)) },
                 )
             }
             entry<AddFriend> {

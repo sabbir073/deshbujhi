@@ -2,6 +2,12 @@ package com.smartlab.deshbujhi.core.network
 
 import com.smartlab.deshbujhi.core.network.dto.AddFriendRequest
 import com.smartlab.deshbujhi.core.network.dto.AnswerSheetDto
+import com.smartlab.deshbujhi.core.network.dto.CreateDuelRequest
+import com.smartlab.deshbujhi.core.network.dto.DuelAnswerRequest
+import com.smartlab.deshbujhi.core.network.dto.DuelDto
+import com.smartlab.deshbujhi.core.network.dto.DuelListDto
+import com.smartlab.deshbujhi.core.network.dto.DuelPlayDto
+import com.smartlab.deshbujhi.core.network.dto.DuelTopicsDto
 import com.smartlab.deshbujhi.core.network.dto.FriendListDto
 import com.smartlab.deshbujhi.core.network.dto.FriendStatusDto
 import com.smartlab.deshbujhi.core.network.dto.PlayerReportRequest
@@ -123,6 +129,25 @@ interface PlayApi {
 
     @POST("v1/players/{id}/reports")
     suspend fun reportPlayer(@Path("id") userId: String, @Body body: PlayerReportRequest)
+
+    @GET("v1/duels")
+    suspend fun duels(): DuelListDto
+
+    @POST("v1/duels")
+    suspend fun createDuel(@Body body: CreateDuelRequest): DuelDto
+
+    @GET("v1/duels/topics")
+    suspend fun duelTopics(@Query("opponent_id") opponentId: String): DuelTopicsDto
+
+    @GET("v1/duels/{code}")
+    suspend fun duel(@Path("code") code: String): DuelDto
+
+    @POST("v1/duels/{code}/start")
+    suspend fun startDuel(@Path("code") code: String): DuelPlayDto
+
+    /** Locks the answer to the next question; an answer cannot be changed. */
+    @POST("v1/duels/{code}/answers")
+    suspend fun answerDuel(@Path("code") code: String, @Body body: DuelAnswerRequest): DuelDto
 
     @GET("v1/friends")
     suspend fun friends(): FriendListDto
