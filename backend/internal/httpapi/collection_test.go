@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"net/http"
 	"testing"
 )
@@ -103,6 +104,82 @@ func TestBadges(t *testing.T) {
 		res.decode(t, &cards)
 		if len(cards) != 1 || cards[0].LevelNumber != 1 || cards[0].TextBn == "" {
 			t.Errorf("cards = %+v", cards)
+		}
+	})
+}
+
+func TestOffices(t *testing.T) {
+	env := newTestEnv(t)
+	env.seedLevel(t, 1, true)
+	env.seedLevel(t, 2, true)
+	for _, office := range []struct {
+		key   string
+		level int
+	}{{"helpline", 1}, {"fire_service", 1}, {"passport", 2}} {
+		_, err := env.db.Exec(context.Background(),
+			`INSERT INTO offices (key, level_number, name_bn, name_en, summary_bn, summary_en, reach_bn, reach_en,
+			                      does_bn, does_en, when_title_bn, when_title_en, source_title_bn, source_title_en)
+			 VALUES ($1, $2, 'অফিস', 'Office', 'কাজ', 'Work', 'জাতীয়', 'National',
+			         '{"এক", "দুই"}', '{"one", "two"}', 'কখন যাবেন', 'When to go', 'সূত্র', 'Source')`,
+			office.key, office.level)
+		if err != nil {
+			t.Fatalf("seed office: %v", err)
+		}
+	}
+	session := env.signInGuest(t)
+	token := session.Tokens.AccessToken
+
+	offices := func(t *testing.T) OfficeList {
+		t.Helper()
+		res := env.do(t, http.MethodGet, "/v1/offices", nil, bearer(token))
+		if res.status != http.StatusOK {
+			t.Fatalf("offices: status = %d, body = %s", res.status, res.body)
+		}
+		var list OfficeList
+		res.decode(t, &list)
+		return list
+	}
+
+	t.Run("the directory is open to a new player, the cards are not won yet", func(t *testing.T) {
+		list := offices(t)
+		if list.Owned != 0 || len(list.Items) != 3 {
+			t.Fatalf("owned = %d, items = %d", list.Owned, len(list.Items))
+		}
+		if first := list.Items[0]; first.EarnedAt != nil || len(first.DoesBn) != 2 || first.Rarity != Common {
+			t.Errorf("office = %+v", first)
+		}
+	})
+
+	t.Run("passing a level wins the cards of its offices", func(t *testing.T) {
+		var last AttemptOutcome
+		for round := 1; round <= testRounds; round++ {
+			_, last = env.playRound(t, token, 1, round, 0)
+			if round < testRounds && len(last.NewOffices) != 0 {
+				t.Fatalf("round %d won cards before the level was passed: %+v", round, last.NewOffices)
+			}
+		}
+		if len(last.NewOffices) != 2 {
+			t.Fatalf("new offices = %+v", last.NewOffices)
+		}
+		for _, office := range last.NewOffices {
+			if office.LevelNumber != 1 || office.EarnedAt == nil {
+				t.Errorf("won office = %+v", office)
+			}
+		}
+		if _, again := env.playRound(t, token, 1, 1, 0); len(again.NewOffices) != 0 {
+			t.Errorf("a card was won twice: %+v", again.NewOffices)
+		}
+	})
+
+	t.Run("the list and the player card count the cards", func(t *testing.T) {
+		if list := offices(t); list.Owned != 2 {
+			t.Errorf("owned = %d, want 2", list.Owned)
+		}
+		res := env.do(t, http.MethodGet, "/v1/players/"+session.Me.Id.String(), nil, bearer(token))
+		var card PlayerCard
+		res.decode(t, &card)
+		if card.Offices != 2 || card.Badges == 0 {
+			t.Errorf("card: offices = %d, badges = %d", card.Offices, card.Badges)
 		}
 	})
 }

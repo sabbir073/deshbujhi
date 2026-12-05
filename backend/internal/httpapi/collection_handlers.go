@@ -53,3 +53,42 @@ func toBadges(badges []game.Badge) []Badge {
 	}
 	return out
 }
+
+func (s *Server) ListOffices(w http.ResponseWriter, r *http.Request) {
+	offices, err := s.game.Offices(r.Context(), identityFrom(r.Context()).UserID)
+	if err != nil {
+		s.playError(w, r, "list offices", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, OfficeList{Owned: offices.Owned, Items: toOffices(offices.Items)})
+}
+
+func toOffices(offices []game.Office) []Office {
+	out := make([]Office, 0, len(offices))
+	for _, o := range offices {
+		out = append(out, Office{
+			Key:           o.Key,
+			LevelNumber:   o.LevelNumber,
+			NameBn:        o.NameBn,
+			NameEn:        o.NameEn,
+			SummaryBn:     o.SummaryBn,
+			SummaryEn:     o.SummaryEn,
+			ReachBn:       o.ReachBn,
+			ReachEn:       o.ReachEn,
+			ServesCity:    o.ServesCity,
+			ServesUnion:   o.ServesUnion,
+			Rarity:        OfficeRarity(o.Rarity),
+			DoesBn:        o.DoesBn,
+			DoesEn:        o.DoesEn,
+			WhenTitleBn:   o.WhenTitleBn,
+			WhenTitleEn:   o.WhenTitleEn,
+			WhenBn:        o.WhenBn,
+			WhenEn:        o.WhenEn,
+			SourceTitleBn: o.SourceBn,
+			SourceTitleEn: o.SourceEn,
+			SourceUrl:     o.SourceURL,
+			EarnedAt:      o.EarnedAt,
+		})
+	}
+	return out
+}

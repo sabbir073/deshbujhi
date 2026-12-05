@@ -31,6 +31,10 @@ docker compose -f infra/compose.yaml -f infra/compose.dev.yaml --env-file infra/
   < infra/dev/seed_demo_level.sql
 ```
 
+The office cards and the office directory need offices. A first draft of twelve is in
+`infra/dev/seed_offices.sql`; load it the same way. Its facts still need a check against
+each office's own website before they reach players.
+
 ## How a round works
 
 1. `GET /v1/levels/{number}` shows the level and the player's rounds. The player's

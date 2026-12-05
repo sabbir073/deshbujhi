@@ -604,6 +604,23 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/offices:
+    get:
+      operationId: listOffices
+      tags: [collection]
+      summary: Every office of the directory, with the cards the player has won
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The offices in their display order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfficeList"
+        "401":
+          $ref: "#/components/responses/Problem"
+
   /v1/comment-cards:
     get:
       operationId: listCommentCards
@@ -1098,7 +1115,7 @@ components:
 
     AttemptOutcome:
       type: object
-      required: [result, next_round_unlocked, level_passed, level_comment_bn, streak_current, new_badges]
+      required: [result, next_round_unlocked, level_passed, level_comment_bn, streak_current, new_badges, new_offices]
       properties:
         result:
           $ref: "#/components/schemas/AttemptResult"
@@ -1118,6 +1135,11 @@ components:
           description: Badges this round earned.
           items:
             $ref: "#/components/schemas/Badge"
+        new_offices:
+          type: array
+          description: Office cards this round won.
+          items:
+            $ref: "#/components/schemas/Office"
 
     ReviewItem:
       type: object
@@ -1415,6 +1437,7 @@ components:
         - streak_current
         - streak_best
         - badges
+        - offices
         - latest_comment
       properties:
         user_id:
@@ -1447,6 +1470,9 @@ components:
         badges:
           type: integer
           description: How many badges the player has earned.
+        offices:
+          type: integer
+          description: How many office cards the player has won.
         latest_comment:
           allOf:
             - $ref: "#/components/schemas/CommentCard"
@@ -1522,3 +1548,108 @@ components:
         passed_at:
           type: string
           format: date-time
+
+    OfficeRarity:
+      type: string
+      enum: [common, rare, special]
+
+    Office:
+      type: object
+      required:
+        - key
+        - level_number
+        - name_bn
+        - name_en
+        - summary_bn
+        - summary_en
+        - reach_bn
+        - reach_en
+        - serves_city
+        - serves_union
+        - rarity
+        - does_bn
+        - does_en
+        - when_title_bn
+        - when_title_en
+        - when_bn
+        - when_en
+        - source_title_bn
+        - source_title_en
+        - source_url
+        - earned_at
+      properties:
+        key:
+          type: string
+        level_number:
+          type: integer
+          description: The level whose pass wins the card; its topic decides the picture.
+        name_bn:
+          type: string
+        name_en:
+          type: string
+        summary_bn:
+          type: string
+          description: One line on what people go there for.
+        summary_en:
+          type: string
+        reach_bn:
+          type: string
+          description: Where the office works or how to reach it.
+        reach_en:
+          type: string
+        serves_city:
+          type: boolean
+          description: True when people who live in a city corporation are served by it.
+        serves_union:
+          type: boolean
+          description: True when people who live in a union are served by it.
+        rarity:
+          $ref: "#/components/schemas/OfficeRarity"
+        does_bn:
+          type: array
+          description: What the office does, one line each.
+          items:
+            type: string
+        does_en:
+          type: array
+          description: The same in English.
+          items:
+            type: string
+        when_title_bn:
+          type: string
+          description: The heading of the second list, such as "when to call".
+        when_title_en:
+          type: string
+        when_bn:
+          type: array
+          description: When to go there or call, one line each.
+          items:
+            type: string
+        when_en:
+          type: array
+          description: The same in English.
+          items:
+            type: string
+        source_title_bn:
+          type: string
+        source_title_en:
+          type: string
+        source_url:
+          type: string
+          description: Empty when the source is not online.
+        earned_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null until the player wins the card.
+
+    OfficeList:
+      type: object
+      required: [owned, items]
+      properties:
+        owned:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Office"

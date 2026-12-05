@@ -109,6 +109,8 @@ type Outcome struct {
 	StreakCurrent     int
 	// NewBadges are the badges this round earned.
 	NewBadges []Badge
+	// NewOffices are the office cards this round won.
+	NewOffices []Office
 }
 
 // Review is the answer review shown after a round, wrong answers first.
@@ -646,6 +648,12 @@ func (s *Service) finish(
 	outcome.NewBadges, err = awardBadges(ctx, q, userID, facts, submittedAt)
 	if err != nil {
 		return Outcome{}, err
+	}
+	if passed {
+		outcome.NewOffices, err = awardOffices(ctx, q, userID, submittedAt)
+		if err != nil {
+			return Outcome{}, err
+		}
 	}
 	return outcome, nil
 }

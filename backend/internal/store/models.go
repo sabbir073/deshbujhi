@@ -143,6 +143,49 @@ func (ns NullBadgeRule) Value() (driver.Value, error) {
 	return string(ns.BadgeRule), nil
 }
 
+type OfficeRarity string
+
+const (
+	OfficeRarityCommon  OfficeRarity = "common"
+	OfficeRarityRare    OfficeRarity = "rare"
+	OfficeRaritySpecial OfficeRarity = "special"
+)
+
+func (e *OfficeRarity) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = OfficeRarity(s)
+	case string:
+		*e = OfficeRarity(s)
+	default:
+		return fmt.Errorf("unsupported scan type for OfficeRarity: %T", src)
+	}
+	return nil
+}
+
+type NullOfficeRarity struct {
+	OfficeRarity OfficeRarity
+	Valid        bool // Valid is true if OfficeRarity is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullOfficeRarity) Scan(value interface{}) error {
+	if value == nil {
+		ns.OfficeRarity, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.OfficeRarity.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullOfficeRarity) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.OfficeRarity), nil
+}
+
 type PairSide string
 
 const (
@@ -535,6 +578,31 @@ type LevelComment struct {
 	TitleBn   string
 }
 
+type Office struct {
+	Key           string
+	LevelNumber   int32
+	NameBn        string
+	NameEn        string
+	SummaryBn     string
+	SummaryEn     string
+	ReachBn       string
+	ReachEn       string
+	ServesCity    bool
+	ServesUnion   bool
+	Rarity        OfficeRarity
+	DoesBn        []string
+	DoesEn        []string
+	WhenTitleBn   string
+	WhenTitleEn   string
+	WhenBn        []string
+	WhenEn        []string
+	SourceTitleBn string
+	SourceTitleEn string
+	SourceUrl     string
+	IsActive      bool
+	SortOrder     int32
+}
+
 type Profile struct {
 	UserID             uuid.UUID
 	Username           string
@@ -673,6 +741,12 @@ type UserMistake struct {
 	TimesWrong   int32
 	LearnedCount int16
 	LastWrongAt  time.Time
+}
+
+type UserOffice struct {
+	UserID    uuid.UUID
+	OfficeKey string
+	EarnedAt  time.Time
 }
 
 type UserRound struct {

@@ -130,6 +130,7 @@ func (s *Server) SubmitAttempt(w http.ResponseWriter, r *http.Request, attemptId
 		LevelCommentBn:    outcome.LevelCommentBn,
 		StreakCurrent:     outcome.StreakCurrent,
 		NewBadges:         toBadges(outcome.NewBadges),
+		NewOffices:        toOffices(outcome.NewOffices),
 	})
 }
 

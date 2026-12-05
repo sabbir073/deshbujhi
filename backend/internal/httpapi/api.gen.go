@@ -131,6 +131,27 @@ func (e LeaderboardScope) Valid() bool {
 	}
 }
 
+// Defines values for OfficeRarity.
+const (
+	Common  OfficeRarity = "common"
+	Rare    OfficeRarity = "rare"
+	Special OfficeRarity = "special"
+)
+
+// Valid indicates whether the value is a known member of the OfficeRarity enum.
+func (e OfficeRarity) Valid() bool {
+	switch e {
+	case Common:
+		return true
+	case Rare:
+		return true
+	case Special:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PairSide.
 const (
 	Left  PairSide = "left"
@@ -266,7 +287,10 @@ type AttemptOutcome struct {
 	LevelPassed bool `json:"level_passed"`
 
 	// NewBadges Badges this round earned.
-	NewBadges         []Badge       `json:"new_badges"`
+	NewBadges []Badge `json:"new_badges"`
+
+	// NewOffices Office cards this round won.
+	NewOffices        []Office      `json:"new_offices"`
 	NextRoundUnlocked *int          `json:"next_round_unlocked"`
 	Result            AttemptResult `json:"result"`
 	StreakCurrent     int           `json:"streak_current"`
@@ -533,6 +557,63 @@ type MistakeTopic struct {
 	TitleEn     string `json:"title_en"`
 }
 
+// Office defines model for Office.
+type Office struct {
+	// DoesBn What the office does, one line each.
+	DoesBn []string `json:"does_bn"`
+
+	// DoesEn The same in English.
+	DoesEn []string `json:"does_en"`
+
+	// EarnedAt Null until the player wins the card.
+	EarnedAt *time.Time `json:"earned_at"`
+	Key      string     `json:"key"`
+
+	// LevelNumber The level whose pass wins the card; its topic decides the picture.
+	LevelNumber int          `json:"level_number"`
+	NameBn      string       `json:"name_bn"`
+	NameEn      string       `json:"name_en"`
+	Rarity      OfficeRarity `json:"rarity"`
+
+	// ReachBn Where the office works or how to reach it.
+	ReachBn string `json:"reach_bn"`
+	ReachEn string `json:"reach_en"`
+
+	// ServesCity True when people who live in a city corporation are served by it.
+	ServesCity bool `json:"serves_city"`
+
+	// ServesUnion True when people who live in a union are served by it.
+	ServesUnion   bool   `json:"serves_union"`
+	SourceTitleBn string `json:"source_title_bn"`
+	SourceTitleEn string `json:"source_title_en"`
+
+	// SourceUrl Empty when the source is not online.
+	SourceUrl string `json:"source_url"`
+
+	// SummaryBn One line on what people go there for.
+	SummaryBn string `json:"summary_bn"`
+	SummaryEn string `json:"summary_en"`
+
+	// WhenBn When to go there or call, one line each.
+	WhenBn []string `json:"when_bn"`
+
+	// WhenEn The same in English.
+	WhenEn []string `json:"when_en"`
+
+	// WhenTitleBn The heading of the second list, such as "when to call".
+	WhenTitleBn string `json:"when_title_bn"`
+	WhenTitleEn string `json:"when_title_en"`
+}
+
+// OfficeList defines model for OfficeList.
+type OfficeList struct {
+	Items []Office `json:"items"`
+	Owned int      `json:"owned"`
+}
+
+// OfficeRarity defines model for OfficeRarity.
+type OfficeRarity string
+
 // PairSide defines model for PairSide.
 type PairSide string
 
@@ -541,12 +622,15 @@ type PlayerCard struct {
 	Avatar *string `json:"avatar"`
 
 	// Badges How many badges the player has earned.
-	Badges        int                `json:"badges"`
-	DisplayName   string             `json:"display_name"`
-	DistrictBn    *string            `json:"district_bn"`
-	DistrictEn    *string            `json:"district_en"`
-	LatestComment *CommentCard       `json:"latest_comment"`
-	Level         int                `json:"level"`
+	Badges        int          `json:"badges"`
+	DisplayName   string       `json:"display_name"`
+	DistrictBn    *string      `json:"district_bn"`
+	DistrictEn    *string      `json:"district_en"`
+	LatestComment *CommentCard `json:"latest_comment"`
+	Level         int          `json:"level"`
+
+	// Offices How many office cards the player has won.
+	Offices       int                `json:"offices"`
 	Stars         int                `json:"stars"`
 	StreakBest    int                `json:"streak_best"`
 	StreakCurrent int                `json:"streak_current"`
@@ -803,6 +887,9 @@ type ServerInterface interface {
 	// ListMistakes Questions the player got wrong and has not learned yet
 	// (GET /v1/mistakes)
 	ListMistakes(w http.ResponseWriter, r *http.Request)
+	// ListOffices Every office of the directory, with the cards the player has won
+	// (GET /v1/offices)
+	ListOffices(w http.ResponseWriter, r *http.Request)
 	// GetPlayer The profile card of a player
 	// (GET /v1/players/{userId})
 	GetPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID)
@@ -934,6 +1021,12 @@ func (_ Unimplemented) UpdateMe(w http.ResponseWriter, r *http.Request) {
 // ListMistakes Questions the player got wrong and has not learned yet
 // (GET /v1/mistakes)
 func (_ Unimplemented) ListMistakes(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListOffices Every office of the directory, with the cards the player has won
+// (GET /v1/offices)
+func (_ Unimplemented) ListOffices(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1351,6 +1444,20 @@ func (siw *ServerInterfaceWrapper) ListMistakes(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// ListOffices operation middleware
+func (siw *ServerInterfaceWrapper) ListOffices(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListOffices(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetPlayer operation middleware
 func (siw *ServerInterfaceWrapper) GetPlayer(w http.ResponseWriter, r *http.Request) {
 
@@ -1639,6 +1746,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/badges", wrapper.ListBadges)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/offices", wrapper.ListOffices)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/comment-cards", wrapper.ListCommentCards)
