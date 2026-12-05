@@ -39,6 +39,9 @@ var playProblems = []struct {
 	{game.ErrAlreadyOwned, http.StatusConflict, "already_owned"},
 	{game.ErrShieldLimit, http.StatusConflict, "shield_limit"},
 	{game.ErrFrameNotOwned, http.StatusConflict, "frame_not_owned"},
+	{game.ErrDailyNotReady, http.StatusNotFound, "daily_not_ready"},
+	{game.ErrDailyDone, http.StatusConflict, "daily_done"},
+	{game.ErrDailyNotStarted, http.StatusNotFound, "daily_not_started"},
 }
 
 func (s *Server) playError(w http.ResponseWriter, r *http.Request, what string, err error) {

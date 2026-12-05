@@ -572,6 +572,24 @@ type DailyActivity struct {
 	Shielded       bool
 }
 
+type DailyAttempt struct {
+	ID           uuid.UUID
+	UserID       uuid.UUID
+	Day          time.Time
+	StartedAt    time.Time
+	DeadlineAt   time.Time
+	SubmittedAt  *time.Time
+	Answers      []byte
+	CorrectIds   []uuid.UUID
+	CorrectCount *int16
+}
+
+type DailyChallenge struct {
+	Day         time.Time
+	QuestionIds []uuid.UUID
+	CreatedAt   time.Time
+}
+
 type Device struct {
 	ID         uuid.UUID
 	UserID     uuid.UUID

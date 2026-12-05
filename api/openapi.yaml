@@ -621,6 +621,98 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/daily:
+    get:
+      operationId: getDaily
+      tags: [daily]
+      summary: Today's challenge and where the player stands with it
+      description: >
+        Every player gets the same five questions on one Dhaka calendar day,
+        three minutes and one try. The challenge is apart from the levels.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Today's challenge.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Daily"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/daily/attempt:
+    post:
+      operationId: startDaily
+      tags: [daily]
+      summary: Start the try of the day, or get the one still running
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The questions without the answer key, and the deadline.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyAttempt"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/daily/submit:
+    post:
+      operationId: submitDaily
+      tags: [daily]
+      summary: Hand in the answers of the daily challenge
+      description: Answers that arrive after the time is up are not counted.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticeAnswers"
+      responses:
+        "200":
+          description: The marked try.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyResult"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/daily/result:
+    get:
+      operationId: getDailyResult
+      tags: [daily]
+      summary: The player's finished try of today
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The marked try with the numbers of all players.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyResult"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
   /v1/streak:
     get:
       operationId: getStreak
@@ -1801,6 +1893,82 @@ components:
           description: The marked days, oldest first. A day with nothing to show is left out.
           items:
             $ref: "#/components/schemas/StreakDay"
+
+    DailyState:
+      type: string
+      enum: [ready, running, done]
+
+    Daily:
+      type: object
+      required: [date, state, question_count, time_limit_seconds, players, next_at]
+      properties:
+        date:
+          type: string
+          description: The Dhaka calendar day of the challenge, as YYYY-MM-DD.
+        state:
+          $ref: "#/components/schemas/DailyState"
+        question_count:
+          type: integer
+        time_limit_seconds:
+          type: integer
+        players:
+          type: integer
+          description: Players who have finished today's challenge.
+        next_at:
+          type: string
+          format: date-time
+          description: When the next challenge opens.
+
+    DailyAttempt:
+      type: object
+      required: [id, deadline_at, time_limit_seconds, questions]
+      properties:
+        id:
+          type: string
+          format: uuid
+        deadline_at:
+          type: string
+          format: date-time
+        time_limit_seconds:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+
+    DailyQuestion:
+      type: object
+      required: [question, right_percent]
+      properties:
+        question:
+          $ref: "#/components/schemas/ReviewQuestion"
+        right_percent:
+          type: integer
+          description: The share of today's players who got the question right, 0 to 100.
+
+    DailyResult:
+      type: object
+      required: [date, correct_count, total, players, next_at, questions]
+      properties:
+        date:
+          type: string
+        correct_count:
+          type: integer
+        total:
+          type: integer
+        players:
+          type: integer
+        better_than_percent:
+          type: integer
+          description: The share of the other players with a lower score. Left out while nobody else has finished.
+        next_at:
+          type: string
+          format: date-time
+        questions:
+          type: array
+          description: In the order asked.
+          items:
+            $ref: "#/components/schemas/DailyQuestion"
 
     ShopItemKind:
       type: string

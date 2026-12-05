@@ -35,6 +35,27 @@ func (e AreaType) Valid() bool {
 	}
 }
 
+// Defines values for DailyState.
+const (
+	Done    DailyState = "done"
+	Ready   DailyState = "ready"
+	Running DailyState = "running"
+)
+
+// Valid indicates whether the value is a known member of the DailyState enum.
+func (e DailyState) Valid() bool {
+	switch e {
+	case Done:
+		return true
+	case Ready:
+		return true
+	case Running:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GoogleSignInSessionOutcome.
 const (
 	Created  GoogleSignInSessionOutcome = "created"
@@ -408,6 +429,54 @@ type CommentCard struct {
 	TextBn      string `json:"text_bn"`
 	TitleBn     string `json:"title_bn"`
 }
+
+// Daily defines model for Daily.
+type Daily struct {
+	// Date The Dhaka calendar day of the challenge, as YYYY-MM-DD.
+	Date string `json:"date"`
+
+	// NextAt When the next challenge opens.
+	NextAt time.Time `json:"next_at"`
+
+	// Players Players who have finished today's challenge.
+	Players          int        `json:"players"`
+	QuestionCount    int        `json:"question_count"`
+	State            DailyState `json:"state"`
+	TimeLimitSeconds int        `json:"time_limit_seconds"`
+}
+
+// DailyAttempt defines model for DailyAttempt.
+type DailyAttempt struct {
+	DeadlineAt       time.Time          `json:"deadline_at"`
+	Id               openapi_types.UUID `json:"id"`
+	Questions        []Question         `json:"questions"`
+	TimeLimitSeconds int                `json:"time_limit_seconds"`
+}
+
+// DailyQuestion defines model for DailyQuestion.
+type DailyQuestion struct {
+	Question ReviewQuestion `json:"question"`
+
+	// RightPercent The share of today's players who got the question right, 0 to 100.
+	RightPercent int `json:"right_percent"`
+}
+
+// DailyResult defines model for DailyResult.
+type DailyResult struct {
+	// BetterThanPercent The share of the other players with a lower score. Left out while nobody else has finished.
+	BetterThanPercent *int      `json:"better_than_percent,omitempty"`
+	CorrectCount      int       `json:"correct_count"`
+	Date              string    `json:"date"`
+	NextAt            time.Time `json:"next_at"`
+	Players           int       `json:"players"`
+
+	// Questions In the order asked.
+	Questions []DailyQuestion `json:"questions"`
+	Total     int             `json:"total"`
+}
+
+// DailyState defines model for DailyState.
+type DailyState string
 
 // DeviceInfo defines model for DeviceInfo.
 type DeviceInfo struct {
@@ -939,6 +1008,9 @@ type LogoutJSONRequestBody = RefreshRequest
 // RefreshTokensJSONRequestBody defines body for RefreshTokens for application/json ContentType.
 type RefreshTokensJSONRequestBody = RefreshRequest
 
+// SubmitDailyJSONRequestBody defines body for SubmitDaily for application/json ContentType.
+type SubmitDailyJSONRequestBody = PracticeAnswers
+
 // UpdateMeJSONRequestBody defines body for UpdateMe for application/json ContentType.
 type UpdateMeJSONRequestBody = UpdateProfileRequest
 
@@ -989,6 +1061,18 @@ type ServerInterface interface {
 	// ListCommentCards The comment cards the player has won
 	// (GET /v1/comment-cards)
 	ListCommentCards(w http.ResponseWriter, r *http.Request)
+	// GetDaily Today's challenge and where the player stands with it
+	// (GET /v1/daily)
+	GetDaily(w http.ResponseWriter, r *http.Request)
+	// StartDaily Start the try of the day, or get the one still running
+	// (POST /v1/daily/attempt)
+	StartDaily(w http.ResponseWriter, r *http.Request)
+	// GetDailyResult The player's finished try of today
+	// (GET /v1/daily/result)
+	GetDailyResult(w http.ResponseWriter, r *http.Request)
+	// SubmitDaily Hand in the answers of the daily challenge
+	// (POST /v1/daily/submit)
+	SubmitDaily(w http.ResponseWriter, r *http.Request)
 	// ListDistricts The 64 districts, for the profile form
 	// (GET /v1/districts)
 	ListDistricts(w http.ResponseWriter, r *http.Request)
@@ -1111,6 +1195,30 @@ func (_ Unimplemented) ListBadges(w http.ResponseWriter, r *http.Request) {
 // ListCommentCards The comment cards the player has won
 // (GET /v1/comment-cards)
 func (_ Unimplemented) ListCommentCards(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetDaily Today's challenge and where the player stands with it
+// (GET /v1/daily)
+func (_ Unimplemented) GetDaily(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// StartDaily Start the try of the day, or get the one still running
+// (POST /v1/daily/attempt)
+func (_ Unimplemented) StartDaily(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetDailyResult The player's finished try of today
+// (GET /v1/daily/result)
+func (_ Unimplemented) GetDailyResult(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SubmitDaily Hand in the answers of the daily challenge
+// (POST /v1/daily/submit)
+func (_ Unimplemented) SubmitDaily(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1412,6 +1520,62 @@ func (siw *ServerInterfaceWrapper) ListCommentCards(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListCommentCards(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDaily operation middleware
+func (siw *ServerInterfaceWrapper) GetDaily(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDaily(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartDaily operation middleware
+func (siw *ServerInterfaceWrapper) StartDaily(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartDaily(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDailyResult operation middleware
+func (siw *ServerInterfaceWrapper) GetDailyResult(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDailyResult(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SubmitDaily operation middleware
+func (siw *ServerInterfaceWrapper) SubmitDaily(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SubmitDaily(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1998,6 +2162,18 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/offices", wrapper.ListOffices)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/daily", wrapper.GetDaily)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/daily/attempt", wrapper.StartDaily)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/daily/submit", wrapper.SubmitDaily)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/daily/result", wrapper.GetDailyResult)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/streak", wrapper.GetStreak)

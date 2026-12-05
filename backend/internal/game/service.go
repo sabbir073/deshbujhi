@@ -636,27 +636,10 @@ func (s *Service) finish(
 
 	// A round the player never touched does not count as playing today.
 	if len(answers) > 0 {
-		today := dhakaDay(now)
-		streak, shieldsUsed := nextStreak(int(profile.StreakCurrent), profile.LastPlayedDate, today, int(profile.Shields))
-		err = q.UpdateStreak(ctx, store.UpdateStreakParams{
-			UserID: userID, Streak: int32(streak), ShieldsUsed: int32(shieldsUsed), Day: &today,
-		})
+		outcome.StreakCurrent, outcome.ShieldsUsed, err = markPlayed(ctx, q, userID, profile, dhakaDay(now))
 		if err != nil {
-			return Outcome{}, fmt.Errorf("update streak: %w", err)
+			return Outcome{}, err
 		}
-		if err := q.BumpDailyActivity(ctx, store.BumpDailyActivityParams{UserID: userID, Day: today}); err != nil {
-			return Outcome{}, fmt.Errorf("save daily activity: %w", err)
-		}
-		if shieldsUsed > 0 {
-			err = q.MarkShieldedDays(ctx, store.MarkShieldedDaysParams{
-				UserID: userID, FirstDay: today.AddDate(0, 0, -shieldsUsed), LastDay: today.AddDate(0, 0, -1),
-			})
-			if err != nil {
-				return Outcome{}, fmt.Errorf("mark shielded days: %w", err)
-			}
-		}
-		outcome.StreakCurrent = streak
-		outcome.ShieldsUsed = shieldsUsed
 	}
 
 	facts := roundFacts{passed: passed, perfect: total > 0 && correct == total, streak: outcome.StreakCurrent}
@@ -671,6 +654,36 @@ func (s *Service) finish(
 		}
 	}
 	return outcome, nil
+}
+
+// markPlayed counts today as a day played: it moves the streak on, spends the
+// shields that cover missed days and marks the day on the calendar.
+func markPlayed(
+	ctx context.Context,
+	q *store.Queries,
+	userID uuid.UUID,
+	profile store.LockProfileRow,
+	today time.Time,
+) (streak, shieldsUsed int, err error) {
+	streak, shieldsUsed = nextStreak(int(profile.StreakCurrent), profile.LastPlayedDate, today, int(profile.Shields))
+	err = q.UpdateStreak(ctx, store.UpdateStreakParams{
+		UserID: userID, Streak: int32(streak), ShieldsUsed: int32(shieldsUsed), Day: &today,
+	})
+	if err != nil {
+		return 0, 0, fmt.Errorf("update streak: %w", err)
+	}
+	if err := q.BumpDailyActivity(ctx, store.BumpDailyActivityParams{UserID: userID, Day: today}); err != nil {
+		return 0, 0, fmt.Errorf("save daily activity: %w", err)
+	}
+	if shieldsUsed > 0 {
+		err = q.MarkShieldedDays(ctx, store.MarkShieldedDaysParams{
+			UserID: userID, FirstDay: today.AddDate(0, 0, -shieldsUsed), LastDay: today.AddDate(0, 0, -1),
+		})
+		if err != nil {
+			return 0, 0, fmt.Errorf("mark shielded days: %w", err)
+		}
+	}
+	return streak, shieldsUsed, nil
 }
 
 // applyPass unlocks the next round, and on the last round passes the level:
