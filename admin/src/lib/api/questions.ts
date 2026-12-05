@@ -31,7 +31,6 @@ const keys = {
   list: (filters: QuestionFilters) => ["questions", "list", filters] as const,
   one: (id: string) => ["questions", "one", id] as const,
   queue: ["review-queue"] as const,
-  offices: ["offices"] as const,
 };
 
 export function useQuestions(filters: QuestionFilters) {
@@ -136,12 +135,5 @@ export function useReviewQueue() {
   return useQuery({
     queryKey: keys.queue,
     queryFn: () => unwrap(api.GET("/admin/v1/review-queue")),
-  });
-}
-
-export function useOffices() {
-  return useQuery({
-    queryKey: keys.offices,
-    queryFn: async () => (await unwrap(api.GET("/admin/v1/offices"))).items,
   });
 }

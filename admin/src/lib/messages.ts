@@ -40,6 +40,9 @@ const messages: Record<string, string> = {
   own_question: "You wrote this version, so someone else has to approve it.",
   already_approved_by_you: "You gave the first approval. A second reviewer has to give the other one.",
   note_required: "Write a note for the editor before you send it back.",
+  office_not_found: "This office no longer exists.",
+  office_exists: "An office with this English name is already in the directory.",
+  invalid_office: "Check the office. Both names are needed, and a link must start with https://.",
   invalid_parameter: "Something in the request was not understood.",
 };
 

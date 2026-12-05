@@ -632,6 +632,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/offices/new": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add an office to the directory
+         * @description The key of the office is made from its English name. Refused when an office has that key (office_exists).
+         */
+        post: operations["adminCreateOffice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/offices/{officeKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeKey: components["parameters"]["OfficeKey"];
+            };
+            cookie?: never;
+        };
+        /** One office with everything its card says */
+        get: operations["adminGetOffice"];
+        /** Change an office */
+        put: operations["adminUpdateOffice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1079,6 +1119,55 @@ export interface components {
         OfficeList: {
             items: components["schemas"]["OfficeRow"][];
         };
+        /**
+         * @description How hard the card is to come by. The app shows it as a label on the card.
+         * @enum {string}
+         */
+        OfficeRarity: "common" | "rare" | "special";
+        /**
+         * @description Whether people in a city corporation, in a union, or everywhere are served by the office.
+         * @enum {string}
+         */
+        OfficeArea: "everywhere" | "city" | "union";
+        OfficeInput: {
+            name_bn: string;
+            name_en: string;
+            /** @description One line on what people go there for, shown in the directory. */
+            summary_bn: string;
+            summary_en: string;
+            hotline: string;
+            area: components["schemas"]["OfficeArea"];
+            /** @description Where the office works or how to reach it, such as "জাতীয়". */
+            reach_bn: string;
+            reach_en: string;
+            /** @description The level whose pass wins the card. */
+            level_number: number;
+            rarity: components["schemas"]["OfficeRarity"];
+            does_bn: components["schemas"]["OfficeLines"];
+            does_en: components["schemas"]["OfficeLines"];
+            does_not_bn: components["schemas"]["OfficeLines"];
+            does_not_en: components["schemas"]["OfficeLines"];
+            confused_with_bn: components["schemas"]["OfficeLines"];
+            confused_with_en: components["schemas"]["OfficeLines"];
+            /** @description The heading over the next lines, "কখন যাবেন" for an office and "কখন কল করবেন" for a helpline. */
+            when_title_bn: string;
+            when_title_en: string;
+            when_bn: components["schemas"]["OfficeLines"];
+            when_en: components["schemas"]["OfficeLines"];
+            /** @description The law the office works under, or where its facts come from. */
+            source_title_bn: string;
+            source_title_en: string;
+            /** @description Empty when the source is not online. Otherwise it starts with https://. */
+            source_url: string;
+            /** @description False keeps the card a draft that players do not see. */
+            live: boolean;
+        };
+        /** @description Short lines of a card, one fact each. */
+        OfficeLines: string[];
+        Office: components["schemas"]["OfficeInput"] & {
+            key: string;
+            unlocked_by: number;
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -1135,6 +1224,15 @@ export interface components {
                 "application/json": components["schemas"]["Question"];
             };
         };
+        /** @description The office as it stands. */
+        Office: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Office"];
+            };
+        };
     };
     parameters: {
         MemberId: string;
@@ -1142,6 +1240,7 @@ export interface components {
         LevelId: number;
         CommentId: string;
         QuestionId: string;
+        OfficeKey: string;
     };
     requestBodies: never;
     headers: never;
@@ -1969,6 +2068,57 @@ export interface operations {
                     "application/json": components["schemas"]["OfficeList"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCreateOffice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["Office"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetOffice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeKey: components["parameters"]["OfficeKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Office"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUpdateOffice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officeKey: components["parameters"]["OfficeKey"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficeInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Office"];
             default: components["responses"]["Problem"];
         };
     };
