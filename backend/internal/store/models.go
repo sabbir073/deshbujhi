@@ -804,21 +804,27 @@ type AiDraftRun struct {
 }
 
 type Announcement struct {
-	ID        uuid.UUID
-	UserID    *uuid.UUID
-	Kind      string
-	TitleBn   string
-	TitleEn   *string
-	SummaryBn string
-	SummaryEn *string
-	BodyBn    string
-	BodyEn    *string
-	Action    *string
-	Popup     bool
-	PublishAt time.Time
-	ExpiresAt *time.Time
-	CreatedAt time.Time
-	CreatedBy *uuid.UUID
+	ID         uuid.UUID
+	UserID     *uuid.UUID
+	Kind       string
+	TitleBn    string
+	TitleEn    *string
+	SummaryBn  string
+	SummaryEn  *string
+	BodyBn     string
+	BodyEn     *string
+	Action     *string
+	Popup      bool
+	PublishAt  time.Time
+	ExpiresAt  *time.Time
+	CreatedAt  time.Time
+	CreatedBy  *uuid.UUID
+	Draft      bool
+	Audience   string
+	Pinned     bool
+	Push       bool
+	PushSentAt *time.Time
+	WrittenBy  *uuid.UUID
 }
 
 type AnnouncementRead struct {

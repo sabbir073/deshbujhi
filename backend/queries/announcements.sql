@@ -19,7 +19,12 @@ WHERE a.publish_at <= sqlc.arg(now)
   AND a.publish_at > sqlc.arg(since)
   AND (a.expires_at IS NULL OR a.expires_at > sqlc.arg(now))
   AND (a.user_id IS NULL OR a.user_id = u.id)
-ORDER BY a.publish_at DESC, a.id DESC
+  AND NOT a.draft
+  AND (a.audience = 'all'
+    OR (a.audience = 'signed_in' AND NOT u.is_guest)
+    OR (a.audience = 'guests' AND u.is_guest)
+    OR (a.audience = 'teachers' AND EXISTS (SELECT 1 FROM classes c WHERE c.teacher_id = u.id)))
+ORDER BY a.pinned DESC, a.publish_at DESC, a.id DESC
 LIMIT sqlc.arg(max_rows);
 
 -- name: CanSeeAnnouncement :one
@@ -27,6 +32,7 @@ SELECT EXISTS (SELECT 1
                FROM announcements a
                WHERE a.id = sqlc.arg(id)
                  AND a.publish_at <= sqlc.arg(now)
+                 AND NOT a.draft
                  AND (a.user_id IS NULL OR a.user_id = sqlc.arg(user_id)));
 
 -- name: MarkAnnouncementRead :exec

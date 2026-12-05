@@ -56,6 +56,75 @@ func (e AiDraftRunStatus) Valid() bool {
 	}
 }
 
+// Defines values for AnnouncementButton.
+const (
+	ButtonEvent    AnnouncementButton = "event"
+	ButtonNone     AnnouncementButton = "none"
+	ButtonPlay     AnnouncementButton = "play"
+	ButtonReminder AnnouncementButton = "reminder"
+)
+
+// Valid indicates whether the value is a known member of the AnnouncementButton enum.
+func (e AnnouncementButton) Valid() bool {
+	switch e {
+	case ButtonEvent:
+		return true
+	case ButtonNone:
+		return true
+	case ButtonPlay:
+		return true
+	case ButtonReminder:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnnouncementStatus.
+const (
+	AnnouncementIsDraft     AnnouncementStatus = "draft"
+	AnnouncementIsScheduled AnnouncementStatus = "scheduled"
+	AnnouncementIsSent      AnnouncementStatus = "sent"
+)
+
+// Valid indicates whether the value is a known member of the AnnouncementStatus enum.
+func (e AnnouncementStatus) Valid() bool {
+	switch e {
+	case AnnouncementIsDraft:
+		return true
+	case AnnouncementIsScheduled:
+		return true
+	case AnnouncementIsSent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Audience.
+const (
+	AudienceAll      Audience = "all"
+	AudienceGuests   Audience = "guests"
+	AudienceSignedIn Audience = "signed_in"
+	AudienceTeachers Audience = "teachers"
+)
+
+// Valid indicates whether the value is a known member of the Audience enum.
+func (e Audience) Valid() bool {
+	switch e {
+	case AudienceAll:
+		return true
+	case AudienceGuests:
+		return true
+	case AudienceSignedIn:
+		return true
+	case AudienceTeachers:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BoardKind.
 const (
 	BoardAllTime BoardKind = "all_time"
@@ -527,6 +596,31 @@ func (e SourceStatus) Valid() bool {
 	}
 }
 
+// AdminAnnouncement defines model for AdminAnnouncement.
+type AdminAnnouncement struct {
+	// Audience Who gets a message. signed_in are players with an account, guests the ones without, teachers the ones with a class.
+	Audience Audience `json:"audience"`
+	BodyBn   string   `json:"body_bn"`
+
+	// Button What the button under the message does. play opens the next level of the player, event opens the event quiz, reminder turns the daily reminder on, and none leaves the button out.
+	Button AnnouncementButton `json:"button"`
+	Id     openapi_types.UUID `json:"id"`
+	Pinned bool               `json:"pinned"`
+	Popup  bool               `json:"popup"`
+	Push   bool               `json:"push"`
+
+	// Readers How many players opened the message.
+	Readers int       `json:"readers"`
+	SendAt  time.Time `json:"send_at"`
+
+	// Status A scheduled message waits for its time. A sent one is in the inbox of its players.
+	Status  AnnouncementStatus `json:"status"`
+	TitleBn string             `json:"title_bn"`
+
+	// WrittenBy The name of the team member, empty for a message the server wrote.
+	WrittenBy string `json:"written_by"`
+}
+
 // AiDraft defines model for AiDraft.
 type AiDraft struct {
 	Decision AiDraftDecision    `json:"decision"`
@@ -588,6 +682,43 @@ type AiDraftsSent struct {
 	Sent int `json:"sent"`
 }
 
+// AnnouncementAdminList defines model for AnnouncementAdminList.
+type AnnouncementAdminList struct {
+	Items []AdminAnnouncement `json:"items"`
+}
+
+// AnnouncementButton What the button under the message does. play opens the next level of the player, event opens the event quiz, reminder turns the daily reminder on, and none leaves the button out.
+type AnnouncementButton string
+
+// AnnouncementInput defines model for AnnouncementInput.
+type AnnouncementInput struct {
+	// Audience Who gets a message. signed_in are players with an account, guests the ones without, teachers the ones with a class.
+	Audience Audience `json:"audience"`
+	BodyBn   string   `json:"body_bn"`
+
+	// Button What the button under the message does. play opens the next level of the player, event opens the event quiz, reminder turns the daily reminder on, and none leaves the button out.
+	Button AnnouncementButton `json:"button"`
+
+	// Draft True saves the message without sending it. False schedules it.
+	Draft bool `json:"draft"`
+
+	// Pinned The message stays at the top of the inbox.
+	Pinned bool `json:"pinned"`
+
+	// Popup The message opens by itself the next time the player opens the app.
+	Popup bool `json:"popup"`
+
+	// Push The message also goes out as a push notification.
+	Push bool `json:"push"`
+
+	// SendAt When players get the message. Left out, or in the past, means now.
+	SendAt  *time.Time `json:"send_at,omitempty"`
+	TitleBn string     `json:"title_bn"`
+}
+
+// AnnouncementStatus A scheduled message waits for its time. A sent one is in the inbox of its players.
+type AnnouncementStatus string
+
 // AppSettings defines model for AppSettings.
 type AppSettings struct {
 	Features    FeatureSettings     `json:"features"`
@@ -599,6 +730,9 @@ type AppSettings struct {
 	Reason   *string         `json:"reason,omitempty"`
 	Versions VersionSettings `json:"versions"`
 }
+
+// Audience Who gets a message. signed_in are players with an account, guests the ones without, teachers the ones with a class.
+type Audience string
 
 // AuditEntry defines model for AuditEntry.
 type AuditEntry struct {
@@ -1720,6 +1854,9 @@ type VersionSettings struct {
 	SuggestCode int `json:"suggest_code"`
 }
 
+// AnnouncementId defines model for AnnouncementId.
+type AnnouncementId = openapi_types.UUID
+
 // ClassId defines model for ClassId.
 type ClassId = openapi_types.UUID
 
@@ -1845,6 +1982,12 @@ type AdminStartAiDraftsJSONRequestBody = AiDraftRequest
 // AdminUpdateAiDraftJSONRequestBody defines body for AdminUpdateAiDraft for application/json ContentType.
 type AdminUpdateAiDraftJSONRequestBody = AiDraftUpdate
 
+// AdminCreateAnnouncementJSONRequestBody defines body for AdminCreateAnnouncement for application/json ContentType.
+type AdminCreateAnnouncementJSONRequestBody = AnnouncementInput
+
+// AdminUpdateAnnouncementJSONRequestBody defines body for AdminUpdateAnnouncement for application/json ContentType.
+type AdminUpdateAnnouncementJSONRequestBody = AnnouncementInput
+
 // AdminDevSignInJSONRequestBody defines body for AdminDevSignIn for application/json ContentType.
 type AdminDevSignInJSONRequestBody = DevSignInRequest
 
@@ -1952,6 +2095,18 @@ type ServerInterface interface {
 	// AdminUpdateAiDraft Keep, discard or change a draft
 	// (PUT /admin/v1/ai-drafts/{draftId})
 	AdminUpdateAiDraft(w http.ResponseWriter, r *http.Request, draftId DraftId)
+	// AdminListAnnouncements The messages written for players, drafts first and then the newest
+	// (GET /admin/v1/announcements)
+	AdminListAnnouncements(w http.ResponseWriter, r *http.Request)
+	// AdminCreateAnnouncement Save a new message as a draft, or schedule it
+	// (POST /admin/v1/announcements)
+	AdminCreateAnnouncement(w http.ResponseWriter, r *http.Request)
+	// AdminDeleteAnnouncement Delete a draft, cancel a scheduled message, or take a sent one out of every inbox
+	// (DELETE /admin/v1/announcements/{announcementId})
+	AdminDeleteAnnouncement(w http.ResponseWriter, r *http.Request, announcementId AnnouncementId)
+	// AdminUpdateAnnouncement Change a draft or a message that is still waiting for its time
+	// (PUT /admin/v1/announcements/{announcementId})
+	AdminUpdateAnnouncement(w http.ResponseWriter, r *http.Request, announcementId AnnouncementId)
 	// AdminListAudit The record of every change made in the panel, newest first
 	// (GET /admin/v1/audit)
 	AdminListAudit(w http.ResponseWriter, r *http.Request, params AdminListAuditParams)
@@ -2215,6 +2370,30 @@ func (_ Unimplemented) AdminSendAiDrafts(w http.ResponseWriter, r *http.Request)
 // AdminUpdateAiDraft Keep, discard or change a draft
 // (PUT /admin/v1/ai-drafts/{draftId})
 func (_ Unimplemented) AdminUpdateAiDraft(w http.ResponseWriter, r *http.Request, draftId DraftId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminListAnnouncements The messages written for players, drafts first and then the newest
+// (GET /admin/v1/announcements)
+func (_ Unimplemented) AdminListAnnouncements(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCreateAnnouncement Save a new message as a draft, or schedule it
+// (POST /admin/v1/announcements)
+func (_ Unimplemented) AdminCreateAnnouncement(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminDeleteAnnouncement Delete a draft, cancel a scheduled message, or take a sent one out of every inbox
+// (DELETE /admin/v1/announcements/{announcementId})
+func (_ Unimplemented) AdminDeleteAnnouncement(w http.ResponseWriter, r *http.Request, announcementId AnnouncementId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUpdateAnnouncement Change a draft or a message that is still waiting for its time
+// (PUT /admin/v1/announcements/{announcementId})
+func (_ Unimplemented) AdminUpdateAnnouncement(w http.ResponseWriter, r *http.Request, announcementId AnnouncementId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2760,6 +2939,86 @@ func (siw *ServerInterfaceWrapper) AdminUpdateAiDraft(w http.ResponseWriter, r *
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminUpdateAiDraft(w, r, draftId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminListAnnouncements operation middleware
+func (siw *ServerInterfaceWrapper) AdminListAnnouncements(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListAnnouncements(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCreateAnnouncement operation middleware
+func (siw *ServerInterfaceWrapper) AdminCreateAnnouncement(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCreateAnnouncement(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminDeleteAnnouncement operation middleware
+func (siw *ServerInterfaceWrapper) AdminDeleteAnnouncement(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "announcementId" -------------
+	var announcementId AnnouncementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "announcementId", chi.URLParam(r, "announcementId"), &announcementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "announcementId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminDeleteAnnouncement(w, r, announcementId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUpdateAnnouncement operation middleware
+func (siw *ServerInterfaceWrapper) AdminUpdateAnnouncement(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "announcementId" -------------
+	var announcementId AnnouncementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "announcementId", chi.URLParam(r, "announcementId"), &announcementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "announcementId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUpdateAnnouncement(w, r, announcementId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -5121,6 +5380,18 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Delete(options.BaseURL+"/admin/v1/classes/{classId}/reports", wrapper.AdminDismissClassReports)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/announcements", wrapper.AdminListAnnouncements)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/announcements", wrapper.AdminCreateAnnouncement)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/announcements/{announcementId}", wrapper.AdminDeleteAnnouncement)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/announcements/{announcementId}", wrapper.AdminUpdateAnnouncement)
 	})
 
 	return r
