@@ -1,11 +1,15 @@
 package com.smartlab.deshbujhi
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
@@ -47,6 +51,9 @@ class MainActivity : ComponentActivity() {
     private val appViewModel: AppViewModel by viewModels()
 
     @Inject lateinit var usage: UsageTracker
+
+    /** Android's own question whether the app may show notifications. The answer needs no handling. */
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     /** The shared link or push the app was opened with, until its screen is shown. */
     private var pendingLink by mutableStateOf<AppLink?>(null)
@@ -90,11 +97,25 @@ class MainActivity : ComponentActivity() {
                                 // Every screen is drawn again with the texts of the new language.
                                 recreate()
                             },
+                            onHomeReached = ::askForNotificationsOnce,
                         )
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Duel invites and news arrive as notifications, which newer Android versions show only
+     * with the player's leave. Asked once, on the home screen, and never again by the app.
+     */
+    private fun askForNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_NOTIFICATIONS_ASKED, false)) return
+        prefs.edit().putBoolean(KEY_NOTIFICATIONS_ASKED, true).apply()
+        askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     override fun onStop() {
@@ -113,5 +134,10 @@ class MainActivity : ComponentActivity() {
         intent.action == Intent.ACTION_VIEW -> intent.dataString?.let(AppLink::parse)
         // A tapped push carries the name of its screen.
         else -> AppLink.ofPush(intent.getStringExtra(AppLink.PUSH_OPENS))
+    }
+
+    private companion object {
+        const val PREFS = "app"
+        const val KEY_NOTIFICATIONS_ASKED = "notifications_asked"
     }
 }

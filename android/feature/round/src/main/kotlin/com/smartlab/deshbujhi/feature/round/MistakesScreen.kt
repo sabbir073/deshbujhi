@@ -9,11 +9,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -118,7 +121,10 @@ fun MistakesRoute(
     viewModel: MistakesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
+    // Opened as a screen of its own it reaches the edges of the phone; inside the
+    // collection tab the tab already keeps clear of the status bar.
+    val edges = if (onBack != null) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier
+    Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas).then(edges)) {
         if (onBack != null) {
             DeshTopBar(stringResource(R.string.mistakes_title), onBack, stringResource(R.string.round_back))
         } else {

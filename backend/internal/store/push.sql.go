@@ -157,7 +157,13 @@ WHERE u.status = 'active'
     OR ($3::text = 'guests' AND NOT EXISTS (SELECT 1 FROM user_identities i WHERE i.user_id = u.id))
     -- A streak that ends at midnight unless the player plays today.
     OR ($3::text = 'streak_at_risk' AND p.streak_current > 0
-        AND p.last_played_date = $1::date - 1))
+        AND p.last_played_date = $1::date - 1)
+    -- A league week that is over and whose ending the player has not seen yet.
+    OR ($3::text = 'league_ended' AND EXISTS (SELECT 1
+                                                              FROM league_members m
+                                                              WHERE m.user_id = u.id
+                                                                AND m.week_start < $1::date
+                                                                AND m.settled_at IS NULL)))
 `
 
 type ListPushTargetsParams struct {

@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/sabbir073/deshbujhi/backend/internal/game"
 	"github.com/sabbir073/deshbujhi/backend/internal/push"
 )
 
@@ -280,6 +281,36 @@ func TestAutomaticPushes(t *testing.T) {
 		}
 		if sent, err := delivery.DeliverDue(ctx); err != nil || sent != 0 {
 			t.Fatalf("second round sent = %d, err = %v", sent, err)
+		}
+	})
+	t.Run("the league result goes out on the morning a new week starts", func(t *testing.T) {
+		// Anyone who earned XP last week sits in a league.
+		var members int
+		if err := env.db.QueryRow(ctx, `SELECT count(*) FROM league_members`).Scan(&members); err != nil {
+			t.Fatalf("count members: %v", err)
+		}
+		if members == 0 {
+			_, err := env.db.Exec(ctx, `WITH g AS (INSERT INTO league_groups (week_start, tier) VALUES ('2026-03-07', 1) RETURNING id)
+				INSERT INTO league_members (group_id, user_id, week_start) SELECT g.id, $1, '2026-03-07' FROM g`, challenger.Me.Id)
+			if err != nil {
+				t.Fatalf("seat player: %v", err)
+			}
+		}
+		weekStart := game.WeekStart(time.Date(2026, 3, 20, 0, 0, 0, 0, time.UTC))
+		env.clock.now = weekStart.Add(-time.Hour) // five in the morning in Dhaka
+		before := len(sender.sent)
+		if _, err := delivery.DeliverDue(ctx); err != nil || len(sender.sent) != before {
+			t.Fatalf("a result went out before nine: err = %v", err)
+		}
+		env.clock.now = weekStart.Add(4 * time.Hour) // ten in the morning in Dhaka
+		if _, err := delivery.DeliverDue(ctx); err != nil || len(sender.sent) != before+1 {
+			t.Fatalf("sent = %d pushes, err = %v", len(sender.sent)-before, err)
+		}
+		if last := sender.sent[len(sender.sent)-1]; last.opens != "home" || len(last.tokens) == 0 {
+			t.Fatalf("push = %+v", last)
+		}
+		if _, err := delivery.DeliverDue(ctx); err != nil || len(sender.sent) != before+1 {
+			t.Fatalf("the result went out twice: err = %v", err)
 		}
 	})
 }

@@ -47,7 +47,13 @@ WHERE u.status = 'active'
     OR (sqlc.arg(audience)::text = 'guests' AND NOT EXISTS (SELECT 1 FROM user_identities i WHERE i.user_id = u.id))
     -- A streak that ends at midnight unless the player plays today.
     OR (sqlc.arg(audience)::text = 'streak_at_risk' AND p.streak_current > 0
-        AND p.last_played_date = sqlc.arg(today)::date - 1));
+        AND p.last_played_date = sqlc.arg(today)::date - 1)
+    -- A league week that is over and whose ending the player has not seen yet.
+    OR (sqlc.arg(audience)::text = 'league_ended' AND EXISTS (SELECT 1
+                                                              FROM league_members m
+                                                              WHERE m.user_id = u.id
+                                                                AND m.week_start < sqlc.arg(today)::date
+                                                                AND m.settled_at IS NULL)));
 
 -- name: ListPushTokensOfUser :many
 -- The phones of one player, unless they had their pushes for today.

@@ -12,10 +12,10 @@ type Push = Schemas["Push"];
 /** The pushes the server sends on its own, in the order the page lists them. */
 export const automaticPushes: { key: keyof Switches; title: string; when: string }[] = [
   { key: "daily_reminder", title: "Daily reminder", when: "If no round is done by the player's reminder time (default 8 PM)" },
-  { key: "streak_warning", title: "Streak warning", when: "10 PM, only if the streak is about to break" },
-  { key: "new_levels", title: "New levels", when: "When a level opens for players at the edge" },
-  { key: "duels", title: "Duel challenge and result", when: "When a friend challenges or a duel ends" },
-  { key: "league_result", title: "League result", when: "Saturday after the weekly reset" },
+  { key: "streak_warning", title: "Streak warning", when: "At the streak warning hour, only if the streak is about to break" },
+  { key: "new_levels", title: "New levels", when: "To every player, when a level is published" },
+  { key: "duels", title: "Duel challenge", when: "When a friend challenges the player" },
+  { key: "league_result", title: "League result", when: "Sunday morning, to the players of the league week that ended" },
   { key: "report_fixed", title: "Report fixed", when: "To players who reported a fixed question" },
 ];
 

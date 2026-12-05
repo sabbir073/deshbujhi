@@ -101,7 +101,7 @@ export default function LevelsPage() {
 
       <Notice tone="info" className="px-4 py-3">
         A level can be published only when it has {minQuestions} approved questions and at least {minComments} comments.
-        Players who have passed the last live level get a push when it opens.
+        Every player gets a push when it opens, unless that push is switched off.
       </Notice>
 
       {adding && <NewLevelDialog nextNumber={(items[items.length - 1]?.number ?? 0) + 1} onClose={() => setAdding(false)} />}

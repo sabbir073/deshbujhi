@@ -163,6 +163,7 @@ private data class InboxMessage(val id: String) : NavKey
  * [link] is the shared link the app was opened with; [onLinkOpened] tells that its screen is shown.
  * [track] notes what the player does, for our own usage figures.
  * [onChangeLanguage] shows the whole app again in the language the player picked.
+ * [onHomeReached] tells that the player is past the start screens.
  */
 @Composable
 fun DeshBujhiNavigation(
@@ -170,6 +171,7 @@ fun DeshBujhiNavigation(
     onLinkOpened: () -> Unit,
     track: (name: String, props: Map<String, String>) -> Unit,
     onChangeLanguage: (language: String) -> Unit,
+    onHomeReached: () -> Unit,
 ) {
     val backStack = rememberNavBackStack(Splash)
 
@@ -180,6 +182,9 @@ fun DeshBujhiNavigation(
 
     // A link waits until the player is past the start screens, then opens over the home screen.
     val atHome = backStack.any { it is Home }
+    LaunchedEffect(atHome) {
+        if (atHome) onHomeReached()
+    }
     LaunchedEffect(link, atHome) {
         if (link == null || !atHome) return@LaunchedEffect
         backStack.backToHome()

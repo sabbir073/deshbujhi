@@ -196,6 +196,12 @@ func (s *Server) loadMe(ctx context.Context, userID uuid.UUID) (Me, error) {
 }
 
 func (s *Server) internalError(w http.ResponseWriter, r *http.Request, what string, err error) {
+	// The app went away before the answer was ready: it closed, or lost its connection.
+	// Nobody waits for an answer, and nothing is broken on our side.
+	if errors.Is(err, context.Canceled) && r.Context().Err() != nil {
+		s.logger.InfoContext(r.Context(), what+" stopped, the client left", "request_id", requestIDFrom(r.Context()))
+		return
+	}
 	s.logger.ErrorContext(r.Context(), what+" failed", "err", err, "request_id", requestIDFrom(r.Context()))
 	writeProblem(w, http.StatusInternalServerError, "internal_error", "")
 }

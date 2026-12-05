@@ -36,10 +36,15 @@ const (
 	KindReportFixed = "report_fixed"
 
 	runStreakWarning = "streak_warning"
+	runLeagueResult  = "league_result"
 	audienceAll      = "all"
 	audienceAtRisk   = "streak_at_risk"
+	audienceLeague   = "league_ended"
 
 	streakWarningTitle = "আজ না খেললে আপনার স্ট্রিক ভেঙে যাবে!"
+	leagueResultTitle  = "গত সপ্তাহের লিগের ফল এসেছে! দেখে নিন"
+	// The league result goes out in the morning of the day a new week starts.
+	leagueResultHour = 9
 )
 
 // Sender hands a push to the push service.
@@ -125,6 +130,9 @@ func (d *Delivery) DeliverDue(ctx context.Context) (int, error) {
 			return err
 		}
 		if err := r.streakWarning(ctx, settings); err != nil {
+			return err
+		}
+		if err := r.leagueResult(ctx, settings); err != nil {
 			return err
 		}
 		before := r.today.Add(-daysKept)
@@ -300,12 +308,30 @@ func (r *round) streakWarning(ctx context.Context, settings settings) error {
 	return err
 }
 
+// leagueResult tells the players of last week's leagues that the week is over, on the
+// morning the new week starts. The app shows how it ended when they open it.
+func (r *round) leagueResult(ctx context.Context, settings settings) error {
+	if !settings.LeagueResult || !r.today.Equal(game.WeekStart(r.today)) || game.DhakaHour(r.now) < leagueResultHour {
+		return nil
+	}
+	claimed, err := r.q.ClaimPushRun(ctx, store.ClaimPushRunParams{Kind: runLeagueResult, Day: r.today})
+	if err != nil {
+		return fmt.Errorf("claim league result: %w", err)
+	}
+	if claimed == 0 {
+		return nil
+	}
+	_, err = r.toAudience(ctx, audienceLeague, leagueResultTitle, OpensHome)
+	return err
+}
+
 // settings is what the admin panel decides about automatic pushes.
 type settings struct {
 	StreakWarning     bool `json:"streak_warning"`
 	NewLevels         bool `json:"new_levels"`
 	Duels             bool `json:"duels"`
 	ReportFixed       bool `json:"report_fixed"`
+	LeagueResult      bool `json:"league_result"`
 	StreakWarningHour int  `json:"streak_warning_hour"`
 }
 
@@ -325,7 +351,7 @@ func (s settings) allows(kind string) bool {
 // loadSettings reads the switches over the defaults of a fresh installation: every push on,
 // the streak warning at ten in the evening.
 func loadSettings(ctx context.Context, q *store.Queries) (settings, error) {
-	s := settings{StreakWarning: true, NewLevels: true, Duels: true, ReportFixed: true, StreakWarningHour: 22}
+	s := settings{StreakWarning: true, NewLevels: true, Duels: true, ReportFixed: true, LeagueResult: true, StreakWarningHour: 22}
 	for _, key := range []string{"push", "game"} {
 		raw, err := q.GetAppConfig(ctx, key)
 		if errors.Is(err, pgx.ErrNoRows) {
