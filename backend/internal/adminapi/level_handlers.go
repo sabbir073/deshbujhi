@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/sabbir073/deshbujhi/backend/internal/httpx"
+	"github.com/sabbir073/deshbujhi/backend/internal/push"
 	"github.com/sabbir073/deshbujhi/backend/internal/store"
 )
 
@@ -175,6 +176,10 @@ func (s *Server) AdminPublishLevel(w http.ResponseWriter, r *http.Request, level
 			return err
 		}
 		if err := q.AdminPublishLevel(r.Context(), store.AdminPublishLevelParams{ID: level.ID, PublishedAt: ptr(s.now())}); err != nil {
+			return err
+		}
+		title := "নতুন লেভেল এসেছে: লেভেল " + bnNumber(int(level.Number))
+		if err := push.EnqueueForAll(r.Context(), q, push.KindNewLevels, title, push.OpensNextRound); err != nil {
 			return err
 		}
 		return s.record(r.Context(), q, current.member, levelChange(level, "level.publish", "Published level %d"))

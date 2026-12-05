@@ -31,6 +31,9 @@ type Config struct {
 	AnthropicAPIKey string
 	// AIDraftModel is the Claude model that writes the drafts. Empty means the default.
 	AIDraftModel string
+	// PushCredentialsFile is the service-account file of the Firebase project that delivers
+	// pushes. Empty sends no pushes: they are saved and wait.
+	PushCredentialsFile string
 	// ErrorReportsDSN is the address of our error tracker for this API. Empty sends no reports.
 	ErrorReportsDSN string
 	// Environment names where this API runs, such as production, in the error reports.
@@ -50,6 +53,8 @@ func Load() (Config, error) {
 
 		AnthropicAPIKey: os.Getenv("ANTHROPIC_API_KEY"),
 		AIDraftModel:    os.Getenv("AI_DRAFT_MODEL"),
+
+		PushCredentialsFile: os.Getenv("FIREBASE_CREDENTIALS_FILE"),
 
 		ErrorReportsDSN: os.Getenv("SENTRY_DSN"),
 		Environment:     getenv("ENVIRONMENT", "development"),

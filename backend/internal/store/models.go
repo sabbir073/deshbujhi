@@ -1195,6 +1195,26 @@ type Push struct {
 	CreatedAt time.Time
 }
 
+type PushCount struct {
+	UserID uuid.UUID
+	Day    time.Time
+	Sent   int32
+}
+
+type PushOutbox struct {
+	ID        uuid.UUID
+	Kind      string
+	UserID    *uuid.UUID
+	TitleBn   string
+	Opens     string
+	CreatedAt time.Time
+}
+
+type PushRun struct {
+	Kind string
+	Day  time.Time
+}
+
 type Question struct {
 	ID            uuid.UUID
 	LevelID       *int32

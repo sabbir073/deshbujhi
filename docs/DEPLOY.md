@@ -76,8 +76,12 @@ Without a DSN nothing is sent and everything else works as before.
 
 1. In the Firebase console, add the Android app `com.smartlab.deshbujhi` and download `google-services.json` to `android/app/`.
 2. Under Project settings, Service accounts, make a new private key and save it on the server as `infra/secrets/firebase-service-account.json`.
+3. Let the API read it, and nobody else change it: `chmod 644 infra/secrets/firebase-service-account.json`. The API runs as a user without rights of its own.
+4. Keep `FIREBASE_CREDENTIALS_FILE=/secrets/firebase-service-account.json` in `infra/.env`.
 
-Both files stay out of Git.
+Both files stay out of Git. Without the key the server still runs; pushes are saved and wait.
+
+What goes out: the one-off pushes and messages written in the admin panel, a duel invite, a new level, thanks for a report that fixed a question, and the evening warning before a streak ends. Nobody gets more than two a day. The daily reminder is set by the app on the phone itself and needs no server.
 
 ## 8. The Android release
 

@@ -20,6 +20,7 @@ import (
 	"github.com/sabbir073/deshbujhi/backend/internal/errreport"
 	"github.com/sabbir073/deshbujhi/backend/internal/game"
 	"github.com/sabbir073/deshbujhi/backend/internal/httpapi"
+	"github.com/sabbir073/deshbujhi/backend/internal/push"
 )
 
 const autoSubmitInterval = 5 * time.Second
@@ -29,6 +30,9 @@ const purgeInterval = time.Hour
 
 // The monthly tables of the analytics events are made and dropped at this pace.
 const usageTablesInterval = 6 * time.Hour
+
+// How often the pushes that are due are looked for.
+const pushInterval = 30 * time.Second
 
 // How often admin sessions that ended are cleared away.
 const adminSweepInterval = time.Hour
@@ -111,6 +115,17 @@ func run(logger *slog.Logger, cfg config.Config) error {
 	} else {
 		logger.Warn("ANTHROPIC_API_KEY is not set, the AI draft tool of the admin panel is off")
 	}
+	var delivery *push.Delivery
+	if cfg.PushCredentialsFile != "" {
+		fcm, err := push.NewFCM(cfg.PushCredentialsFile, time.Now, push.Forget(db, logger))
+		if err != nil {
+			return err
+		}
+		adminOptions.Push = fcm
+		delivery = push.NewDelivery(db, fcm, logger, time.Now)
+	} else {
+		logger.Warn("FIREBASE_CREDENTIALS_FILE is not set, pushes are saved but not sent")
+	}
 	adminServer := adminapi.New(logger, db, google, secretBox, time.Now, adminOptions)
 	if cfg.AdminOwnerEmail != "" {
 		if err := adminapi.EnsureOwner(ctx, db, cfg.AdminOwnerEmail, time.Now()); err != nil {
@@ -126,6 +141,10 @@ func run(logger *slog.Logger, cfg config.Config) error {
 	// Accounts deleted more than a week ago are removed for good here.
 	go authService.RunPurge(ctx, purgeInterval, logger)
 	go gameService.RunUsageTables(ctx, usageTablesInterval)
+	if delivery != nil {
+		// One-off pushes written in the admin panel leave here when their time has come.
+		go delivery.Run(ctx, pushInterval)
+	}
 	go adminServer.RunSessionSweep(ctx, adminSweepInterval)
 
 	srv := &http.Server{

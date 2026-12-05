@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/sabbir073/deshbujhi/backend/internal/httpx"
+	"github.com/sabbir073/deshbujhi/backend/internal/push"
 	"github.com/sabbir073/deshbujhi/backend/internal/store"
 )
 
@@ -282,6 +283,10 @@ func (s *Server) thankReporters(ctx context.Context, q *store.Queries, questionI
 		if err != nil {
 			return err
 		}
+	}
+
+	if err := push.EnqueueForPlayers(ctx, q, push.KindReportFixed, reporters, "ধন্যবাদ! আপনার রিপোর্ট কাজে লেগেছে", push.OpensHome); err != nil {
+		return err
 	}
 
 	notice := store.AdminThankReportersParams{

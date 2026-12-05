@@ -192,6 +192,43 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/devices/{installId}/push-token:
+    put:
+      operationId: setPushToken
+      tags: [account]
+      summary: Tell the server where pushes for this phone go
+      description: >
+        The app sends the push address Firebase gave it, after sign-in and whenever it changes.
+        An empty token says the phone takes no pushes any more.
+        404 device_not_found: this install never signed in for this player.
+        422 invalid_push_token.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: installId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushTokenRequest"
+      responses:
+        "204":
+          description: Saved.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
   /v1/events:
     post:
       operationId: recordEvents
@@ -2630,6 +2667,14 @@ components:
     ReportReason:
       type: string
       enum: [wrong_answer, outdated, typo, unclear, broken_source, other]
+
+    PushTokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          nullable: true
+          maxLength: 4096
 
     EventBatch:
       type: object

@@ -191,7 +191,7 @@ func (s *Service) CreateDuel(ctx context.Context, userID, opponentID uuid.UUID, 
 				return fmt.Errorf("save duel: %w", err)
 			}
 			if inserted == 1 {
-				return nil
+				return inviteByPush(ctx, q, me.DisplayName, opponentID)
 			}
 			// The code was taken, or the other player challenged at the same moment.
 			if open, err := q.GetOpenDuelOfPair(ctx, pair); err == nil {
@@ -206,6 +206,25 @@ func (s *Service) CreateDuel(ctx context.Context, userID, opponentID uuid.UUID, 
 	}
 	return s.Duel(ctx, userID, code)
 }
+
+// inviteByPush leaves a push for the challenged player with the delivery worker.
+// The admin panel can switch these off; the worker checks that.
+func inviteByPush(ctx context.Context, q *store.Queries, challenger string, opponentID uuid.UUID) error {
+	// A long name is cut so the whole line fits a notification.
+	if name := []rune(challenger); len(name) > maxPushName {
+		challenger = string(name[:maxPushName]) + "…"
+	}
+	err := q.EnqueuePush(ctx, store.EnqueuePushParams{
+		Kind: "duels", UserID: &opponentID, TitleBn: challenger + " আপনাকে ডুয়েলে ডেকেছে", Opens: "home",
+	})
+	if err != nil {
+		return fmt.Errorf("queue duel push: %w", err)
+	}
+	return nil
+}
+
+// The most letters of a player's name a push shows.
+const maxPushName = 30
 
 // Duel returns one duel of the player.
 func (s *Service) Duel(ctx context.Context, userID uuid.UUID, code string) (Duel, error) {

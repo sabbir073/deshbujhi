@@ -46,6 +46,10 @@ services:
       AI_DRAFT_MODEL: ${AI_DRAFT_MODEL:-}
       SENTRY_DSN: ${API_SENTRY_DSN:-}
       ENVIRONMENT: ${ENVIRONMENT:-development}
+      FIREBASE_CREDENTIALS_FILE: ${FIREBASE_CREDENTIALS_FILE:-}
+    volumes:
+      # The Firebase service-account key lives here, outside Git.
+      - ./secrets:/secrets:ro
     depends_on:
       postgres:
         condition: service_healthy

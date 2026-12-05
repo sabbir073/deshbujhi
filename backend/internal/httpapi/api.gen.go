@@ -1242,6 +1242,11 @@ type Problem struct {
 	Type   string  `json:"type"`
 }
 
+// PushTokenRequest defines model for PushTokenRequest.
+type PushTokenRequest struct {
+	Token *string `json:"token"`
+}
+
 // Question defines model for Question.
 type Question struct {
 	Id       openapi_types.UUID `json:"id"`
@@ -1491,6 +1496,9 @@ type SetClassWorkJSONRequestBody = ClassWorkRequest
 // SubmitDailyJSONRequestBody defines body for SubmitDaily for application/json ContentType.
 type SubmitDailyJSONRequestBody = PracticeAnswers
 
+// SetPushTokenJSONRequestBody defines body for SetPushToken for application/json ContentType.
+type SetPushTokenJSONRequestBody = PushTokenRequest
+
 // CreateDuelJSONRequestBody defines body for CreateDuel for application/json ContentType.
 type CreateDuelJSONRequestBody = CreateDuelRequest
 
@@ -1619,6 +1627,9 @@ type ServerInterface interface {
 	// SubmitDaily Hand in the answers of the daily challenge
 	// (POST /v1/daily/submit)
 	SubmitDaily(w http.ResponseWriter, r *http.Request)
+	// SetPushToken Tell the server where pushes for this phone go
+	// (PUT /v1/devices/{installId}/push-token)
+	SetPushToken(w http.ResponseWriter, r *http.Request, installId openapi_types.UUID)
 	// ListDistricts The 64 districts, for the profile form
 	// (GET /v1/districts)
 	ListDistricts(w http.ResponseWriter, r *http.Request)
@@ -1924,6 +1935,12 @@ func (_ Unimplemented) GetDailyResult(w http.ResponseWriter, r *http.Request) {
 // SubmitDaily Hand in the answers of the daily challenge
 // (POST /v1/daily/submit)
 func (_ Unimplemented) SubmitDaily(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetPushToken Tell the server where pushes for this phone go
+// (PUT /v1/devices/{installId}/push-token)
+func (_ Unimplemented) SetPushToken(w http.ResponseWriter, r *http.Request, installId openapi_types.UUID) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2755,6 +2772,32 @@ func (siw *ServerInterfaceWrapper) SubmitDaily(w http.ResponseWriter, r *http.Re
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SubmitDaily(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetPushToken operation middleware
+func (siw *ServerInterfaceWrapper) SetPushToken(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "installId" -------------
+	var installId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "installId", chi.URLParam(r, "installId"), &installId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "installId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetPushToken(w, r, installId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3721,6 +3764,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/v1/me", wrapper.UpdateMe)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/v1/devices/{installId}/push-token", wrapper.SetPushToken)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/events", wrapper.RecordEvents)

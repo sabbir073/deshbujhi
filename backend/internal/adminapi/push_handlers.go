@@ -12,6 +12,7 @@ import (
 
 	"github.com/sabbir073/deshbujhi/backend/internal/game"
 	"github.com/sabbir073/deshbujhi/backend/internal/httpx"
+	"github.com/sabbir073/deshbujhi/backend/internal/push"
 	"github.com/sabbir073/deshbujhi/backend/internal/store"
 )
 
@@ -22,7 +23,7 @@ const (
 	pushRows     = 50
 	pushTitleMax = 65
 	// The most pushes one player gets in a day, automatic and one-off together.
-	pushDailyLimit = 2
+	pushDailyLimit = push.DailyLimit
 )
 
 var (
