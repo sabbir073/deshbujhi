@@ -1201,6 +1201,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The classes teachers opened, with the numbers of the week
+         * @description Reported classes come first, then the largest. Two hundred at most.
+         */
+        get: operations["adminListClasses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/classes/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every class as a CSV file
+         * @description The file names teachers but no students. The export is written to the audit log.
+         */
+        get: operations["adminExportClasses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One class with how it played this week and what it gets wrong most */
+        get: operations["adminGetClass"];
+        put?: never;
+        post?: never;
+        /**
+         * Close a class
+         * @description The class and its work are removed and its students are free to join another. Nobody loses progress. The teacher gets a notice, and the reports about them are closed.
+         */
+        delete: operations["adminCloseClass"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/classes/{classId}/message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leave the teacher of a class a message in their inbox */
+        post: operations["adminMessageTeacher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/classes/{classId}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Close the open reports about the teacher of a class as nothing to act on */
+        delete: operations["adminDismissClassReports"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1995,6 +2090,78 @@ export interface components {
             /** Format: int64 */
             xp_total: number;
         };
+        ClassList: {
+            classes: number;
+            students: number;
+            /** @description Classes with a student who finished a round since the week began. */
+            active_this_week: number;
+            /** @description Students who finished a round since the week began. */
+            students_played: number;
+            reported: number;
+            items: components["schemas"]["ClassRow"][];
+        };
+        ClassRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            school: string;
+            teacher_name: string;
+            students: number;
+            played_this_week: number;
+            /** @description The level the class works on. Left out when the teacher set none. */
+            assigned_level?: number;
+            /**
+             * Format: date
+             * @description The day the work is due.
+             */
+            due_on?: string;
+            reported: boolean;
+        };
+        ClassDetail: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            school: string;
+            code: string;
+            /** Format: uuid */
+            teacher_id: string;
+            teacher_name: string;
+            teacher_username: string;
+            /** Format: date-time */
+            created_at: string;
+            students: number;
+            played_this_week: number;
+            /** @description The average number of right answers in the rounds of this week. 0 when nobody played. */
+            average_score: number;
+            assigned_level?: number;
+            /** Format: date */
+            due_on?: string;
+            reported: boolean;
+            /** @description The three questions the class gets wrong most. */
+            most_missed: components["schemas"]["ClassMissedQuestion"][];
+            /** @description The open reports about the teacher, the latest first. */
+            reports: components["schemas"]["ClassReport"][];
+        };
+        ClassMissedQuestion: {
+            /** Format: uuid */
+            question_id: string;
+            prompt_bn: string;
+            /** @description Of the students who saw the question, the share whose last answer was wrong. */
+            wrong_percent: number;
+        };
+        ClassReport: {
+            /** Format: uuid */
+            id: string;
+            /** @description What the player picked - name, cheating, harassment or other. */
+            reason: string;
+            note: string;
+            /** Format: date-time */
+            at: string;
+        };
+        TeacherMessage: {
+            title_bn: string;
+            body_bn: string;
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -2115,6 +2282,7 @@ export interface components {
         ReportedQuestionId: string;
         /** @description Which tab of the queue. Open if left out. */
         ReportStateParam: components["schemas"]["ReportState"];
+        ClassId: string;
     };
     requestBodies: never;
     headers: never;
@@ -3662,6 +3830,142 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DistrictBoard"];
                 };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The classes and the totals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminExportClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The classes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The class. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassDetail"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCloseClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description The class is closed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminMessageTeacher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherMessage"];
+            };
+        };
+        responses: {
+            /** @description The message is in the inbox of the teacher. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminDismissClassReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: components["parameters"]["ClassId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reports are closed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             default: components["responses"]["Problem"];
         };
