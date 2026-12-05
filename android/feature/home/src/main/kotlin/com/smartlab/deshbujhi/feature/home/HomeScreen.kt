@@ -100,7 +100,7 @@ fun HomeRoute(
     LaunchedEffect(Unit) { viewModel.load() }
 
     // An event paints the top of the screen under the status bar, so only the other states keep clear of it.
-    val themed = (state as? HomeUiState.Ready)?.event != null
+    val themed = (state as? HomeUiState.Ready)?.event?.themedHome == true
     val clear = if (themed) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars)
     Box(modifier.fillMaxSize().then(clear)) {
         when (val s = state) {
@@ -142,13 +142,15 @@ private fun HomeContent(
 ) {
     val event = state.event
     val art = event?.let { EventArt.of(it.theme.key) }
-    if (art != null) LightStatusBarIcons()
+    // The team can keep the home screen in its usual colours and show the event as a card only.
+    val backdrop = art.takeIf { event?.themedHome == true }
+    if (backdrop != null) LightStatusBarIcons()
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        if (art != null) EventBackdrop(art)
+        if (backdrop != null) EventBackdrop(backdrop)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (art != null) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
+                .then(if (backdrop != null) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
                 .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -177,7 +179,7 @@ private fun HomeContent(
 
 @Composable
 private fun PlayerHeader(player: Player, event: Event?, unreadMessages: Boolean, onOpenInbox: () -> Unit) {
-    val themed = event != null
+    val themed = event?.themedHome == true
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,

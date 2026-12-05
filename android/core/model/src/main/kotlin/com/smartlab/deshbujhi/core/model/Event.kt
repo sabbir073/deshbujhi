@@ -41,6 +41,8 @@ data class Event(
     val introEn: String,
     val greetingBn: String,
     val greetingEn: String,
+    /** False when the team wants the event shown as a card only, on a home screen in its usual colours. */
+    val themedHome: Boolean,
     /** The national day, the last day of the event. */
     val date: LocalDate,
     val endsAtEpochMillis: Long,

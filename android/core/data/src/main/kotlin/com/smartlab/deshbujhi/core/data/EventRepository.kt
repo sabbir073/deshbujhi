@@ -71,6 +71,7 @@ class EventRepository @Inject internal constructor(
         introEn = introEn,
         greetingBn = greetingBn,
         greetingEn = greetingEn,
+        themedHome = themedHome,
         date = LocalDate.parse(date),
         endsAtEpochMillis = Instant.parse(endsAt).toEpochMilli(),
         questionCount = questionCount,
