@@ -143,6 +143,49 @@ func (ns NullBadgeRule) Value() (driver.Value, error) {
 	return string(ns.BadgeRule), nil
 }
 
+type LeagueOutcome string
+
+const (
+	LeagueOutcomePromoted LeagueOutcome = "promoted"
+	LeagueOutcomeStayed   LeagueOutcome = "stayed"
+	LeagueOutcomeDemoted  LeagueOutcome = "demoted"
+)
+
+func (e *LeagueOutcome) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = LeagueOutcome(s)
+	case string:
+		*e = LeagueOutcome(s)
+	default:
+		return fmt.Errorf("unsupported scan type for LeagueOutcome: %T", src)
+	}
+	return nil
+}
+
+type NullLeagueOutcome struct {
+	LeagueOutcome LeagueOutcome
+	Valid         bool // Valid is true if LeagueOutcome is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullLeagueOutcome) Scan(value interface{}) error {
+	if value == nil {
+		ns.LeagueOutcome, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.LeagueOutcome.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullLeagueOutcome) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.LeagueOutcome), nil
+}
+
 type OfficeRarity string
 
 const (
@@ -696,6 +739,26 @@ type Friendship struct {
 	AcceptedAt  *time.Time
 }
 
+type LeagueGroup struct {
+	ID        uuid.UUID
+	WeekStart time.Time
+	Tier      int16
+	Members   int16
+}
+
+type LeagueMember struct {
+	WeekStart time.Time
+	UserID    uuid.UUID
+	GroupID   uuid.UUID
+	FinalRank *int16
+	FinalXp   *int32
+	Outcome   *LeagueOutcome
+	TierAfter *int16
+	Coins     *int32
+	SettledAt *time.Time
+	SeenAt    *time.Time
+}
+
 type Level struct {
 	ID                int32
 	Number            int32
@@ -787,6 +850,7 @@ type Profile struct {
 	StarsTotal         int32
 	Frame              *string
 	FriendCode         string
+	LeagueTier         int16
 }
 
 type Question struct {

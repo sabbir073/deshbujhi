@@ -595,6 +595,11 @@ func (s *Service) finish(
 		}
 	}
 	if xp > 0 {
+		// XP counts in the league from the first point, also for a player who never opens the board.
+		week := weekStart(dhakaDay(submittedAt))
+		if _, _, err := joinLeague(ctx, q, userID, week, submittedAt); err != nil {
+			return Outcome{}, err
+		}
 		err = q.AddWeeklyXp(ctx, store.AddWeeklyXpParams{
 			WeekStart: weekStart(dhakaDay(submittedAt)), UserID: userID, Xp: int32(xp),
 		})

@@ -587,6 +587,41 @@ paths:
         "404":
           $ref: "#/components/responses/Problem"
 
+  /v1/league/result:
+    get:
+      operationId: getLeagueResult
+      tags: [social]
+      summary: How the player's last finished league week ended
+      description: >
+        Answers 204 when there is nothing new. The result stays new until it is
+        marked as seen, so that a player who closes the app still gets to see it.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The ending of the week.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeagueResult"
+        "204":
+          description: Nothing new to show.
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/league/result/seen:
+    post:
+      operationId: markLeagueResultSeen
+      tags: [social]
+      summary: Record that the player has seen how their league week ended
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Recorded.
+        "401":
+          $ref: "#/components/responses/Problem"
+
   /v1/players:
     get:
       operationId: searchPlayers
@@ -1862,8 +1897,13 @@ components:
 
     Leaderboard:
       type: object
-      required: [scope, entries, me, xp_to_next_rank, week_ends_at, district, districts]
+      required: [scope, entries, me, xp_to_next_rank, week_ends_at, league, district, districts]
       properties:
+        league:
+          allOf:
+            - $ref: "#/components/schemas/League"
+          nullable: true
+          description: Weekly board, which ranks the player's league group of at most thirty.
         scope:
           $ref: "#/components/schemas/LeaderboardScope"
         entries:
@@ -1969,6 +2009,44 @@ components:
           allOf:
             - $ref: "#/components/schemas/CommentCard"
           nullable: true
+
+    League:
+      type: object
+      required: [tier, promote_places, demote_from]
+      properties:
+        tier:
+          type: integer
+          description: 1 Shapla, 2 Padma, 3 Meghna, 4 Jamuna, 5 Surma.
+        promote_places:
+          type: integer
+          description: How many places at the top move up; 0 in the highest league.
+        demote_from:
+          type: integer
+          description: The first place that moves down; 0 in the lowest league.
+
+    LeagueResult:
+      type: object
+      required: [week_start, tier_before, tier_after, outcome, rank, xp, coins, group_size]
+      properties:
+        week_start:
+          type: string
+          description: The Sunday that opened the week, as YYYY-MM-DD.
+        tier_before:
+          type: integer
+        tier_after:
+          type: integer
+        outcome:
+          type: string
+          description: promoted, stayed or demoted.
+        rank:
+          type: integer
+        xp:
+          type: integer
+        coins:
+          type: integer
+          description: Coins already added to the player for this week.
+        group_size:
+          type: integer
 
     Friend:
       type: object

@@ -60,6 +60,8 @@ type Leaderboard struct {
 	XPToNextRank int
 	// WeekEndsAt is set on the weekly board.
 	WeekEndsAt *time.Time
+	// League is set on the weekly board, which ranks the player's league group.
+	League *League
 	// District and Districts are set on the district board.
 	District  *DistrictSummary
 	Districts []DistrictAverage
@@ -102,46 +104,6 @@ func weekStart(day time.Time) time.Time {
 func weekEnd(start time.Time) time.Time {
 	y, m, d := start.AddDate(0, 0, 7).Date()
 	return time.Date(y, m, d, 0, 0, 0, 0, dhaka)
-}
-
-// WeeklyLeaderboard ranks everyone by the XP they earned this week.
-func (s *Service) WeeklyLeaderboard(ctx context.Context, userID uuid.UUID) (Leaderboard, error) {
-	q := store.New(s.db)
-	me, err := playerCard(ctx, q, userID)
-	if err != nil {
-		return Leaderboard{}, err
-	}
-	week := weekStart(dhakaDay(s.now()))
-	rows, err := q.ListWeeklyLeaders(ctx, store.ListWeeklyLeadersParams{WeekStart: week, MaxCount: leaderboardSize})
-	if err != nil {
-		return Leaderboard{}, fmt.Errorf("list weekly leaders: %w", err)
-	}
-	standing, err := q.GetWeeklyStanding(ctx, store.GetWeeklyStandingParams{WeekStart: week, UserID: userID})
-	if err != nil {
-		return Leaderboard{}, fmt.Errorf("load weekly standing: %w", err)
-	}
-
-	ends := weekEnd(week)
-	board := Leaderboard{Entries: make([]Leader, 0, len(rows)), WeekEndsAt: &ends}
-	for i, row := range rows {
-		board.Entries = append(board.Entries, Leader{
-			Rank:        i + 1,
-			UserID:      row.UserID,
-			DisplayName: row.DisplayName,
-			Avatar:      row.Avatar,
-			DistrictBn:  row.DistrictBn,
-			DistrictEn:  row.DistrictEn,
-			XP:          int64(row.Xp),
-		})
-	}
-	mine := me.leader(int(standing.Rank))
-	mine.XP = int64(standing.Xp)
-	board.Me = &mine
-	if standing.NextXp > standing.Xp {
-		// One more than the gap: a tie goes to the player who was there first.
-		board.XPToNextRank = int(standing.NextXp-standing.Xp) + 1
-	}
-	return board, nil
 }
 
 // AllTimeLeaderboard ranks everyone by the level they reached, then by their stars.

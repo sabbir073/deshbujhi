@@ -703,6 +703,9 @@ type Leaderboard struct {
 	Districts []DistrictAverage `json:"districts"`
 	Entries   []Leader          `json:"entries"`
 
+	// League Weekly board, which ranks the player's league group of at most thirty.
+	League *League `json:"league"`
+
 	// Me The player's own row. Null on the board of a district they do not live in.
 	Me         *Leader          `json:"me"`
 	Scope      LeaderboardScope `json:"scope"`
@@ -714,6 +717,35 @@ type Leaderboard struct {
 
 // LeaderboardScope defines model for LeaderboardScope.
 type LeaderboardScope string
+
+// League defines model for League.
+type League struct {
+	// DemoteFrom The first place that moves down; 0 in the lowest league.
+	DemoteFrom int `json:"demote_from"`
+
+	// PromotePlaces How many places at the top move up; 0 in the highest league.
+	PromotePlaces int `json:"promote_places"`
+
+	// Tier 1 Shapla, 2 Padma, 3 Meghna, 4 Jamuna, 5 Surma.
+	Tier int `json:"tier"`
+}
+
+// LeagueResult defines model for LeagueResult.
+type LeagueResult struct {
+	// Coins Coins already added to the player for this week.
+	Coins     int `json:"coins"`
+	GroupSize int `json:"group_size"`
+
+	// Outcome promoted, stayed or demoted.
+	Outcome    string `json:"outcome"`
+	Rank       int    `json:"rank"`
+	TierAfter  int    `json:"tier_after"`
+	TierBefore int    `json:"tier_before"`
+
+	// WeekStart The Sunday that opened the week, as YYYY-MM-DD.
+	WeekStart string `json:"week_start"`
+	Xp        int    `json:"xp"`
+}
 
 // Level defines model for Level.
 type Level struct {
@@ -1249,6 +1281,12 @@ type ServerInterface interface {
 	// GetLeaderboard A leaderboard with the player's own place
 	// (GET /v1/leaderboards/{scope})
 	GetLeaderboard(w http.ResponseWriter, r *http.Request, scope LeaderboardScope, params GetLeaderboardParams)
+	// GetLeagueResult How the player's last finished league week ended
+	// (GET /v1/league/result)
+	GetLeagueResult(w http.ResponseWriter, r *http.Request)
+	// MarkLeagueResultSeen Record that the player has seen how their league week ended
+	// (POST /v1/league/result/seen)
+	MarkLeagueResultSeen(w http.ResponseWriter, r *http.Request)
 	// GetLevel A level the player has reached, with their five round states
 	// (GET /v1/levels/{number})
 	GetLevel(w http.ResponseWriter, r *http.Request, number LevelNumber)
@@ -1455,6 +1493,18 @@ func (_ Unimplemented) AcceptFriend(w http.ResponseWriter, r *http.Request, user
 // GetLeaderboard A leaderboard with the player's own place
 // (GET /v1/leaderboards/{scope})
 func (_ Unimplemented) GetLeaderboard(w http.ResponseWriter, r *http.Request, scope LeaderboardScope, params GetLeaderboardParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetLeagueResult How the player's last finished league week ended
+// (GET /v1/league/result)
+func (_ Unimplemented) GetLeagueResult(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// MarkLeagueResultSeen Record that the player has seen how their league week ended
+// (POST /v1/league/result/seen)
+func (_ Unimplemented) MarkLeagueResultSeen(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2002,6 +2052,34 @@ func (siw *ServerInterfaceWrapper) GetLeaderboard(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetLeaderboard(w, r, scope, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetLeagueResult operation middleware
+func (siw *ServerInterfaceWrapper) GetLeagueResult(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLeagueResult(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MarkLeagueResultSeen operation middleware
+func (siw *ServerInterfaceWrapper) MarkLeagueResultSeen(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MarkLeagueResultSeen(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2637,6 +2715,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/players/{userId}", wrapper.GetPlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/league/result", wrapper.GetLeagueResult)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/league/result/seen", wrapper.MarkLeagueResultSeen)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/players", wrapper.SearchPlayers)

@@ -46,6 +46,13 @@ func (s *Server) GetLeaderboard(w http.ResponseWriter, r *http.Request, scope Le
 		me := toLeader(*board.Me)
 		out.Me = &me
 	}
+	if board.League != nil {
+		out.League = &League{
+			Tier:          board.League.Tier,
+			PromotePlaces: board.League.PromotePlaces,
+			DemoteFrom:    board.League.DemoteFrom,
+		}
+	}
 	if board.District != nil {
 		out.District = &DistrictSummary{
 			Id:      board.District.ID,
