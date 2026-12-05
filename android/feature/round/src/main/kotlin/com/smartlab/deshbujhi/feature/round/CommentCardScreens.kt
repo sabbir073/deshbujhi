@@ -111,7 +111,7 @@ internal fun ShareContent(card: ShareCardContent, onBack: () -> Unit, modifier: 
     var format by rememberSaveable { mutableIntStateOf(FORMAT_SQUARE) }
 
     val link = context.appLink()
-    val line = stringResource(R.string.share_text, localDigits(card.levelNumber), link)
+    val line = card.shareText ?: stringResource(R.string.share_text, localDigits(card.levelNumber), link)
     val saved = stringResource(R.string.share_saved)
     val failed = stringResource(R.string.share_failed)
     val copied = stringResource(R.string.share_copied)

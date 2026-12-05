@@ -100,4 +100,8 @@
         <item>Thu</item>
         <item>Fri</item>
     </string-array>
+    <string name="home_daily_title">Today\'s challenge</string>
+    <string name="home_daily_ready">%1$s questions · %2$s minutes · one try today</string>
+    <string name="home_daily_running">Your challenge is running, the clock is ticking!</string>
+    <string name="home_daily_done">Played today. See the result</string>
 </resources>

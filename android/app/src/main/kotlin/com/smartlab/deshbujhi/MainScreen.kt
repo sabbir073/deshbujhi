@@ -42,6 +42,7 @@ fun MainScreen(
     onOpenDirectory: () -> Unit,
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
+    onOpenDaily: () -> Unit,
     onEditProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -60,7 +61,7 @@ fun MainScreen(
         Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(sides))) {
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {
-                    TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn, onOpenShop = onOpenShop, onOpenStreak = onOpenStreak)
+                    TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn, onOpenShop = onOpenShop, onOpenStreak = onOpenStreak, onOpenDaily = onOpenDaily)
                     TAB_COLLECTION -> CollectionRoute(
                         onBack = { selected = TAB_HOME },
                         onOpenMistakes = onOpenMistakes,

@@ -2,9 +2,11 @@ package com.smartlab.deshbujhi.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.DailyRepository
 import com.smartlab.deshbujhi.core.data.PlayRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
+import com.smartlab.deshbujhi.core.model.Daily
 import com.smartlab.deshbujhi.core.model.ErrorCodes
 import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.Player
@@ -13,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,6 +29,8 @@ sealed interface HomeUiState {
         val allLevelsPassed: Boolean = false,
         /** Blank when this build cannot offer Google sign-in. */
         val googleClientId: String = "",
+        /** Today's challenge, or null while it is unknown or not ready. */
+        val daily: Daily? = null,
     ) : HomeUiState {
         val canSignIn: Boolean get() = player.isGuest && googleClientId.isNotBlank()
     }
@@ -40,6 +45,7 @@ sealed interface HomeUiState {
 class HomeViewModel @Inject constructor(
     private val session: SessionRepository,
     private val play: PlayRepository,
+    private val dailyChallenge: DailyRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -53,12 +59,28 @@ class HomeViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             // Keep showing the level while it refreshes after a round.
             if (_state.value !is HomeUiState.Ready) _state.value = HomeUiState.Loading
+            // The challenge card stays as it was until its fresh state arrives.
+            val knownDaily = (_state.value as? HomeUiState.Ready)?.daily
             _state.value = try {
-                loadLevel(session.ensureSignedIn())
+                when (val loaded = loadLevel(session.ensureSignedIn())) {
+                    is HomeUiState.Ready -> loaded.copy(daily = knownDaily)
+                    else -> loaded
+                }
             } catch (e: AppError) {
                 HomeUiState.Failed(offline = e is AppError.Offline)
             }
+            if (_state.value is HomeUiState.Ready) loadDaily()
         }
+    }
+
+    // The home screen works without the challenge, so a failure only hides its card.
+    private suspend fun loadDaily() {
+        val today = try {
+            dailyChallenge.today()
+        } catch (_: AppError) {
+            null
+        }
+        _state.update { if (it is HomeUiState.Ready) it.copy(daily = today) else it }
     }
 
     private suspend fun loadLevel(player: Player): HomeUiState =

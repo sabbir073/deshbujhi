@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,6 +55,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.model.Level
+import com.smartlab.deshbujhi.core.model.Daily
+import com.smartlab.deshbujhi.core.model.DailyState
 import com.smartlab.deshbujhi.core.model.Player
 import java.time.LocalTime
 
@@ -63,6 +67,7 @@ fun HomeRoute(
     onOpenSignIn: () -> Unit,
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
+    onOpenDaily: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -95,6 +100,7 @@ fun HomeRoute(
                 onOpenSignIn = onOpenSignIn,
                 onOpenShop = onOpenShop,
                 onOpenStreak = onOpenStreak,
+                onOpenDaily = onOpenDaily,
             )
         }
     }
@@ -107,6 +113,7 @@ private fun HomeContent(
     onOpenSignIn: () -> Unit,
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
+    onOpenDaily: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -126,6 +133,7 @@ private fun HomeContent(
                 ContinueCard(state.level, state.player.playedToday, onContinue = onOpenLevel)
                 DailyGoalCard(state.player)
             }
+            state.daily?.let { DailyChallengeCard(it, onOpenDaily) }
 
             if (state.canSignIn) {
                 SaveProgressCard(onSignIn = onOpenSignIn)
@@ -288,6 +296,45 @@ private fun DailyGoalCard(player: Player) {
         }
     }
 }
+
+/** The way into the daily challenge: the same questions for every player, once a day. */
+@Composable
+private fun DailyChallengeCard(daily: Daily, onOpen: () -> Unit) {
+    val colors = DeshTheme.colors
+    SurfaceCard(Modifier.fillMaxWidth(), onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            IconTile(DeshIcons.BoltFilled, colors.goldSoft, colors.goldStrong)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.home_daily_title),
+                    style = DeshTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = when (daily.state) {
+                        DailyState.READY -> stringResource(
+                            R.string.home_daily_ready,
+                            localDigits(daily.questionCount),
+                            localDigits(daily.timeLimitSeconds / SECONDS_PER_MINUTE),
+                        )
+                        DailyState.RUNNING -> stringResource(R.string.home_daily_running)
+                        DailyState.DONE -> stringResource(R.string.home_daily_done)
+                    },
+                    style = DeshTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+            }
+            Icon(
+                painterResource(if (daily.state == DailyState.DONE) DeshIcons.Check else DeshIcons.ChevronRight),
+                contentDescription = null,
+                tint = if (daily.state == DailyState.DONE) colors.success else colors.textTertiary,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+private const val SECONDS_PER_MINUTE = 60
 
 /** Shown to guests: their progress lives only on this phone until they sign in. */
 @Composable

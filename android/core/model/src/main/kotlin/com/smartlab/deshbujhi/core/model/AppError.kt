@@ -23,4 +23,6 @@ object ErrorCodes {
     const val NO_MISTAKES = "no_mistakes"
     const val NOT_ENOUGH_COINS = "not_enough_coins"
     const val SHIELD_LIMIT = "shield_limit"
+    const val DAILY_NOT_READY = "daily_not_ready"
+    const val DAILY_DONE = "daily_done"
 }

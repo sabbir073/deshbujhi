@@ -45,6 +45,10 @@ internal data class ShareCardContent(
     val levelNumber: Int,
     val title: String,
     val comment: String,
+    /** The line under the avatar; the level pass line when left out. */
+    val headline: String? = null,
+    /** The words sent along with the picture; the level pass words when left out. */
+    val shareText: String? = null,
 )
 
 /**
@@ -74,7 +78,7 @@ internal fun ShareCard(content: ShareCardContent, modifier: Modifier = Modifier,
         }
         Avatar(content.avatar, if (tall) 96.dp else 64.dp)
         Text(
-            stringResource(R.string.share_passed, content.playerName, localDigits(content.levelNumber)),
+            content.headline ?: stringResource(R.string.share_passed, content.playerName, localDigits(content.levelNumber)),
             style = DeshTheme.typography.titleSmall,
             color = Color.White,
             textAlign = TextAlign.Center,

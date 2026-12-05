@@ -136,6 +136,14 @@ func TestDailyChallenge(t *testing.T) {
 		}
 	})
 
+	t.Run("a question of the challenge can be reported", func(t *testing.T) {
+		path := "/v1/questions/" + attempt.Questions[0].Id.String() + "/reports"
+		res := env.do(t, http.MethodPost, path, QuestionReportRequest{Reason: Typo}, bearer(first))
+		if res.status != http.StatusNoContent {
+			t.Fatalf("status = %d, body = %s", res.status, res.body)
+		}
+	})
+
 	t.Run("there is one try a day", func(t *testing.T) {
 		res := env.do(t, http.MethodPost, "/v1/daily/attempt", nil, bearer(first))
 		if res.status != http.StatusConflict || res.problemCode(t) != "daily_done" {

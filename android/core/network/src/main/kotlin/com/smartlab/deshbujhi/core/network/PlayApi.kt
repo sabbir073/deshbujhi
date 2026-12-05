@@ -14,6 +14,9 @@ import com.smartlab.deshbujhi.core.network.dto.MeDto
 import com.smartlab.deshbujhi.core.network.dto.MistakeListDto
 import com.smartlab.deshbujhi.core.network.dto.OfficeListDto
 import com.smartlab.deshbujhi.core.network.dto.PlayerCardDto
+import com.smartlab.deshbujhi.core.network.dto.DailyAttemptDto
+import com.smartlab.deshbujhi.core.network.dto.DailyDto
+import com.smartlab.deshbujhi.core.network.dto.DailyResultDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeAnswersDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeRequest
@@ -99,6 +102,18 @@ interface PlayApi {
 
     @GET("v1/comment-cards")
     suspend fun commentCards(): List<WonCommentDto>
+
+    @GET("v1/daily")
+    suspend fun daily(): DailyDto
+
+    @POST("v1/daily/attempt")
+    suspend fun startDaily(): DailyAttemptDto
+
+    @POST("v1/daily/submit")
+    suspend fun submitDaily(@Body body: PracticeAnswersDto): DailyResultDto
+
+    @GET("v1/daily/result")
+    suspend fun dailyResult(): DailyResultDto
 
     @GET("v1/streak")
     suspend fun streak(): StreakCalendarDto

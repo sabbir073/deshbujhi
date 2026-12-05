@@ -19,6 +19,7 @@ import com.smartlab.deshbujhi.feature.start.ProfileSetupRoute
 import com.smartlab.deshbujhi.feature.start.ReminderRoute
 import com.smartlab.deshbujhi.feature.start.SignInRoute
 import com.smartlab.deshbujhi.feature.start.SplashRoute
+import com.smartlab.deshbujhi.feature.round.DailyRoute
 import com.smartlab.deshbujhi.feature.round.MistakesRoute
 import com.smartlab.deshbujhi.feature.round.PracticeRoute
 import com.smartlab.deshbujhi.feature.round.ReviewRoute
@@ -75,6 +76,9 @@ private data object Shop : NavKey
 @Serializable
 private data object Streak : NavKey
 
+@Serializable
+private data object DailyChallenge : NavKey
+
 /** A practice of the player's mistakes; [level] 0 draws from every level. */
 @Serializable
 private data class Practice(val level: Int) : NavKey
@@ -106,6 +110,7 @@ fun DeshBujhiNavigation() {
                     onOpenDirectory = { backStack.add(OfficeDirectory) },
                     onOpenShop = { backStack.add(Shop) },
                     onOpenStreak = { backStack.add(Streak) },
+                    onOpenDaily = { backStack.add(DailyChallenge) },
                     onEditProfile = { backStack.add(ProfileSetup) },
                 )
             }
@@ -182,6 +187,9 @@ fun DeshBujhiNavigation() {
                     onOpenShop = { backStack.add(Shop) },
                     onOpenReminder = { backStack.add(Reminder) },
                 )
+            }
+            entry<DailyChallenge> {
+                DailyRoute(onClose = { backStack.removeLastOrNull() })
             }
             entry<Practice> { key ->
                 PracticeRoute(levelNumber = key.level, onClose = { backStack.removeLastOrNull() })

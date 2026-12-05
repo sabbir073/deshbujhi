@@ -65,7 +65,12 @@ func (q *Queries) DeleteLearnedMistakes(ctx context.Context, arg DeleteLearnedMi
 }
 
 const hasSeenQuestion = `-- name: HasSeenQuestion :one
-SELECT EXISTS (SELECT 1 FROM user_seen_questions WHERE user_id = $1 AND question_id = $2)
+SELECT (EXISTS (SELECT 1 FROM user_seen_questions s WHERE s.user_id = $1 AND s.question_id = $2)
+    OR EXISTS (SELECT 1
+               FROM daily_attempts a
+                        JOIN daily_challenges c ON c.day = a.day
+               WHERE a.user_id = $1
+                 AND $2::uuid = ANY (c.question_ids)))::boolean AS seen
 `
 
 type HasSeenQuestionParams struct {
@@ -73,11 +78,12 @@ type HasSeenQuestionParams struct {
 	QuestionID uuid.UUID
 }
 
+// True for a question the player met in a round or in a daily challenge.
 func (q *Queries) HasSeenQuestion(ctx context.Context, arg HasSeenQuestionParams) (bool, error) {
 	row := q.db.QueryRow(ctx, hasSeenQuestion, arg.UserID, arg.QuestionID)
-	var exists bool
-	err := row.Scan(&exists)
-	return exists, err
+	var seen bool
+	err := row.Scan(&seen)
+	return seen, err
 }
 
 const listMistakeTopics = `-- name: ListMistakeTopics :many
