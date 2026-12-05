@@ -7,16 +7,10 @@ import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AnswerSheet
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.ErrorCodes
-import com.smartlab.deshbujhi.core.model.PairSide
 import com.smartlab.deshbujhi.core.model.Question
-import com.smartlab.deshbujhi.core.model.QuestionType
 import com.smartlab.deshbujhi.core.model.RoundAttempt
 import com.smartlab.deshbujhi.core.model.RoundOpening
 import com.smartlab.deshbujhi.core.model.answeredCount
-import com.smartlab.deshbujhi.core.model.moveStep
-import com.smartlab.deshbujhi.core.model.pair
-import com.smartlab.deshbujhi.core.model.pairedWith
-import com.smartlab.deshbujhi.core.model.unpair
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -47,6 +41,8 @@ sealed interface RoundUiState {
         val submitting: Boolean = false,
         val submitFailed: Boolean = false,
         val timeUp: Boolean = false,
+        /** False for a practice, which has no timer and nothing to lose by leaving. */
+        val timed: Boolean = true,
     ) : RoundUiState {
         val question: Question get() = attempt.questions[index]
         val isLastQuestion: Boolean get() = index == attempt.questions.lastIndex
@@ -145,10 +141,7 @@ class RoundViewModel @AssistedInject constructor(
     }
 
     fun goTo(index: Int) {
-        updatePlaying { state ->
-            if (index !in state.attempt.questions.indices || index == state.index) return@updatePlaying state
-            state.withOrderKept().copy(index = index, pendingMatchItem = null)
-        }
+        updatePlaying { it.movedTo(index) }
         scheduleSave()
     }
 
@@ -156,47 +149,14 @@ class RoundViewModel @AssistedInject constructor(
 
     fun previous() = playing()?.let { goTo(it.index - 1) }
 
-    /** Picks an option of a single-choice question. Picking another one replaces it. */
-    fun selectOption(itemId: String) = answer { state ->
-        state.answers + (state.question.id to listOf(itemId))
-    }
+    fun selectOption(itemId: String) = answer { it.withOption(itemId) }
 
-    /** Moves a step of an ordering question up or down. */
-    fun moveOrderStep(from: Int, to: Int) = answer { state ->
-        val current = state.answers[state.question.id] ?: state.question.items.map { it.id }
-        state.answers + (state.question.id to moveStep(current, from, to))
-    }
+    fun moveOrderStep(from: Int, to: Int) = answer { it.withStepMoved(from, to) }
 
-    /**
-     * A tap on a match item. A paired item is released; a free left item waits for
-     * its partner; a free right item completes the pair with the waiting left item.
-     */
-    fun tapMatchItem(itemId: String) {
-        val state = playing() ?: return
-        val question = state.question
-        val item = question.items.firstOrNull { it.id == itemId } ?: return
-        val selected = state.answers[question.id].orEmpty()
+    fun tapMatchItem(itemId: String) = answer { it.withMatchTap(itemId) }
 
-        when {
-            pairedWith(selected, itemId) != null -> {
-                answer { it.answers + (question.id to unpair(selected, itemId)) }
-                updatePlaying { it.copy(pendingMatchItem = null) }
-            }
-            item.side == PairSide.LEFT -> updatePlaying {
-                it.copy(pendingMatchItem = itemId.takeIf { id -> id != it.pendingMatchItem })
-            }
-            state.pendingMatchItem != null -> {
-                val left = state.pendingMatchItem
-                answer { it.answers + (question.id to pair(selected, left, itemId)) }
-                updatePlaying { it.copy(pendingMatchItem = null) }
-            }
-        }
-    }
-
-    private fun answer(change: (RoundUiState.Playing) -> AnswerSheet) {
-        updatePlaying { state ->
-            if (state.submitting || state.timeUp) state else state.copy(answers = change(state))
-        }
+    private fun answer(change: (RoundUiState.Playing) -> RoundUiState.Playing) {
+        updatePlaying(change)
         scheduleSave()
     }
 
@@ -253,14 +213,4 @@ class RoundViewModel @AssistedInject constructor(
         const val MILLIS_PER_SECOND = 1000L
         const val SAVE_DELAY_MILLIS = 600L
     }
-}
-
-/**
- * An ordering question the player looked at and left as shown counts as answered
- * in that order. Without this, an order that is already right could never be given.
- */
-private fun RoundUiState.Playing.withOrderKept(): RoundUiState.Playing {
-    val q = question
-    if (q.type != QuestionType.ORDER || answers.containsKey(q.id)) return this
-    return copy(answers = answers + (q.id to q.items.map { it.id }))
 }

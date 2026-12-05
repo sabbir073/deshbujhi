@@ -181,9 +181,11 @@ func (s *Service) CheckPractice(ctx context.Context, userID uuid.UUID, answers A
 				continue
 			}
 			rq := reviewQuestion(i+1, question, items[id], answers[id])
-			if rq.Correct {
+			// As in a round, a question left empty is explained but not counted against the player.
+			switch {
+			case rq.Correct:
 				right = append(right, id)
-			} else {
+			case len(answers[id]) > 0:
 				wrong = append(wrong, id)
 			}
 			result.Questions = append(result.Questions, rq)

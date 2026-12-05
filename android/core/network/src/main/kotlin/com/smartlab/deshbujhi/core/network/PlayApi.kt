@@ -9,6 +9,12 @@ import com.smartlab.deshbujhi.core.network.dto.GoogleSignInSessionDto
 import com.smartlab.deshbujhi.core.network.dto.DistrictDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
+import com.smartlab.deshbujhi.core.network.dto.MistakeListDto
+import com.smartlab.deshbujhi.core.network.dto.PracticeAnswersDto
+import com.smartlab.deshbujhi.core.network.dto.PracticeDto
+import com.smartlab.deshbujhi.core.network.dto.PracticeRequest
+import com.smartlab.deshbujhi.core.network.dto.PracticeResultDto
+import com.smartlab.deshbujhi.core.network.dto.QuestionReportRequest
 import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
 import com.smartlab.deshbujhi.core.network.dto.UsernameAvailabilityDto
 import retrofit2.http.Body
@@ -57,4 +63,16 @@ interface PlayApi {
 
     @GET("v1/attempts/{id}/review")
     suspend fun review(@Path("id") attemptId: String): AttemptReviewDto
+
+    @POST("v1/questions/{id}/reports")
+    suspend fun reportQuestion(@Path("id") questionId: String, @Body body: QuestionReportRequest)
+
+    @GET("v1/mistakes")
+    suspend fun mistakes(): MistakeListDto
+
+    @POST("v1/practice/mistakes")
+    suspend fun startPractice(@Body body: PracticeRequest): PracticeDto
+
+    @POST("v1/practice/mistakes/check")
+    suspend fun checkPractice(@Body body: PracticeAnswersDto): PracticeResultDto
 }

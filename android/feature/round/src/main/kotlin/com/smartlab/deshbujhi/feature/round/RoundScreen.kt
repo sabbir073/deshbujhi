@@ -144,7 +144,7 @@ private fun RoundFailed(reason: RoundUiState.Failed.Reason, onRetry: () -> Unit,
 
 
 @Composable
-private fun RoundContent(
+internal fun RoundContent(
     state: RoundUiState.Playing,
     onGoTo: (Int) -> Unit,
     onPrevious: () -> Unit,
@@ -161,7 +161,9 @@ private fun RoundContent(
     val snackbar = remember { SnackbarHostState() }
 
     // Leaving mid-round always asks first: the timer keeps running on the server.
-    BackHandler(enabled = !confirmLeave) { confirmLeave = true }
+    // A practice has nothing to lose, so it closes at once.
+    val close = { if (state.timed) confirmLeave = true else onLeave() }
+    BackHandler(enabled = !confirmLeave, onBack = close)
 
     val submitFailedMessage = stringResource(R.string.round_submit_failed)
     LaunchedEffect(state.submitFailed) {
@@ -173,7 +175,7 @@ private fun RoundContent(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            RoundTopBar(state, onClose = { confirmLeave = true })
+            RoundTopBar(state, onClose = close)
             QuestionNavigator(state, onGoTo)
 
             Column(
@@ -261,11 +263,15 @@ private fun RoundTopBar(state: RoundUiState.Playing, onClose: () -> Unit) {
         DeshIconButton(DeshIcons.Close, stringResource(R.string.round_close), onClose)
         Column(Modifier.weight(1f)) {
             Text(
-                stringResource(
-                    R.string.round_header,
-                    localDigits(state.attempt.levelNumber),
-                    localDigits(state.attempt.roundNumber),
-                ),
+                if (state.timed) {
+                    stringResource(
+                        R.string.round_header,
+                        localDigits(state.attempt.levelNumber),
+                        localDigits(state.attempt.roundNumber),
+                    )
+                } else {
+                    stringResource(R.string.practice_title)
+                },
                 style = DeshTheme.typography.labelMedium,
                 color = DeshTheme.colors.textSecondary,
             )
@@ -279,7 +285,7 @@ private fun RoundTopBar(state: RoundUiState.Playing, onClose: () -> Unit) {
                 color = DeshTheme.colors.textPrimary,
             )
         }
-        TimerPill(
+        if (state.timed) TimerPill(
             time = time,
             fractionLeft = state.secondsLeft.toFloat() / state.attempt.timeLimitSeconds.coerceAtLeast(1),
             state = when {

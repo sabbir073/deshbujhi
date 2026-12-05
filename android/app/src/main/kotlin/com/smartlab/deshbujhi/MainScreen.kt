@@ -22,12 +22,19 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.DeshNavigationBar
 import com.smartlab.deshbujhi.core.designsystem.component.NavTab
 import com.smartlab.deshbujhi.feature.home.HomeRoute
+import com.smartlab.deshbujhi.feature.round.MistakesRoute
 
 private const val TAB_HOME = 0
+private const val TAB_COLLECTION = 2
 
 /** The four main tabs and the bar that switches between them. Each tab keeps its own state. */
 @Composable
-fun MainScreen(onOpenLevel: (Int) -> Unit, onOpenSignIn: () -> Unit, modifier: Modifier = Modifier) {
+fun MainScreen(
+    onOpenLevel: (Int) -> Unit,
+    onOpenSignIn: () -> Unit,
+    onPractise: (levelNumber: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var selected by rememberSaveable { mutableIntStateOf(TAB_HOME) }
     val tabStates = rememberSaveableStateHolder()
     val tabs = listOf(
@@ -46,6 +53,8 @@ fun MainScreen(onOpenLevel: (Int) -> Unit, onOpenSignIn: () -> Unit, modifier: M
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {
                     TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn)
+                    // Until the rest of the collection is built, the tab is the mistakes list.
+                    TAB_COLLECTION -> MistakesRoute(onPractice = onPractise)
                     else -> ComingSoonTab()
                 }
             }

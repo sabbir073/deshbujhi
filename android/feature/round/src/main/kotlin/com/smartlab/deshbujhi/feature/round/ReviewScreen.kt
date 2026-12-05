@@ -1,5 +1,12 @@
 package com.smartlab.deshbujhi.feature.round
 
+import kotlinx.coroutines.launch
+import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,11 +65,18 @@ import com.smartlab.deshbujhi.core.model.PairSide
 import com.smartlab.deshbujhi.core.model.QuestionType
 import com.smartlab.deshbujhi.core.model.ReviewItem
 import com.smartlab.deshbujhi.core.model.ReviewQuestion
-import com.smartlab.deshbujhi.core.model.RoundResult
 
 private val RowShape = RoundedCornerShape(20.dp)
 
 private enum class ReviewFilter { All, Wrong, Right }
+
+/** The three numbers above the list. The third is the time of a round, or what a practice taught. */
+internal data class ReviewSummary(
+    val correct: Int,
+    val total: Int,
+    val extraValue: String,
+    val extraLabel: String,
+)
 
 @Composable
 fun ReviewRoute(attemptId: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -72,12 +86,57 @@ fun ReviewRoute(attemptId: String, onClose: () -> Unit, modifier: Modifier = Mod
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(DeshTheme.colors.canvas)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        when (val s = state) {
+            is ReviewUiState.Ready -> ReviewPane(
+                title = stringResource(R.string.review_title),
+                summary = ReviewSummary(
+                    correct = s.result.correctCount,
+                    total = s.result.total,
+                    extraValue = localDigits(clockTime(s.result.timeTakenSeconds)),
+                    extraLabel = stringResource(R.string.review_time),
+                ),
+                questions = s.questions,
+                onClose = onClose,
+            )
+            else -> {
+                DeshTopBar(
+                    title = stringResource(R.string.review_title),
+                    onNavigate = onClose,
+                    navigateLabel = stringResource(R.string.review_close),
+                    close = true,
+                )
+                if (s is ReviewUiState.Failed) LoadFailed(s.offline, onRetry = viewModel::load) else LoadingScreen()
+            }
+        }
+    }
+}
+
+/**
+ * Marked answers as a list, wrong ones first, and one question in detail. From the
+ * detail the player can report the question. Used after a round and after a practice.
+ */
+@Composable
+internal fun ColumnScope.ReviewPane(
+    title: String,
+    summary: ReviewSummary,
+    questions: List<ReviewQuestion>,
+    onClose: () -> Unit,
+) {
     var filter by rememberSaveable { mutableStateOf(ReviewFilter.All) }
     // The question that is open in detail, by its number in the round; null shows the list.
     var openNumber by rememberSaveable { mutableStateOf<Int?>(null) }
+    var reporting by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val thanks = stringResource(R.string.report_thanks)
 
-    val ready = state as? ReviewUiState.Ready
-    val shown = ready?.questions.orEmpty().filter {
+    val shown = questions.filter {
         when (filter) {
             ReviewFilter.All -> true
             ReviewFilter.Wrong -> !it.correct
@@ -89,60 +148,64 @@ fun ReviewRoute(attemptId: String, onClose: () -> Unit, modifier: Modifier = Mod
 
     BackHandler(enabled = open != null) { openNumber = null }
 
-    Column(
-        modifier
-            .fillMaxSize()
-            .background(DeshTheme.colors.canvas)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-    ) {
-        DeshTopBar(
-            title = if (open != null && ready != null) {
-                stringResource(
-                    R.string.round_question_count,
-                    localDigits(open.number),
-                    localDigits(ready.questions.size),
-                )
-            } else {
-                stringResource(R.string.review_title)
-            },
-            onNavigate = { if (open != null) openNumber = null else onClose() },
-            navigateLabel = stringResource(R.string.review_close),
-        )
-        when (val s = state) {
-            ReviewUiState.Loading -> LoadingScreen()
-            is ReviewUiState.Failed -> LoadFailed(s.offline, onRetry = viewModel::load)
-            is ReviewUiState.Ready -> if (open != null) {
-                ReviewDetail(
-                    question = open,
-                    onPrevious = shown.getOrNull(openIndex - 1)?.let { previous -> { openNumber = previous.number } },
-                    onNext = shown.getOrNull(openIndex + 1)?.let { next -> { openNumber = next.number } },
-                )
-            } else {
-                ReviewList(s, shown, filter, onFilter = { filter = it }, onOpen = { openNumber = it })
+    DeshTopBar(
+        title = if (open != null) {
+            stringResource(R.string.round_question_count, localDigits(open.number), localDigits(questions.size))
+        } else {
+            title
+        },
+        onNavigate = { if (open != null) openNumber = null else onClose() },
+        navigateLabel = stringResource(if (open != null) R.string.round_back else R.string.review_close),
+        close = open == null,
+        actions = {
+            if (open != null) {
+                DeshIconButton(DeshIcons.Flag, stringResource(R.string.report_title), onClick = { reporting = true })
             }
+        },
+    )
+    Box(Modifier.weight(1f)) {
+        if (open != null) {
+            ReviewDetail(
+                question = open,
+                onPrevious = shown.getOrNull(openIndex - 1)?.let { previous -> { openNumber = previous.number } },
+                onNext = shown.getOrNull(openIndex + 1)?.let { next -> { openNumber = next.number } },
+            )
+        } else {
+            ReviewList(summary, shown, filter, onFilter = { filter = it }, onOpen = { openNumber = it })
         }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
+
+    if (reporting && open != null) {
+        ReportSheet(
+            questionId = open.id,
+            onDismiss = { reporting = false },
+            onSent = {
+                reporting = false
+                scope.launch { snackbar.showSnackbar(thanks) }
+            },
+        )
     }
 }
 
 @Composable
 private fun ReviewList(
-    state: ReviewUiState.Ready,
+    summary: ReviewSummary,
     shown: List<ReviewQuestion>,
     filter: ReviewFilter,
     onFilter: (ReviewFilter) -> Unit,
     onOpen: (Int) -> Unit,
 ) {
-    val result = state.result
-    val wrong = result.total - result.correctCount
+    val wrong = summary.total - summary.correct
     LazyColumn(
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "summary") { Summary(result) }
+        item(key = "summary") { Summary(summary) }
         item(key = "filters") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DeshChip(
-                    stringResource(R.string.review_filter_all, localDigits(result.total)),
+                    stringResource(R.string.review_filter_all, localDigits(summary.total)),
                     filter == ReviewFilter.All,
                     onClick = { onFilter(ReviewFilter.All) },
                 )
@@ -152,7 +215,7 @@ private fun ReviewList(
                     onClick = { onFilter(ReviewFilter.Wrong) },
                 )
                 DeshChip(
-                    stringResource(R.string.review_filter_right, localDigits(result.correctCount)),
+                    stringResource(R.string.review_filter_right, localDigits(summary.correct)),
                     filter == ReviewFilter.Right,
                     onClick = { onFilter(ReviewFilter.Right) },
                 )
@@ -176,27 +239,27 @@ private fun ReviewList(
 }
 
 @Composable
-private fun Summary(result: RoundResult) {
+private fun Summary(summary: ReviewSummary) {
     val colors = DeshTheme.colors
     SurfaceCard(Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SummaryTile(
-                localDigits(result.correctCount),
+                localDigits(summary.correct),
                 stringResource(R.string.review_correct),
                 colors.successSoft,
                 colors.successStrong,
                 Modifier.weight(1f),
             )
             SummaryTile(
-                localDigits(result.total - result.correctCount),
+                localDigits(summary.total - summary.correct),
                 stringResource(R.string.review_wrong),
                 colors.dangerSoft,
                 colors.dangerStrong,
                 Modifier.weight(1f),
             )
             SummaryTile(
-                localDigits(clockTime(result.timeTakenSeconds)),
-                stringResource(R.string.review_time),
+                summary.extraValue,
+                summary.extraLabel,
                 colors.primarySoft,
                 colors.textBrand,
                 Modifier.weight(1f),

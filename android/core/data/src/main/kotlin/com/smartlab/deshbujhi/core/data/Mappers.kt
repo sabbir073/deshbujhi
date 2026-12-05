@@ -20,6 +20,8 @@ import com.smartlab.deshbujhi.core.network.dto.AttemptResultDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
+import com.smartlab.deshbujhi.core.network.dto.QuestionDto
+import com.smartlab.deshbujhi.core.network.dto.ReviewQuestionDto
 import java.time.Instant
 
 internal fun MeDto.toModel() = Player(
@@ -60,14 +62,7 @@ internal fun AttemptDto.toModel() = RoundAttempt(
     roundNumber = roundNo,
     deadlineEpochMillis = Instant.parse(deadlineAt).toEpochMilli(),
     timeLimitSeconds = timeLimitSeconds,
-    questions = questions.map { q ->
-        Question(
-            id = q.id,
-            type = questionType(q.type),
-            prompt = q.promptBn,
-            items = q.items.map { AnswerItem(it.id, it.textBn, pairSide(it.side)) },
-        )
-    },
+    questions = questions.map { it.toModel() },
     answers = answers,
     answersSeq = answersSeq,
 )
@@ -96,20 +91,25 @@ internal fun AttemptOutcomeDto.toModel() = RoundOutcome(
 
 internal fun AttemptReviewDto.toModel() = RoundReview(
     result = result.toModel(),
-    questions = questions.map { q ->
-        ReviewQuestion(
-            id = q.id,
-            number = q.number,
-            type = questionType(q.type),
-            prompt = q.promptBn,
-            explanation = q.explanationBn,
-            correct = q.correct,
-            selected = q.selected,
-            items = q.items.map {
-                ReviewItem(it.id, it.textBn, pairSide(it.side), it.isCorrect, it.correctPosition, it.pairKey)
-            },
-        )
-    },
+    questions = questions.map { it.toModel() },
+)
+
+internal fun QuestionDto.toModel() = Question(
+    id = id,
+    type = questionType(type),
+    prompt = promptBn,
+    items = items.map { AnswerItem(it.id, it.textBn, pairSide(it.side)) },
+)
+
+internal fun ReviewQuestionDto.toModel() = ReviewQuestion(
+    id = id,
+    number = number,
+    type = questionType(type),
+    prompt = promptBn,
+    explanation = explanationBn,
+    correct = correct,
+    selected = selected,
+    items = items.map { ReviewItem(it.id, it.textBn, pairSide(it.side), it.isCorrect, it.correctPosition, it.pairKey) },
 )
 
 // A value this version does not know yet falls back to the safest reading,
