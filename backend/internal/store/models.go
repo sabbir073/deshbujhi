@@ -1168,6 +1168,7 @@ type Question struct {
 	Number        int32
 	TimesAnswered int32
 	TimesCorrect  int32
+	Pulled        bool
 }
 
 type QuestionHistory struct {

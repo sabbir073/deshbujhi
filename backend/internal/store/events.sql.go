@@ -323,6 +323,7 @@ SELECT q.id
 FROM questions q
 WHERE q.event_key = $1::text
   AND q.status = 'published'
+  AND NOT q.pulled
 ORDER BY EXISTS (SELECT 1
                  FROM event_attempts a
                  WHERE a.event_key = $1::text

@@ -4,6 +4,7 @@ SELECT q.id
 FROM questions q
          JOIN levels l ON l.id = q.level_id
 WHERE q.status = 'published'
+  AND NOT q.pulled
   AND q.type = 'mcq'
   AND l.is_published
   AND ((sqlc.narg(level_number)::int IS NOT NULL AND l.number = sqlc.narg(level_number)::int)

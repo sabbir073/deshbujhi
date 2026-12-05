@@ -17,6 +17,7 @@ tags:
   - name: settings
   - name: content
   - name: players
+  - name: reports
 
 paths:
   /admin/v1/auth/google:
@@ -1170,6 +1171,87 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/reports:
+    get:
+      operationId: adminListReports
+      tags: [reports]
+      summary: The questions players reported, by the state of the reports
+      parameters:
+        - $ref: "#/components/parameters/ReportStateParam"
+      responses:
+        "200":
+          description: The questions of one tab and the size of each tab.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportQueue"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/reports/{reportedQuestionId}:
+    get:
+      operationId: adminGetReportedQuestion
+      tags: [reports]
+      summary: One reported question with what the players wrote
+      parameters:
+        - $ref: "#/components/parameters/ReportedQuestionId"
+        - $ref: "#/components/parameters/ReportStateParam"
+      responses:
+        "200":
+          $ref: "#/components/responses/ReportedQuestion"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/reports/{reportedQuestionId}/pull:
+    put:
+      operationId: adminPullReportedQuestion
+      tags: [reports]
+      summary: Keep a reported question out of new rounds, or let it in again
+      description: The question stays published. Rounds that already hold it are not changed.
+      parameters:
+        - $ref: "#/components/parameters/ReportedQuestionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PullRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/ReportedQuestion"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/reports/{reportedQuestionId}/dismiss:
+    post:
+      operationId: adminDismissReports
+      tags: [reports]
+      summary: Close the open reports of a question as not a real mistake
+      description: Nobody is paid. The question goes back into rounds if it was pulled.
+      parameters:
+        - $ref: "#/components/parameters/ReportedQuestionId"
+      responses:
+        "200":
+          $ref: "#/components/responses/ReportsClosed"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/reports/{reportedQuestionId}/fix:
+    post:
+      operationId: adminFixReports
+      tags: [reports]
+      summary: Close the open reports of a question as fixed
+      description: >-
+        Every player who reported it gets the report reward in coins and a thank-you notice.
+        The question goes back into rounds if it was pulled.
+      parameters:
+        - $ref: "#/components/parameters/ReportedQuestionId"
+      responses:
+        "200":
+          $ref: "#/components/responses/ReportsClosed"
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -1261,6 +1343,22 @@ components:
       schema:
         $ref: "#/components/schemas/PlayerSort"
 
+    ReportedQuestionId:
+      name: reportedQuestionId
+      in: path
+      required: true
+      description: The id of the question the reports are about.
+      schema:
+        type: string
+        format: uuid
+
+    ReportStateParam:
+      name: state
+      in: query
+      description: Which tab of the queue. Open if left out.
+      schema:
+        $ref: "#/components/schemas/ReportState"
+
   responses:
     Problem:
       description: Error (RFC 9457 problem details).
@@ -1321,6 +1419,20 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Player"
+    ReportedQuestion:
+      description: The reported question as it stands.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ReportedQuestion"
+
+    ReportsClosed:
+      description: How many reports were closed and what the players got.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ReportsClosed"
+
   schemas:
     Problem:
       type: object
@@ -2797,3 +2909,134 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PlayerRound"
+
+    ReportState:
+      type: string
+      enum: [open, fixed, dismissed]
+      x-enum-varnames: [ReportsOpen, ReportsFixed, ReportsDismissed]
+
+    ReportReason:
+      type: string
+      enum: [wrong_answer, outdated, typo, unclear, broken_source, other]
+      x-enum-varnames:
+        - ReasonWrongAnswer
+        - ReasonOutdated
+        - ReasonTypo
+        - ReasonUnclear
+        - ReasonBrokenSource
+        - ReasonOther
+
+    ReportQueue:
+      type: object
+      required: [open, fixed, dismissed, reward_coins, items]
+      properties:
+        open:
+          type: integer
+          description: Questions with open reports.
+        fixed:
+          type: integer
+        dismissed:
+          type: integer
+        reward_coins:
+          type: integer
+          description: What a player gets when a report of theirs leads to a fix.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportedQuestionRow"
+
+    ReportedQuestionRow:
+      type: object
+      required: [question_id, prompt_bn, reason, reports, pulled]
+      properties:
+        question_id:
+          type: string
+          format: uuid
+        prompt_bn:
+          type: string
+        reason:
+          $ref: "#/components/schemas/ReportReason"
+        reports:
+          type: integer
+        pulled:
+          type: boolean
+
+    ReportedQuestion:
+      type: object
+      required: [question_id, number, prompt_bn, level_number, reports, pulled, reward_coins, comments]
+      properties:
+        question_id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          description: The short number of the question, shown as Q-1182.
+        prompt_bn:
+          type: string
+        level_number:
+          type: integer
+          description: 0 for a question of a special-day event.
+        reports:
+          type: integer
+          description: Reports of the asked state.
+        pulled:
+          type: boolean
+          description: Whether the question is kept out of new rounds.
+        reward_coins:
+          type: integer
+        source_change:
+          $ref: "#/components/schemas/ReportSourceChange"
+        comments:
+          type: array
+          description: The reports that came with a note, the latest first. Fifty at most.
+          items:
+            $ref: "#/components/schemas/ReportComment"
+
+    ReportSourceChange:
+      type: object
+      description: Set when the source of the question changed and the question was not checked since.
+      required: [title_bn, flagged]
+      properties:
+        title_bn:
+          type: string
+        changed_at:
+          type: string
+          format: date-time
+        flagged:
+          type: integer
+          description: Questions of this source that wait for a check.
+
+    ReportComment:
+      type: object
+      required: [id, player_name, reason, detail, at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        player_name:
+          type: string
+        reason:
+          $ref: "#/components/schemas/ReportReason"
+        detail:
+          type: string
+        at:
+          type: string
+          format: date-time
+
+    PullRequest:
+      type: object
+      required: [pulled]
+      properties:
+        pulled:
+          type: boolean
+
+    ReportsClosed:
+      type: object
+      required: [reports, coins_each]
+      properties:
+        reports:
+          type: integer
+          description: How many reports were closed, which is also how many players sent them.
+        coins_each:
+          type: integer
+          description: What each of those players got. 0 when the reports were dismissed.

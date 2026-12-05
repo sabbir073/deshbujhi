@@ -47,6 +47,7 @@ FROM user_mistakes m
          JOIN levels l ON l.id = q.level_id
 WHERE m.user_id = sqlc.arg(user_id)
   AND q.status = 'published'
+  AND NOT q.pulled
   AND (sqlc.narg(level_number)::integer IS NULL OR l.number = sqlc.narg(level_number)::integer)
 ORDER BY m.learned_count, m.times_wrong DESC, random()
 LIMIT sqlc.arg(max_count);

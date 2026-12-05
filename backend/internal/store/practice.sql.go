@@ -227,6 +227,7 @@ FROM user_mistakes m
          JOIN levels l ON l.id = q.level_id
 WHERE m.user_id = $1
   AND q.status = 'published'
+  AND NOT q.pulled
   AND ($2::integer IS NULL OR l.number = $2::integer)
 ORDER BY m.learned_count, m.times_wrong DESC, random()
 LIMIT $3

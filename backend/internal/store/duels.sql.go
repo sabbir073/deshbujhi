@@ -369,6 +369,7 @@ SELECT q.id
 FROM questions q
          JOIN levels l ON l.id = q.level_id
 WHERE q.status = 'published'
+  AND NOT q.pulled
   AND q.type = 'mcq'
   AND l.is_published
   AND (($1::int IS NOT NULL AND l.number = $1::int)

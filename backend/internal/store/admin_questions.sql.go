@@ -150,7 +150,7 @@ func (q *Queries) AdminGetOffice(ctx context.Context, key string) (AdminGetOffic
 }
 
 const adminGetQuestion = `-- name: AdminGetQuestion :one
-SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct,
+SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct, q.pulled,
        l.number                       AS level_number,
        l.title_bn                     AS level_title_bn,
        l.topic                        AS level_topic,
@@ -214,6 +214,7 @@ func (q *Queries) AdminGetQuestion(ctx context.Context, id uuid.UUID) (AdminGetQ
 		&i.Question.Number,
 		&i.Question.TimesAnswered,
 		&i.Question.TimesCorrect,
+		&i.Question.Pulled,
 		&i.LevelNumber,
 		&i.LevelTitleBn,
 		&i.LevelTopic,
@@ -735,7 +736,7 @@ func (q *Queries) AdminListReviewQueue(ctx context.Context, maxRows int32) ([]Ad
 }
 
 const adminLockQuestion = `-- name: AdminLockQuestion :one
-SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct,
+SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct, q.pulled,
        l.number AS level_number,
        l.topic  AS level_topic
 FROM questions q
@@ -784,6 +785,7 @@ func (q *Queries) AdminLockQuestion(ctx context.Context, id uuid.UUID) (AdminLoc
 		&i.Question.Number,
 		&i.Question.TimesAnswered,
 		&i.Question.TimesCorrect,
+		&i.Question.Pulled,
 		&i.LevelNumber,
 		&i.LevelTopic,
 	)

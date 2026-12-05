@@ -29,6 +29,7 @@ FROM questions q
          LEFT JOIN user_seen_questions s ON s.question_id = q.id AND s.user_id = sqlc.arg(user_id)
 WHERE q.level_id = sqlc.arg(level_id)::int
   AND q.status = 'published'
+  AND NOT q.pulled
   AND q.id <> ALL (sqlc.arg(exclude_ids)::uuid[])
 ORDER BY (s.question_id IS NOT NULL), COALESCE(s.last_correct, false), s.last_seen_at NULLS FIRST, random()
 LIMIT sqlc.arg(max_count);

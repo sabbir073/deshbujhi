@@ -344,6 +344,57 @@ func (e QuestionType) Valid() bool {
 	}
 }
 
+// Defines values for ReportReason.
+const (
+	ReasonBrokenSource ReportReason = "broken_source"
+	ReasonOther        ReportReason = "other"
+	ReasonOutdated     ReportReason = "outdated"
+	ReasonTypo         ReportReason = "typo"
+	ReasonUnclear      ReportReason = "unclear"
+	ReasonWrongAnswer  ReportReason = "wrong_answer"
+)
+
+// Valid indicates whether the value is a known member of the ReportReason enum.
+func (e ReportReason) Valid() bool {
+	switch e {
+	case ReasonBrokenSource:
+		return true
+	case ReasonOther:
+		return true
+	case ReasonOutdated:
+		return true
+	case ReasonTypo:
+		return true
+	case ReasonUnclear:
+		return true
+	case ReasonWrongAnswer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportState.
+const (
+	ReportsDismissed ReportState = "dismissed"
+	ReportsFixed     ReportState = "fixed"
+	ReportsOpen      ReportState = "open"
+)
+
+// Valid indicates whether the value is a known member of the ReportState enum.
+func (e ReportState) Valid() bool {
+	switch e {
+	case ReportsDismissed:
+		return true
+	case ReportsFixed:
+		return true
+	case ReportsOpen:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReviewDecisionDecision.
 const (
 	Approve  ReviewDecisionDecision = "approve"
@@ -1090,6 +1141,11 @@ type Problem struct {
 	Type   string  `json:"type"`
 }
 
+// PullRequest defines model for PullRequest.
+type PullRequest struct {
+	Pulled bool `json:"pulled"`
+}
+
 // Question defines model for Question.
 type Question struct {
 	// ActionBn What the player can do now, such as which hotline to call. May be empty.
@@ -1279,6 +1335,85 @@ type ReasonRequest struct {
 	Reason string `json:"reason"`
 }
 
+// ReportComment defines model for ReportComment.
+type ReportComment struct {
+	At         time.Time          `json:"at"`
+	Detail     string             `json:"detail"`
+	Id         openapi_types.UUID `json:"id"`
+	PlayerName string             `json:"player_name"`
+	Reason     ReportReason       `json:"reason"`
+}
+
+// ReportQueue defines model for ReportQueue.
+type ReportQueue struct {
+	Dismissed int                   `json:"dismissed"`
+	Fixed     int                   `json:"fixed"`
+	Items     []ReportedQuestionRow `json:"items"`
+
+	// Open Questions with open reports.
+	Open int `json:"open"`
+
+	// RewardCoins What a player gets when a report of theirs leads to a fix.
+	RewardCoins int `json:"reward_coins"`
+}
+
+// ReportReason defines model for ReportReason.
+type ReportReason string
+
+// ReportSourceChange Set when the source of the question changed and the question was not checked since.
+type ReportSourceChange struct {
+	ChangedAt *time.Time `json:"changed_at,omitempty"`
+
+	// Flagged Questions of this source that wait for a check.
+	Flagged int    `json:"flagged"`
+	TitleBn string `json:"title_bn"`
+}
+
+// ReportState defines model for ReportState.
+type ReportState string
+
+// ReportedQuestion defines model for ReportedQuestion.
+type ReportedQuestion struct {
+	// Comments The reports that came with a note, the latest first. Fifty at most.
+	Comments []ReportComment `json:"comments"`
+
+	// LevelNumber 0 for a question of a special-day event.
+	LevelNumber int `json:"level_number"`
+
+	// Number The short number of the question, shown as Q-1182.
+	Number   int    `json:"number"`
+	PromptBn string `json:"prompt_bn"`
+
+	// Pulled Whether the question is kept out of new rounds.
+	Pulled     bool               `json:"pulled"`
+	QuestionId openapi_types.UUID `json:"question_id"`
+
+	// Reports Reports of the asked state.
+	Reports     int `json:"reports"`
+	RewardCoins int `json:"reward_coins"`
+
+	// SourceChange Set when the source of the question changed and the question was not checked since.
+	SourceChange *ReportSourceChange `json:"source_change,omitempty"`
+}
+
+// ReportedQuestionRow defines model for ReportedQuestionRow.
+type ReportedQuestionRow struct {
+	PromptBn   string             `json:"prompt_bn"`
+	Pulled     bool               `json:"pulled"`
+	QuestionId openapi_types.UUID `json:"question_id"`
+	Reason     ReportReason       `json:"reason"`
+	Reports    int                `json:"reports"`
+}
+
+// ReportsClosed defines model for ReportsClosed.
+type ReportsClosed struct {
+	// CoinsEach What each of those players got. 0 when the reports were dismissed.
+	CoinsEach int `json:"coins_each"`
+
+	// Reports How many reports were closed, which is also how many players sent them.
+	Reports int `json:"reports"`
+}
+
 // ReviewDecision defines model for ReviewDecision.
 type ReviewDecision struct {
 	Decision ReviewDecisionDecision `json:"decision"`
@@ -1444,6 +1579,12 @@ type PlayerSortParam = PlayerSort
 // QuestionId defines model for QuestionId.
 type QuestionId = openapi_types.UUID
 
+// ReportStateParam defines model for ReportStateParam.
+type ReportStateParam = ReportState
+
+// ReportedQuestionId defines model for ReportedQuestionId.
+type ReportedQuestionId = openapi_types.UUID
+
 // SourceId defines model for SourceId.
 type SourceId = openapi_types.UUID
 
@@ -1501,6 +1642,18 @@ type AdminListQuestionsParams struct {
 	Recheck *bool `form:"recheck,omitempty" json:"recheck,omitempty"`
 	Offset  *int  `form:"offset,omitempty" json:"offset,omitempty"`
 	Limit   *int  `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// AdminListReportsParams defines parameters for AdminListReports.
+type AdminListReportsParams struct {
+	// State Which tab of the queue. Open if left out.
+	State *ReportStateParam `form:"state,omitempty" json:"state,omitempty"`
+}
+
+// AdminGetReportedQuestionParams defines parameters for AdminGetReportedQuestion.
+type AdminGetReportedQuestionParams struct {
+	// State Which tab of the queue. Open if left out.
+	State *ReportStateParam `form:"state,omitempty" json:"state,omitempty"`
 }
 
 // AdminStartAiDraftsJSONRequestBody defines body for AdminStartAiDrafts for application/json ContentType.
@@ -1565,6 +1718,9 @@ type AdminUpdateQuestionJSONRequestBody = QuestionInput
 
 // AdminReviewQuestionJSONRequestBody defines body for AdminReviewQuestion for application/json ContentType.
 type AdminReviewQuestionJSONRequestBody = ReviewDecision
+
+// AdminPullReportedQuestionJSONRequestBody defines body for AdminPullReportedQuestion for application/json ContentType.
+type AdminPullReportedQuestionJSONRequestBody = PullRequest
 
 // AdminSaveSettingsJSONRequestBody defines body for AdminSaveSettings for application/json ContentType.
 type AdminSaveSettingsJSONRequestBody = AppSettings
@@ -1742,6 +1898,21 @@ type ServerInterface interface {
 	// AdminSubmitQuestion Send a draft to the review queue
 	// (POST /admin/v1/questions/{questionId}/submit)
 	AdminSubmitQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId)
+	// AdminListReports The questions players reported, by the state of the reports
+	// (GET /admin/v1/reports)
+	AdminListReports(w http.ResponseWriter, r *http.Request, params AdminListReportsParams)
+	// AdminGetReportedQuestion One reported question with what the players wrote
+	// (GET /admin/v1/reports/{reportedQuestionId})
+	AdminGetReportedQuestion(w http.ResponseWriter, r *http.Request, reportedQuestionId ReportedQuestionId, params AdminGetReportedQuestionParams)
+	// AdminDismissReports Close the open reports of a question as not a real mistake
+	// (POST /admin/v1/reports/{reportedQuestionId}/dismiss)
+	AdminDismissReports(w http.ResponseWriter, r *http.Request, reportedQuestionId ReportedQuestionId)
+	// AdminFixReports Close the open reports of a question as fixed
+	// (POST /admin/v1/reports/{reportedQuestionId}/fix)
+	AdminFixReports(w http.ResponseWriter, r *http.Request, reportedQuestionId ReportedQuestionId)
+	// AdminPullReportedQuestion Keep a reported question out of new rounds, or let it in again
+	// (PUT /admin/v1/reports/{reportedQuestionId}/pull)
+	AdminPullReportedQuestion(w http.ResponseWriter, r *http.Request, reportedQuestionId ReportedQuestionId)
 	// AdminGetReviewQueue The questions that wait for a reviewer, oldest first
 	// (GET /admin/v1/review-queue)
 	AdminGetReviewQueue(w http.ResponseWriter, r *http.Request)
@@ -2089,6 +2260,36 @@ func (_ Unimplemented) AdminReviewQuestion(w http.ResponseWriter, r *http.Reques
 // AdminSubmitQuestion Send a draft to the review queue
 // (POST /admin/v1/questions/{questionId}/submit)
 func (_ Unimplemented) AdminSubmitQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminListReports The questions players reported, by the state of the reports
+// (GET /admin/v1/reports)
+func (_ Unimplemented) AdminListReports(w http.ResponseWriter, r *http.Request, params AdminListReportsParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetReportedQuestion One reported question with what the players wrote
+// (GET /admin/v1/reports/{reportedQuestionId})
+func (_ Unimplemented) AdminGetReportedQuestion(w http.ResponseWriter, r *http.Request, reportedQuestionId ReportedQuestionId, params AdminGetReportedQuestionParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminDismissReports Close the open reports of a question as not a real mistake
+// (POST /admin/v1/reports/{reportedQuestionId}/dismiss)
+func (_ Unimplemented) AdminDismissReports(w http.ResponseWriter, r *http.Request, reportedQuestionId ReportedQuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminFixReports Close the open reports of a question as fixed
+// (POST /admin/v1/reports/{reportedQuestionId}/fix)
+func (_ Unimplemented) AdminFixReports(w http.ResponseWriter, r *http.Request, reportedQuestionId ReportedQuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminPullReportedQuestion Keep a reported question out of new rounds, or let it in again
+// (PUT /admin/v1/reports/{reportedQuestionId}/pull)
+func (_ Unimplemented) AdminPullReportedQuestion(w http.ResponseWriter, r *http.Request, reportedQuestionId ReportedQuestionId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3505,6 +3706,159 @@ func (siw *ServerInterfaceWrapper) AdminSubmitQuestion(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
+// AdminListReports operation middleware
+func (siw *ServerInterfaceWrapper) AdminListReports(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AdminListReportsParams
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListReports(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetReportedQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetReportedQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "reportedQuestionId" -------------
+	var reportedQuestionId ReportedQuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "reportedQuestionId", chi.URLParam(r, "reportedQuestionId"), &reportedQuestionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "reportedQuestionId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AdminGetReportedQuestionParams
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", r.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "state"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "state", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetReportedQuestion(w, r, reportedQuestionId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminDismissReports operation middleware
+func (siw *ServerInterfaceWrapper) AdminDismissReports(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "reportedQuestionId" -------------
+	var reportedQuestionId ReportedQuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "reportedQuestionId", chi.URLParam(r, "reportedQuestionId"), &reportedQuestionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "reportedQuestionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminDismissReports(w, r, reportedQuestionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminFixReports operation middleware
+func (siw *ServerInterfaceWrapper) AdminFixReports(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "reportedQuestionId" -------------
+	var reportedQuestionId ReportedQuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "reportedQuestionId", chi.URLParam(r, "reportedQuestionId"), &reportedQuestionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "reportedQuestionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminFixReports(w, r, reportedQuestionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminPullReportedQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminPullReportedQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "reportedQuestionId" -------------
+	var reportedQuestionId ReportedQuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "reportedQuestionId", chi.URLParam(r, "reportedQuestionId"), &reportedQuestionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "reportedQuestionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminPullReportedQuestion(w, r, reportedQuestionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AdminGetReviewQueue operation middleware
 func (siw *ServerInterfaceWrapper) AdminGetReviewQueue(w http.ResponseWriter, r *http.Request) {
 
@@ -4119,6 +4473,21 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/admin/v1/players/{playerId}/data-export", wrapper.AdminExportPlayerData)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/reports", wrapper.AdminListReports)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/reports/{reportedQuestionId}", wrapper.AdminGetReportedQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/reports/{reportedQuestionId}/pull", wrapper.AdminPullReportedQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/reports/{reportedQuestionId}/dismiss", wrapper.AdminDismissReports)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/reports/{reportedQuestionId}/fix", wrapper.AdminFixReports)
 	})
 
 	return r
