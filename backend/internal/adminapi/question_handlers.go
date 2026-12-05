@@ -136,13 +136,24 @@ func (s *Server) AdminCreateQuestion(w http.ResponseWriter, r *http.Request) {
 }
 
 // insertQuestion saves a new draft with its rows, its first line of history and its audit entry.
-// The bulk import and the AI draft tool save their questions through it too.
 func (s *Server) insertQuestion(
 	ctx context.Context, q *store.Queries, by store.AdminMember, input questionInput, origin store.QuestionOrigin,
 ) (uuid.UUID, error) {
-	levelID, err := checkLinks(ctx, q, input)
+	stored, err := s.addQuestion(ctx, q, by, input, origin)
 	if err != nil {
 		return uuid.Nil, err
+	}
+	return stored.ID, s.noteQuestion(ctx, q, by, stored, input.levelNumber, "created", "Wrote", "")
+}
+
+// addQuestion saves a new draft with its rows and nothing else. The bulk import and the
+// AI draft tool save their questions through it and write their own history.
+func (s *Server) addQuestion(
+	ctx context.Context, q *store.Queries, by store.AdminMember, input questionInput, origin store.QuestionOrigin,
+) (store.Question, error) {
+	levelID, err := checkLinks(ctx, q, input)
+	if err != nil {
+		return store.Question{}, err
 	}
 	now := s.now()
 	created, err := q.AdminInsertQuestion(ctx, store.AdminInsertQuestionParams{
@@ -164,13 +175,12 @@ func (s *Server) insertQuestion(
 		Now:           now,
 	})
 	if err != nil {
-		return uuid.Nil, err
+		return store.Question{}, err
 	}
 	if err := saveItems(ctx, q, created.ID, nil, input.content.rows()); err != nil {
-		return uuid.Nil, err
+		return store.Question{}, err
 	}
-	stored := store.Question{ID: created.ID, Number: created.Number, Version: 1}
-	return created.ID, s.noteQuestion(ctx, q, by, stored, input.levelNumber, "created", "Wrote", "")
+	return store.Question{ID: created.ID, Number: created.Number, Version: 1}, nil
 }
 
 func (s *Server) AdminUpdateQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
@@ -470,17 +480,7 @@ func saveItems(ctx context.Context, q *store.Queries, questionID uuid.UUID, exis
 func (s *Server) noteQuestion(
 	ctx context.Context, q *store.Queries, by store.AdminMember, question store.Question, levelNumber int32, action, verb, note string,
 ) error {
-	err := q.AdminInsertQuestionHistory(ctx, store.AdminInsertQuestionHistoryParams{
-		QuestionID: question.ID,
-		Version:    question.Version,
-		Action:     action,
-		MemberID:   &by.ID,
-		MemberName: by.Name,
-		MemberRole: by.Role,
-		Note:       note,
-		CreatedAt:  s.now(),
-	})
-	if err != nil {
+	if err := s.addHistory(ctx, q, by, question, action, note); err != nil {
 		return err
 	}
 	return s.record(ctx, q, by, change{
@@ -489,6 +489,22 @@ func (s *Server) noteQuestion(
 		reason:     note,
 		targetType: "question",
 		targetID:   question.ID.String(),
+	})
+}
+
+// addHistory writes one line of the history of a question.
+func (s *Server) addHistory(
+	ctx context.Context, q *store.Queries, by store.AdminMember, question store.Question, action, note string,
+) error {
+	return q.AdminInsertQuestionHistory(ctx, store.AdminInsertQuestionHistoryParams{
+		QuestionID: question.ID,
+		Version:    question.Version,
+		Action:     action,
+		MemberID:   &by.ID,
+		MemberName: by.Name,
+		MemberRole: by.Role,
+		Note:       note,
+		CreatedAt:  s.now(),
 	})
 }
 

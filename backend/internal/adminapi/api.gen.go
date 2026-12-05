@@ -410,6 +410,26 @@ type GoogleSignInRequest struct {
 	IdToken string `json:"id_token"`
 }
 
+// ImportDone defines model for ImportDone.
+type ImportDone struct {
+	Imported int `json:"imported"`
+}
+
+// ImportProblem defines model for ImportProblem.
+type ImportProblem struct {
+	// Column The column to fix, such as option_d.
+	Column string `json:"column"`
+
+	// Problem What is wrong, in one sentence.
+	Problem string `json:"problem"`
+
+	// Question The question text of the row, which may be empty.
+	Question string `json:"question"`
+
+	// Row The number of the row in the spreadsheet.
+	Row int `json:"row"`
+}
+
 // InviteRequest defines model for InviteRequest.
 type InviteRequest struct {
 	Email string  `json:"email"`
@@ -836,6 +856,19 @@ type QuestionEvent struct {
 	Version    int       `json:"version"`
 }
 
+// QuestionImport defines model for QuestionImport.
+type QuestionImport struct {
+	FileName string             `json:"file_name"`
+	Id       openapi_types.UUID `json:"id"`
+	Problems []ImportProblem    `json:"problems"`
+
+	// Ready Rows that passed every check.
+	Ready      int       `json:"ready"`
+	RowsRead   int       `json:"rows_read"`
+	UploadedAt time.Time `json:"uploaded_at"`
+	WithErrors int       `json:"with_errors"`
+}
+
 // QuestionInput defines model for QuestionInput.
 type QuestionInput struct {
 	// ActionBn What the player can do now, such as which hotline to call. May be empty.
@@ -1070,6 +1103,9 @@ type VersionSettings struct {
 // CommentId defines model for CommentId.
 type CommentId = openapi_types.UUID
 
+// ImportId defines model for ImportId.
+type ImportId = openapi_types.UUID
+
 // LevelId defines model for LevelId.
 type LevelId = int
 
@@ -1093,6 +1129,11 @@ type AdminListAuditParams struct {
 	// Before The id of the last entry of the previous page.
 	Before *openapi_types.UUID `form:"before,omitempty" json:"before,omitempty"`
 	Limit  *int                `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// AdminUploadQuestionImportMultipartBody defines body for AdminUploadQuestionImport for multipart/form-data ContentType.
+type AdminUploadQuestionImportMultipartBody struct {
+	File openapi_types.File `json:"file"`
 }
 
 // AdminListQuestionsParams defines parameters for AdminListQuestions.
@@ -1144,6 +1185,9 @@ type AdminCreateOfficeJSONRequestBody = OfficeInput
 
 // AdminUpdateOfficeJSONRequestBody defines body for AdminUpdateOffice for application/json ContentType.
 type AdminUpdateOfficeJSONRequestBody = OfficeInput
+
+// AdminUploadQuestionImportMultipartRequestBody defines body for AdminUploadQuestionImport for multipart/form-data ContentType.
+type AdminUploadQuestionImportMultipartRequestBody AdminUploadQuestionImportMultipartBody
 
 // AdminCreateQuestionJSONRequestBody defines body for AdminCreateQuestion for application/json ContentType.
 type AdminCreateQuestionJSONRequestBody = QuestionInput
@@ -1246,6 +1290,24 @@ type ServerInterface interface {
 	// AdminGetOverview Health of the game at a glance
 	// (GET /admin/v1/overview)
 	AdminGetOverview(w http.ResponseWriter, r *http.Request)
+	// AdminUploadQuestionImport Read and check a spreadsheet of questions
+	// (POST /admin/v1/question-imports)
+	AdminUploadQuestionImport(w http.ResponseWriter, r *http.Request)
+	// AdminGetOpenQuestionImport The file the member uploaded and has not imported yet
+	// (GET /admin/v1/question-imports/open)
+	AdminGetOpenQuestionImport(w http.ResponseWriter, r *http.Request)
+	// AdminGetImportTemplate The empty spreadsheet to fill in, as a CSV file
+	// (GET /admin/v1/question-imports/template)
+	AdminGetImportTemplate(w http.ResponseWriter, r *http.Request)
+	// AdminCancelQuestionImport Drop an uploaded file without importing it
+	// (DELETE /admin/v1/question-imports/{importId})
+	AdminCancelQuestionImport(w http.ResponseWriter, r *http.Request, importId ImportId)
+	// AdminCommitQuestionImport Save the good rows as questions and send them to review
+	// (POST /admin/v1/question-imports/{importId}/commit)
+	AdminCommitQuestionImport(w http.ResponseWriter, r *http.Request, importId ImportId)
+	// AdminExportImportProblems The rows with errors as a CSV file
+	// (GET /admin/v1/question-imports/{importId}/problems)
+	AdminExportImportProblems(w http.ResponseWriter, r *http.Request, importId ImportId)
 	// AdminListQuestions The questions of the levels, newest first
 	// (GET /admin/v1/questions)
 	AdminListQuestions(w http.ResponseWriter, r *http.Request, params AdminListQuestionsParams)
@@ -1452,6 +1514,42 @@ func (_ Unimplemented) AdminUpdateOffice(w http.ResponseWriter, r *http.Request,
 // AdminGetOverview Health of the game at a glance
 // (GET /admin/v1/overview)
 func (_ Unimplemented) AdminGetOverview(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUploadQuestionImport Read and check a spreadsheet of questions
+// (POST /admin/v1/question-imports)
+func (_ Unimplemented) AdminUploadQuestionImport(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetOpenQuestionImport The file the member uploaded and has not imported yet
+// (GET /admin/v1/question-imports/open)
+func (_ Unimplemented) AdminGetOpenQuestionImport(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetImportTemplate The empty spreadsheet to fill in, as a CSV file
+// (GET /admin/v1/question-imports/template)
+func (_ Unimplemented) AdminGetImportTemplate(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCancelQuestionImport Drop an uploaded file without importing it
+// (DELETE /admin/v1/question-imports/{importId})
+func (_ Unimplemented) AdminCancelQuestionImport(w http.ResponseWriter, r *http.Request, importId ImportId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCommitQuestionImport Save the good rows as questions and send them to review
+// (POST /admin/v1/question-imports/{importId}/commit)
+func (_ Unimplemented) AdminCommitQuestionImport(w http.ResponseWriter, r *http.Request, importId ImportId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminExportImportProblems The rows with errors as a CSV file
+// (GET /admin/v1/question-imports/{importId}/problems)
+func (_ Unimplemented) AdminExportImportProblems(w http.ResponseWriter, r *http.Request, importId ImportId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2053,6 +2151,126 @@ func (siw *ServerInterfaceWrapper) AdminGetOverview(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminGetOverview(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUploadQuestionImport operation middleware
+func (siw *ServerInterfaceWrapper) AdminUploadQuestionImport(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUploadQuestionImport(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetOpenQuestionImport operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetOpenQuestionImport(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetOpenQuestionImport(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetImportTemplate operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetImportTemplate(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetImportTemplate(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCancelQuestionImport operation middleware
+func (siw *ServerInterfaceWrapper) AdminCancelQuestionImport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "importId" -------------
+	var importId ImportId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "importId", chi.URLParam(r, "importId"), &importId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "importId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCancelQuestionImport(w, r, importId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCommitQuestionImport operation middleware
+func (siw *ServerInterfaceWrapper) AdminCommitQuestionImport(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "importId" -------------
+	var importId ImportId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "importId", chi.URLParam(r, "importId"), &importId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "importId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCommitQuestionImport(w, r, importId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminExportImportProblems operation middleware
+func (siw *ServerInterfaceWrapper) AdminExportImportProblems(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "importId" -------------
+	var importId ImportId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "importId", chi.URLParam(r, "importId"), &importId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "importId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminExportImportProblems(w, r, importId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2965,6 +3183,24 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/admin/v1/offices/{officeKey}", wrapper.AdminUpdateOffice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/question-imports", wrapper.AdminUploadQuestionImport)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/question-imports/open", wrapper.AdminGetOpenQuestionImport)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/question-imports/template", wrapper.AdminGetImportTemplate)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/question-imports/{importId}", wrapper.AdminCancelQuestionImport)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/question-imports/{importId}/commit", wrapper.AdminCommitQuestionImport)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/question-imports/{importId}/problems", wrapper.AdminExportImportProblems)
 	})
 
 	return r

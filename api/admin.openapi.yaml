@@ -795,6 +795,110 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/question-imports:
+    post:
+      operationId: adminUploadQuestionImport
+      tags: [content]
+      summary: Read and check a spreadsheet of questions
+      description: >
+        Takes a CSV or XLSX file made from the template. Every row is checked, and nothing is
+        saved as a question yet. An earlier file of the member that was not imported is dropped.
+        Refused with invalid_import_file and a sentence when the file cannot be used at all.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          $ref: "#/components/responses/QuestionImport"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/question-imports/open:
+    get:
+      operationId: adminGetOpenQuestionImport
+      tags: [content]
+      summary: The file the member uploaded and has not imported yet
+      responses:
+        "200":
+          $ref: "#/components/responses/QuestionImport"
+        "204":
+          description: No file is waiting.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/question-imports/template:
+    get:
+      operationId: adminGetImportTemplate
+      tags: [content]
+      summary: The empty spreadsheet to fill in, as a CSV file
+      responses:
+        "200":
+          description: The template.
+          content:
+            text/csv:
+              schema:
+                type: string
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/question-imports/{importId}:
+    parameters:
+      - $ref: "#/components/parameters/ImportId"
+    delete:
+      operationId: adminCancelQuestionImport
+      tags: [content]
+      summary: Drop an uploaded file without importing it
+      responses:
+        "204":
+          description: Dropped.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/question-imports/{importId}/commit:
+    parameters:
+      - $ref: "#/components/parameters/ImportId"
+    post:
+      operationId: adminCommitQuestionImport
+      tags: [content]
+      summary: Save the good rows as questions and send them to review
+      description: >
+        Refused with nothing_to_import when no row passed, and with import_stale when a level,
+        source or office of a row was removed since the upload.
+      responses:
+        "200":
+          description: How many questions went to the review queue.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportDone"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/question-imports/{importId}/problems:
+    parameters:
+      - $ref: "#/components/parameters/ImportId"
+    get:
+      operationId: adminExportImportProblems
+      tags: [content]
+      summary: The rows with errors as a CSV file
+      responses:
+        "200":
+          description: The error report.
+          content:
+            text/csv:
+              schema:
+                type: string
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -842,6 +946,14 @@ components:
         type: string
         pattern: "^[a-z0-9_]{1,40}$"
 
+    ImportId:
+      name: importId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
   responses:
     Problem:
       description: Error (RFC 9457 problem details).
@@ -888,6 +1000,13 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Office"
+
+    QuestionImport:
+      description: The uploaded file and what the check found.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/QuestionImport"
 
   schemas:
     Problem:
@@ -1998,3 +2117,51 @@ components:
               type: string
             unlocked_by:
               type: integer
+
+    ImportProblem:
+      type: object
+      required: [row, question, problem, column]
+      properties:
+        row:
+          type: integer
+          description: The number of the row in the spreadsheet.
+        question:
+          type: string
+          description: The question text of the row, which may be empty.
+        problem:
+          type: string
+          description: What is wrong, in one sentence.
+        column:
+          type: string
+          description: The column to fix, such as option_d.
+
+    QuestionImport:
+      type: object
+      required: [id, file_name, rows_read, ready, with_errors, problems, uploaded_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        file_name:
+          type: string
+        rows_read:
+          type: integer
+        ready:
+          type: integer
+          description: Rows that passed every check.
+        with_errors:
+          type: integer
+        problems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportProblem"
+        uploaded_at:
+          type: string
+          format: date-time
+
+    ImportDone:
+      type: object
+      required: [imported]
+      properties:
+        imported:
+          type: integer
