@@ -41,6 +41,18 @@ func (q *Queries) CreateUser(ctx context.Context, isGuest bool) (uuid.UUID, erro
 	return id, err
 }
 
+const deleteUser = `-- name: DeleteUser :exec
+DELETE
+FROM users
+WHERE id = $1
+`
+
+// Everything a player owns hangs off the users row and goes with it.
+func (q *Queries) DeleteUser(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteUser, id)
+	return err
+}
+
 const getMe = `-- name: GetMe :one
 SELECT u.id,
        u.is_guest,
@@ -58,9 +70,11 @@ SELECT u.id,
        p.streak_current,
        p.streak_best,
        p.shields,
-       p.frame
+       p.frame,
+       i.email
 FROM users u
          JOIN profiles p ON p.user_id = u.id
+         LEFT JOIN user_identities i ON i.user_id = u.id AND i.provider = 'google'
 WHERE u.id = $1
   AND u.status = 'active'
 `
@@ -83,6 +97,7 @@ type GetMeRow struct {
 	StreakBest         int32
 	Shields            int32
 	Frame              *string
+	Email              *string
 }
 
 func (q *Queries) GetMe(ctx context.Context, id uuid.UUID) (GetMeRow, error) {
@@ -106,6 +121,7 @@ func (q *Queries) GetMe(ctx context.Context, id uuid.UUID) (GetMeRow, error) {
 		&i.StreakBest,
 		&i.Shields,
 		&i.Frame,
+		&i.Email,
 	)
 	return i, err
 }
@@ -156,7 +172,7 @@ func (q *Queries) GetRefreshTokenForUpdate(ctx context.Context, tokenHash []byte
 }
 
 const getUserByIdentity = `-- name: GetUserByIdentity :one
-SELECT u.id, u.status
+SELECT u.id, u.status, u.deleted_at
 FROM user_identities i
          JOIN users u ON u.id = i.user_id
 WHERE i.provider = $1
@@ -169,14 +185,15 @@ type GetUserByIdentityParams struct {
 }
 
 type GetUserByIdentityRow struct {
-	ID     uuid.UUID
-	Status UserStatus
+	ID        uuid.UUID
+	Status    UserStatus
+	DeletedAt *time.Time
 }
 
 func (q *Queries) GetUserByIdentity(ctx context.Context, arg GetUserByIdentityParams) (GetUserByIdentityRow, error) {
 	row := q.db.QueryRow(ctx, getUserByIdentity, arg.Provider, arg.Subject)
 	var i GetUserByIdentityRow
-	err := row.Scan(&i.ID, &i.Status)
+	err := row.Scan(&i.ID, &i.Status, &i.DeletedAt)
 	return i, err
 }
 
@@ -298,6 +315,27 @@ func (q *Queries) MarkRefreshTokenRotated(ctx context.Context, arg MarkRefreshTo
 	return err
 }
 
+const markUserDeleted = `-- name: MarkUserDeleted :one
+UPDATE users
+SET status     = 'deleted',
+    deleted_at = $2
+WHERE id = $1
+  AND status = 'active'
+RETURNING is_guest
+`
+
+type MarkUserDeletedParams struct {
+	ID        uuid.UUID
+	DeletedAt *time.Time
+}
+
+func (q *Queries) MarkUserDeleted(ctx context.Context, arg MarkUserDeletedParams) (bool, error) {
+	row := q.db.QueryRow(ctx, markUserDeleted, arg.ID, arg.DeletedAt)
+	var is_guest bool
+	err := row.Scan(&is_guest)
+	return is_guest, err
+}
+
 const markUserRegistered = `-- name: MarkUserRegistered :exec
 UPDATE users
 SET is_guest = false
@@ -306,6 +344,34 @@ WHERE id = $1
 
 func (q *Queries) MarkUserRegistered(ctx context.Context, id uuid.UUID) error {
 	_, err := q.db.Exec(ctx, markUserRegistered, id)
+	return err
+}
+
+const purgeDeletedUsers = `-- name: PurgeDeletedUsers :execrows
+DELETE
+FROM users
+WHERE status = 'deleted'
+  AND deleted_at < $1
+`
+
+func (q *Queries) PurgeDeletedUsers(ctx context.Context, deletedAt *time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, purgeDeletedUsers, deletedAt)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const restoreUser = `-- name: RestoreUser :exec
+UPDATE users
+SET status     = 'active',
+    deleted_at = NULL
+WHERE id = $1
+  AND status = 'deleted'
+`
+
+func (q *Queries) RestoreUser(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, restoreUser, id)
 	return err
 }
 
@@ -330,6 +396,18 @@ WHERE revoked_at IS NULL
 
 func (q *Queries) RevokeRefreshFamilyByTokenHash(ctx context.Context, tokenHash []byte) error {
 	_, err := q.db.Exec(ctx, revokeRefreshFamilyByTokenHash, tokenHash)
+	return err
+}
+
+const revokeUserTokens = `-- name: RevokeUserTokens :exec
+UPDATE refresh_tokens
+SET revoked_at = now()
+WHERE user_id = $1
+  AND revoked_at IS NULL
+`
+
+func (q *Queries) RevokeUserTokens(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, revokeUserTokens, userID)
 	return err
 }
 

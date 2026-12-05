@@ -176,6 +176,74 @@ paths:
           $ref: "#/components/responses/Problem"
         "422":
           $ref: "#/components/responses/Problem"
+    delete:
+      operationId: deleteMe
+      tags: [me]
+      summary: Delete the player's own account
+      description: >
+        The account is signed out everywhere and hidden at once. It is removed for
+        good after seven days; signing in with the same Google account before then
+        brings it back. A guest account has no way back.
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: The account is deleted.
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/app/status:
+    get:
+      operationId: getAppStatus
+      tags: [system]
+      summary: Whether this version of the app may be used right now
+      description: Works without signing in. The app asks when it starts and when it comes back to the front.
+      responses:
+        "200":
+          description: The oldest version that still works, and planned downtime.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppStatus"
+
+  /v1/announcements:
+    get:
+      operationId: listAnnouncements
+      tags: [me]
+      summary: Messages from the team, newest first
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The messages of the last ninety days.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnnouncementList"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/announcements/{announcementId}/read:
+    post:
+      operationId: markAnnouncementRead
+      tags: [me]
+      summary: Record that the player has opened a message
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: announcementId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Recorded.
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
 
   /v1/usernames/{username}:
     get:
@@ -1420,11 +1488,12 @@ components:
           $ref: "#/components/schemas/Me"
         outcome:
           type: string
-          enum: [linked, signed_in, created]
+          enum: [linked, signed_in, created, restored]
           description: >
             linked: the guest account now belongs to the Google account.
             signed_in: the existing player of the Google account was signed in.
             created: a new player was made.
+            restored: the player had deleted the account less than a week ago and has it back.
 
     RefreshRequest:
       type: object
@@ -1545,6 +1614,10 @@ components:
           type: string
         display_name:
           type: string
+        email:
+          type: string
+          nullable: true
+          description: The address of the Google account the player signs in with. Null for a guest.
         avatar:
           type: string
           nullable: true
@@ -1584,6 +1657,87 @@ components:
           type: string
           nullable: true
           description: Colour key of the frame the player wears around the avatar.
+
+    AppStatus:
+      type: object
+      required: [min_version, maintenance, maintenance_message_bn, maintenance_message_en]
+      properties:
+        min_version:
+          type: integer
+          description: The lowest app version code the server still works with. An older app must update.
+        maintenance:
+          type: boolean
+          description: True while the service is closed for planned work.
+        maintenance_message_bn:
+          type: string
+          nullable: true
+        maintenance_message_en:
+          type: string
+          nullable: true
+
+    Announcement:
+      type: object
+      required:
+        - id
+        - kind
+        - title_bn
+        - title_en
+        - summary_bn
+        - summary_en
+        - body_bn
+        - body_en
+        - action
+        - popup
+        - published_at
+        - read
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          description: One of news, event, levels and maintenance. It picks the picture of the message.
+        title_bn:
+          type: string
+        title_en:
+          type: string
+          nullable: true
+        summary_bn:
+          type: string
+          description: One line for the list of messages.
+        summary_en:
+          type: string
+          nullable: true
+        body_bn:
+          type: string
+        body_en:
+          type: string
+          nullable: true
+        action:
+          type: string
+          nullable: true
+          description: >
+            What the button under the message does. play opens the player's next
+            level, event opens the event quiz, reminder turns the daily reminder on.
+        popup:
+          type: boolean
+          description: True for a message that opens by itself on the home screen while it is unread.
+        published_at:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+
+    AnnouncementList:
+      type: object
+      required: [items, unread]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Announcement"
+        unread:
+          type: integer
 
     RoundStatus:
       type: string

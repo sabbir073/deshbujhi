@@ -45,6 +45,7 @@ var playProblems = []struct {
 	{game.ErrFrameNotOwned, http.StatusConflict, "frame_not_owned"},
 	{game.ErrDailyNotReady, http.StatusNotFound, "daily_not_ready"},
 	{game.ErrDuelNotFound, http.StatusNotFound, "duel_not_found"},
+	{game.ErrAnnouncementNotFound, http.StatusNotFound, "announcement_not_found"},
 	{game.ErrDuelSelf, http.StatusUnprocessableEntity, "cannot_duel_self"},
 	{game.ErrDuelLevelLocked, http.StatusUnprocessableEntity, "duel_level_locked"},
 	{game.ErrDuelNotReady, http.StatusConflict, "duel_not_ready"},

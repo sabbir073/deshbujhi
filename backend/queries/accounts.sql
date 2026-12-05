@@ -77,14 +77,16 @@ SELECT u.id,
        p.streak_current,
        p.streak_best,
        p.shields,
-       p.frame
+       p.frame,
+       i.email
 FROM users u
          JOIN profiles p ON p.user_id = u.id
+         LEFT JOIN user_identities i ON i.user_id = u.id AND i.provider = 'google'
 WHERE u.id = $1
   AND u.status = 'active';
 
 -- name: GetUserByIdentity :one
-SELECT u.id, u.status
+SELECT u.id, u.status, u.deleted_at
 FROM user_identities i
          JOIN users u ON u.id = i.user_id
 WHERE i.provider = $1
@@ -142,3 +144,36 @@ SELECT EXISTS (SELECT 1
 SELECT id, name_bn, name_en, division_bn, division_en
 FROM districts
 ORDER BY name_en;
+
+-- name: MarkUserDeleted :one
+UPDATE users
+SET status     = 'deleted',
+    deleted_at = $2
+WHERE id = $1
+  AND status = 'active'
+RETURNING is_guest;
+
+-- name: DeleteUser :exec
+-- Everything a player owns hangs off the users row and goes with it.
+DELETE
+FROM users
+WHERE id = $1;
+
+-- name: RestoreUser :exec
+UPDATE users
+SET status     = 'active',
+    deleted_at = NULL
+WHERE id = $1
+  AND status = 'deleted';
+
+-- name: RevokeUserTokens :exec
+UPDATE refresh_tokens
+SET revoked_at = now()
+WHERE user_id = $1
+  AND revoked_at IS NULL;
+
+-- name: PurgeDeletedUsers :execrows
+DELETE
+FROM users
+WHERE status = 'deleted'
+  AND deleted_at < $1;

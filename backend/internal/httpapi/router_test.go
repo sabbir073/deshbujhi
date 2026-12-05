@@ -47,6 +47,7 @@ type testEnv struct {
 	db     *pgxpool.Pool
 	clock  *fakeClock
 	game   *game.Service
+	auth   *auth.Service
 	google *fakeGoogle
 }
 
@@ -88,10 +89,11 @@ func newTestEnv(t *testing.T) *testEnv {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	google := newFakeGoogle(t)
 	gameService := game.NewService(db, logger, clock.Now)
-	srv := httptest.NewServer(NewRouter(logger, db, auth.NewService(db, issuer, google.verifier(clock.Now), clock.Now), gameService))
+	authService := auth.NewService(db, issuer, google.verifier(clock.Now), clock.Now)
+	srv := httptest.NewServer(NewRouter(logger, db, authService, gameService))
 	t.Cleanup(srv.Close)
 
-	return &testEnv{url: srv.URL, db: db, clock: clock, game: gameService, google: google}
+	return &testEnv{url: srv.URL, db: db, clock: clock, game: gameService, auth: authService, google: google}
 }
 
 type response struct {

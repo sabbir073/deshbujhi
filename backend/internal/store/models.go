@@ -621,6 +621,30 @@ func (ns NullUserStatus) Value() (driver.Value, error) {
 	return string(ns.UserStatus), nil
 }
 
+type Announcement struct {
+	ID        uuid.UUID
+	UserID    *uuid.UUID
+	Kind      string
+	TitleBn   string
+	TitleEn   *string
+	SummaryBn string
+	SummaryEn *string
+	BodyBn    string
+	BodyEn    *string
+	Action    *string
+	Popup     bool
+	PublishAt time.Time
+	ExpiresAt *time.Time
+	CreatedAt time.Time
+	CreatedBy *uuid.UUID
+}
+
+type AnnouncementRead struct {
+	UserID         uuid.UUID
+	AnnouncementID uuid.UUID
+	ReadAt         time.Time
+}
+
 type AppConfig struct {
 	Key       string
 	Value     []byte

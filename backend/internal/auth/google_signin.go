@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -34,6 +35,8 @@ const (
 	GoogleSignedIn GoogleOutcome = "signed_in"
 	// GoogleCreated: a new player was made for the Google account.
 	GoogleCreated GoogleOutcome = "created"
+	// GoogleRestored: the player had deleted the account and got it back within the grace period.
+	GoogleRestored GoogleOutcome = "restored"
 )
 
 // SignInGoogle signs a player in with a Google ID token.
@@ -68,12 +71,27 @@ func (s *Service) SignInGoogle(
 		}
 
 		owner, err := q.GetUserByIdentity(ctx, store.GetUserByIdentityParams{Provider: providerGoogle, Subject: account.Subject})
+		if err == nil && owner.Status == store.UserStatusDeleted && !s.canRestore(owner.DeletedAt) {
+			// The week of grace is over. The old player goes now, and the Google account starts afresh.
+			if err := q.DeleteUser(ctx, owner.ID); err != nil {
+				return fmt.Errorf("remove deleted user: %w", err)
+			}
+			err = pgx.ErrNoRows
+		}
 		switch {
 		case err == nil:
-			if owner.Status != store.UserStatusActive {
+			switch owner.Status {
+			case store.UserStatusActive:
+				outcome = GoogleSignedIn
+			case store.UserStatusDeleted:
+				if err := q.RestoreUser(ctx, owner.ID); err != nil {
+					return fmt.Errorf("restore user: %w", err)
+				}
+				outcome = GoogleRestored
+			default:
 				return ErrAccountUnavailable
 			}
-			userID, outcome = owner.ID, GoogleSignedIn
+			userID = owner.ID
 			err = q.TouchIdentityEmail(ctx, store.TouchIdentityEmailParams{Provider: providerGoogle, Subject: account.Subject, Email: email})
 			if err != nil {
 				return fmt.Errorf("update identity: %w", err)
@@ -117,6 +135,11 @@ func (s *Service) SignInGoogle(
 		return uuid.Nil, Tokens{}, "", err
 	}
 	return userID, tokens, outcome, nil
+}
+
+// canRestore tells whether an account deleted at the given time can still be brought back.
+func (s *Service) canRestore(deletedAt *time.Time) bool {
+	return deletedAt != nil && s.now().Sub(*deletedAt) < DeletedAccountGrace
 }
 
 // playerForNewIdentity picks the player a Google account seen for the first time

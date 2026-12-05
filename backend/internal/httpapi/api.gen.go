@@ -60,6 +60,7 @@ func (e DailyState) Valid() bool {
 const (
 	Created  GoogleSignInSessionOutcome = "created"
 	Linked   GoogleSignInSessionOutcome = "linked"
+	Restored GoogleSignInSessionOutcome = "restored"
 	SignedIn GoogleSignInSessionOutcome = "signed_in"
 )
 
@@ -69,6 +70,8 @@ func (e GoogleSignInSessionOutcome) Valid() bool {
 	case Created:
 		return true
 	case Linked:
+		return true
+	case Restored:
 		return true
 	case SignedIn:
 		return true
@@ -314,6 +317,35 @@ type AddFriendRequest struct {
 	UserId *openapi_types.UUID `json:"user_id,omitempty"`
 }
 
+// Announcement defines model for Announcement.
+type Announcement struct {
+	// Action What the button under the message does. play opens the player's next level, event opens the event quiz, reminder turns the daily reminder on.
+	Action *string            `json:"action"`
+	BodyBn string             `json:"body_bn"`
+	BodyEn *string            `json:"body_en"`
+	Id     openapi_types.UUID `json:"id"`
+
+	// Kind One of news, event, levels and maintenance. It picks the picture of the message.
+	Kind string `json:"kind"`
+
+	// Popup True for a message that opens by itself on the home screen while it is unread.
+	Popup       bool      `json:"popup"`
+	PublishedAt time.Time `json:"published_at"`
+	Read        bool      `json:"read"`
+
+	// SummaryBn One line for the list of messages.
+	SummaryBn string  `json:"summary_bn"`
+	SummaryEn *string `json:"summary_en"`
+	TitleBn   string  `json:"title_bn"`
+	TitleEn   *string `json:"title_en"`
+}
+
+// AnnouncementList defines model for AnnouncementList.
+type AnnouncementList struct {
+	Items  []Announcement `json:"items"`
+	Unread int            `json:"unread"`
+}
+
 // AnswerSheet defines model for AnswerSheet.
 type AnswerSheet struct {
 	// Answers Question id to the chosen item ids. One id for a single choice, the ids in the chosen order for an ordering question, and left, right, left, right for match pairs.
@@ -325,6 +357,17 @@ type AnswerSheet struct {
 
 // Answers Question id to the chosen item ids. One id for a single choice, the ids in the chosen order for an ordering question, and left, right, left, right for match pairs.
 type Answers map[string][]openapi_types.UUID
+
+// AppStatus defines model for AppStatus.
+type AppStatus struct {
+	// Maintenance True while the service is closed for planned work.
+	Maintenance          bool    `json:"maintenance"`
+	MaintenanceMessageBn *string `json:"maintenance_message_bn"`
+	MaintenanceMessageEn *string `json:"maintenance_message_en"`
+
+	// MinVersion The lowest app version code the server still works with. An older app must update.
+	MinVersion int `json:"min_version"`
+}
 
 // AreaType defines model for AreaType.
 type AreaType string
@@ -736,12 +779,12 @@ type GoogleSignInRequest struct {
 type GoogleSignInSession struct {
 	Me Me `json:"me"`
 
-	// Outcome linked: the guest account now belongs to the Google account. signed_in: the existing player of the Google account was signed in. created: a new player was made.
+	// Outcome linked: the guest account now belongs to the Google account. signed_in: the existing player of the Google account was signed in. created: a new player was made. restored: the player had deleted the account less than a week ago and has it back.
 	Outcome GoogleSignInSessionOutcome `json:"outcome"`
 	Tokens  AuthTokens                 `json:"tokens"`
 }
 
-// GoogleSignInSessionOutcome linked: the guest account now belongs to the Google account. signed_in: the existing player of the Google account was signed in. created: a new player was made.
+// GoogleSignInSessionOutcome linked: the guest account now belongs to the Google account. signed_in: the existing player of the Google account was signed in. created: a new player was made. restored: the player had deleted the account less than a week ago and has it back.
 type GoogleSignInSessionOutcome string
 
 // GuestSignInRequest defines model for GuestSignInRequest.
@@ -865,6 +908,9 @@ type Me struct {
 	CurrentLevel int     `json:"current_level"`
 	DisplayName  string  `json:"display_name"`
 	DistrictId   *int    `json:"district_id"`
+
+	// Email The address of the Google account the player signs in with. Null for a guest.
+	Email *string `json:"email"`
 
 	// Frame Colour key of the frame the player wears around the avatar.
 	Frame    *string            `json:"frame"`
@@ -1317,6 +1363,15 @@ type ServerInterface interface {
 	// GetHealth Liveness and database check
 	// (GET /health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
+	// ListAnnouncements Messages from the team, newest first
+	// (GET /v1/announcements)
+	ListAnnouncements(w http.ResponseWriter, r *http.Request)
+	// MarkAnnouncementRead Record that the player has opened a message
+	// (POST /v1/announcements/{announcementId}/read)
+	MarkAnnouncementRead(w http.ResponseWriter, r *http.Request, announcementId openapi_types.UUID)
+	// GetAppStatus Whether this version of the app may be used right now
+	// (GET /v1/app/status)
+	GetAppStatus(w http.ResponseWriter, r *http.Request)
 	// GetActiveAttempt The round whose timer is running right now, if any
 	// (GET /v1/attempts/active)
 	GetActiveAttempt(w http.ResponseWriter, r *http.Request)
@@ -1419,6 +1474,9 @@ type ServerInterface interface {
 	// StartAttempt Start a round, or resume the one already running
 	// (POST /v1/levels/{number}/rounds/{round}/attempts)
 	StartAttempt(w http.ResponseWriter, r *http.Request, number LevelNumber, round int)
+	// DeleteMe Delete the player's own account
+	// (DELETE /v1/me)
+	DeleteMe(w http.ResponseWriter, r *http.Request)
 	// GetMe The signed-in player's own profile
 	// (GET /v1/me)
 	GetMe(w http.ResponseWriter, r *http.Request)
@@ -1478,6 +1536,24 @@ type Unimplemented struct{}
 // GetHealth Liveness and database check
 // (GET /health)
 func (_ Unimplemented) GetHealth(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListAnnouncements Messages from the team, newest first
+// (GET /v1/announcements)
+func (_ Unimplemented) ListAnnouncements(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// MarkAnnouncementRead Record that the player has opened a message
+// (POST /v1/announcements/{announcementId}/read)
+func (_ Unimplemented) MarkAnnouncementRead(w http.ResponseWriter, r *http.Request, announcementId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetAppStatus Whether this version of the app may be used right now
+// (GET /v1/app/status)
+func (_ Unimplemented) GetAppStatus(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1685,6 +1761,12 @@ func (_ Unimplemented) StartAttempt(w http.ResponseWriter, r *http.Request, numb
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// DeleteMe Delete the player's own account
+// (DELETE /v1/me)
+func (_ Unimplemented) DeleteMe(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // GetMe The signed-in player's own profile
 // (GET /v1/me)
 func (_ Unimplemented) GetMe(w http.ResponseWriter, r *http.Request) {
@@ -1801,6 +1883,60 @@ func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetHealth(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAnnouncements operation middleware
+func (siw *ServerInterfaceWrapper) ListAnnouncements(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAnnouncements(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// MarkAnnouncementRead operation middleware
+func (siw *ServerInterfaceWrapper) MarkAnnouncementRead(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "announcementId" -------------
+	var announcementId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "announcementId", chi.URLParam(r, "announcementId"), &announcementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "announcementId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.MarkAnnouncementRead(w, r, announcementId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAppStatus operation middleware
+func (siw *ServerInterfaceWrapper) GetAppStatus(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAppStatus(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2474,6 +2610,20 @@ func (siw *ServerInterfaceWrapper) StartAttempt(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// DeleteMe operation middleware
+func (siw *ServerInterfaceWrapper) DeleteMe(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteMe(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMe operation middleware
 func (siw *ServerInterfaceWrapper) GetMe(w http.ResponseWriter, r *http.Request) {
 
@@ -2964,10 +3114,22 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Post(options.BaseURL+"/v1/auth/logout", wrapper.Logout)
 	})
 	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/v1/me", wrapper.DeleteMe)
+	})
+	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/me", wrapper.GetMe)
 	})
 	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/v1/me", wrapper.UpdateMe)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/app/status", wrapper.GetAppStatus)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/announcements", wrapper.ListAnnouncements)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/announcements/{announcementId}/read", wrapper.MarkAnnouncementRead)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/usernames/{username}", wrapper.CheckUsername)

@@ -171,6 +171,7 @@ func (s *Server) loadMe(ctx context.Context, userID uuid.UUID) (Me, error) {
 		IsGuest:         row.IsGuest,
 		Username:        row.Username,
 		DisplayName:     row.DisplayName,
+		Email:           row.Email,
 		Avatar:          row.Avatar,
 		ProfileComplete: row.ProfileCompletedAt != nil,
 		PlayedToday:     row.LastPlayedDate != nil && row.LastPlayedDate.Equal(s.game.Today()),

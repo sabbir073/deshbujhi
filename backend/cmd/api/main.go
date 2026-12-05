@@ -20,6 +20,9 @@ import (
 
 const autoSubmitInterval = 5 * time.Second
 
+// How often accounts whose week of grace has run out are looked for.
+const purgeInterval = time.Hour
+
 func main() {
 	// The runtime image has no shell or curl, so the container health check calls the binary itself.
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
@@ -69,6 +72,8 @@ func run(logger *slog.Logger) error {
 
 	// Rounds whose time ran out while the app was closed are marked here.
 	go gameService.RunAutoSubmit(ctx, autoSubmitInterval)
+	// Accounts deleted more than a week ago are removed for good here.
+	go authService.RunPurge(ctx, purgeInterval, logger)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
