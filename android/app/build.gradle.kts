@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("deshbujhi.android.application")
     id("deshbujhi.android.compose")
@@ -16,13 +18,27 @@ val googleWebClientId = providers.gradleProperty("deshbujhi.googleWebClientId").
 // client ID it is not a secret. Blank sends no crash reports: -Pdeshbujhi.sentryDsn=https://...
 val sentryDsn = providers.gradleProperty("deshbujhi.sentryDsn").getOrElse("")
 
+// The version players see. Play needs a number that grows with every upload; it is
+// worked out from the name, so the two can never disagree: 1.4.2 becomes 10402.
+val appVersionName = "0.1.0"
+val appVersionCode = appVersionName.split(".").map(String::toInt).let { (major, minor, patch) ->
+    require(minor < 100 && patch < 100) { "minor and patch must stay under 100" }
+    major * 10_000 + minor * 100 + patch
+}
+
+// The key that signs an upload to Play lives outside Git, in android/keystore.properties:
+//   storeFile=/path/to/upload.jks, storePassword=..., keyAlias=..., keyPassword=...
+// Without the file the release is built unsigned, which is enough to check that it builds.
+val keystoreFile = rootProject.file("keystore.properties")
+val keystore = Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use(::load) }
+
 android {
     namespace = "com.smartlab.deshbujhi"
 
     defaultConfig {
         applicationId = "com.smartlab.deshbujhi"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
@@ -36,6 +52,17 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystore.getProperty("storeFile"))
+                storePassword = keystore.getProperty("storePassword")
+                keyAlias = keystore.getProperty("keyAlias")
+                keyPassword = keystore.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -47,6 +74,14 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "API_BASE_URL", "\"$releaseApiBaseUrl\"")
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    bundle {
+        // Both languages travel with every install, so switching language in the app needs no download.
+        language {
+            enableSplit = false
         }
     }
 
