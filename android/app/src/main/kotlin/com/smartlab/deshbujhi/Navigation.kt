@@ -15,6 +15,7 @@ import com.smartlab.deshbujhi.feature.start.ProfileSetupRoute
 import com.smartlab.deshbujhi.feature.start.ReminderRoute
 import com.smartlab.deshbujhi.feature.start.SignInRoute
 import com.smartlab.deshbujhi.feature.start.SplashRoute
+import com.smartlab.deshbujhi.feature.round.MistakesRoute
 import com.smartlab.deshbujhi.feature.round.PracticeRoute
 import com.smartlab.deshbujhi.feature.round.ReviewRoute
 import com.smartlab.deshbujhi.feature.round.RoundRoute
@@ -55,6 +56,9 @@ private data class Result(val attemptId: String) : NavKey
 @Serializable
 private data class Review(val attemptId: String) : NavKey
 
+@Serializable
+private data object Mistakes : NavKey
+
 /** A practice of the player's mistakes; [level] 0 draws from every level. */
 @Serializable
 private data class Practice(val level: Int) : NavKey
@@ -81,7 +85,7 @@ fun DeshBujhiNavigation() {
                 MainScreen(
                     onOpenLevel = { level -> backStack.add(Level(level)) },
                     onOpenSignIn = { backStack.add(SignIn) },
-                    onPractise = { level -> backStack.add(Practice(level)) },
+                    onOpenMistakes = { backStack.add(Mistakes) },
                     onEditProfile = { backStack.add(ProfileSetup) },
                 )
             }
@@ -127,6 +131,12 @@ fun DeshBujhiNavigation() {
                     onPlayRound = { level, round -> backStack.replaceTop(newRound(level, round)) },
                     onReview = { backStack.add(Review(key.attemptId)) },
                     onBackToLevel = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<Mistakes> {
+                MistakesRoute(
+                    onPractice = { level -> backStack.add(Practice(level)) },
+                    onBack = { backStack.removeLastOrNull() },
                 )
             }
             entry<Practice> { key ->

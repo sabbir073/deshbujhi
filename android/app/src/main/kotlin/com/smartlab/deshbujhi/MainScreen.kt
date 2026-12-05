@@ -22,7 +22,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.DeshNavigationBar
 import com.smartlab.deshbujhi.core.designsystem.component.NavTab
 import com.smartlab.deshbujhi.feature.home.HomeRoute
-import com.smartlab.deshbujhi.feature.round.MistakesRoute
+import com.smartlab.deshbujhi.feature.social.CollectionRoute
 import com.smartlab.deshbujhi.feature.social.LeaderboardRoute
 import com.smartlab.deshbujhi.feature.social.ProfileRoute
 
@@ -36,7 +36,7 @@ private const val TAB_PROFILE = 3
 fun MainScreen(
     onOpenLevel: (Int) -> Unit,
     onOpenSignIn: () -> Unit,
-    onPractise: (levelNumber: Int) -> Unit,
+    onOpenMistakes: () -> Unit,
     onEditProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -56,8 +56,7 @@ fun MainScreen(
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {
                     TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn)
-                    // Until the rest of the collection is built, the tab is the mistakes list.
-                    TAB_COLLECTION -> MistakesRoute(onPractice = onPractise)
+                    TAB_COLLECTION -> CollectionRoute(onBack = { selected = TAB_HOME }, onOpenMistakes = onOpenMistakes)
                     TAB_RANK -> LeaderboardRoute()
                     else -> ProfileRoute(onEditProfile = onEditProfile)
                 }

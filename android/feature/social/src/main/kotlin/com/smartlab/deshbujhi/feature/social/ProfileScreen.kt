@@ -15,13 +15,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,9 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -55,12 +51,10 @@ import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
-import com.smartlab.deshbujhi.core.model.CommentCard
 import com.smartlab.deshbujhi.core.model.PlayerCard
 
 private val HeroShape = RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp)
 private val CardShape = RoundedCornerShape(20.dp)
-private val CommentShape = RoundedCornerShape(22.dp)
 
 /** The Profile tab. It draws under the status bar, so it takes care of that inset itself. */
 @Composable
@@ -123,7 +117,13 @@ private fun Profile(card: PlayerCard, onEditProfile: () -> Unit) {
                     size = DeshButtonSize.Medium,
                 )
             }
-            card.latestComment?.let { LatestComment(it) }
+            card.latestComment?.let { comment ->
+                CommentBanner(
+                    label = stringResource(R.string.profile_latest_comment, localDigits(comment.levelNumber)),
+                    title = comment.title,
+                    text = comment.text,
+                )
+            }
         }
     }
 }
@@ -172,7 +172,7 @@ private fun ProfileCard(card: PlayerCard) {
             Stat(localGrouped(card.xp), stringResource(R.string.profile_stat_xp))
             Stat(localDigits(card.streakCurrent), stringResource(R.string.profile_stat_streak))
             Stat(localDigits(card.stars), stringResource(R.string.profile_stat_stars))
-            Stat(localDigits(card.streakBest), stringResource(R.string.profile_stat_best_streak))
+            Stat(localDigits(card.badges), stringResource(R.string.profile_stat_badges))
         }
     }
 }
@@ -194,33 +194,7 @@ private fun RowScope.Stat(value: String, label: String) {
     }
 }
 
-@Composable
-private fun LatestComment(comment: CommentCard) {
-    val gold = DeshTheme.colors.gold
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(CommentShape)
-            .background(HeroBrush)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(DeshIcons.StyleFilled), null, tint = gold, modifier = Modifier.size(16.dp))
-            Text(
-                stringResource(R.string.profile_latest_comment, localDigits(comment.levelNumber)),
-                style = DeshTheme.typography.labelSmall,
-                color = Color.White.copy(alpha = 0.85f),
-            )
-        }
-        if (comment.title.isNotBlank()) {
-            Text(comment.title, style = DeshTheme.typography.titleLarge, color = gold)
-        }
-        Text(comment.text, style = DeshTheme.typography.bodyMedium, color = Color.White)
-    }
-}
-
-private fun Context.shareText(text: String, chooserTitle: String) {
+internal fun Context.shareText(text: String, chooserTitle: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     startActivity(Intent.createChooser(send, chooserTitle))
 }

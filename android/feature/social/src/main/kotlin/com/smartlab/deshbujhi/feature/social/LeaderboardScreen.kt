@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,7 +32,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -54,6 +51,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
+import com.smartlab.deshbujhi.core.designsystem.component.DeshSegmentedTabs
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
@@ -128,36 +126,11 @@ fun LeaderboardRoute(modifier: Modifier = Modifier, viewModel: LeaderboardViewMo
 
 @Composable
 private fun ScopeTabs(selected: LeaderboardScope, onSelect: (LeaderboardScope) -> Unit) {
-    val colors = DeshTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colors.surfaceMuted, Radius.full)
-            .padding(4.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        LeaderboardScope.entries.forEach { scope ->
-            val isSelected = scope == selected
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .then(if (isSelected) Modifier.softShadow(Radius.full) else Modifier)
-                    .clip(Radius.full)
-                    .background(if (isSelected) colors.surface else Color.Transparent)
-                    .selectable(isSelected, role = Role.Tab) { onSelect(scope) }
-                    .padding(8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(scope.label()),
-                    style = DeshTheme.typography.labelLarge,
-                    color = if (isSelected) colors.textBrand else colors.textSecondary,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
+    DeshSegmentedTabs(
+        labels = LeaderboardScope.entries.map { stringResource(it.label()) },
+        selected = selected.ordinal,
+        onSelect = { onSelect(LeaderboardScope.entries[it]) },
+    )
 }
 
 private fun LeaderboardScope.label(): Int = when (this) {

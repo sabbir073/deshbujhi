@@ -3,6 +3,7 @@ package com.smartlab.deshbujhi.core.network
 import com.smartlab.deshbujhi.core.network.dto.AnswerSheetDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptOutcomeDto
+import com.smartlab.deshbujhi.core.network.dto.BadgeListDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInSessionDto
@@ -19,6 +20,7 @@ import com.smartlab.deshbujhi.core.network.dto.PracticeResultDto
 import com.smartlab.deshbujhi.core.network.dto.QuestionReportRequest
 import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
 import com.smartlab.deshbujhi.core.network.dto.UsernameAvailabilityDto
+import com.smartlab.deshbujhi.core.network.dto.WonCommentDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
@@ -84,4 +86,10 @@ interface PlayApi {
 
     @GET("v1/players/{id}")
     suspend fun player(@Path("id") userId: String): PlayerCardDto
+
+    @GET("v1/badges")
+    suspend fun badges(): BadgeListDto
+
+    @GET("v1/comment-cards")
+    suspend fun commentCards(): List<WonCommentDto>
 }

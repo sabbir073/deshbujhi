@@ -1,6 +1,7 @@
 package com.smartlab.deshbujhi.core.data
 
 import com.smartlab.deshbujhi.core.model.AnswerItem
+import com.smartlab.deshbujhi.core.model.Badge
 import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.PairSide
 import com.smartlab.deshbujhi.core.model.Player
@@ -18,6 +19,7 @@ import com.smartlab.deshbujhi.core.network.dto.AttemptDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptOutcomeDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptResultDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
+import com.smartlab.deshbujhi.core.network.dto.BadgeDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
 import com.smartlab.deshbujhi.core.network.dto.QuestionDto
@@ -87,6 +89,20 @@ internal fun AttemptOutcomeDto.toModel() = RoundOutcome(
     levelPassed = levelPassed,
     levelComment = levelCommentBn,
     streak = streakCurrent,
+    newBadges = newBadges.map { it.toModel() },
+)
+
+internal fun BadgeDto.toModel() = Badge(
+    key = key,
+    titleBn = titleBn,
+    titleEn = titleEn,
+    descriptionBn = descriptionBn,
+    descriptionEn = descriptionEn,
+    icon = icon,
+    color = color,
+    limited = limited,
+    earnedAtEpochMillis = earnedAt?.let { Instant.parse(it).toEpochMilli() },
+    holdersPercent = holdersPercent,
 )
 
 internal fun AttemptReviewDto.toModel() = RoundReview(

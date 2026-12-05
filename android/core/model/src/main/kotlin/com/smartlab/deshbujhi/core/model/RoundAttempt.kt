@@ -41,6 +41,8 @@ data class RoundOutcome(
     val levelPassed: Boolean,
     val levelComment: String?,
     val streak: Int,
+    /** Badges this round earned. */
+    val newBadges: List<Badge> = emptyList(),
 )
 
 data class ReviewItem(

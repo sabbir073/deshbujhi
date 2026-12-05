@@ -47,6 +47,7 @@ class SocialRepository @Inject internal constructor(
             stars = dto.stars,
             streakCurrent = dto.streakCurrent,
             streakBest = dto.streakBest,
+            badges = dto.badges,
             latestComment = dto.latestComment?.let { CommentCard(it.levelNumber, it.titleBn, it.textBn) },
         )
     }

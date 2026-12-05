@@ -80,6 +80,7 @@ data class AttemptOutcomeDto(
     @SerialName("level_passed") val levelPassed: Boolean,
     @SerialName("level_comment_bn") val levelCommentBn: String? = null,
     @SerialName("streak_current") val streakCurrent: Int,
+    @SerialName("new_badges") val newBadges: List<BadgeDto> = emptyList(),
 )
 
 @Serializable
