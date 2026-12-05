@@ -158,9 +158,11 @@ private fun SignInScreen(
     }
 
     Box(Modifier.fillMaxSize().background(colors.canvas).windowInsetsPadding(WindowInsets.safeDrawing)) {
+        // The buttons stand under the text, never over it, so on a short screen the text scrolls clear of them.
+        Column(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -196,7 +198,6 @@ private fun SignInScreen(
 
         Column(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .background(colors.canvas)
                 .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
@@ -226,6 +227,7 @@ private fun SignInScreen(
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.size(0.dp))
+        }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.TopCenter))
     }

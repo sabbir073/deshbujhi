@@ -42,7 +42,6 @@
     <string name="profile_share_text">আমি "দেশ বুঝি" খেলছি: লেভেল %1$s, %2$s XP। তুমিও খেলে দেখো, দেশটা কতটা বোঝো!</string>
     <string name="profile_share_chooser">প্রোফাইল শেয়ার করুন</string>
     <string name="col_title">সংগ্রহ</string>
-    <string name="col_back">হোমে ফিরে যান</string>
     <string name="col_mistakes">আমার ভুল</string>
     <string name="col_tab_badges">ব্যাজ</string>
     <string name="col_tab_offices">অফিস কার্ড</string>
@@ -225,4 +224,5 @@
     <string name="friends_empty_pill">০ জন বন্ধু</string>
     <string name="friends_empty_share">কোড শেয়ার করুন</string>
     <string name="profile_classes">আমার ক্লাস</string>
+    <string name="player_title">প্রোফাইল</string>
 </resources>

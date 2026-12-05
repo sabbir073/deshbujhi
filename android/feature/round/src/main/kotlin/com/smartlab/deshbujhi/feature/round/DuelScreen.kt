@@ -93,6 +93,7 @@ import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Duel
 import com.smartlab.deshbujhi.core.model.DuelOutcome
 import com.smartlab.deshbujhi.core.model.DuelSide
+import com.smartlab.deshbujhi.core.designsystem.component.DeshOverlayIconButton
 import com.smartlab.deshbujhi.core.model.DuelSideState
 import com.smartlab.deshbujhi.core.model.DuelState
 import kotlinx.coroutines.delay
@@ -118,7 +119,10 @@ fun DuelRoute(
     LaunchedEffect(rematch) { rematch?.let(onOpenDuel) }
 
     when (val s = state) {
-        DuelUiState.Loading -> PlainScreen(modifier) { LoadingScreen() }
+        DuelUiState.Loading -> PlainScreen(modifier) {
+            DeshTopBar(stringResource(R.string.duel_title), onClose, stringResource(R.string.duel_close), close = true)
+            LoadingScreen()
+        }
 
         is DuelUiState.Failed -> PlainScreen(modifier) {
             DeshTopBar(stringResource(R.string.duel_title), onClose, stringResource(R.string.duel_close), close = true)
@@ -243,7 +247,7 @@ private fun DuelWaiting(
     val linkCopied = stringResource(R.string.duel_link_copied)
     val copyLink = stringResource(R.string.duel_copy_link)
 
-    DuelPage(modifier, snackbar) {
+    DuelPage(modifier, snackbar, onClose) {
         Text(label, style = DeshTheme.typography.labelLarge, color = DeshTheme.colors.gold)
         VersusRow(
             duel = duel,
@@ -303,6 +307,7 @@ private fun DuelWaiting(
 private fun DuelPage(
     modifier: Modifier,
     snackbar: SnackbarHostState,
+    onClose: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     LightStatusBarIcons()
@@ -323,10 +328,17 @@ private fun DuelPage(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
-                    .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
+                    .padding(start = 24.dp, end = 24.dp, top = 64.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = content,
+            )
+            // Stays in its corner while the page scrolls, so there is always a way out.
+            DeshOverlayIconButton(
+                iconRes = DeshIcons.Close,
+                description = stringResource(R.string.duel_close),
+                onClick = onClose,
+                modifier = Modifier.padding(start = 16.dp, top = 10.dp),
             )
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
@@ -601,7 +613,7 @@ private fun DuelResult(
     )
     val shareTitle = stringResource(R.string.duel_share)
 
-    DuelPage(modifier, snackbar) {
+    DuelPage(modifier, snackbar, onClose) {
         Icon(
             painterResource(if (duel.outcome == DuelOutcome.WON) DeshIcons.CrownFilled else DeshIcons.Swords),
             contentDescription = null,

@@ -80,7 +80,7 @@ fun PlayerRoute(
 @Composable
 private fun BackOnly(onBack: () -> Unit, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        DeshTopBar(title = "", onNavigate = onBack, navigateLabel = stringResource(R.string.social_back))
+        DeshTopBar(title = stringResource(R.string.player_title), onNavigate = onBack, navigateLabel = stringResource(R.string.social_back))
         content()
     }
 }

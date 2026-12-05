@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -108,6 +109,7 @@ class ReminderViewModel @Inject constructor(
 @Composable
 fun ReminderRoute(
     onDone: () -> Unit,
+    onBack: () -> Unit,
     viewModel: ReminderViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -128,6 +130,7 @@ fun ReminderRoute(
             if (mustAsk) askPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else viewModel.answer(enabled = true)
         },
         onSkip = { viewModel.answer(enabled = false) },
+        onBack = onBack,
     )
 }
 
@@ -137,6 +140,7 @@ private fun ReminderScreen(
     onChangeTime: (hour: Int, minute: Int) -> Unit,
     onEnable: () -> Unit,
     onSkip: () -> Unit,
+    onBack: () -> Unit,
 ) {
     val colors = DeshTheme.colors
     val time = localClockTime(minuteOfDay)
@@ -146,8 +150,14 @@ private fun ReminderScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.canvas)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 16.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        // Leaves the reminder as it was; "not now" below is the answer that turns it off.
+        DeshTopBar(stringResource(R.string.start_reminder_bar), onBack, stringResource(R.string.start_back))
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
@@ -185,6 +195,7 @@ private fun ReminderScreen(
         DeshButton(stringResource(R.string.start_reminder_enable), onEnable, Modifier.fillMaxWidth())
         Spacer(Modifier.size(12.dp))
         DeshButton(stringResource(R.string.start_reminder_skip), onSkip, Modifier.fillMaxWidth(), style = DeshButtonStyle.Ghost)
+    }
     }
 
     if (pickingTime) {

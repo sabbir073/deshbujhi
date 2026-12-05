@@ -111,4 +111,11 @@
     <string name="home_level_round">Level %1$s · Round %2$s</string>
     <string name="home_inbox">Messages</string>
     <string name="home_inbox_unread">Messages, some unread</string>
+    <string name="home_explore">Explore</string>
+    <string name="home_go_shop">Shop</string>
+    <string name="home_go_streak">Streak</string>
+    <string name="home_go_duel">Duel</string>
+    <string name="home_go_mistakes">Mistakes</string>
+    <string name="home_go_classes">Classes</string>
+    <string name="home_go_offices">Offices</string>
 </resources>

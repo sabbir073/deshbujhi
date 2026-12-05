@@ -13,7 +13,7 @@
     <string name="round_option_letters" translatable="false">ABCDEF</string>
     <string name="round_move_up">Move up</string>
     <string name="round_move_down">Move down</string>
-    <string name="round_previous">Back</string>
+    <string name="round_previous">Previous</string>
     <string name="round_next">Next</string>
     <string name="round_submit">Submit</string>
 
@@ -276,4 +276,6 @@
     <string name="mistakes_empty_headline">Great! All correct</string>
     <string name="mistakes_empty_body">Any question you get wrong is kept here, so you can learn it.</string>
     <string name="mistakes_empty_action">Play the next round</string>
+    <string name="result_title">Result</string>
+    <string name="round_loading_title">Round %1$s</string>
 </resources>

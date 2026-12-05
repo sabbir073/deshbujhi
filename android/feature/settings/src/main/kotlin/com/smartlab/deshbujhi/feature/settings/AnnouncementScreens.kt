@@ -1,5 +1,6 @@
 package com.smartlab.deshbujhi.feature.settings
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,8 +107,9 @@ fun AnnouncementsRoute(
 private fun Inbox(state: AnnouncementsUiState.Ready, onFilter: (InboxFilter) -> Unit, onOpen: (String) -> Unit) {
     val english = isEnglish()
     Column(Modifier.fillMaxSize()) {
+        // Scrolls sideways when the chips are wider than a narrow phone.
         Row(
-            modifier = Modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             DeshChip(stringResource(R.string.inbox_filter_all), state.filter == InboxFilter.ALL, { onFilter(InboxFilter.ALL) })
@@ -193,7 +195,7 @@ fun AnnouncementRoute(
             .background(DeshTheme.colors.canvas)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        DeshTopBar("", onBack, stringResource(R.string.settings_back))
+        DeshTopBar(stringResource(R.string.inbox_title), onBack, stringResource(R.string.settings_back))
         when (val s = state) {
             AnnouncementsUiState.Loading -> LoadingScreen()
             is AnnouncementsUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)

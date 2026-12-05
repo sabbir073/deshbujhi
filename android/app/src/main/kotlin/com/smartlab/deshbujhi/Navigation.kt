@@ -2,6 +2,10 @@ package com.smartlab.deshbujhi
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -175,6 +179,13 @@ fun DeshBujhiNavigation(
 ) {
     val backStack = rememberNavBackStack(Splash)
 
+    // The tab of the home screen the player is on. The screens opened from it show the same bar.
+    var tab by rememberSaveable { mutableIntStateOf(TAB_HOME) }
+    val goToTab: (Int) -> Unit = { index ->
+        backStack.backToHome()
+        tab = index
+    }
+
     val screen = backStack.lastOrNull()?.screenName()
     LaunchedEffect(screen) {
         if (screen != null) track("screen_view", mapOf("screen" to screen))
@@ -204,7 +215,7 @@ fun DeshBujhiNavigation(
     // What the button under a message does, wherever the message was opened.
     val followAnnouncement: (AnnouncementAction) -> Unit = { action ->
         when (action) {
-            AnnouncementAction.PLAY -> backStack.backToHome()
+            AnnouncementAction.PLAY -> goToTab(TAB_HOME)
             AnnouncementAction.EVENT -> {
                 backStack.backToHome()
                 backStack.add(NationalEvent)
@@ -234,6 +245,9 @@ fun DeshBujhiNavigation(
             }
             entry<Home> {
                 MainScreen(
+                    selected = tab,
+                    onSelect = { tab = it },
+                    onOpenDuels = { backStack.add(DuelInvite(null)) },
                     onOpenLevel = { level -> backStack.add(Level(level)) },
                     onOpenSignIn = { backStack.add(SignIn) },
                     onOpenMistakes = { backStack.add(Mistakes) },
@@ -255,27 +269,31 @@ fun DeshBujhiNavigation(
                 )
             }
             entry<Settings> {
-                SettingsRoute(
-                    onBack = { backStack.removeLastOrNull() },
-                    onSignIn = { backStack.add(SignIn) },
-                    onOpenReminder = { backStack.add(Reminder) },
-                    onOpenSources = { backStack.add(Sources) },
-                    onOpenHelp = { backStack.add(Help) },
-                    onOpenClasses = { backStack.add(Classes) },
-                    onDeleteAccount = { backStack.add(DeleteAccount) },
-                    onSignedOut = { backStack.startOver() },
-                    onChangeLanguage = onChangeLanguage,
-                )
+                WithMainTabs(tab, goToTab) {
+                    SettingsRoute(
+                        onBack = { backStack.removeLastOrNull() },
+                        onSignIn = { backStack.add(SignIn) },
+                        onOpenReminder = { backStack.add(Reminder) },
+                        onOpenSources = { backStack.add(Sources) },
+                        onOpenHelp = { backStack.add(Help) },
+                        onOpenClasses = { backStack.add(Classes) },
+                        onDeleteAccount = { backStack.add(DeleteAccount) },
+                        onSignedOut = { backStack.startOver() },
+                        onChangeLanguage = onChangeLanguage,
+                    )
+                }
             }
             entry<Classes> {
-                ClassesRoute(
-                    onBack = { backStack.removeLastOrNull() },
-                    onJoin = { backStack.add(JoinClass()) },
-                    onCreate = { backStack.add(CreateClass) },
-                    onSignIn = { backStack.add(SignIn) },
-                    onOpenTeaching = { id -> backStack.add(TeacherClass(id)) },
-                    onOpenJoined = { id -> backStack.add(StudentClass(id)) },
-                )
+                WithMainTabs(tab, goToTab) {
+                    ClassesRoute(
+                        onBack = { backStack.removeLastOrNull() },
+                        onJoin = { backStack.add(JoinClass()) },
+                        onCreate = { backStack.add(CreateClass) },
+                        onSignIn = { backStack.add(SignIn) },
+                        onOpenTeaching = { id -> backStack.add(TeacherClass(id)) },
+                        onOpenJoined = { id -> backStack.add(StudentClass(id)) },
+                    )
+                }
             }
             entry<CreateClass> {
                 CreateClassRoute(
@@ -302,24 +320,32 @@ fun DeshBujhiNavigation(
                 )
             }
             entry<TeacherClass> { key ->
-                TeacherClassRoute(
-                    classId = key.classId,
-                    onBack = { backStack.removeLastOrNull() },
-                    onShowCode = { backStack.add(ClassCodeKey(key.classId, created = false)) },
-                )
+                WithMainTabs(tab, goToTab) {
+                    TeacherClassRoute(
+                        classId = key.classId,
+                        onBack = { backStack.removeLastOrNull() },
+                        onShowCode = { backStack.add(ClassCodeKey(key.classId, created = false)) },
+                    )
+                }
             }
             entry<StudentClass> { key ->
-                StudentClassRoute(
-                    classId = key.classId,
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpenLevel = { level -> backStack.add(Level(level)) },
-                )
+                WithMainTabs(tab, goToTab) {
+                    StudentClassRoute(
+                        classId = key.classId,
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenLevel = { level -> backStack.add(Level(level)) },
+                    )
+                }
             }
             entry<Help> {
-                HelpRoute(onBack = { backStack.removeLastOrNull() })
+                WithMainTabs(tab, goToTab) {
+                    HelpRoute(onBack = { backStack.removeLastOrNull() })
+                }
             }
             entry<Sources> {
-                SourcesRoute(onBack = { backStack.removeLastOrNull() })
+                WithMainTabs(tab, goToTab) {
+                    SourcesRoute(onBack = { backStack.removeLastOrNull() })
+                }
             }
             entry<DeleteAccount> {
                 DeleteAccountRoute(
@@ -328,24 +354,30 @@ fun DeshBujhiNavigation(
                 )
             }
             entry<Inbox> {
-                AnnouncementsRoute(
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpen = { id -> backStack.add(InboxMessage(id)) },
-                )
+                WithMainTabs(tab, goToTab) {
+                    AnnouncementsRoute(
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpen = { id -> backStack.add(InboxMessage(id)) },
+                    )
+                }
             }
             entry<InboxMessage> { key ->
-                AnnouncementRoute(
-                    id = key.id,
-                    onBack = { backStack.removeLastOrNull() },
-                    onAction = followAnnouncement,
-                )
+                WithMainTabs(tab, goToTab) {
+                    AnnouncementRoute(
+                        id = key.id,
+                        onBack = { backStack.removeLastOrNull() },
+                        onAction = followAnnouncement,
+                    )
+                }
             }
             entry<Player> { key ->
-                PlayerRoute(
-                    userId = key.userId,
-                    onBack = { backStack.removeLastOrNull() },
-                    onDuel = { userId -> backStack.add(DuelInvite(userId)) },
-                )
+                WithMainTabs(tab, goToTab) {
+                    PlayerRoute(
+                        userId = key.userId,
+                        onBack = { backStack.removeLastOrNull() },
+                        onDuel = { userId -> backStack.add(DuelInvite(userId)) },
+                    )
+                }
             }
             entry<DuelInvite> { key ->
                 DuelInviteRoute(
@@ -363,11 +395,13 @@ fun DeshBujhiNavigation(
                 )
             }
             entry<AddFriend> { key ->
-                AddFriendRoute(
-                    linkCode = key.code,
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpenPlayer = { userId -> backStack.add(Player(userId)) },
-                )
+                WithMainTabs(tab, goToTab) {
+                    AddFriendRoute(
+                        linkCode = key.code,
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenPlayer = { userId -> backStack.add(Player(userId)) },
+                    )
+                }
             }
             entry<SignIn> {
                 SignInRoute(
@@ -388,14 +422,16 @@ fun DeshBujhiNavigation(
                 )
             }
             entry<Reminder> {
-                ReminderRoute(onDone = { backStack.removeLastOrNull() })
+                ReminderRoute(onDone = { backStack.removeLastOrNull() }, onBack = { backStack.removeLastOrNull() })
             }
             entry<Level> { key ->
-                LevelRoute(
-                    levelNumber = key.number,
-                    onBack = { backStack.removeLastOrNull() },
-                    onPlayRound = { level, round -> backStack.add(newRound(level, round)) },
-                )
+                WithMainTabs(tab, goToTab) {
+                    LevelRoute(
+                        levelNumber = key.number,
+                        onBack = { backStack.removeLastOrNull() },
+                        onPlayRound = { level, round -> backStack.add(newRound(level, round)) },
+                    )
+                }
             }
             entry<Round> { key ->
                 RoundRoute(
@@ -420,29 +456,39 @@ fun DeshBujhiNavigation(
                 )
             }
             entry<Mistakes> {
-                MistakesRoute(
-                    onPractice = { level -> backStack.add(Practice(level)) },
-                    onBack = { backStack.removeLastOrNull() },
-                )
+                WithMainTabs(tab, goToTab) {
+                    MistakesRoute(
+                        onPractice = { level -> backStack.add(Practice(level)) },
+                        onBack = { backStack.removeLastOrNull() },
+                    )
+                }
             }
             entry<OfficeCard> { key ->
-                OfficeCardRoute(officeKey = key.key, onClose = { backStack.removeLastOrNull() })
+                WithMainTabs(tab, goToTab) {
+                    OfficeCardRoute(officeKey = key.key, onClose = { backStack.removeLastOrNull() })
+                }
             }
             entry<OfficeDirectory> {
-                OfficeDirectoryRoute(
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpenOffice = { key -> backStack.add(OfficeCard(key)) },
-                )
+                WithMainTabs(tab, goToTab) {
+                    OfficeDirectoryRoute(
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenOffice = { key -> backStack.add(OfficeCard(key)) },
+                    )
+                }
             }
             entry<Shop> {
-                ShopRoute(onBack = { backStack.removeLastOrNull() })
+                WithMainTabs(tab, goToTab) {
+                    ShopRoute(onBack = { backStack.removeLastOrNull() })
+                }
             }
             entry<Streak> {
-                StreakRoute(
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpenShop = { backStack.add(Shop) },
-                    onOpenReminder = { backStack.add(Reminder) },
-                )
+                WithMainTabs(tab, goToTab) {
+                    StreakRoute(
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenShop = { backStack.add(Shop) },
+                        onOpenReminder = { backStack.add(Reminder) },
+                    )
+                }
             }
             entry<NationalEvent> {
                 EventRoute(onClose = { backStack.removeLastOrNull() })

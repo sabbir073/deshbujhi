@@ -37,7 +37,15 @@ fun PracticeRoute(levelNumber: Int, onClose: () -> Unit, modifier: Modifier = Mo
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         when (val s = state) {
-            PracticeUiState.Loading -> LoadingScreen()
+            PracticeUiState.Loading -> {
+                DeshTopBar(
+                    title = stringResource(R.string.practice_title),
+                    onNavigate = onClose,
+                    navigateLabel = stringResource(R.string.review_close),
+                    close = true,
+                )
+                LoadingScreen()
+            }
 
             is PracticeUiState.Failed -> {
                 DeshTopBar(

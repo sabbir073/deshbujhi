@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.DeshOverlayIconButton
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -108,12 +111,18 @@ fun ResultRoute(
             }
         }
 
-        else -> Box(
+        else -> Column(
             modifier
                 .fillMaxSize()
                 .background(DeshTheme.colors.canvas)
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
+            DeshTopBar(
+                title = stringResource(R.string.result_title),
+                onNavigate = onBackToLevel,
+                navigateLabel = stringResource(R.string.result_back_to_level),
+                close = true,
+            )
             if (s is ResultUiState.Failed) LoadFailed(s.offline, onRetry = viewModel::load) else LoadingScreen()
         }
     }
@@ -186,6 +195,13 @@ private fun ResultContent(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            // The way back to the level, in the corner where every other screen has it.
+            DeshOverlayIconButton(
+                iconRes = DeshIcons.Close,
+                description = stringResource(R.string.result_back_to_level),
+                onClick = onBackToLevel,
+                modifier = Modifier.align(Alignment.Start).offset(x = (-8).dp, y = (-6).dp),
+            )
             Text(
                 stringResource(
                     R.string.round_header,

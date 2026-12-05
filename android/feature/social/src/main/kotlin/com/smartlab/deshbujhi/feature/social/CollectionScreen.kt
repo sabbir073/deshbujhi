@@ -45,7 +45,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshProgressBar
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSegmentedTabs
-import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTabBar
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
@@ -65,7 +65,6 @@ private val CardShape = RoundedCornerShape(20.dp)
 /** The Collection tab: badges, office cards and comment cards, with the mistakes list one tap away. */
 @Composable
 fun CollectionRoute(
-    onBack: () -> Unit,
     onOpenMistakes: () -> Unit,
     onOpenOffice: (key: String) -> Unit,
     onOpenDirectory: () -> Unit,
@@ -79,7 +78,7 @@ fun CollectionRoute(
     var openBadge by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
-        DeshTopBar(stringResource(R.string.col_title), onBack, stringResource(R.string.col_back)) {
+        DeshTabBar(stringResource(R.string.col_title)) {
             MistakesButton(onOpenMistakes)
         }
         Column(
@@ -131,7 +130,7 @@ private fun MistakesButton(onClick: () -> Unit) {
             .clip(Radius.full)
             .background(colors.primarySoft)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -219,6 +218,8 @@ private fun BadgeCell(badge: Badge, onClick: () -> Unit) {
             style = DeshTheme.typography.labelSmall,
             color = if (badge.earned) colors.textPrimary else colors.textTertiary,
             textAlign = TextAlign.Center,
+            // Always two lines high, so every card in a row has the same height.
+            minLines = 2,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

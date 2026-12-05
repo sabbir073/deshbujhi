@@ -276,4 +276,6 @@
     <string name="mistakes_empty_headline">দারুণ! সব ঠিক</string>
     <string name="mistakes_empty_body">যে প্রশ্নে ভুল করবেন, শেখার জন্য সেটি এখানে জমা থাকবে।</string>
     <string name="mistakes_empty_action">পরের রাউন্ড খেলুন</string>
+    <string name="result_title">ফলাফল</string>
+    <string name="round_loading_title">রাউন্ড %1$s</string>
 </resources>

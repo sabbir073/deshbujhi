@@ -41,7 +41,8 @@ fun DeshSegmentedTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Un
                     .clip(Radius.full)
                     .background(if (isSelected) colors.surface else Color.Transparent)
                     .selectable(isSelected, role = Role.Tab) { onSelect(index) }
-                    .padding(8.dp),
+                    // Narrow at the sides, so four labels still fit on a small phone.
+                    .padding(horizontal = 2.dp, vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -49,6 +50,7 @@ fun DeshSegmentedTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Un
                     style = DeshTheme.typography.labelLarge,
                     color = if (isSelected) colors.textBrand else colors.textSecondary,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +43,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.DeshListRow
+import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
 import com.smartlab.deshbujhi.core.designsystem.component.FrameArt
 import com.smartlab.deshbujhi.core.designsystem.component.FramedAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
@@ -64,6 +68,8 @@ fun ProfileRoute(
     onOpenFriendCode: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenClasses: () -> Unit,
+    onOpenShop: () -> Unit,
+    onOpenMistakes: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
@@ -74,13 +80,24 @@ fun ProfileRoute(
         when (val s = state) {
             ProfileUiState.Loading -> LoadingScreen(Modifier.statusBarsPadding())
             is ProfileUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load, modifier = Modifier.statusBarsPadding())
-            is ProfileUiState.Ready -> Profile(s.card, onEditProfile, onOpenFriendCode, onOpenSettings, onOpenClasses)
+            is ProfileUiState.Ready -> Profile(
+                card = s.card,
+                onEditProfile = onEditProfile,
+                onOpenSettings = onOpenSettings,
+                links = listOf(
+                    ProfileLink(R.string.profile_classes, DeshIcons.School, onOpenClasses),
+                    ProfileLink(R.string.profile_friend_code, DeshIcons.PersonAdd, onOpenFriendCode),
+                    ProfileLink(R.string.shop_title, DeshIcons.PaidFilled, onOpenShop),
+                    ProfileLink(R.string.col_mistakes, DeshIcons.Quiz, onOpenMistakes),
+                    ProfileLink(R.string.profile_settings, DeshIcons.Settings, onOpenSettings),
+                ),
+            )
         }
     }
 }
 
 @Composable
-private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCode: () -> Unit, onOpenSettings: () -> Unit, onOpenClasses: () -> Unit) {
+private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenSettings: () -> Unit, links: List<ProfileLink>) {
     val context = LocalContext.current
     val shareText = stringResource(R.string.profile_share_text, localDigits(card.level), localGrouped(card.xp))
     val chooserTitle = stringResource(R.string.profile_share_chooser)
@@ -88,10 +105,11 @@ private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCod
     ProfilePage(
         card = card,
         topBar = {
-            HeroIconButton(DeshIcons.School, stringResource(R.string.profile_classes), onOpenClasses)
-            HeroIconButton(DeshIcons.QrCode2, stringResource(R.string.profile_friend_code), onOpenFriendCode)
+            // Everything else the profile leads to is a named row under the card.
+            Spacer(Modifier.weight(1f))
             HeroIconButton(DeshIcons.Settings, stringResource(R.string.profile_settings), onOpenSettings)
         },
+        below = { LinkCard(links) },
         actions = {
             DeshButton(
                 text = stringResource(R.string.profile_edit),
@@ -110,6 +128,27 @@ private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCod
     )
 }
 
+/** One named row of the profile that opens another part of the app. */
+private class ProfileLink(val label: Int, val icon: Int, val onOpen: () -> Unit)
+
+@Composable
+private fun LinkCard(links: List<ProfileLink>) {
+    val colors = DeshTheme.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .softShadow(CardShape)
+            .clip(CardShape)
+            .background(colors.surface)
+            .padding(vertical = 4.dp),
+    ) {
+        links.forEachIndexed { index, link ->
+            if (index > 0) HorizontalDivider(Modifier.padding(start = 70.dp), color = colors.border)
+            DeshListRow(link.icon, stringResource(link.label), onClick = link.onOpen) { RowChevron() }
+        }
+    }
+}
+
 /**
  * The layout a profile shares with every other profile: the purple top with the
  * [topBar] buttons, the card of the player, a row of [actions] and the latest comment.
@@ -119,6 +158,7 @@ internal fun ProfilePage(
     card: PlayerCard,
     topBar: @Composable RowScope.() -> Unit,
     actions: @Composable RowScope.() -> Unit,
+    below: @Composable () -> Unit = {},
 ) {
     LightStatusBarIcons()
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -128,8 +168,9 @@ internal fun ProfilePage(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                // Ends under the status bar, so what scrolls up never runs into the clock.
                 .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -148,6 +189,7 @@ internal fun ProfilePage(
                     text = comment.text,
                 )
             }
+            below()
         }
     }
 }
@@ -175,7 +217,13 @@ private fun ProfileCard(card: PlayerCard) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics { heading() },
         )
-        Text("@${card.username}", style = DeshTheme.typography.bodyMedium, color = colors.textSecondary)
+        Text(
+            "@${card.username}",
+            style = DeshTheme.typography.bodyMedium,
+            color = colors.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Tag(
                 text = stringResource(R.string.profile_level, localDigits(card.level)),

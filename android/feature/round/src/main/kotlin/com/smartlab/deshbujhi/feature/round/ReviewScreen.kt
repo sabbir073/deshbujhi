@@ -1,5 +1,6 @@
 package com.smartlab.deshbujhi.feature.round
 
+import androidx.compose.foundation.horizontalScroll
 import kotlinx.coroutines.launch
 import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import androidx.compose.runtime.rememberCoroutineScope
@@ -203,7 +204,7 @@ private fun ReviewList(
     ) {
         item(key = "summary") { Summary(summary) }
         item(key = "filters") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DeshChip(
                     stringResource(R.string.review_filter_all, localDigits(summary.total)),
                     filter == ReviewFilter.All,

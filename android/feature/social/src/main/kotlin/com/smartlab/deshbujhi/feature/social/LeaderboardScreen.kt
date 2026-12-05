@@ -33,11 +33,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTabBar
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -92,16 +92,7 @@ fun LeaderboardRoute(
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
         val friends = state.scope == LeaderboardScope.FRIENDS
-        Row(
-            modifier = Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(if (friends) R.string.friends_title else R.string.lb_title),
-                style = DeshTheme.typography.titleMedium,
-                color = DeshTheme.colors.textPrimary,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
+        DeshTabBar(stringResource(if (friends) R.string.friends_title else R.string.lb_title)) {
             if (friends) {
                 DeshIconButton(
                     iconRes = DeshIcons.PersonAdd,

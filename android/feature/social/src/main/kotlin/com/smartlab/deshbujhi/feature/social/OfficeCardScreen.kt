@@ -109,7 +109,7 @@ fun OfficeCardRoute(
     LaunchedEffect(officeKey) { viewModel.load(officeKey) }
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas).safeDrawingPadding()) {
-        DeshTopBar(stringResource(R.string.office_card_title), onClose, stringResource(R.string.office_close), close = true)
+        DeshTopBar(stringResource(R.string.office_card_title), onClose, stringResource(R.string.social_back))
         when (val s = state) {
             OfficeCardUiState.Loading -> LoadingScreen()
             is OfficeCardUiState.Failed -> FailedScreen(offline = s.offline, onRetry = { viewModel.load(officeKey) })

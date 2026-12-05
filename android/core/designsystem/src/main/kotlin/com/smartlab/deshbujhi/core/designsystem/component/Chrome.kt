@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -38,6 +37,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -60,7 +61,8 @@ fun DeshTopBar(
         modifier = modifier
             .fillMaxWidth()
             .height(64.dp)
-            .padding(start = 8.dp, end = 12.dp),
+            // The actions end where the cards under the bar end.
+            .padding(start = 8.dp, end = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -90,6 +92,36 @@ fun DeshTopBar(
     }
 }
 
+/**
+ * The top bar of the main tabs: the same height as [DeshTopBar], but with no way back,
+ * because a tab is left through the bottom bar. The title starts at the edge of the content.
+ */
+@Composable
+fun DeshTabBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            title,
+            style = DeshTheme.typography.titleLarge,
+            color = DeshTheme.colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        actions()
+    }
+}
+
 /** A round 44dp icon button on a white disc, as used in headers. */
 @Composable
 fun DeshIconButton(
@@ -114,6 +146,30 @@ fun DeshIconButton(
     }
 }
 
+/**
+ * The way out of a screen that is painted in colour from edge to edge: a see-through
+ * disc in the top corner, where the back arrow of the other screens is.
+ */
+@Composable
+fun DeshOverlayIconButton(
+    @DrawableRes iconRes: Int,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DeshIconButton(
+        iconRes = iconRes,
+        description = description,
+        onClick = onClick,
+        modifier = modifier,
+        container = Color.White.copy(alpha = OVERLAY_BUTTON_ALPHA),
+        tint = Color.White,
+        outlined = false,
+    )
+}
+
+private const val OVERLAY_BUTTON_ALPHA = 0.18f
+
 data class NavTab(val label: String, @DrawableRes val icon: Int, @DrawableRes val selectedIcon: Int)
 
 /** The bottom bar with the four main tabs. The selected tab gets a soft pill and a filled icon. */
@@ -134,13 +190,12 @@ fun DeshNavigationBar(
                 .padding(horizontal = 12.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             tabs.forEachIndexed { index, tab ->
                 val selected = index == selectedIndex
                 Column(
                     modifier = Modifier
-                        .width(88.dp)
+                        .weight(1f)
                         .selectable(
                             selected = selected,
                             role = Role.Tab,
@@ -169,6 +224,7 @@ fun DeshNavigationBar(
                         style = DeshTheme.typography.labelSmall,
                         color = if (selected) c.textBrand else c.textSecondary,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -230,8 +286,10 @@ fun DeshListRow(
             Icon(painterResource(iconRes), contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = DeshTheme.typography.titleSmall, color = c.textPrimary)
-            if (subtitle != null) Text(subtitle, style = DeshTheme.typography.bodySmall, color = c.textSecondary)
+            Text(title, style = DeshTheme.typography.titleSmall, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (subtitle != null) {
+                Text(subtitle, style = DeshTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
         trailing()
     }

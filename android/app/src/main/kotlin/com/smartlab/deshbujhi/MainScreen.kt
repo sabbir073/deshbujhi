@@ -1,20 +1,19 @@
 package com.smartlab.deshbujhi
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
@@ -30,14 +29,43 @@ import com.smartlab.deshbujhi.feature.social.LeagueResultOverlay
 import com.smartlab.deshbujhi.feature.social.NewOfficeCards
 import com.smartlab.deshbujhi.feature.social.ProfileRoute
 
-private const val TAB_HOME = 0
+const val TAB_HOME = 0
 private const val TAB_RANK = 1
 private const val TAB_COLLECTION = 2
 private const val TAB_PROFILE = 3
 
-/** The four main tabs and the bar that switches between them. Each tab keeps its own state. */
+@Composable
+private fun mainTabs() = listOf(
+    NavTab(stringResource(R.string.tab_home), DeshIcons.Home, DeshIcons.HomeFilled),
+    NavTab(stringResource(R.string.tab_rank), DeshIcons.Leaderboard, DeshIcons.LeaderboardFilled),
+    NavTab(stringResource(R.string.tab_collection), DeshIcons.MenuBook, DeshIcons.CollectionsBookmarkFilled),
+    NavTab(stringResource(R.string.tab_profile), DeshIcons.Person, DeshIcons.PersonFilled),
+)
+
+/**
+ * A screen opened from a tab that keeps the bottom bar, so the player always sees where
+ * they are and can jump to another tab. Screens where the player plays or fills in a form
+ * go without it. [selected] is the tab the screen was opened from.
+ */
+@Composable
+fun WithMainTabs(selected: Int, onSelect: (Int) -> Unit, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
+        // The bar stands on the system navigation, so the screen above it must not keep clear of that again.
+        Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))) {
+            content()
+        }
+        DeshNavigationBar(mainTabs(), selected, onSelect = onSelect)
+    }
+}
+
+/**
+ * The four main tabs and the bar that switches between them. Each tab keeps its own state.
+ * [selected] lives with the caller, because the screens opened from a tab show the bar too.
+ */
 @Composable
 fun MainScreen(
+    selected: Int,
+    onSelect: (Int) -> Unit,
     onOpenLevel: (Int) -> Unit,
     onOpenSignIn: () -> Unit,
     onOpenMistakes: () -> Unit,
@@ -45,6 +73,7 @@ fun MainScreen(
     onOpenDirectory: () -> Unit,
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
+    onOpenDuels: () -> Unit,
     onOpenDaily: () -> Unit,
     onOpenEvent: () -> Unit,
     onEditProfile: () -> Unit,
@@ -58,14 +87,9 @@ fun MainScreen(
     onAnnouncementAction: (AnnouncementAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var selected by rememberSaveable { mutableIntStateOf(TAB_HOME) }
     val tabStates = rememberSaveableStateHolder()
-    val tabs = listOf(
-        NavTab(stringResource(R.string.tab_home), DeshIcons.Home, DeshIcons.HomeFilled),
-        NavTab(stringResource(R.string.tab_rank), DeshIcons.Leaderboard, DeshIcons.LeaderboardFilled),
-        NavTab(stringResource(R.string.tab_collection), DeshIcons.MenuBook, DeshIcons.CollectionsBookmarkFilled),
-        NavTab(stringResource(R.string.tab_profile), DeshIcons.Person, DeshIcons.PersonFilled),
-    )
+    // Back on another tab returns to the home tab; only from there does it leave the app.
+    BackHandler(enabled = selected != TAB_HOME) { onSelect(TAB_HOME) }
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
         // Home and the profile draw their own tops under the status bar; the other tabs start below it.
@@ -73,19 +97,37 @@ fun MainScreen(
         Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(sides))) {
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {
-                    TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn, onOpenShop = onOpenShop, onOpenStreak = onOpenStreak, onOpenDaily = onOpenDaily, onOpenEvent = onOpenEvent, onOpenInbox = onOpenInbox)
+                    TAB_HOME -> HomeRoute(
+                        onOpenLevel = onOpenLevel,
+                        onOpenSignIn = onOpenSignIn,
+                        onOpenShop = onOpenShop,
+                        onOpenStreak = onOpenStreak,
+                        onOpenDaily = onOpenDaily,
+                        onOpenEvent = onOpenEvent,
+                        onOpenInbox = onOpenInbox,
+                        onOpenMistakes = onOpenMistakes,
+                        onOpenDuels = onOpenDuels,
+                        onOpenClasses = onOpenClasses,
+                        onOpenDirectory = onOpenDirectory,
+                    )
                     TAB_COLLECTION -> CollectionRoute(
-                        onBack = { selected = TAB_HOME },
                         onOpenMistakes = onOpenMistakes,
                         onOpenOffice = onOpenOffice,
                         onOpenDirectory = onOpenDirectory,
                     )
                     TAB_RANK -> LeaderboardRoute(onOpenPlayer = onOpenPlayer, onAddFriend = onAddFriend, onDuel = onDuel, onOpenDuel = onOpenDuel)
-                    else -> ProfileRoute(onEditProfile = onEditProfile, onOpenFriendCode = onAddFriend, onOpenSettings = onOpenSettings, onOpenClasses = onOpenClasses)
+                    else -> ProfileRoute(
+                        onEditProfile = onEditProfile,
+                        onOpenFriendCode = onAddFriend,
+                        onOpenSettings = onOpenSettings,
+                        onOpenClasses = onOpenClasses,
+                        onOpenShop = onOpenShop,
+                        onOpenMistakes = onOpenMistakes,
+                    )
                 }
             }
         }
-        DeshNavigationBar(tabs, selected, onSelect = { selected = it })
+        DeshNavigationBar(mainTabs(), selected, onSelect = onSelect)
     }
     NewOfficeCards(onOpenOffice = onOpenOffice)
     LeagueResultOverlay()

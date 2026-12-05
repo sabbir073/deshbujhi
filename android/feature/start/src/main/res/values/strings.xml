@@ -63,4 +63,5 @@
     <string name="start_profile_edit_title">প্রোফাইল এডিট</string>
     <string name="start_profile_save_edit">সেভ করুন</string>
     <string name="start_profile_google_saved">Google দিয়ে সেভ করা আছে</string>
+    <string name="start_reminder_bar">রিমাইন্ডার</string>
 </resources>

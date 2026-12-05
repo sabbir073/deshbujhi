@@ -42,7 +42,6 @@
     <string name="profile_share_text">I am playing Desh Bujhi: level %1$s, %2$s XP. Try it and see how well you know the country!</string>
     <string name="profile_share_chooser">Share your profile</string>
     <string name="col_title">Collection</string>
-    <string name="col_back">Back to home</string>
     <string name="col_mistakes">My mistakes</string>
     <string name="col_tab_badges">Badges</string>
     <string name="col_tab_offices">Office cards</string>
@@ -225,4 +224,5 @@
     <string name="friends_empty_pill">0 friends</string>
     <string name="friends_empty_share">Share your code</string>
     <string name="profile_classes">My class</string>
+    <string name="player_title">Profile</string>
 </resources>

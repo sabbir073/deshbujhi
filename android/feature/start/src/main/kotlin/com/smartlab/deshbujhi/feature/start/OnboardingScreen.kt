@@ -1,5 +1,7 @@
 package com.smartlab.deshbujhi.feature.start
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -96,24 +98,29 @@ private fun OnboardingScreen(onFinish: () -> Unit) {
             .fillMaxSize()
             .background(colors.canvas)
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(top = 8.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+            .padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(20.dp), contentAlignment = Alignment.CenterEnd) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(48.dp), contentAlignment = Alignment.CenterEnd) {
             if (!lastPage) {
                 Text(
                     text = stringResource(R.string.start_skip),
                     style = DeshTheme.typography.labelMedium,
                     color = colors.textBrand,
-                    modifier = Modifier.clickable(role = Role.Button, onClick = onFinish),
+                    modifier = Modifier
+                        .clip(Radius.full)
+                        .clickable(role = Role.Button, onClick = onFinish)
+                        .padding(horizontal = 12.dp, vertical = 14.dp),
                 )
             }
         }
 
-        HorizontalPager(state = pager, verticalAlignment = Alignment.Top) { page ->
+        // The page takes the room between the top and the button, and scrolls when a short
+        // screen or large text needs more, so the button never leaves the screen.
+        HorizontalPager(state = pager, verticalAlignment = Alignment.Top, modifier = Modifier.weight(1f)) { page ->
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 val panelHeight = panelHeight()
@@ -130,7 +137,6 @@ private fun OnboardingScreen(onFinish: () -> Unit) {
         }
 
         PagerDots(current = pager.currentPage)
-        Spacer(Modifier.weight(1f))
         DeshButton(
             text = stringResource(if (lastPage) R.string.start_begin else R.string.start_next),
             onClick = {

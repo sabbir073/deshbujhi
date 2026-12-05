@@ -76,6 +76,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.horizontalScroll
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -91,6 +95,10 @@ fun HomeRoute(
     onOpenDaily: () -> Unit,
     onOpenEvent: () -> Unit,
     onOpenInbox: () -> Unit,
+    onOpenMistakes: () -> Unit,
+    onOpenDuels: () -> Unit,
+    onOpenClasses: () -> Unit,
+    onOpenDirectory: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -124,7 +132,73 @@ fun HomeRoute(
                 onOpenDaily = onOpenDaily,
                 onOpenEvent = onOpenEvent,
                 onOpenInbox = onOpenInbox,
+                shortcuts = listOf(
+                    Shortcut(R.string.home_go_shop, DeshIcons.PaidFilled, ShortcutTone.Gold, onOpenShop),
+                    Shortcut(R.string.home_go_streak, DeshIcons.LocalFireDepartmentFilled, ShortcutTone.Coral, onOpenStreak),
+                    Shortcut(R.string.home_go_duel, DeshIcons.Swords, ShortcutTone.Brand, onOpenDuels),
+                    Shortcut(R.string.home_go_mistakes, DeshIcons.Quiz, ShortcutTone.Info, onOpenMistakes),
+                    Shortcut(R.string.home_go_classes, DeshIcons.School, ShortcutTone.Success, onOpenClasses),
+                    Shortcut(R.string.home_go_offices, DeshIcons.AccountBalanceFilled, ShortcutTone.Brand, onOpenDirectory),
+                ),
             )
+        }
+    }
+}
+
+/** One labelled way from the home screen to another part of the app. */
+private class Shortcut(val label: Int, val icon: Int, val tone: ShortcutTone, val onOpen: () -> Unit)
+
+private enum class ShortcutTone { Gold, Coral, Brand, Info, Success }
+
+private const val SHORTCUTS_PER_ROW = 3
+
+/**
+ * The parts of the app that are not a tab, each with its name under its icon, so nobody
+ * has to guess what a bare icon opens.
+ */
+@Composable
+private fun Shortcuts(shortcuts: List<Shortcut>) {
+    val colors = DeshTheme.colors
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            stringResource(R.string.home_explore),
+            style = DeshTheme.typography.titleSmall,
+            color = colors.textPrimary,
+            modifier = Modifier.semantics { heading() },
+        )
+        shortcuts.chunked(SHORTCUTS_PER_ROW).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { shortcut ->
+                    val (container, tint) = when (shortcut.tone) {
+                        ShortcutTone.Gold -> colors.goldSoft to colors.goldStrong
+                        ShortcutTone.Coral -> colors.coralSoft to colors.coral
+                        ShortcutTone.Brand -> colors.primarySoft to colors.textBrand
+                        ShortcutTone.Info -> colors.infoSoft to colors.info
+                        ShortcutTone.Success -> colors.successSoft to colors.success
+                    }
+                    SurfaceCard(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 12.dp),
+                        onClick = shortcut.onOpen,
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            IconTile(shortcut.icon, container, tint, size = 44.dp, iconSize = 24.dp)
+                            Text(
+                                stringResource(shortcut.label),
+                                style = DeshTheme.typography.labelMedium,
+                                color = colors.textPrimary,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -139,6 +213,7 @@ private fun HomeContent(
     onOpenDaily: () -> Unit,
     onOpenEvent: () -> Unit,
     onOpenInbox: () -> Unit,
+    shortcuts: List<Shortcut>,
 ) {
     val event = state.event
     val art = event?.let { EventArt.of(it.theme.key) }
@@ -169,6 +244,7 @@ private fun HomeContent(
                 DailyGoalCard(state.player)
             }
             state.daily?.let { DailyChallengeCard(it, onOpenDaily) }
+            Shortcuts(shortcuts)
 
             if (state.canSignIn) {
                 SaveProgressCard(onSignIn = onOpenSignIn)
@@ -197,6 +273,7 @@ private fun PlayerHeader(player: Player, event: Event?, unreadMessages: Boolean,
                 style = DeshTheme.typography.titleMedium,
                 color = if (themed) Color.White else DeshTheme.colors.textPrimary,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Box {
@@ -239,7 +316,12 @@ private val EVENING = 18..20
 
 @Composable
 private fun StatRow(player: Player, onOpenShop: () -> Unit, onOpenStreak: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    // On a narrow phone or with large text the four pills are wider than the screen.
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         StatPill(StatKind.Streak, localDigits(player.streakCurrent), stringResource(R.string.home_streak), onClick = onOpenStreak)
         // Coins are spent in the shop, and shields come from it.
         StatPill(StatKind.Coins, localGrouped(player.coins.toLong()), stringResource(R.string.home_coins), onClick = onOpenShop)

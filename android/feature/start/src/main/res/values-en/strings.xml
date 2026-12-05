@@ -63,4 +63,5 @@
     <string name="start_profile_edit_title">Edit profile</string>
     <string name="start_profile_save_edit">Save</string>
     <string name="start_profile_google_saved">Saved with Google</string>
+    <string name="start_reminder_bar">Reminder</string>
 </resources>

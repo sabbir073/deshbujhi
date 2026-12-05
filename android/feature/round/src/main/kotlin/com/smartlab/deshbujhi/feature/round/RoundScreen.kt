@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.text.style.TextOverflow
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -94,7 +96,16 @@ fun RoundRoute(
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         when (val s = state) {
-            RoundUiState.Loading -> LoadingScreen()
+            RoundUiState.Loading -> Column {
+                // A slow network must not leave the player on a spinner with no way out.
+                DeshTopBar(
+                    title = stringResource(R.string.round_loading_title, localDigits(roundNumber)),
+                    onNavigate = onLeave,
+                    navigateLabel = stringResource(R.string.round_close),
+                    close = true,
+                )
+                LoadingScreen()
+            }
 
             is RoundUiState.Failed -> RoundFailed(s.reason, onRetry = viewModel::open, onBack = onLeave)
 
@@ -272,7 +283,10 @@ private fun RoundTopBar(state: RoundUiState.Playing, onClose: () -> Unit) {
                 },
                 style = DeshTheme.typography.labelMedium,
                 color = DeshTheme.colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            // One line each: a header that wraps pushes the last answer off a small screen.
             Text(
                 stringResource(
                     R.string.round_question_count,
@@ -281,6 +295,8 @@ private fun RoundTopBar(state: RoundUiState.Playing, onClose: () -> Unit) {
                 ),
                 style = DeshTheme.typography.titleMedium,
                 color = DeshTheme.colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         if (state.timed) TimerPill(
