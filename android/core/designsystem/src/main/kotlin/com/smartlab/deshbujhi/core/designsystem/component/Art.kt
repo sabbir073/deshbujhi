@@ -1,6 +1,7 @@
 package com.smartlab.deshbujhi.core.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -118,19 +122,66 @@ private val TOPIC_ART = intArrayOf(
     R.drawable.art_topic_mixed,
 )
 
-/** A profile picture inside a coloured ring, as on the podium and the profile card. */
+/** The rings a player can buy in the shop. The key travels with the profile. */
+enum class FrameArt(val key: String, private val from: Color, private val to: Color) {
+    Gold("gold", Color(0xFFFFD666), Color(0xFFDE9A00)),
+    Green("green", Color(0xFF1FB874), Color(0xFF006A4E)),
+    Purple("purple", Color(0xFF8F7BFF), Color(0xFF4B32D6)),
+    ;
+
+    internal val colors get() = listOf(from, to)
+
+    companion object {
+        /** The frame for a key, or null for no frame and for a frame this version does not know. */
+        fun of(key: String?): FrameArt? = entries.firstOrNull { it.key == key }
+    }
+}
+
+/** The ring of a shop frame on its own, as the shop shows it. */
 @Composable
-fun FramedAvatar(art: AvatarArt, size: Dp, ring: Color, modifier: Modifier = Modifier) {
+fun FrameRing(frame: FrameArt, size: Dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
+        val side = this.size.minDimension
+        val width = side * SHOP_RING_FRACTION
+        drawCircle(
+            brush = Brush.linearGradient(
+                frame.colors,
+                start = Offset(side * RING_GRADIENT_INSET, side * RING_GRADIENT_INSET),
+                end = Offset(side * (1 - RING_GRADIENT_INSET), side * (1 - RING_GRADIENT_INSET)),
+            ),
+            radius = (side - width) / 2,
+            style = Stroke(width),
+        )
+    }
+}
+
+/**
+ * A profile picture inside a ring, as on the podium and the profile card.
+ * A [frame] bought in the shop takes the place of the plain [ring].
+ */
+@Composable
+fun FramedAvatar(art: AvatarArt, size: Dp, ring: Color, modifier: Modifier = Modifier, frame: FrameArt? = null) {
+    val fraction = if (frame != null) SHOP_RING_FRACTION else FRAME_RING_FRACTION
     Box(
-        modifier = modifier.size(size).background(ring, Radius.full).padding(size * FRAME_RING_FRACTION),
+        modifier = modifier.size(size).then(if (frame == null) Modifier.background(ring, Radius.full) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Image(
             painterResource(art.drawable),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize().clip(Radius.full),
+            modifier = Modifier.fillMaxSize().padding(size * fraction).clip(Radius.full),
         )
+        if (frame != null) FrameRing(frame, size)
     }
 }
 
+/** A profile picture that wears the player's [frame] when there is one. */
+@Composable
+fun PlayerAvatar(art: AvatarArt, size: Dp, frame: String?, modifier: Modifier = Modifier) {
+    val worn = FrameArt.of(frame)
+    if (worn == null) Avatar(art, size, modifier) else FramedAvatar(art, size, Color.Transparent, modifier, worn)
+}
+
 private const val FRAME_RING_FRACTION = 0.07f
+private const val SHOP_RING_FRACTION = 0.1f
+private const val RING_GRADIENT_INSET = 1f / 7f

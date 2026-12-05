@@ -21,4 +21,6 @@ object ErrorCodes {
     const val DEADLINE_PASSED = "deadline_passed"
     const val USERNAME_TAKEN = "username_taken"
     const val NO_MISTAKES = "no_mistakes"
+    const val NOT_ENOUGH_COINS = "not_enough_coins"
+    const val SHIELD_LIMIT = "shield_limit"
 }

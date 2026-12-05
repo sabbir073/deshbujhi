@@ -42,6 +42,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.FrameArt
 import com.smartlab.deshbujhi.core.designsystem.component.FramedAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
@@ -141,7 +142,7 @@ private fun ProfileCard(card: PlayerCard) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        FramedAvatar(AvatarArt.of(card.avatar, card.userId), 100.dp, colors.success)
+        FramedAvatar(AvatarArt.of(card.avatar, card.userId), 100.dp, colors.success, frame = FrameArt.of(card.frame))
         Text(
             card.displayName,
             style = DeshTheme.typography.headline,

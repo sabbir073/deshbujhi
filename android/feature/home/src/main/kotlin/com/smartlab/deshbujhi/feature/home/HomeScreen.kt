@@ -33,7 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
-import com.smartlab.deshbujhi.core.designsystem.component.Avatar
+import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
@@ -61,6 +61,7 @@ private val HeroShape = RoundedCornerShape(28.dp)
 fun HomeRoute(
     onOpenLevel: (level: Int) -> Unit,
     onOpenSignIn: () -> Unit,
+    onOpenShop: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -91,6 +92,7 @@ fun HomeRoute(
                 state = s,
                 onOpenLevel = { onOpenLevel(s.level.number) },
                 onOpenSignIn = onOpenSignIn,
+                onOpenShop = onOpenShop,
             )
         }
     }
@@ -101,6 +103,7 @@ private fun HomeContent(
     state: HomeUiState.Ready,
     onOpenLevel: () -> Unit,
     onOpenSignIn: () -> Unit,
+    onOpenShop: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -112,7 +115,7 @@ private fun HomeContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PlayerHeader(state.player)
-            StatRow(state.player)
+            StatRow(state.player, onOpenShop)
 
             if (state.allLevelsPassed) {
                 NewLevelsComing(onReplay = onOpenLevel)
@@ -135,7 +138,7 @@ private fun PlayerHeader(player: Player) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Avatar(AvatarArt.of(player.avatar, seed = player.id), size = 48.dp)
+        PlayerAvatar(AvatarArt.of(player.avatar, seed = player.id), 48.dp, player.frame)
         Column(Modifier.weight(1f)) {
             Text(greeting(), style = DeshTheme.typography.bodySmall, color = DeshTheme.colors.textSecondary)
             Text(
@@ -168,12 +171,13 @@ private val AFTERNOON = 15..17
 private val EVENING = 18..20
 
 @Composable
-private fun StatRow(player: Player) {
+private fun StatRow(player: Player, onOpenShop: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         StatPill(StatKind.Streak, localDigits(player.streakCurrent), stringResource(R.string.home_streak))
-        StatPill(StatKind.Coins, localGrouped(player.coins.toLong()), stringResource(R.string.home_coins))
+        // Coins are spent in the shop, and shields come from it.
+        StatPill(StatKind.Coins, localGrouped(player.coins.toLong()), stringResource(R.string.home_coins), onClick = onOpenShop)
         StatPill(StatKind.Xp, localGrouped(player.xpTotal), stringResource(R.string.home_xp))
-        StatPill(StatKind.Shield, localDigits(player.shields), stringResource(R.string.home_shields))
+        StatPill(StatKind.Shield, localDigits(player.shields), stringResource(R.string.home_shields), onClick = onOpenShop)
     }
 }
 

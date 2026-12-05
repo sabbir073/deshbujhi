@@ -36,6 +36,7 @@ internal fun MeDto.toModel() = Player(
     displayName = displayName,
     avatar = avatar?.takeIf { it.isNotBlank() },
     avatarUrl = avatarUrl,
+    frame = frame?.takeIf { it.isNotBlank() },
     xpTotal = xpTotal,
     coins = coins,
     currentLevel = currentLevel,
@@ -93,6 +94,7 @@ internal fun AttemptOutcomeDto.toModel() = RoundOutcome(
     levelComment = levelCommentBn,
     levelCommentTitle = levelCommentTitleBn,
     streak = streakCurrent,
+    shieldsUsed = shieldsUsed,
     newBadges = newBadges.map { it.toModel() },
     newOffices = newOffices.map { it.toModel() },
 )

@@ -40,6 +40,7 @@ class SocialRepository @Inject internal constructor(
             username = dto.username,
             displayName = dto.displayName,
             avatar = dto.avatar,
+            frame = dto.frame?.takeIf { it.isNotBlank() },
             districtBn = dto.districtBn,
             districtEn = dto.districtEn,
             level = dto.level,

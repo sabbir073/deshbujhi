@@ -46,6 +46,7 @@ data class PlayerCard(
     val username: String,
     val displayName: String,
     val avatar: String?,
+    val frame: String? = null,
     val districtBn: String?,
     val districtEn: String?,
     val level: Int,

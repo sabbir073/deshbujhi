@@ -12,6 +12,7 @@ import com.smartlab.deshbujhi.feature.home.LevelRoute
 import com.smartlab.deshbujhi.feature.round.ResultRoute
 import com.smartlab.deshbujhi.feature.social.OfficeCardRoute
 import com.smartlab.deshbujhi.feature.social.OfficeDirectoryRoute
+import com.smartlab.deshbujhi.feature.social.ShopRoute
 import com.smartlab.deshbujhi.feature.start.OnboardingRoute
 import com.smartlab.deshbujhi.feature.start.ProfileSetupRoute
 import com.smartlab.deshbujhi.feature.start.ReminderRoute
@@ -67,6 +68,9 @@ private data class OfficeCard(val key: String) : NavKey
 @Serializable
 private data object OfficeDirectory : NavKey
 
+@Serializable
+private data object Shop : NavKey
+
 /** A practice of the player's mistakes; [level] 0 draws from every level. */
 @Serializable
 private data class Practice(val level: Int) : NavKey
@@ -96,6 +100,7 @@ fun DeshBujhiNavigation() {
                     onOpenMistakes = { backStack.add(Mistakes) },
                     onOpenOffice = { key -> backStack.add(OfficeCard(key)) },
                     onOpenDirectory = { backStack.add(OfficeDirectory) },
+                    onOpenShop = { backStack.add(Shop) },
                     onEditProfile = { backStack.add(ProfileSetup) },
                 )
             }
@@ -162,6 +167,9 @@ fun DeshBujhiNavigation() {
                     onBack = { backStack.removeLastOrNull() },
                     onOpenOffice = { key -> backStack.add(OfficeCard(key)) },
                 )
+            }
+            entry<Shop> {
+                ShopRoute(onBack = { backStack.removeLastOrNull() })
             }
             entry<Practice> { key ->
                 PracticeRoute(levelNumber = key.level, onClose = { backStack.removeLastOrNull() })

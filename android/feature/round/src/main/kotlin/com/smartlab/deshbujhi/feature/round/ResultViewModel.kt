@@ -39,6 +39,8 @@ sealed interface ResultUiState {
         val nextLevel: Int? = null,
         val player: Player? = null,
         val streak: Int? = null,
+        /** Streak shields this round spent to cover missed days. */
+        val shieldsUsed: Int = 0,
         val passMark: Int? = null,
     ) : ResultUiState
 }
@@ -75,6 +77,7 @@ class ResultViewModel @AssistedInject constructor(
                 newOfficeCards = outcome.newOffices.size,
                 player = session.player.value,
                 streak = outcome.streak,
+                shieldsUsed = outcome.shieldsUsed,
             )
             loadPassMark(outcome.result.levelNumber)
             if (outcome.levelPassed) loadNextLevel(outcome.result.levelNumber + 1)

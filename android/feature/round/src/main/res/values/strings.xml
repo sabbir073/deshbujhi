@@ -143,4 +143,5 @@
     <string name="share_failed">এটি করা যায়নি, আবার চেষ্টা করুন</string>
     <string name="share_copied">লিংক কপি হয়েছে</string>
     <string name="share_text">আমি দেশ বুঝি-তে লেভেল %1$s পার করেছি। আপনি কতটা দেশ বোঝেন? %2$s</string>
+    <string name="result_shield_saved">স্ট্রিক শিল্ড আপনার ধারা বাঁচিয়েছে (%1$sটি খরচ হয়েছে)</string>
 </resources>

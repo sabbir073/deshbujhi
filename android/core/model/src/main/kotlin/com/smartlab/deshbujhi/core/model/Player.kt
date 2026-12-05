@@ -8,6 +8,8 @@ data class Player(
     /** The key of a built-in avatar, or null when the player has not chosen one. */
     val avatar: String?,
     val avatarUrl: String?,
+    /** The colour key of the frame bought in the shop and worn around the avatar. */
+    val frame: String? = null,
     val xpTotal: Long,
     val coins: Int,
     val currentLevel: Int,

@@ -55,6 +55,7 @@ data class MeDto(
     @SerialName("display_name") val displayName: String,
     val avatar: String? = null,
     @SerialName("avatar_url") val avatarUrl: String? = null,
+    val frame: String? = null,
     @SerialName("xp_total") val xpTotal: Long,
     val coins: Int,
     @SerialName("current_level") val currentLevel: Int,

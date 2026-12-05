@@ -19,8 +19,10 @@ import com.smartlab.deshbujhi.core.network.dto.PracticeDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeRequest
 import com.smartlab.deshbujhi.core.network.dto.PracticeResultDto
 import com.smartlab.deshbujhi.core.network.dto.QuestionReportRequest
+import com.smartlab.deshbujhi.core.network.dto.ShopDto
 import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
 import com.smartlab.deshbujhi.core.network.dto.UsernameAvailabilityDto
+import com.smartlab.deshbujhi.core.network.dto.WearFrameRequest
 import com.smartlab.deshbujhi.core.network.dto.WonCommentDto
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -96,4 +98,13 @@ interface PlayApi {
 
     @GET("v1/comment-cards")
     suspend fun commentCards(): List<WonCommentDto>
+
+    @GET("v1/shop")
+    suspend fun shop(): ShopDto
+
+    @POST("v1/shop/items/{key}/buy")
+    suspend fun buyShopItem(@Path("key") itemKey: String): ShopDto
+
+    @PUT("v1/shop/frame")
+    suspend fun wearFrame(@Body request: WearFrameRequest): ShopDto
 }

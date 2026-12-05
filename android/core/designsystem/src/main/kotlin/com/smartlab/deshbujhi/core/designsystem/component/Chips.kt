@@ -34,6 +34,7 @@ fun StatPill(
     value: String,
     description: String,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     val colors = DeshTheme.colors
     val (icon, tint) = when (kind) {
@@ -44,8 +45,10 @@ fun StatPill(
     }
     Row(
         modifier = modifier
-            .background(colors.surface, Radius.full)
+            .clip(Radius.full)
+            .background(colors.surface)
             .border(1.5.dp, colors.border, Radius.full)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
             .semantics(mergeDescendants = true) { contentDescription = "$description $value" },
         verticalAlignment = Alignment.CenterVertically,

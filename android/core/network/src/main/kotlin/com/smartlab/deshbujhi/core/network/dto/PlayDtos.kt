@@ -81,6 +81,7 @@ data class AttemptOutcomeDto(
     @SerialName("level_comment_bn") val levelCommentBn: String? = null,
     @SerialName("level_comment_title_bn") val levelCommentTitleBn: String? = null,
     @SerialName("streak_current") val streakCurrent: Int,
+    @SerialName("shields_used") val shieldsUsed: Int = 0,
     @SerialName("new_badges") val newBadges: List<BadgeDto> = emptyList(),
     @SerialName("new_offices") val newOffices: List<OfficeDto> = emptyList(),
 )

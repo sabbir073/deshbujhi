@@ -43,6 +43,8 @@ data class RoundOutcome(
     /** The name the comment gives the player. */
     val levelCommentTitle: String?,
     val streak: Int,
+    /** Streak shields this round spent to cover missed days. */
+    val shieldsUsed: Int = 0,
     /** Badges this round earned. */
     val newBadges: List<Badge> = emptyList(),
     /** Office cards this round won. */

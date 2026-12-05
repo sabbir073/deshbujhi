@@ -56,6 +56,7 @@ data class PlayerCardDto(
     val username: String,
     @SerialName("display_name") val displayName: String,
     val avatar: String? = null,
+    val frame: String? = null,
     @SerialName("district_bn") val districtBn: String? = null,
     @SerialName("district_en") val districtEn: String? = null,
     val level: Int,

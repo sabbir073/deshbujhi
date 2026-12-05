@@ -143,4 +143,5 @@
     <string name="share_failed">That did not work, please try again</string>
     <string name="share_copied">Link copied</string>
     <string name="share_text">I passed level %1$s in Desh Bujhi. How well do you know the country? %2$s</string>
+    <string name="result_shield_saved">Streak shields saved your streak (%1$s used)</string>
 </resources>

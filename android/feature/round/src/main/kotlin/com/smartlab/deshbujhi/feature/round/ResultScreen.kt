@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -223,6 +224,7 @@ private fun ResultContent(
             )
             ScoreCard(result, state.passMark)
             RewardRow(result, state.streak)
+            if (state.shieldsUsed > 0) ShieldSavedNote(state.shieldsUsed)
             // A level pass shows its badges on the celebration that follows.
             if (!state.levelPassed) state.newBadges.forEach { NewBadgeRow(it) }
 
@@ -330,6 +332,23 @@ private fun ScoreRing(result: RoundResult) {
             stringResource(R.string.result_score, localDigits(result.correctCount), localDigits(result.total)),
             style = DeshTheme.typography.titleLarge,
             color = colors.textPrimary,
+        )
+    }
+}
+
+/** Tells the player that shields covered the days they missed. */
+@Composable
+private fun ShieldSavedNote(shields: Int) {
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(painterResource(DeshIcons.ShieldFilled), null, tint = DeshTheme.colors.info, modifier = Modifier.size(20.dp))
+        Text(
+            stringResource(R.string.result_shield_saved, localDigits(shields)),
+            style = DeshTheme.typography.bodySmall,
+            color = Color.White,
         )
     }
 }
