@@ -5,6 +5,8 @@ data class Player(
     val isGuest: Boolean,
     val username: String,
     val displayName: String,
+    /** The Google address the account is signed in with; null for a guest. */
+    val email: String? = null,
     /** The key of a built-in avatar, or null when the player has not chosen one. */
     val avatar: String?,
     val avatarUrl: String?,

@@ -46,6 +46,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.IconTile
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.StatKind
 import com.smartlab.deshbujhi.core.designsystem.component.StatPill
@@ -62,6 +63,9 @@ import com.smartlab.deshbujhi.core.designsystem.component.Alpona
 import com.smartlab.deshbujhi.core.designsystem.component.cssGradient
 import com.smartlab.deshbujhi.core.designsystem.component.EventArt
 import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
+import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
+import com.smartlab.deshbujhi.core.designsystem.component.HomeSkeleton
+import androidx.compose.foundation.shape.CircleShape
 import com.smartlab.deshbujhi.core.model.Event
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
@@ -86,6 +90,7 @@ fun HomeRoute(
     onOpenStreak: () -> Unit,
     onOpenDaily: () -> Unit,
     onOpenEvent: () -> Unit,
+    onOpenInbox: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -99,7 +104,7 @@ fun HomeRoute(
     val clear = if (themed) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars)
     Box(modifier.fillMaxSize().then(clear)) {
         when (val s = state) {
-            HomeUiState.Loading -> LoadingScreen()
+            HomeUiState.Loading -> HomeSkeleton()
 
             HomeUiState.NoLevels -> MessageScreen(
                 title = stringResource(R.string.home_no_levels_title),
@@ -108,12 +113,7 @@ fun HomeRoute(
                 onAction = viewModel::load,
             )
 
-            is HomeUiState.Failed -> MessageScreen(
-                title = stringResource(if (s.offline) R.string.home_offline_title else R.string.home_error_title),
-                message = stringResource(if (s.offline) R.string.home_offline_body else R.string.home_error_body),
-                actionLabel = stringResource(R.string.home_retry),
-                onAction = viewModel::load,
-            )
+            is HomeUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
 
             is HomeUiState.Ready -> HomeContent(
                 state = s,
@@ -123,6 +123,7 @@ fun HomeRoute(
                 onOpenStreak = onOpenStreak,
                 onOpenDaily = onOpenDaily,
                 onOpenEvent = onOpenEvent,
+                onOpenInbox = onOpenInbox,
             )
         }
     }
@@ -137,6 +138,7 @@ private fun HomeContent(
     onOpenStreak: () -> Unit,
     onOpenDaily: () -> Unit,
     onOpenEvent: () -> Unit,
+    onOpenInbox: () -> Unit,
 ) {
     val event = state.event
     val art = event?.let { EventArt.of(it.theme.key) }
@@ -151,7 +153,7 @@ private fun HomeContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            PlayerHeader(state.player, event)
+            PlayerHeader(state.player, event, state.unreadMessages, onOpenInbox)
             StatRow(state.player, onOpenShop, onOpenStreak)
 
             if (event != null && art != null) EventCard(event, art, onOpenEvent)
@@ -174,7 +176,7 @@ private fun HomeContent(
 }
 
 @Composable
-private fun PlayerHeader(player: Player, event: Event?) {
+private fun PlayerHeader(player: Player, event: Event?, unreadMessages: Boolean, onOpenInbox: () -> Unit) {
     val themed = event != null
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -194,6 +196,22 @@ private fun PlayerHeader(player: Player, event: Event?) {
                 color = if (themed) Color.White else DeshTheme.colors.textPrimary,
                 maxLines = 1,
             )
+        }
+        Box {
+            DeshIconButton(
+                iconRes = DeshIcons.Notifications,
+                description = stringResource(if (unreadMessages) R.string.home_inbox_unread else R.string.home_inbox),
+                onClick = onOpenInbox,
+            )
+            if (unreadMessages) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 9.dp, end = 10.dp)
+                        .size(8.dp)
+                        .background(DeshTheme.colors.danger, CircleShape),
+                )
+            }
         }
     }
 }

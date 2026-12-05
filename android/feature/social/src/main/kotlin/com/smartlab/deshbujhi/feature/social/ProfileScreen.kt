@@ -46,6 +46,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.FramedAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
@@ -61,6 +62,7 @@ private val CardShape = RoundedCornerShape(20.dp)
 fun ProfileRoute(
     onEditProfile: () -> Unit,
     onOpenFriendCode: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
@@ -70,20 +72,14 @@ fun ProfileRoute(
     Box(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
         when (val s = state) {
             ProfileUiState.Loading -> LoadingScreen(Modifier.statusBarsPadding())
-            is ProfileUiState.Failed -> MessageScreen(
-                title = stringResource(if (s.offline) R.string.social_offline_title else R.string.social_error_title),
-                message = stringResource(if (s.offline) R.string.social_offline_body else R.string.social_error_body),
-                actionLabel = stringResource(R.string.social_retry),
-                onAction = viewModel::load,
-                modifier = Modifier.statusBarsPadding(),
-            )
-            is ProfileUiState.Ready -> Profile(s.card, onEditProfile, onOpenFriendCode)
+            is ProfileUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load, modifier = Modifier.statusBarsPadding())
+            is ProfileUiState.Ready -> Profile(s.card, onEditProfile, onOpenFriendCode, onOpenSettings)
         }
     }
 }
 
 @Composable
-private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCode: () -> Unit) {
+private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCode: () -> Unit, onOpenSettings: () -> Unit) {
     val context = LocalContext.current
     val shareText = stringResource(R.string.profile_share_text, localDigits(card.level), localGrouped(card.xp))
     val chooserTitle = stringResource(R.string.profile_share_chooser)
@@ -92,6 +88,7 @@ private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCod
         card = card,
         topBar = {
             HeroIconButton(DeshIcons.QrCode2, stringResource(R.string.profile_friend_code), onOpenFriendCode)
+            HeroIconButton(DeshIcons.Settings, stringResource(R.string.profile_settings), onOpenSettings)
         },
         actions = {
             DeshButton(

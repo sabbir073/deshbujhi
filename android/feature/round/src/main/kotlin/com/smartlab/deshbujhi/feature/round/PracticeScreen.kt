@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 
@@ -79,12 +80,7 @@ fun PracticeRoute(levelNumber: Int, onClose: () -> Unit, modifier: Modifier = Mo
 @Composable
 private fun PracticeFailed(reason: PracticeUiState.Failed.Reason, onRetry: () -> Unit, onClose: () -> Unit) {
     when (reason) {
-        PracticeUiState.Failed.Reason.OFFLINE -> MessageScreen(
-            title = stringResource(R.string.round_error_offline_title),
-            message = stringResource(R.string.round_error_offline_body),
-            actionLabel = stringResource(R.string.round_retry),
-            onAction = onRetry,
-        )
+        PracticeUiState.Failed.Reason.OFFLINE -> FailedScreen(offline = true, onRetry = onRetry)
         PracticeUiState.Failed.Reason.NOTHING_TO_PRACTISE -> MessageScreen(
             title = stringResource(R.string.mistakes_empty_title),
             message = stringResource(R.string.mistakes_empty_body),

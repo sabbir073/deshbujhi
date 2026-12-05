@@ -2,6 +2,7 @@ package com.smartlab.deshbujhi.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.AnnouncementRepository
 import com.smartlab.deshbujhi.core.data.DailyRepository
 import com.smartlab.deshbujhi.core.data.EventRepository
 import com.smartlab.deshbujhi.core.data.PlayRepository
@@ -35,6 +36,8 @@ sealed interface HomeUiState {
         val daily: Daily? = null,
         /** The national-day event that runs today. It dresses the whole screen in its colours. */
         val event: Event? = null,
+        /** True when the inbox behind the bell holds a message the player has not opened. */
+        val unreadMessages: Boolean = false,
     ) : HomeUiState {
         val canSignIn: Boolean get() = player.isGuest && googleClientId.isNotBlank()
     }
@@ -51,12 +54,22 @@ class HomeViewModel @Inject constructor(
     private val play: PlayRepository,
     private val dailyChallenge: DailyRepository,
     private val events: EventRepository,
+    private val announcements: AnnouncementRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
+
+    init {
+        // The dot on the bell follows the inbox, wherever a message gets read.
+        viewModelScope.launch {
+            announcements.inbox.collect { inbox ->
+                _state.update { if (it is HomeUiState.Ready) it.copy(unreadMessages = (inbox?.unread ?: 0) > 0) else it }
+            }
+        }
+    }
 
     /** Loads the player and their level. Called every time the screen comes back into view. */
     fun load() {
@@ -68,7 +81,11 @@ class HomeViewModel @Inject constructor(
             val known = _state.value as? HomeUiState.Ready
             _state.value = try {
                 when (val loaded = loadLevel(session.ensureSignedIn())) {
-                    is HomeUiState.Ready -> loaded.copy(daily = known?.daily, event = known?.event)
+                    is HomeUiState.Ready -> loaded.copy(
+                        daily = known?.daily,
+                        event = known?.event,
+                        unreadMessages = (announcements.inbox.value?.unread ?: 0) > 0,
+                    )
                     else -> loaded
                 }
             } catch (e: AppError) {
@@ -77,6 +94,7 @@ class HomeViewModel @Inject constructor(
             if (_state.value is HomeUiState.Ready) {
                 loadEvent()
                 loadDaily()
+                loadInbox()
             }
         }
     }
@@ -89,6 +107,14 @@ class HomeViewModel @Inject constructor(
             null
         }
         _state.update { if (it is HomeUiState.Ready) it.copy(daily = today) else it }
+    }
+
+    // The bell works without its dot, so a failure here is silent.
+    private suspend fun loadInbox() {
+        try {
+            announcements.refresh()
+        } catch (_: AppError) {
+        }
     }
 
     // An event is an extra: without it the screen keeps its everyday look.

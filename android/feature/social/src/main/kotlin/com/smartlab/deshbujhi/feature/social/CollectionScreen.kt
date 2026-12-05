@@ -50,6 +50,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.Medal
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
@@ -143,12 +144,7 @@ private fun MistakesButton(onClick: () -> Unit) {
 internal fun <T> ShelfContent(shelf: Shelf<T>, onRetry: () -> Unit, content: @Composable (T) -> Unit) {
     when (shelf) {
         Shelf.Loading -> LoadingScreen()
-        is Shelf.Failed -> MessageScreen(
-            title = stringResource(if (shelf.offline) R.string.social_offline_title else R.string.social_error_title),
-            message = stringResource(if (shelf.offline) R.string.social_offline_body else R.string.social_error_body),
-            actionLabel = stringResource(R.string.social_retry),
-            onAction = onRetry,
-        )
+        is Shelf.Failed -> FailedScreen(offline = shelf.offline, onRetry = onRetry)
         is Shelf.Ready -> content(shelf.value)
     }
 }

@@ -34,6 +34,7 @@ internal fun MeDto.toModel() = Player(
     isGuest = isGuest,
     username = username,
     displayName = displayName,
+    email = email?.takeIf { it.isNotBlank() },
     avatar = avatar?.takeIf { it.isNotBlank() },
     avatarUrl = avatarUrl,
     frame = frame?.takeIf { it.isNotBlank() },

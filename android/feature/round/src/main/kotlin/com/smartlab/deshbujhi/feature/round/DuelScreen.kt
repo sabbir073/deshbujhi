@@ -82,6 +82,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import com.smartlab.deshbujhi.core.designsystem.component.TimerPill
@@ -179,12 +180,7 @@ private fun PlainScreen(modifier: Modifier, content: @Composable ColumnScope.() 
 @Composable
 private fun DuelFailed(reason: DuelUiState.Failed.Reason, onRetry: () -> Unit, onClose: () -> Unit) {
     when (reason) {
-        DuelUiState.Failed.Reason.OFFLINE -> MessageScreen(
-            title = stringResource(R.string.round_error_offline_title),
-            message = stringResource(R.string.round_error_offline_body),
-            actionLabel = stringResource(R.string.round_retry),
-            onAction = onRetry,
-        )
+        DuelUiState.Failed.Reason.OFFLINE -> FailedScreen(offline = true, onRetry = onRetry)
         DuelUiState.Failed.Reason.GONE -> MessageScreen(
             title = stringResource(R.string.duel_gone_title),
             message = stringResource(R.string.duel_gone_body),

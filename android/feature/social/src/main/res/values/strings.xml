@@ -91,7 +91,6 @@
     <string name="office_area_union">ইউনিয়ন</string>
     <string name="office_results">%1$sটি ফলাফল</string>
     <string name="office_none_title">কিছু পাওয়া যায়নি</string>
-    <string name="office_none_body">অন্য শব্দ দিয়ে খুঁজে দেখুন।</string>
     <string name="office_new_title">নতুন দপ্তর কার্ড!</string>
     <string name="office_new_body">%1$s এখন আপনার সংগ্রহে। কী করে, কখন যাবেন আর সূত্র দেখুন।</string>
     <string name="office_new_open">কার্ড দেখুন</string>
@@ -135,7 +134,6 @@
     <string name="friends_week_xp">%1$s XP এই সপ্তাহে</string>
     <string name="friends_duel">%1$s-কে ডুয়েলে ডাকুন</string>
     <string name="friends_empty_title">এখনো কোনো বন্ধু নেই</string>
-    <string name="friends_empty_body">বন্ধুদের যোগ করুন, দেখুন কে এই সপ্তাহে বেশি শিখছে।</string>
     <string name="add_friend_title">বন্ধু যোগ করুন</string>
     <string name="add_friend_search_hint">ইউজারনেম বা নাম লিখুন</string>
     <string name="add_friend_clear">মুছে ফেলুন</string>
@@ -217,4 +215,10 @@
     <string name="friends_duel_won">আপনি জিতেছেন · ফল দেখুন</string>
     <string name="friends_duel_lost">%1$s জিতেছে · ফল দেখুন</string>
     <string name="friends_duel_draw">সমান সমান · ফল দেখুন</string>
+    <string name="profile_settings">সেটিংস</string>
+    <string name="office_none_body">বানান দেখে নিন বা অন্য শব্দে খুঁজুন, যেমন “পাসপোর্ট”।</string>
+    <string name="office_none_clear">খোঁজা মুছুন</string>
+    <string name="friends_empty_body">ইউজারনেম দিয়ে খুঁজুন বা আপনার কোড শেয়ার করুন। বন্ধু হলে দ্বৈরথে চ্যালেঞ্জ করতে পারবেন।</string>
+    <string name="friends_empty_pill">০ জন বন্ধু</string>
+    <string name="friends_empty_share">কোড শেয়ার করুন</string>
 </resources>

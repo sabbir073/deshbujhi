@@ -33,5 +33,6 @@ object ErrorCodes {
     const val DUEL_NOT_FOUND = "duel_not_found"
     const val DUEL_NOT_READY = "duel_not_ready"
     const val DUEL_OVER = "duel_over"
+    const val ANNOUNCEMENT_NOT_FOUND = "announcement_not_found"
     const val DUEL_PART_DONE = "duel_part_done"
 }

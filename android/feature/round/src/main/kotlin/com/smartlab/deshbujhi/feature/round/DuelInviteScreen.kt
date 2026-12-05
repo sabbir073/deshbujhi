@@ -54,6 +54,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.LevelArt
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MixedArt
 import com.smartlab.deshbujhi.core.designsystem.component.cssGradient
@@ -96,12 +97,7 @@ fun DuelInviteRoute(
         when (val s = state) {
             DuelInviteUiState.Loading -> LoadingScreen()
 
-            is DuelInviteUiState.Failed -> MessageScreen(
-                title = stringResource(if (s.offline) R.string.round_error_offline_title else R.string.duel_problem_other),
-                message = stringResource(if (s.offline) R.string.round_error_offline_body else R.string.round_error_body),
-                actionLabel = stringResource(R.string.round_retry),
-                onAction = viewModel::load,
-            )
+            is DuelInviteUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
 
             DuelInviteUiState.NoRivals -> MessageScreen(
                 title = stringResource(R.string.duel_no_rivals_title),

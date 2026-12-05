@@ -91,7 +91,6 @@
     <string name="office_area_union">Union</string>
     <string name="office_results">Results: %1$s</string>
     <string name="office_none_title">Nothing found</string>
-    <string name="office_none_body">Try another word.</string>
     <string name="office_new_title">A new office card!</string>
     <string name="office_new_body">%1$s is now in your collection. See what it does, when to go and the source.</string>
     <string name="office_new_open">See the card</string>
@@ -135,7 +134,6 @@
     <string name="friends_week_xp">%1$s XP this week</string>
     <string name="friends_duel">Challenge %1$s to a duel</string>
     <string name="friends_empty_title">No friends yet</string>
-    <string name="friends_empty_body">Add your friends and see who learns the most this week.</string>
     <string name="add_friend_title">Add a friend</string>
     <string name="add_friend_search_hint">Type a username or a name</string>
     <string name="add_friend_clear">Clear</string>
@@ -217,4 +215,10 @@
     <string name="friends_duel_won">You won · see the result</string>
     <string name="friends_duel_lost">%1$s won · see the result</string>
     <string name="friends_duel_draw">A draw · see the result</string>
+    <string name="profile_settings">Settings</string>
+    <string name="office_none_body">Check the spelling or try another word, such as “passport”.</string>
+    <string name="office_none_clear">Clear the search</string>
+    <string name="friends_empty_body">Search by username or share your code. Once you are friends, you can challenge each other to a duel.</string>
+    <string name="friends_empty_pill">0 friends</string>
+    <string name="friends_empty_share">Share your code</string>
 </resources>

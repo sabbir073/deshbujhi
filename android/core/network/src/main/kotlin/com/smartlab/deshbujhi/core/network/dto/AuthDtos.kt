@@ -53,6 +53,7 @@ data class MeDto(
     @SerialName("is_guest") val isGuest: Boolean,
     val username: String,
     @SerialName("display_name") val displayName: String,
+    val email: String? = null,
     val avatar: String? = null,
     @SerialName("avatar_url") val avatarUrl: String? = null,
     val frame: String? = null,

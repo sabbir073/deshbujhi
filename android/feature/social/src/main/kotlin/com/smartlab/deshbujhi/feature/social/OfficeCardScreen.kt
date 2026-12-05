@@ -45,6 +45,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
@@ -111,12 +112,7 @@ fun OfficeCardRoute(
         DeshTopBar(stringResource(R.string.office_card_title), onClose, stringResource(R.string.office_close), close = true)
         when (val s = state) {
             OfficeCardUiState.Loading -> LoadingScreen()
-            is OfficeCardUiState.Failed -> MessageScreen(
-                title = stringResource(if (s.offline) R.string.social_offline_title else R.string.social_error_title),
-                message = stringResource(if (s.offline) R.string.social_offline_body else R.string.social_error_body),
-                actionLabel = stringResource(R.string.social_retry),
-                onAction = { viewModel.load(officeKey) },
-            )
+            is OfficeCardUiState.Failed -> FailedScreen(offline = s.offline, onRetry = { viewModel.load(officeKey) })
             OfficeCardUiState.Gone -> MessageScreen(
                 title = stringResource(R.string.office_gone_title),
                 message = stringResource(R.string.office_gone_body),

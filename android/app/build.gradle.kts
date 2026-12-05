@@ -63,6 +63,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":feature:home"))
     implementation(project(":feature:round"))
+    implementation(project(":feature:settings"))
     implementation(project(":feature:social"))
     implementation(project(":feature:start"))
 

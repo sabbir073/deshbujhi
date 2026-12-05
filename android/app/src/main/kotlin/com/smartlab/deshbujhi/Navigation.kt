@@ -8,7 +8,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.smartlab.deshbujhi.core.model.AnnouncementAction
 import com.smartlab.deshbujhi.feature.home.LevelRoute
+import com.smartlab.deshbujhi.feature.settings.AnnouncementRoute
+import com.smartlab.deshbujhi.feature.settings.AnnouncementsRoute
+import com.smartlab.deshbujhi.feature.settings.DeleteAccountRoute
+import com.smartlab.deshbujhi.feature.settings.HelpRoute
+import com.smartlab.deshbujhi.feature.settings.SettingsRoute
+import com.smartlab.deshbujhi.feature.settings.SourcesRoute
 import com.smartlab.deshbujhi.feature.home.StreakRoute
 import com.smartlab.deshbujhi.feature.round.ResultRoute
 import com.smartlab.deshbujhi.feature.social.AddFriendRoute
@@ -105,9 +112,40 @@ private data class DuelMatch(val code: String) : NavKey
 @Serializable
 private data class Practice(val level: Int) : NavKey
 
+@Serializable
+private data object Settings : NavKey
+
+@Serializable
+private data object Help : NavKey
+
+@Serializable
+private data object Sources : NavKey
+
+@Serializable
+private data object DeleteAccount : NavKey
+
+@Serializable
+private data object Inbox : NavKey
+
+@Serializable
+private data class InboxMessage(val id: String) : NavKey
+
+/** [onChangeLanguage] shows the whole app again in the language the player picked. */
 @Composable
-fun DeshBujhiNavigation() {
+fun DeshBujhiNavigation(onChangeLanguage: (language: String) -> Unit) {
     val backStack = rememberNavBackStack(Splash)
+
+    // What the button under a message does, wherever the message was opened.
+    val followAnnouncement: (AnnouncementAction) -> Unit = { action ->
+        when (action) {
+            AnnouncementAction.PLAY -> backStack.backToHome()
+            AnnouncementAction.EVENT -> {
+                backStack.backToHome()
+                backStack.add(NationalEvent)
+            }
+            AnnouncementAction.REMINDER -> backStack.add(Reminder)
+        }
+    }
 
     NavDisplay(
         backStack = backStack,
@@ -139,6 +177,46 @@ fun DeshBujhiNavigation() {
                     onAddFriend = { backStack.add(AddFriend) },
                     onDuel = { userId -> backStack.add(DuelInvite(userId)) },
                     onOpenDuel = { code -> backStack.add(DuelMatch(code)) },
+                    onOpenSettings = { backStack.add(Settings) },
+                    onOpenInbox = { backStack.add(Inbox) },
+                    onAnnouncementAction = followAnnouncement,
+                )
+            }
+            entry<Settings> {
+                SettingsRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    onSignIn = { backStack.add(SignIn) },
+                    onOpenReminder = { backStack.add(Reminder) },
+                    onOpenSources = { backStack.add(Sources) },
+                    onOpenHelp = { backStack.add(Help) },
+                    onDeleteAccount = { backStack.add(DeleteAccount) },
+                    onSignedOut = { backStack.startOver() },
+                    onChangeLanguage = onChangeLanguage,
+                )
+            }
+            entry<Help> {
+                HelpRoute(onBack = { backStack.removeLastOrNull() })
+            }
+            entry<Sources> {
+                SourcesRoute(onBack = { backStack.removeLastOrNull() })
+            }
+            entry<DeleteAccount> {
+                DeleteAccountRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    onDeleted = { backStack.startOver() },
+                )
+            }
+            entry<Inbox> {
+                AnnouncementsRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpen = { id -> backStack.add(InboxMessage(id)) },
+                )
+            }
+            entry<InboxMessage> { key ->
+                AnnouncementRoute(
+                    id = key.id,
+                    onBack = { backStack.removeLastOrNull() },
+                    onAction = followAnnouncement,
                 )
             }
             entry<Player> { key ->
@@ -260,6 +338,17 @@ fun DeshBujhiNavigation() {
 }
 
 private fun newRound(level: Int, round: Int) = Round(level, round, UUID.randomUUID().toString())
+
+/** Closes every screen above the home screen. */
+private fun NavBackStack<NavKey>.backToHome() {
+    while (size > 1 && last() !is Home) removeAt(lastIndex)
+}
+
+/** The account on this phone changed: every screen closes and the app opens again from the start. */
+private fun NavBackStack<NavKey>.startOver() {
+    add(Splash)
+    while (size > 1) removeAt(0)
+}
 
 // The finished screen leaves the stack, so back from its replacement goes to the level.
 private fun NavBackStack<NavKey>.replaceTop(key: NavKey) {

@@ -1,5 +1,7 @@
 package com.smartlab.deshbujhi.feature.social
 
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +44,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
@@ -68,12 +71,7 @@ internal fun ColumnScope.FriendsPane(
 
     when (val s = state) {
         FriendsUiState.Loading -> LoadingScreen()
-        is FriendsUiState.Failed -> MessageScreen(
-            title = stringResource(if (s.offline) R.string.social_offline_title else R.string.social_error_title),
-            message = stringResource(if (s.offline) R.string.social_offline_body else R.string.social_error_body),
-            actionLabel = stringResource(R.string.social_retry),
-            onAction = viewModel::load,
-        )
+        is FriendsUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
         is FriendsUiState.Ready -> FriendRows(
             list = s.list,
             duels = s.duels,
@@ -342,24 +340,35 @@ private fun NoFriends(onAddFriend: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Mascot(MascotPose.Wave, 120.dp)
+        Mascot(MascotPose.Wave, 160.dp)
         Text(
             stringResource(R.string.friends_empty_title),
-            style = DeshTheme.typography.titleLarge,
+            style = DeshTheme.typography.headline,
             color = DeshTheme.colors.textPrimary,
         )
         Text(
             stringResource(R.string.friends_empty_body),
-            style = DeshTheme.typography.bodyMedium,
+            style = DeshTheme.typography.bodyLarge,
             color = DeshTheme.colors.textSecondary,
             textAlign = TextAlign.Center,
+        )
+        Tag(
+            text = stringResource(R.string.friends_empty_pill),
+            container = DeshTheme.colors.goldSoft,
+            contentColor = DeshTheme.colors.goldStrong,
+            iconRes = DeshIcons.Group,
+            padding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         )
         DeshButton(
             text = stringResource(R.string.friends_add),
             onClick = onAddFriend,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        )
+        DeshButton(
+            text = stringResource(R.string.friends_empty_share),
+            onClick = onAddFriend,
+            style = DeshButtonStyle.Ghost,
             size = DeshButtonSize.Medium,
-            iconRes = DeshIcons.PersonAdd,
         )
     }
 }

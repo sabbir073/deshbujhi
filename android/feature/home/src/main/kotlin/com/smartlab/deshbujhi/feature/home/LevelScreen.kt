@@ -56,6 +56,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.IconTile
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.RoundNode
 import com.smartlab.deshbujhi.core.designsystem.component.RoundNodeState
@@ -112,12 +113,7 @@ fun LevelRoute(
             }
             when (val s = state) {
                 LevelUiState.Loading -> LoadingScreen()
-                is LevelUiState.Failed -> MessageScreen(
-                    title = stringResource(if (s.offline) R.string.home_offline_title else R.string.home_error_title),
-                    message = stringResource(if (s.offline) R.string.home_offline_body else R.string.home_error_body),
-                    actionLabel = stringResource(R.string.home_retry),
-                    onAction = viewModel::load,
-                )
+                is LevelUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
                 is LevelUiState.Ready -> LevelContent(
                     level = s.level,
                     // A passed round offers a choice first: that round again, or the whole level.

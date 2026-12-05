@@ -1,5 +1,8 @@
 package com.smartlab.deshbujhi.feature.social
 
+import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
+import com.smartlab.deshbujhi.core.designsystem.component.StatePill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -146,7 +149,7 @@ fun OfficeDirectoryRoute(
             }
             ShelfContent(state.offices, viewModel::load) {
                 val results = remember(state) { state.results }
-                Results(results, onOpenOffice)
+                Results(results, state.query, onClear = { viewModel.search("") }, onOpenOffice)
             }
         }
     }
@@ -208,11 +211,15 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-private fun Results(results: List<Office>, onOpenOffice: (String) -> Unit) {
+private fun Results(results: List<Office>, query: String, onClear: () -> Unit, onOpenOffice: (String) -> Unit) {
     if (results.isEmpty()) {
-        EmptyShelf(
+        StateScreen(
+            pose = MascotPose.Think,
             title = stringResource(R.string.office_none_title),
-            body = stringResource(R.string.office_none_body),
+            message = stringResource(R.string.office_none_body),
+            pill = StatePill(DeshIcons.Search, "“${query.trim()}”").takeIf { query.isNotBlank() },
+            actionLabel = stringResource(R.string.office_none_clear).takeIf { query.isNotBlank() },
+            onAction = onClear,
         )
         return
     }

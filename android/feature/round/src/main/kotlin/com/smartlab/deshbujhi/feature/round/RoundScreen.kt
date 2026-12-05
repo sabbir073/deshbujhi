@@ -58,6 +58,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.QuestionDot
 import com.smartlab.deshbujhi.core.designsystem.component.QuestionDotState
@@ -121,12 +122,7 @@ fun RoundRoute(
 @Composable
 private fun RoundFailed(reason: RoundUiState.Failed.Reason, onRetry: () -> Unit, onBack: () -> Unit) {
     when (reason) {
-        RoundUiState.Failed.Reason.OFFLINE -> MessageScreen(
-            title = stringResource(R.string.round_error_offline_title),
-            message = stringResource(R.string.round_error_offline_body),
-            actionLabel = stringResource(R.string.round_retry),
-            onAction = onRetry,
-        )
+        RoundUiState.Failed.Reason.OFFLINE -> FailedScreen(offline = true, onRetry = onRetry)
         RoundUiState.Failed.Reason.ANOTHER_ROUND_RUNNING -> MessageScreen(
             title = stringResource(R.string.round_error_busy_title),
             message = stringResource(R.string.round_error_busy_body),

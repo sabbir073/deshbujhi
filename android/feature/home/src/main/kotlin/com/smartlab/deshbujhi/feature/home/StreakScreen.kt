@@ -46,6 +46,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localClockTime
@@ -93,12 +94,7 @@ fun StreakRoute(
         DeshTopBar(stringResource(R.string.streak_title), onBack, stringResource(R.string.streak_back))
         when (val s = state) {
             StreakUiState.Loading -> LoadingScreen()
-            is StreakUiState.Failed -> MessageScreen(
-                title = stringResource(if (s.offline) R.string.home_offline_title else R.string.home_error_title),
-                message = stringResource(if (s.offline) R.string.home_offline_body else R.string.home_error_body),
-                actionLabel = stringResource(R.string.home_retry),
-                onAction = viewModel::load,
-            )
+            is StreakUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
             is StreakUiState.Ready -> Column(
                 modifier = Modifier
                     .fillMaxSize()

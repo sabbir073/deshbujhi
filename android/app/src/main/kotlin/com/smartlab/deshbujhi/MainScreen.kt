@@ -21,7 +21,9 @@ import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.DeshNavigationBar
 import com.smartlab.deshbujhi.core.designsystem.component.NavTab
+import com.smartlab.deshbujhi.core.model.AnnouncementAction
 import com.smartlab.deshbujhi.feature.home.HomeRoute
+import com.smartlab.deshbujhi.feature.settings.AnnouncementPopup
 import com.smartlab.deshbujhi.feature.social.CollectionRoute
 import com.smartlab.deshbujhi.feature.social.LeaderboardRoute
 import com.smartlab.deshbujhi.feature.social.LeagueResultOverlay
@@ -50,6 +52,9 @@ fun MainScreen(
     onAddFriend: () -> Unit,
     onDuel: (userId: String) -> Unit,
     onOpenDuel: (code: String) -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenInbox: () -> Unit,
+    onAnnouncementAction: (AnnouncementAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selected by rememberSaveable { mutableIntStateOf(TAB_HOME) }
@@ -67,7 +72,7 @@ fun MainScreen(
         Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(sides))) {
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {
-                    TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn, onOpenShop = onOpenShop, onOpenStreak = onOpenStreak, onOpenDaily = onOpenDaily, onOpenEvent = onOpenEvent)
+                    TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn, onOpenShop = onOpenShop, onOpenStreak = onOpenStreak, onOpenDaily = onOpenDaily, onOpenEvent = onOpenEvent, onOpenInbox = onOpenInbox)
                     TAB_COLLECTION -> CollectionRoute(
                         onBack = { selected = TAB_HOME },
                         onOpenMistakes = onOpenMistakes,
@@ -75,7 +80,7 @@ fun MainScreen(
                         onOpenDirectory = onOpenDirectory,
                     )
                     TAB_RANK -> LeaderboardRoute(onOpenPlayer = onOpenPlayer, onAddFriend = onAddFriend, onDuel = onDuel, onOpenDuel = onOpenDuel)
-                    else -> ProfileRoute(onEditProfile = onEditProfile, onOpenFriendCode = onAddFriend)
+                    else -> ProfileRoute(onEditProfile = onEditProfile, onOpenFriendCode = onAddFriend, onOpenSettings = onOpenSettings)
                 }
             }
         }
@@ -83,4 +88,5 @@ fun MainScreen(
     }
     NewOfficeCards(onOpenOffice = onOpenOffice)
     LeagueResultOverlay()
+    AnnouncementPopup(onAction = onAnnouncementAction)
 }

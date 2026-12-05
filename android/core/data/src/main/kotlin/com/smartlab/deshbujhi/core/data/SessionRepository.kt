@@ -13,6 +13,7 @@ import com.smartlab.deshbujhi.core.network.auth.AuthTokens
 import com.smartlab.deshbujhi.core.network.dto.DeviceInfoDto
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.GuestSignInRequest
+import com.smartlab.deshbujhi.core.network.dto.RefreshRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -68,6 +69,33 @@ class SessionRepository @Inject internal constructor(
         store.save(AuthTokens(session.tokens.accessToken, session.tokens.refreshToken))
         val player = session.me.toModel().also { _player.value = it }
         if (player.id == before) GoogleSignInResult.LINKED else GoogleSignInResult.SWITCHED
+    }
+
+    /**
+     * Signs out on this phone. The account stays as it is and the phone goes on as a new guest.
+     * It works offline too: the server forgets the sign-in by itself when it is not told.
+     */
+    suspend fun signOut() = signInLock.withLock {
+        val tokens = store.tokens()
+        if (tokens != null) {
+            try {
+                apiCall { authApi.logout(RefreshRequest(tokens.refreshToken)) }
+            } catch (_: AppError) {
+                // Signing out must never fail for the player.
+            }
+        }
+        store.clear()
+        _player.value = null
+    }
+
+    /**
+     * Deletes the account. A Google player can still get it back by signing in
+     * again within a week; a guest account is gone at once.
+     */
+    suspend fun deleteAccount() = signInLock.withLock {
+        apiCall { playApi.deleteMe() }
+        store.clear()
+        _player.value = null
     }
 
     /** The server sent a newer copy of the player, after a profile change. */

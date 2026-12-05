@@ -202,4 +202,13 @@ interface PlayApi {
 
     @PUT("v1/shop/frame")
     suspend fun wearFrame(@Body request: WearFrameRequest): ShopDto
+
+    @GET("v1/announcements")
+    suspend fun announcements(): com.smartlab.deshbujhi.core.network.dto.AnnouncementListDto
+
+    @POST("v1/announcements/{id}/read")
+    suspend fun readAnnouncement(@Path("id") id: String)
+
+    @retrofit2.http.DELETE("v1/me")
+    suspend fun deleteMe()
 }

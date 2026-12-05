@@ -5,12 +5,41 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.GameSounds
+import com.smartlab.deshbujhi.core.designsystem.LocalGameSounds
+import com.smartlab.deshbujhi.core.designsystem.LocalHapticsEnabled
+import com.smartlab.deshbujhi.core.model.FeelSettings
+import com.smartlab.deshbujhi.core.model.ThemeChoice
+import com.smartlab.deshbujhi.feature.settings.AppGate
 import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+
+/** The player's choices that shape the whole app: theme, sounds and the tick of buttons. */
+@HiltViewModel
+class AppViewModel @Inject constructor(settings: AppSettingsRepository) : ViewModel() {
+    val feel: StateFlow<FeelSettings> = settings.feel.stateIn(viewModelScope, SharingStarted.Eagerly, FeelSettings())
+}
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    private val appViewModel: AppViewModel by viewModels()
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
@@ -21,8 +50,30 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            DeshTheme {
-                DeshBujhiNavigation()
+            val feel by appViewModel.feel.collectAsStateWithLifecycle()
+            val sounds = remember { GameSounds() }
+            SideEffect { sounds.enabled = feel.sound }
+
+            val dark = when (feel.theme) {
+                ThemeChoice.SYSTEM -> isSystemInDarkTheme()
+                ThemeChoice.LIGHT -> false
+                ThemeChoice.DARK -> true
+            }
+            DeshTheme(darkTheme = dark) {
+                CompositionLocalProvider(
+                    LocalHapticsEnabled provides feel.haptics,
+                    LocalGameSounds provides sounds,
+                ) {
+                    AppGate {
+                        DeshBujhiNavigation(
+                            onChangeLanguage = { language ->
+                                AppLanguage.set(this, language)
+                                // Every screen is drawn again with the texts of the new language.
+                                recreate()
+                            },
+                        )
+                    }
+                }
             }
         }
     }

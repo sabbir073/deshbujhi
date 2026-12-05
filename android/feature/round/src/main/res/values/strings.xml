@@ -115,7 +115,6 @@
     <string name="mistakes_times_wrong">%1$s বার ভুল</string>
     <string name="mistakes_learned">%1$s/%2$s শিখেছেন</string>
     <string name="mistakes_empty_title">কোনো ভুল জমা নেই</string>
-    <string name="mistakes_empty_body">রাউন্ডে যে প্রশ্ন ভুল হবে, সেগুলো এখানে জমা থাকবে। টাইমার ছাড়া অনুশীলন করতে পারবেন।</string>
     <string name="levelup_done">লেভেল %1$s সম্পূর্ণ!</string>
     <string name="levelup_you_are">আপনি এখন</string>
     <string name="levelup_fallback_title">দারুণ খেলেছেন!</string>
@@ -274,4 +273,7 @@
     <string name="duel_expired_body">২৪ ঘণ্টার মধ্যে দুজনের খেলা হয়নি, তাই এই ডুয়েলের ফল নেই।</string>
     <string name="duel_gone_title">ডুয়েলটি পাওয়া যায়নি</string>
     <string name="duel_gone_body">এই ডুয়েলটি আর নেই, অথবা এটি আপনার জন্য নয়।</string>
+    <string name="mistakes_empty_headline">দারুণ! সব ঠিক</string>
+    <string name="mistakes_empty_body">যে প্রশ্নে ভুল করবেন, শেখার জন্য সেটি এখানে জমা থাকবে।</string>
+    <string name="mistakes_empty_action">পরের রাউন্ড খেলুন</string>
 </resources>

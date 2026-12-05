@@ -115,7 +115,6 @@
     <string name="mistakes_times_wrong">Wrong %1$s times</string>
     <string name="mistakes_learned">%1$s/%2$s learned</string>
     <string name="mistakes_empty_title">No mistakes saved</string>
-    <string name="mistakes_empty_body">Questions you get wrong in a round are kept here, to practise without a timer.</string>
     <string name="levelup_done">Level %1$s complete!</string>
     <string name="levelup_you_are">You are now</string>
     <string name="levelup_fallback_title">Well played!</string>
@@ -274,4 +273,7 @@
     <string name="duel_expired_body">Both did not play within 24 hours, so this duel has no result.</string>
     <string name="duel_gone_title">Duel not found</string>
     <string name="duel_gone_body">This duel is gone, or it is not yours.</string>
+    <string name="mistakes_empty_headline">Great! All correct</string>
+    <string name="mistakes_empty_body">Any question you get wrong is kept here, so you can learn it.</string>
+    <string name="mistakes_empty_action">Play the next round</string>
 </resources>

@@ -7,4 +7,10 @@
     <string name="time_evening">%1$s PM</string>
     <string name="time_night">%1$s PM</string>
     <string name="time_whole_hour">%1$s</string>
+    <string name="state_offline_title">No internet</string>
+    <string name="state_offline_body">A round needs a connection, because the timer and the score live on the server. Try again when you are back online.</string>
+    <string name="state_offline_pill">Offline</string>
+    <string name="state_error_title">Something went wrong</string>
+    <string name="state_error_body">Don\'t worry, your progress is saved. Please try again in a moment.</string>
+    <string name="state_retry">Try again</string>
 </resources>

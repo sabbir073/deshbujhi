@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.LocalHapticsEnabled
 import com.smartlab.deshbujhi.core.designsystem.onGold
 
 /** The button variants of the Figma "Button" component. Neutral is its "Secondary". */
@@ -86,6 +87,7 @@ fun DeshButton(
     val faceHeight = size.face
     val corner = size.corner
     val haptics = LocalHapticFeedback.current
+    val hapticsOn = LocalHapticsEnabled.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val sink by animateDpAsState(
@@ -105,7 +107,7 @@ fun DeshButton(
                 enabled = enabled,
                 role = Role.Button,
             ) {
-                haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()
             }
             .drawBehind {

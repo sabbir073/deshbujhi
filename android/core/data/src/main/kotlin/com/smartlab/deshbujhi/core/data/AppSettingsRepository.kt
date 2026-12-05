@@ -1,7 +1,11 @@
 package com.smartlab.deshbujhi.core.data
 
 import com.smartlab.deshbujhi.core.datastore.AppPrefsStore
+import com.smartlab.deshbujhi.core.model.FeelSettings
 import com.smartlab.deshbujhi.core.model.ReminderSettings
+import com.smartlab.deshbujhi.core.model.ThemeChoice
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,4 +25,19 @@ class AppSettingsRepository @Inject internal constructor(
     )
 
     suspend fun saveReminder(enabled: Boolean, minuteOfDay: Int) = store.saveReminder(enabled, minuteOfDay)
+
+    /** Sounds, haptics and theme. Everything is on and the theme follows the phone until changed. */
+    val feel: Flow<FeelSettings> = store.feel.map { prefs ->
+        FeelSettings(
+            sound = prefs.sound ?: true,
+            haptics = prefs.haptics ?: true,
+            theme = ThemeChoice.entries.firstOrNull { it.name == prefs.theme } ?: ThemeChoice.SYSTEM,
+        )
+    }
+
+    suspend fun setSound(on: Boolean) = store.setSound(on)
+
+    suspend fun setHaptics(on: Boolean) = store.setHaptics(on)
+
+    suspend fun setTheme(theme: ThemeChoice) = store.setTheme(theme.name)
 }

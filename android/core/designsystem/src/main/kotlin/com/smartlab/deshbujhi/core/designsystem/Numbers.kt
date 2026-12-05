@@ -8,6 +8,11 @@ import java.util.Locale
 
 private const val BANGLA_ZERO = '০'
 
+/** True when the app is shown in English. */
+@Composable
+@ReadOnlyComposable
+fun isEnglish(): Boolean = !booleanResource(R.bool.use_bangla_digits)
+
 /** Shows the digits of [text] in the script of the app's language. */
 @Composable
 @ReadOnlyComposable

@@ -1,5 +1,6 @@
 package com.smartlab.deshbujhi.feature.round
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
@@ -46,6 +47,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.LocalGameSounds
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
@@ -54,6 +56,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.StarRow
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
@@ -118,12 +121,7 @@ fun ResultRoute(
 
 @Composable
 internal fun LoadFailed(offline: Boolean, onRetry: () -> Unit) {
-    MessageScreen(
-        title = stringResource(if (offline) R.string.round_error_offline_title else R.string.result_error_title),
-        message = stringResource(if (offline) R.string.round_error_offline_body else R.string.round_error_body),
-        actionLabel = stringResource(R.string.round_retry),
-        onAction = onRetry,
-    )
+    FailedScreen(offline = offline, onRetry = onRetry)
 }
 
 /** The screens a finished round walks through. Only a level passed for the first time goes past the score. */
@@ -161,6 +159,10 @@ private fun ResultContent(
     val result = state.result
     val verdict = result.verdict()
     val nextRound = state.nextRound
+
+    // One sound for how the round went, when the score first shows.
+    val sounds = LocalGameSounds.current
+    LaunchedEffect(Unit) { if (verdict == Verdict.Passed) sounds?.right() else sounds?.wrong() }
 
     BoxWithConstraints(
         modifier

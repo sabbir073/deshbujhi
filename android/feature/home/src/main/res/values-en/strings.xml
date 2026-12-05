@@ -109,4 +109,6 @@
     <string name="home_event_badge">Win a limited badge</string>
     <string name="home_event_play">Play</string>
     <string name="home_level_round">Level %1$s · Round %2$s</string>
+    <string name="home_inbox">Messages</string>
+    <string name="home_inbox_unread">Messages, some unread</string>
 </resources>

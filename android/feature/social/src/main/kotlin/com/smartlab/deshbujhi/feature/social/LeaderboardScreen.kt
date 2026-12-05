@@ -53,6 +53,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSegmentedTabs
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
@@ -121,12 +122,7 @@ fun LeaderboardRoute(
                 FriendsPane(onOpenPlayer, onAddFriend, onDuel, onOpenDuel)
             } else when (val board = state.board) {
                 BoardState.Loading -> LoadingScreen()
-                is BoardState.Failed -> MessageScreen(
-                    title = stringResource(if (board.offline) R.string.social_offline_title else R.string.social_error_title),
-                    message = stringResource(if (board.offline) R.string.social_offline_body else R.string.social_error_body),
-                    actionLabel = stringResource(R.string.social_retry),
-                    onAction = viewModel::refresh,
-                )
+                is BoardState.Failed -> FailedScreen(offline = board.offline, onRetry = viewModel::refresh)
                 is BoardState.Ready -> Board(
                     board = board.board,
                     onOpenPlayer = onOpenPlayer,

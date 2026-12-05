@@ -1,5 +1,6 @@
 package com.smartlab.deshbujhi.feature.round
 
+import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -48,6 +49,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.StatePill
+import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
 import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
@@ -129,7 +132,7 @@ fun MistakesRoute(
         when (val s = state) {
             MistakesUiState.Loading -> LoadingScreen()
             is MistakesUiState.Failed -> LoadFailed(s.offline, onRetry = viewModel::retry)
-            is MistakesUiState.Ready -> if (s.list.total == 0) NoMistakes() else MistakesList(s.list, onPractice)
+            is MistakesUiState.Ready -> if (s.list.total == 0) NoMistakes(onBack) else MistakesList(s.list, onPractice)
         }
     }
 }
@@ -256,25 +259,14 @@ private fun Pill(text: String, container: Color, content: Color) {
 }
 
 @Composable
-private fun NoMistakes() {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Mascot(MascotPose.Cheer, 140.dp)
-        Text(
-            stringResource(R.string.mistakes_empty_title),
-            style = DeshTheme.typography.headline,
-            color = DeshTheme.colors.textPrimary,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            stringResource(R.string.mistakes_empty_body),
-            style = DeshTheme.typography.bodyLarge,
-            color = DeshTheme.colors.textSecondary,
-            textAlign = TextAlign.Center,
-        )
-        Box(Modifier.height(48.dp))
-    }
+private fun NoMistakes(onBack: (() -> Unit)?) {
+    StateScreen(
+        pose = MascotPose.Cheer,
+        title = stringResource(R.string.mistakes_empty_headline),
+        message = stringResource(R.string.mistakes_empty_body),
+        pill = StatePill(DeshIcons.TaskAlt, stringResource(R.string.mistakes_empty_title)),
+        // On the Collection tab there is no screen to go back to, so the button is left out.
+        actionLabel = onBack?.let { stringResource(R.string.mistakes_empty_action) },
+        onAction = onBack ?: {},
+    )
 }

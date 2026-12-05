@@ -109,4 +109,6 @@
     <string name="home_event_badge">সীমিত ব্যাজ জিতুন</string>
     <string name="home_event_play">খেলুন</string>
     <string name="home_level_round">লেভেল %1$s · রাউন্ড %2$s</string>
+    <string name="home_inbox">বার্তা</string>
+    <string name="home_inbox_unread">বার্তা, নতুন আছে</string>
 </resources>
