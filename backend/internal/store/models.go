@@ -934,6 +934,13 @@ type DailyChallenge struct {
 	CreatedAt   time.Time
 }
 
+type DailyPlan struct {
+	Day         time.Time
+	QuestionIds []uuid.UUID
+	UpdatedAt   time.Time
+	UpdatedBy   *uuid.UUID
+}
+
 type Device struct {
 	ID         uuid.UUID
 	UserID     uuid.UUID

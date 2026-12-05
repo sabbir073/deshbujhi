@@ -1,6 +1,7 @@
 -- name: CreateDailyChallenge :exec
--- Picks the day's questions once. Questions with one right option are used, so
--- the short timer is fair, and questions of the last weeks come last.
+-- Picks the day's questions once. The ones the team planned for the day go in first.
+-- Questions with one right option are used, so the short timer is fair, and questions
+-- of the last weeks come last.
 INSERT INTO daily_challenges (day, question_ids)
 SELECT sqlc.arg(day)::date, array_agg(picked.id)
 FROM (SELECT q.id
@@ -10,7 +11,8 @@ FROM (SELECT q.id
         AND NOT q.pulled
         AND q.type = 'mcq'
         AND l.is_published
-      ORDER BY EXISTS (SELECT 1
+      ORDER BY NOT q.id = ANY (COALESCE((SELECT p.question_ids FROM daily_plans p WHERE p.day = sqlc.arg(day)::date), '{}')),
+               EXISTS (SELECT 1
                        FROM daily_challenges c
                        WHERE c.day >= sqlc.arg(day)::date - sqlc.arg(repeat_after_days)::int
                          AND q.id = ANY (c.question_ids)),

@@ -935,6 +935,45 @@ type Counts struct {
 	ReviewQueue int `json:"review_queue"`
 }
 
+// DailyCandidates defines model for DailyCandidates.
+type DailyCandidates struct {
+	Items []DailyQuestion `json:"items"`
+}
+
+// DailyDay defines model for DailyDay.
+type DailyDay struct {
+	Day openapi_types.Date `json:"day"`
+
+	// Locked True once players got the challenge of the day. It can no longer be changed.
+	Locked    bool            `json:"locked"`
+	Questions []DailyQuestion `json:"questions"`
+}
+
+// DailyPlanInput defines model for DailyPlanInput.
+type DailyPlanInput struct {
+	QuestionIds []openapi_types.UUID `json:"question_ids"`
+}
+
+// DailyQuestion defines model for DailyQuestion.
+type DailyQuestion struct {
+	// CorrectPercent How often the question is answered rightly in rounds. Left out for a question nobody answered yet.
+	CorrectPercent *int               `json:"correct_percent,omitempty"`
+	Id             openapi_types.UUID `json:"id"`
+	Level          int                `json:"level"`
+	PromptBn       string             `json:"prompt_bn"`
+}
+
+// DailyWeek defines model for DailyWeek.
+type DailyWeek struct {
+	Days []DailyDay `json:"days"`
+
+	// RepeatAfterDays A question comes back to the daily challenge only after this many days.
+	RepeatAfterDays int `json:"repeat_after_days"`
+
+	// Size How many questions a daily challenge asks.
+	Size int `json:"size"`
+}
+
 // DayCount defines model for DayCount.
 type DayCount struct {
 	Day     openapi_types.Date `json:"day"`
@@ -2058,6 +2097,9 @@ type MemberId = openapi_types.UUID
 // OfficeKey defines model for OfficeKey.
 type OfficeKey = string
 
+// PlanDay defines model for PlanDay.
+type PlanDay = openapi_types.Date
+
 // PlayerFilterParam defines model for PlayerFilterParam.
 type PlayerFilterParam = PlayerFilter
 
@@ -2096,6 +2138,11 @@ type AdminListAuditParams struct {
 type AdminGetPlayerBoardParams struct {
 	// Board Weekly if left out.
 	Board *BoardKind `form:"board,omitempty" json:"board,omitempty"`
+}
+
+// AdminListDailyCandidatesParams defines parameters for AdminListDailyCandidates.
+type AdminListDailyCandidatesParams struct {
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
 }
 
 // AdminListPlayersParams defines parameters for AdminListPlayers.
@@ -2182,6 +2229,9 @@ type AdminCloseClassJSONRequestBody = ReasonRequest
 
 // AdminMessageTeacherJSONRequestBody defines body for AdminMessageTeacher for application/json ContentType.
 type AdminMessageTeacherJSONRequestBody = TeacherMessage
+
+// AdminSetDailyPlanJSONRequestBody defines body for AdminSetDailyPlan for application/json ContentType.
+type AdminSetDailyPlanJSONRequestBody = DailyPlanInput
 
 // AdminCreateEventJSONRequestBody defines body for AdminCreateEvent for application/json ContentType.
 type AdminCreateEventJSONRequestBody = NewEvent
@@ -2344,6 +2394,18 @@ type ServerInterface interface {
 	// AdminGetCounts The numbers shown next to the menu entries
 	// (GET /admin/v1/counts)
 	AdminGetCounts(w http.ResponseWriter, r *http.Request)
+	// AdminGetDailyPlan The daily challenge of today and the six days after it
+	// (GET /admin/v1/daily-plan)
+	AdminGetDailyPlan(w http.ResponseWriter, r *http.Request)
+	// AdminAutoFillDailyPlan Fill every open day of the week up with a mix of levels
+	// (POST /admin/v1/daily-plan/auto-fill)
+	AdminAutoFillDailyPlan(w http.ResponseWriter, r *http.Request)
+	// AdminSetDailyPlan Set the questions of one coming day
+	// (PUT /admin/v1/daily-plan/{day})
+	AdminSetDailyPlan(w http.ResponseWriter, r *http.Request, day PlanDay)
+	// AdminListDailyCandidates Approved questions that can still go into a day
+	// (GET /admin/v1/daily-plan/{day}/candidates)
+	AdminListDailyCandidates(w http.ResponseWriter, r *http.Request, day PlanDay, params AdminListDailyCandidatesParams)
 	// AdminListEvents The special-day events in the order of their days
 	// (GET /admin/v1/events)
 	AdminListEvents(w http.ResponseWriter, r *http.Request)
@@ -2691,6 +2753,30 @@ func (_ Unimplemented) AdminDismissClassReports(w http.ResponseWriter, r *http.R
 // AdminGetCounts The numbers shown next to the menu entries
 // (GET /admin/v1/counts)
 func (_ Unimplemented) AdminGetCounts(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetDailyPlan The daily challenge of today and the six days after it
+// (GET /admin/v1/daily-plan)
+func (_ Unimplemented) AdminGetDailyPlan(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminAutoFillDailyPlan Fill every open day of the week up with a mix of levels
+// (POST /admin/v1/daily-plan/auto-fill)
+func (_ Unimplemented) AdminAutoFillDailyPlan(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminSetDailyPlan Set the questions of one coming day
+// (PUT /admin/v1/daily-plan/{day})
+func (_ Unimplemented) AdminSetDailyPlan(w http.ResponseWriter, r *http.Request, day PlanDay) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminListDailyCandidates Approved questions that can still go into a day
+// (GET /admin/v1/daily-plan/{day}/candidates)
+func (_ Unimplemented) AdminListDailyCandidates(w http.ResponseWriter, r *http.Request, day PlanDay, params AdminListDailyCandidatesParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3569,6 +3655,102 @@ func (siw *ServerInterfaceWrapper) AdminGetCounts(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminGetCounts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetDailyPlan operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetDailyPlan(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetDailyPlan(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminAutoFillDailyPlan operation middleware
+func (siw *ServerInterfaceWrapper) AdminAutoFillDailyPlan(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminAutoFillDailyPlan(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminSetDailyPlan operation middleware
+func (siw *ServerInterfaceWrapper) AdminSetDailyPlan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "day" -------------
+	var day PlanDay
+
+	err = runtime.BindStyledParameterWithOptions("simple", "day", chi.URLParam(r, "day"), &day, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "date", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "day", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminSetDailyPlan(w, r, day)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminListDailyCandidates operation middleware
+func (siw *ServerInterfaceWrapper) AdminListDailyCandidates(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "day" -------------
+	var day PlanDay
+
+	err = runtime.BindStyledParameterWithOptions("simple", "day", chi.URLParam(r, "day"), &day, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "date", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "day", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AdminListDailyCandidatesParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListDailyCandidates(w, r, day, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -5668,6 +5850,18 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/admin/v1/events/{eventKey}", wrapper.AdminUpdateEvent)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/daily-plan", wrapper.AdminGetDailyPlan)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/daily-plan/auto-fill", wrapper.AdminAutoFillDailyPlan)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/daily-plan/{day}", wrapper.AdminSetDailyPlan)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/daily-plan/{day}/candidates", wrapper.AdminListDailyCandidates)
 	})
 
 	return r

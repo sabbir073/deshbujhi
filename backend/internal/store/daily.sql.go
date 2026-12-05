@@ -92,7 +92,8 @@ FROM (SELECT q.id
         AND NOT q.pulled
         AND q.type = 'mcq'
         AND l.is_published
-      ORDER BY EXISTS (SELECT 1
+      ORDER BY NOT q.id = ANY (COALESCE((SELECT p.question_ids FROM daily_plans p WHERE p.day = $1::date), '{}')),
+               EXISTS (SELECT 1
                        FROM daily_challenges c
                        WHERE c.day >= $1::date - $2::int
                          AND q.id = ANY (c.question_ids)),
@@ -108,8 +109,9 @@ type CreateDailyChallengeParams struct {
 	Size            int32
 }
 
-// Picks the day's questions once. Questions with one right option are used, so
-// the short timer is fair, and questions of the last weeks come last.
+// Picks the day's questions once. The ones the team planned for the day go in first.
+// Questions with one right option are used, so the short timer is fair, and questions
+// of the last weeks come last.
 func (q *Queries) CreateDailyChallenge(ctx context.Context, arg CreateDailyChallengeParams) error {
 	_, err := q.db.Exec(ctx, createDailyChallenge, arg.Day, arg.RepeatAfterDays, arg.Size)
 	return err

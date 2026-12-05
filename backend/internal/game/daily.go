@@ -28,7 +28,7 @@ const (
 
 	// A question comes back to the daily challenge only after this many days,
 	// as long as the bank has other questions to offer.
-	dailyRepeatAfterDays = 60
+	DailyRepeatAfterDays = 60
 	maxDailyAnswerItems  = 8
 )
 
@@ -231,7 +231,7 @@ func (s *Service) withDaily(ctx context.Context, userID uuid.UUID, fn func(daily
 // todaysChallenge returns the day's questions and picks them when nobody has yet.
 func todaysChallenge(ctx context.Context, q *store.Queries, day time.Time) (store.GetDailyChallengeRow, error) {
 	err := q.CreateDailyChallenge(ctx, store.CreateDailyChallengeParams{
-		Day: day, RepeatAfterDays: dailyRepeatAfterDays, Size: DailySize,
+		Day: day, RepeatAfterDays: DailyRepeatAfterDays, Size: DailySize,
 	})
 	if err != nil {
 		return store.GetDailyChallengeRow{}, fmt.Errorf("pick daily questions: %w", err)

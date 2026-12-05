@@ -22,6 +22,7 @@ tags:
   - name: classes
   - name: announcements
   - name: events
+  - name: daily
 
 paths:
   /admin/v1/auth/google:
@@ -1596,6 +1597,83 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/daily-plan:
+    get:
+      operationId: adminGetDailyPlan
+      tags: [daily]
+      summary: The daily challenge of today and the six days after it
+      responses:
+        "200":
+          description: The week.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyWeek"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/daily-plan/auto-fill:
+    post:
+      operationId: adminAutoFillDailyPlan
+      tags: [daily]
+      summary: Fill every open day of the week up with a mix of levels
+      description: Questions the team already picked stay. A day players already got is left alone.
+      responses:
+        "200":
+          description: The week as it is now.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyWeek"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/daily-plan/{day}:
+    put:
+      operationId: adminSetDailyPlan
+      tags: [daily]
+      summary: Set the questions of one coming day
+      parameters:
+        - $ref: "#/components/parameters/PlanDay"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DailyPlanInput"
+      responses:
+        "200":
+          description: The day as it is saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyDay"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/daily-plan/{day}/candidates:
+    get:
+      operationId: adminListDailyCandidates
+      tags: [daily]
+      summary: Approved questions that can still go into a day
+      description: Questions used on another day in the last sixty days, played or planned, are left out. Twenty at most.
+      parameters:
+        - $ref: "#/components/parameters/PlanDay"
+        - name: search
+          in: query
+          schema:
+            type: string
+            maxLength: 80
+      responses:
+        "200":
+          description: The questions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyCandidates"
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -1726,6 +1804,15 @@ components:
       schema:
         type: string
         pattern: "^[a-z0-9_]{1,40}$"
+
+    PlanDay:
+      name: day
+      in: path
+      required: true
+      description: A day on the Dhaka calendar.
+      schema:
+        type: string
+        format: date
 
   responses:
     Problem:
@@ -3917,3 +4004,68 @@ components:
           description: How many questions one try of an event quiz asks. Players see an event only once it has that many.
         quiz_minutes:
           type: integer
+
+    DailyQuestion:
+      type: object
+      required: [id, prompt_bn, level]
+      properties:
+        id:
+          type: string
+          format: uuid
+        prompt_bn:
+          type: string
+        level:
+          type: integer
+        correct_percent:
+          type: integer
+          description: How often the question is answered rightly in rounds. Left out for a question nobody answered yet.
+
+    DailyDay:
+      type: object
+      required: [day, locked, questions]
+      properties:
+        day:
+          type: string
+          format: date
+        locked:
+          type: boolean
+          description: True once players got the challenge of the day. It can no longer be changed.
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyQuestion"
+
+    DailyWeek:
+      type: object
+      required: [size, repeat_after_days, days]
+      properties:
+        size:
+          type: integer
+          description: How many questions a daily challenge asks.
+        repeat_after_days:
+          type: integer
+          description: A question comes back to the daily challenge only after this many days.
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyDay"
+
+    DailyPlanInput:
+      type: object
+      required: [question_ids]
+      properties:
+        question_ids:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: uuid
+
+    DailyCandidates:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyQuestion"
