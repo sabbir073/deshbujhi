@@ -19,6 +19,8 @@ func (s *Server) GetLeaderboard(w http.ResponseWriter, r *http.Request, scope Le
 		board, err = s.game.WeeklyLeaderboard(r.Context(), userID)
 	case LeaderboardScopeAllTime:
 		board, err = s.game.AllTimeLeaderboard(r.Context(), userID)
+	case LeaderboardScopeFriends:
+		board, err = s.game.FriendsLeaderboard(r.Context(), userID)
 	case LeaderboardScopeDistrict:
 		board, err = s.game.DistrictLeaderboard(r.Context(), userID, params.DistrictId)
 	default:
@@ -65,7 +67,7 @@ func (s *Server) GetLeaderboard(w http.ResponseWriter, r *http.Request, scope Le
 }
 
 func (s *Server) GetPlayer(w http.ResponseWriter, r *http.Request, userId uuid.UUID) {
-	card, err := s.game.Player(r.Context(), userId)
+	card, err := s.game.Player(r.Context(), identityFrom(r.Context()).UserID, userId)
 	if err != nil {
 		s.playError(w, r, "load player", err)
 		return
@@ -85,6 +87,7 @@ func (s *Server) GetPlayer(w http.ResponseWriter, r *http.Request, userId uuid.U
 		StreakBest:    card.StreakBest,
 		Badges:        card.Badges,
 		Offices:       card.Offices,
+		Relation:      string(card.Relation),
 	}
 	if c := card.LatestComment; c != nil {
 		out.LatestComment = &CommentCard{LevelNumber: c.LevelNumber, TitleBn: c.TitleBn, TextBn: c.TextBn}

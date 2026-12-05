@@ -228,6 +228,50 @@ func (ns NullPairSide) Value() (driver.Value, error) {
 	return string(ns.PairSide), nil
 }
 
+type PlayerReportReason string
+
+const (
+	PlayerReportReasonName       PlayerReportReason = "name"
+	PlayerReportReasonCheating   PlayerReportReason = "cheating"
+	PlayerReportReasonHarassment PlayerReportReason = "harassment"
+	PlayerReportReasonOther      PlayerReportReason = "other"
+)
+
+func (e *PlayerReportReason) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = PlayerReportReason(s)
+	case string:
+		*e = PlayerReportReason(s)
+	default:
+		return fmt.Errorf("unsupported scan type for PlayerReportReason: %T", src)
+	}
+	return nil
+}
+
+type NullPlayerReportReason struct {
+	PlayerReportReason PlayerReportReason
+	Valid              bool // Valid is true if PlayerReportReason is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullPlayerReportReason) Scan(value interface{}) error {
+	if value == nil {
+		ns.PlayerReportReason, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.PlayerReportReason.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullPlayerReportReason) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.PlayerReportReason), nil
+}
+
 type QuestionStatus string
 
 const (
@@ -645,6 +689,13 @@ type EventScore struct {
 	BestAt    time.Time
 }
 
+type Friendship struct {
+	RequesterID uuid.UUID
+	AddresseeID uuid.UUID
+	RequestedAt time.Time
+	AcceptedAt  *time.Time
+}
+
 type Level struct {
 	ID                int32
 	Number            int32
@@ -699,6 +750,22 @@ type Office struct {
 	SortOrder     int32
 }
 
+type PlayerBlock struct {
+	UserID    uuid.UUID
+	BlockedID uuid.UUID
+	CreatedAt time.Time
+}
+
+type PlayerReport struct {
+	ID         uuid.UUID
+	ReporterID uuid.UUID
+	ReportedID uuid.UUID
+	Reason     PlayerReportReason
+	Note       string
+	CreatedAt  time.Time
+	ResolvedAt *time.Time
+}
+
 type Profile struct {
 	UserID             uuid.UUID
 	Username           string
@@ -719,6 +786,7 @@ type Profile struct {
 	ProfileCompletedAt *time.Time
 	StarsTotal         int32
 	Frame              *string
+	FriendCode         string
 }
 
 type Question struct {

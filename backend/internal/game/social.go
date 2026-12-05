@@ -83,6 +83,8 @@ type PlayerCard struct {
 	Badges        int
 	Offices       int
 	LatestComment *CommentCard
+	// Relation is how the player who looks at the card stands to its owner.
+	Relation Relation
 }
 
 type CommentCard struct {
@@ -253,11 +255,26 @@ func (s *Service) DistrictLeaderboard(ctx context.Context, userID uuid.UUID, dis
 }
 
 // Player returns the profile card of any active player.
-func (s *Service) Player(ctx context.Context, userID uuid.UUID) (PlayerCard, error) {
+// A player who has blocked the viewer is hidden from them.
+func (s *Service) Player(ctx context.Context, viewerID, userID uuid.UUID) (PlayerCard, error) {
 	q := store.New(s.db)
 	card, err := playerCard(ctx, q, userID)
 	if err != nil {
 		return PlayerCard{}, err
+	}
+	blocks, err := q.GetBlocks(ctx, store.GetBlocksParams{UserID: viewerID, OtherID: userID})
+	if err != nil {
+		return PlayerCard{}, fmt.Errorf("load blocks: %w", err)
+	}
+	switch {
+	case blocks.ByThem:
+		return PlayerCard{}, ErrPlayerHidden
+	case blocks.ByMe:
+		card.Relation = RelationBlocked
+	default:
+		if card.Relation, err = relationTo(ctx, q, viewerID, userID); err != nil {
+			return PlayerCard{}, err
+		}
 	}
 	badges, err := q.CountBadges(ctx, userID)
 	if err != nil {

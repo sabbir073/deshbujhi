@@ -135,6 +135,7 @@ func (e Language) Valid() bool {
 const (
 	LeaderboardScopeAllTime  LeaderboardScope = "all_time"
 	LeaderboardScopeDistrict LeaderboardScope = "district"
+	LeaderboardScopeFriends  LeaderboardScope = "friends"
 	LeaderboardScopeWeekly   LeaderboardScope = "weekly"
 )
 
@@ -144,6 +145,8 @@ func (e LeaderboardScope) Valid() bool {
 	case LeaderboardScopeAllTime:
 		return true
 	case LeaderboardScopeDistrict:
+		return true
+	case LeaderboardScopeFriends:
 		return true
 	case LeaderboardScopeWeekly:
 		return true
@@ -303,6 +306,12 @@ func (e StreakDayKind) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// AddFriendRequest defines model for AddFriendRequest.
+type AddFriendRequest struct {
+	Code   *string             `json:"code,omitempty"`
+	UserId *openapi_types.UUID `json:"user_id,omitempty"`
 }
 
 // AnswerSheet defines model for AnswerSheet.
@@ -586,6 +595,43 @@ type EventStanding struct {
 	Score int `json:"score"`
 }
 
+// Friend defines model for Friend.
+type Friend struct {
+	Avatar      *string `json:"avatar"`
+	DisplayName string  `json:"display_name"`
+	DistrictBn  *string `json:"district_bn"`
+	DistrictEn  *string `json:"district_en"`
+	Frame       *string `json:"frame"`
+	Level       int     `json:"level"`
+	PlayedToday bool    `json:"played_today"`
+
+	// Relation One of none, requested, incoming, friends.
+	Relation string `json:"relation"`
+
+	// StreakCurrent Always 0 in search results.
+	StreakCurrent int                `json:"streak_current"`
+	UserId        openapi_types.UUID `json:"user_id"`
+	Username      string             `json:"username"`
+
+	// WeekXp XP earned since Sunday, Dhaka time. Always 0 in search results.
+	WeekXp int `json:"week_xp"`
+}
+
+// FriendList defines model for FriendList.
+type FriendList struct {
+	// FriendCode The player's own code, seven letters and digits.
+	FriendCode string   `json:"friend_code"`
+	Friends    []Friend `json:"friends"`
+	MaxFriends int      `json:"max_friends"`
+	Requests   []Friend `json:"requests"`
+}
+
+// FriendStatus defines model for FriendStatus.
+type FriendStatus struct {
+	// Relation requested or friends.
+	Relation string `json:"relation"`
+}
+
 // GoogleSignInRequest defines model for GoogleSignInRequest.
 type GoogleSignInRequest struct {
 	Device DeviceInfo `json:"device"`
@@ -818,13 +864,29 @@ type PlayerCard struct {
 	Level         int          `json:"level"`
 
 	// Offices How many office cards the player has won.
-	Offices       int                `json:"offices"`
+	Offices int `json:"offices"`
+
+	// Relation How the player who asks stands to this one: self, none, requested (waits for their answer), incoming (they wait for mine), friends or blocked (by me).
+	Relation      string             `json:"relation"`
 	Stars         int                `json:"stars"`
 	StreakBest    int                `json:"streak_best"`
 	StreakCurrent int                `json:"streak_current"`
 	UserId        openapi_types.UUID `json:"user_id"`
 	Username      string             `json:"username"`
 	Xp            int64              `json:"xp"`
+}
+
+// PlayerReportRequest defines model for PlayerReportRequest.
+type PlayerReportRequest struct {
+	Note *string `json:"note,omitempty"`
+
+	// Reason One of name, cheating, harassment, other.
+	Reason string `json:"reason"`
+}
+
+// PlayerSearch defines model for PlayerSearch.
+type PlayerSearch struct {
+	Players []Friend `json:"players"`
 }
 
 // Practice defines model for Practice.
@@ -1057,6 +1119,11 @@ type GetLeaderboardParams struct {
 	DistrictId *int `form:"district_id,omitempty" json:"district_id,omitempty"`
 }
 
+// SearchPlayersParams defines parameters for SearchPlayers.
+type SearchPlayersParams struct {
+	Q string `form:"q" json:"q"`
+}
+
 // GetStreakParams defines parameters for GetStreak.
 type GetStreakParams struct {
 	// Month The month to show, as YYYY-MM. This month when left out.
@@ -1087,8 +1154,14 @@ type SubmitDailyJSONRequestBody = PracticeAnswers
 // SubmitEventJSONRequestBody defines body for SubmitEvent for application/json ContentType.
 type SubmitEventJSONRequestBody = PracticeAnswers
 
+// AddFriendJSONRequestBody defines body for AddFriend for application/json ContentType.
+type AddFriendJSONRequestBody = AddFriendRequest
+
 // UpdateMeJSONRequestBody defines body for UpdateMe for application/json ContentType.
 type UpdateMeJSONRequestBody = UpdateProfileRequest
+
+// ReportPlayerJSONRequestBody defines body for ReportPlayer for application/json ContentType.
+type ReportPlayerJSONRequestBody = PlayerReportRequest
 
 // StartMistakesPracticeJSONRequestBody defines body for StartMistakesPractice for application/json ContentType.
 type StartMistakesPracticeJSONRequestBody = PracticeRequest
@@ -1161,6 +1234,18 @@ type ServerInterface interface {
 	// SubmitEvent Hand in the answers of the event quiz
 	// (POST /v1/event/submit)
 	SubmitEvent(w http.ResponseWriter, r *http.Request)
+	// ListFriends The player's friends, the requests that wait and their own friend code
+	// (GET /v1/friends)
+	ListFriends(w http.ResponseWriter, r *http.Request)
+	// AddFriend Ask a player to be a friend
+	// (POST /v1/friends)
+	AddFriend(w http.ResponseWriter, r *http.Request)
+	// RemoveFriend End a friendship, turn a request down or take one back
+	// (DELETE /v1/friends/{userId})
+	RemoveFriend(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID)
+	// AcceptFriend Say yes to a friend request
+	// (POST /v1/friends/{userId}/accept)
+	AcceptFriend(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID)
 	// GetLeaderboard A leaderboard with the player's own place
 	// (GET /v1/leaderboards/{scope})
 	GetLeaderboard(w http.ResponseWriter, r *http.Request, scope LeaderboardScope, params GetLeaderboardParams)
@@ -1185,9 +1270,21 @@ type ServerInterface interface {
 	// ListOffices Every office of the directory, with the cards the player has won
 	// (GET /v1/offices)
 	ListOffices(w http.ResponseWriter, r *http.Request)
+	// SearchPlayers Find players by username or name
+	// (GET /v1/players)
+	SearchPlayers(w http.ResponseWriter, r *http.Request, params SearchPlayersParams)
 	// GetPlayer The profile card of a player
 	// (GET /v1/players/{userId})
 	GetPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID)
+	// UnblockPlayer Take a block back
+	// (DELETE /v1/players/{userId}/block)
+	UnblockPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID)
+	// BlockPlayer Block a player
+	// (POST /v1/players/{userId}/block)
+	BlockPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID)
+	// ReportPlayer Tell the reviewers about a player
+	// (POST /v1/players/{userId}/reports)
+	ReportPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID)
 	// StartMistakesPractice Draw up to ten of the player's mistakes to practise
 	// (POST /v1/practice/mistakes)
 	StartMistakesPractice(w http.ResponseWriter, r *http.Request)
@@ -1331,6 +1428,30 @@ func (_ Unimplemented) SubmitEvent(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// ListFriends The player's friends, the requests that wait and their own friend code
+// (GET /v1/friends)
+func (_ Unimplemented) ListFriends(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AddFriend Ask a player to be a friend
+// (POST /v1/friends)
+func (_ Unimplemented) AddFriend(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// RemoveFriend End a friendship, turn a request down or take one back
+// (DELETE /v1/friends/{userId})
+func (_ Unimplemented) RemoveFriend(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AcceptFriend Say yes to a friend request
+// (POST /v1/friends/{userId}/accept)
+func (_ Unimplemented) AcceptFriend(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // GetLeaderboard A leaderboard with the player's own place
 // (GET /v1/leaderboards/{scope})
 func (_ Unimplemented) GetLeaderboard(w http.ResponseWriter, r *http.Request, scope LeaderboardScope, params GetLeaderboardParams) {
@@ -1379,9 +1500,33 @@ func (_ Unimplemented) ListOffices(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// SearchPlayers Find players by username or name
+// (GET /v1/players)
+func (_ Unimplemented) SearchPlayers(w http.ResponseWriter, r *http.Request, params SearchPlayersParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // GetPlayer The profile card of a player
 // (GET /v1/players/{userId})
 func (_ Unimplemented) GetPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UnblockPlayer Take a block back
+// (DELETE /v1/players/{userId}/block)
+func (_ Unimplemented) UnblockPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// BlockPlayer Block a player
+// (POST /v1/players/{userId}/block)
+func (_ Unimplemented) BlockPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ReportPlayer Tell the reviewers about a player
+// (POST /v1/players/{userId}/reports)
+func (_ Unimplemented) ReportPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1744,6 +1889,86 @@ func (siw *ServerInterfaceWrapper) SubmitEvent(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// ListFriends operation middleware
+func (siw *ServerInterfaceWrapper) ListFriends(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListFriends(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddFriend operation middleware
+func (siw *ServerInterfaceWrapper) AddFriend(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddFriend(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RemoveFriend operation middleware
+func (siw *ServerInterfaceWrapper) RemoveFriend(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "userId" -------------
+	var userId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", chi.URLParam(r, "userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "userId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RemoveFriend(w, r, userId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AcceptFriend operation middleware
+func (siw *ServerInterfaceWrapper) AcceptFriend(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "userId" -------------
+	var userId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", chi.URLParam(r, "userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "userId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AcceptFriend(w, r, userId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetLeaderboard operation middleware
 func (siw *ServerInterfaceWrapper) GetLeaderboard(w http.ResponseWriter, r *http.Request) {
 
@@ -1929,6 +2154,39 @@ func (siw *ServerInterfaceWrapper) ListOffices(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// SearchPlayers operation middleware
+func (siw *ServerInterfaceWrapper) SearchPlayers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SearchPlayersParams
+
+	// ------------- Required query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "q", r.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SearchPlayers(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetPlayer operation middleware
 func (siw *ServerInterfaceWrapper) GetPlayer(w http.ResponseWriter, r *http.Request) {
 
@@ -1946,6 +2204,84 @@ func (siw *ServerInterfaceWrapper) GetPlayer(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetPlayer(w, r, userId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UnblockPlayer operation middleware
+func (siw *ServerInterfaceWrapper) UnblockPlayer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "userId" -------------
+	var userId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", chi.URLParam(r, "userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "userId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UnblockPlayer(w, r, userId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BlockPlayer operation middleware
+func (siw *ServerInterfaceWrapper) BlockPlayer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "userId" -------------
+	var userId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", chi.URLParam(r, "userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "userId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BlockPlayer(w, r, userId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReportPlayer operation middleware
+func (siw *ServerInterfaceWrapper) ReportPlayer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "userId" -------------
+	var userId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", chi.URLParam(r, "userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "userId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReportPlayer(w, r, userId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2301,6 +2637,30 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/players/{userId}", wrapper.GetPlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/players", wrapper.SearchPlayers)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/v1/players/{userId}/block", wrapper.UnblockPlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/players/{userId}/block", wrapper.BlockPlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/players/{userId}/reports", wrapper.ReportPlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/friends", wrapper.ListFriends)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/friends", wrapper.AddFriend)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/friends/{userId}/accept", wrapper.AcceptFriend)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/v1/friends/{userId}", wrapper.RemoveFriend)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/badges", wrapper.ListBadges)

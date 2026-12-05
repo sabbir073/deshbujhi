@@ -587,6 +587,206 @@ paths:
         "404":
           $ref: "#/components/responses/Problem"
 
+  /v1/players:
+    get:
+      operationId: searchPlayers
+      tags: [social]
+      summary: Find players by username or name
+      description: >
+        Matches the start of a username or a part of a display name. A player
+        on either side of a block is never found.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 40
+      responses:
+        "200":
+          description: The players found, at most 20.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerSearch"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/players/{userId}/block:
+    post:
+      operationId: blockPlayer
+      tags: [social]
+      summary: Block a player
+      description: Hides the two players from each other and ends their friendship.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Blocked.
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: unblockPlayer
+      tags: [social]
+      summary: Take a block back
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Not blocked any more.
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/players/{userId}/reports:
+    post:
+      operationId: reportPlayer
+      tags: [social]
+      summary: Tell the reviewers about a player
+      description: Reporting a player again replaces the report that is still open.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerReportRequest"
+      responses:
+        "204":
+          description: Report saved.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/friends:
+    get:
+      operationId: listFriends
+      tags: [social]
+      summary: The player's friends, the requests that wait and their own friend code
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The friends, the busiest of this week first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FriendList"
+        "401":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: addFriend
+      tags: [social]
+      summary: Ask a player to be a friend
+      description: >
+        Give either the player's id or a friend code. An id sends a request the
+        other player answers. A code, which its owner handed over, makes the
+        two friends at once; so does asking a player who has already asked.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddFriendRequest"
+      responses:
+        "200":
+          description: How the two players stand now.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FriendStatus"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/friends/{userId}/accept:
+    post:
+      operationId: acceptFriend
+      tags: [social]
+      summary: Say yes to a friend request
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: The two are friends.
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/friends/{userId}:
+    delete:
+      operationId: removeFriend
+      tags: [social]
+      summary: End a friendship, turn a request down or take one back
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Nothing links the two players any more.
+        "401":
+          $ref: "#/components/responses/Problem"
+
   /v1/badges:
     get:
       operationId: listBadges
@@ -1597,7 +1797,7 @@ components:
 
     LeaderboardScope:
       type: string
-      enum: [weekly, all_time, district]
+      enum: [weekly, all_time, district, friends]
 
     Leader:
       type: object
@@ -1721,7 +1921,14 @@ components:
         - badges
         - offices
         - latest_comment
+        - relation
       properties:
+        relation:
+          type: string
+          description: >
+            How the player who asks stands to this one: self, none, requested
+            (waits for their answer), incoming (they wait for mine), friends or
+            blocked (by me).
         user_id:
           type: string
           format: uuid
@@ -1762,6 +1969,111 @@ components:
           allOf:
             - $ref: "#/components/schemas/CommentCard"
           nullable: true
+
+    Friend:
+      type: object
+      required:
+        - user_id
+        - username
+        - display_name
+        - avatar
+        - frame
+        - district_bn
+        - district_en
+        - level
+        - streak_current
+        - week_xp
+        - played_today
+        - relation
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        display_name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        frame:
+          type: string
+          nullable: true
+        district_bn:
+          type: string
+          nullable: true
+        district_en:
+          type: string
+          nullable: true
+        level:
+          type: integer
+        streak_current:
+          type: integer
+          description: Always 0 in search results.
+        week_xp:
+          type: integer
+          description: XP earned since Sunday, Dhaka time. Always 0 in search results.
+        played_today:
+          type: boolean
+        relation:
+          type: string
+          description: One of none, requested, incoming, friends.
+
+    FriendList:
+      type: object
+      required: [friend_code, max_friends, requests, friends]
+      properties:
+        friend_code:
+          type: string
+          description: The player's own code, seven letters and digits.
+        max_friends:
+          type: integer
+        requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/Friend"
+        friends:
+          type: array
+          items:
+            $ref: "#/components/schemas/Friend"
+
+    PlayerSearch:
+      type: object
+      required: [players]
+      properties:
+        players:
+          type: array
+          items:
+            $ref: "#/components/schemas/Friend"
+
+    AddFriendRequest:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+
+    FriendStatus:
+      type: object
+      required: [relation]
+      properties:
+        relation:
+          type: string
+          description: requested or friends.
+
+    PlayerReportRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          description: One of name, cheating, harassment, other.
+        note:
+          type: string
+          maxLength: 500
 
     Badge:
       type: object
