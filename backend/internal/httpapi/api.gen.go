@@ -154,6 +154,36 @@ func (e QuestionType) Valid() bool {
 	}
 }
 
+// Defines values for ReportReason.
+const (
+	BrokenSource ReportReason = "broken_source"
+	Other        ReportReason = "other"
+	Outdated     ReportReason = "outdated"
+	Typo         ReportReason = "typo"
+	Unclear      ReportReason = "unclear"
+	WrongAnswer  ReportReason = "wrong_answer"
+)
+
+// Valid indicates whether the value is a known member of the ReportReason enum.
+func (e ReportReason) Valid() bool {
+	switch e {
+	case BrokenSource:
+		return true
+	case Other:
+		return true
+	case Outdated:
+		return true
+	case Typo:
+		return true
+	case Unclear:
+		return true
+	case WrongAnswer:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RoundStatus.
 const (
 	Locked RoundStatus = "locked"
@@ -356,8 +386,68 @@ type Me struct {
 	XpTotal         int64  `json:"xp_total"`
 }
 
+// Mistake defines model for Mistake.
+type Mistake struct {
+	// LearnedCount Right answers in a row since the last mistake.
+	LearnedCount int                `json:"learned_count"`
+	LevelNumber  int                `json:"level_number"`
+	PromptBn     string             `json:"prompt_bn"`
+	PromptEn     *string            `json:"prompt_en"`
+	QuestionId   openapi_types.UUID `json:"question_id"`
+	TimesWrong   int                `json:"times_wrong"`
+}
+
+// MistakeList defines model for MistakeList.
+type MistakeList struct {
+	Items []Mistake `json:"items"`
+
+	// LearnTarget Right answers in a row that take a question off the list.
+	LearnTarget int            `json:"learn_target"`
+	Topics      []MistakeTopic `json:"topics"`
+	Total       int            `json:"total"`
+}
+
+// MistakeTopic defines model for MistakeTopic.
+type MistakeTopic struct {
+	Count       int    `json:"count"`
+	LevelNumber int    `json:"level_number"`
+	TitleBn     string `json:"title_bn"`
+	TitleEn     string `json:"title_en"`
+}
+
 // PairSide defines model for PairSide.
 type PairSide string
+
+// Practice defines model for Practice.
+type Practice struct {
+	Id        openapi_types.UUID `json:"id"`
+	Questions []Question         `json:"questions"`
+}
+
+// PracticeAnswers defines model for PracticeAnswers.
+type PracticeAnswers struct {
+	// Answers Question id to the chosen item ids. One id for a single choice, the ids in the chosen order for an ordering question, and left, right, left, right for match pairs.
+	Answers Answers `json:"answers"`
+}
+
+// PracticeRequest defines model for PracticeRequest.
+type PracticeRequest struct {
+	// LevelNumber Practise the mistakes of one level only.
+	LevelNumber *int `json:"level_number,omitempty"`
+}
+
+// PracticeResult defines model for PracticeResult.
+type PracticeResult struct {
+	CorrectCount int `json:"correct_count"`
+
+	// Learned Questions that left the mistakes list with this practice.
+	Learned   int              `json:"learned"`
+	Questions []ReviewQuestion `json:"questions"`
+
+	// Remaining Mistakes still on the list.
+	Remaining int `json:"remaining"`
+	Total     int `json:"total"`
+}
 
 // Problem defines model for Problem.
 type Problem struct {
@@ -385,6 +475,12 @@ type QuestionItem struct {
 	TextBn string             `json:"text_bn"`
 }
 
+// QuestionReportRequest defines model for QuestionReportRequest.
+type QuestionReportRequest struct {
+	Detail *string      `json:"detail,omitempty"`
+	Reason ReportReason `json:"reason"`
+}
+
 // QuestionType defines model for QuestionType.
 type QuestionType string
 
@@ -392,6 +488,9 @@ type QuestionType string
 type RefreshRequest struct {
 	RefreshToken string `json:"refresh_token"`
 }
+
+// ReportReason defines model for ReportReason.
+type ReportReason string
 
 // ReviewItem defines model for ReviewItem.
 type ReviewItem struct {
@@ -483,6 +582,15 @@ type RefreshTokensJSONRequestBody = RefreshRequest
 // UpdateMeJSONRequestBody defines body for UpdateMe for application/json ContentType.
 type UpdateMeJSONRequestBody = UpdateProfileRequest
 
+// StartMistakesPracticeJSONRequestBody defines body for StartMistakesPractice for application/json ContentType.
+type StartMistakesPracticeJSONRequestBody = PracticeRequest
+
+// CheckMistakesPracticeJSONRequestBody defines body for CheckMistakesPractice for application/json ContentType.
+type CheckMistakesPracticeJSONRequestBody = PracticeAnswers
+
+// ReportQuestionJSONRequestBody defines body for ReportQuestion for application/json ContentType.
+type ReportQuestionJSONRequestBody = QuestionReportRequest
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// GetHealth Liveness and database check
@@ -530,6 +638,18 @@ type ServerInterface interface {
 	// UpdateMe Change the player's own profile
 	// (PATCH /v1/me)
 	UpdateMe(w http.ResponseWriter, r *http.Request)
+	// ListMistakes Questions the player got wrong and has not learned yet
+	// (GET /v1/mistakes)
+	ListMistakes(w http.ResponseWriter, r *http.Request)
+	// StartMistakesPractice Draw up to ten of the player's mistakes to practise
+	// (POST /v1/practice/mistakes)
+	StartMistakesPractice(w http.ResponseWriter, r *http.Request)
+	// CheckMistakesPractice Mark practice answers and get the answer key
+	// (POST /v1/practice/mistakes/check)
+	CheckMistakesPractice(w http.ResponseWriter, r *http.Request)
+	// ReportQuestion Tell the reviewers that something is wrong with a question
+	// (POST /v1/questions/{questionId}/reports)
+	ReportQuestion(w http.ResponseWriter, r *http.Request, questionId openapi_types.UUID)
 	// CheckUsername Whether a username is free for the signed-in player
 	// (GET /v1/usernames/{username})
 	CheckUsername(w http.ResponseWriter, r *http.Request, username string)
@@ -625,6 +745,30 @@ func (_ Unimplemented) GetMe(w http.ResponseWriter, r *http.Request) {
 // UpdateMe Change the player's own profile
 // (PATCH /v1/me)
 func (_ Unimplemented) UpdateMe(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListMistakes Questions the player got wrong and has not learned yet
+// (GET /v1/mistakes)
+func (_ Unimplemented) ListMistakes(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// StartMistakesPractice Draw up to ten of the player's mistakes to practise
+// (POST /v1/practice/mistakes)
+func (_ Unimplemented) StartMistakesPractice(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CheckMistakesPractice Mark practice answers and get the answer key
+// (POST /v1/practice/mistakes/check)
+func (_ Unimplemented) CheckMistakesPractice(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ReportQuestion Tell the reviewers that something is wrong with a question
+// (POST /v1/questions/{questionId}/reports)
+func (_ Unimplemented) ReportQuestion(w http.ResponseWriter, r *http.Request, questionId openapi_types.UUID) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -934,6 +1078,74 @@ func (siw *ServerInterfaceWrapper) UpdateMe(w http.ResponseWriter, r *http.Reque
 	handler.ServeHTTP(w, r)
 }
 
+// ListMistakes operation middleware
+func (siw *ServerInterfaceWrapper) ListMistakes(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMistakes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartMistakesPractice operation middleware
+func (siw *ServerInterfaceWrapper) StartMistakesPractice(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartMistakesPractice(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CheckMistakesPractice operation middleware
+func (siw *ServerInterfaceWrapper) CheckMistakesPractice(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CheckMistakesPractice(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReportQuestion operation middleware
+func (siw *ServerInterfaceWrapper) ReportQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "questionId" -------------
+	var questionId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "questionId", chi.URLParam(r, "questionId"), &questionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "questionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReportQuestion(w, r, questionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CheckUsername operation middleware
 func (siw *ServerInterfaceWrapper) CheckUsername(w http.ResponseWriter, r *http.Request) {
 
@@ -1121,6 +1333,18 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/attempts/{attemptId}/review", wrapper.GetAttemptReview)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/questions/{questionId}/reports", wrapper.ReportQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/mistakes", wrapper.ListMistakes)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/practice/mistakes", wrapper.StartMistakesPractice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/practice/mistakes/check", wrapper.CheckMistakesPractice)
 	})
 
 	return r

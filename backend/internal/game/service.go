@@ -426,42 +426,9 @@ func (s *Service) Review(ctx context.Context, userID, attemptID uuid.UUID) (Revi
 		if !ok {
 			continue
 		}
-		rq := ReviewQuestion{
-			ID:            id,
-			Number:        i + 1,
-			Type:          question.Type,
-			PromptBn:      question.PromptBn,
-			PromptEn:      question.PromptEn,
-			ExplanationBn: question.ExplanationBn,
-			Correct:       isCorrect(question.Type, items[id], answers[id]),
-			Selected:      answers[id],
-		}
-		if rq.Selected == nil {
-			rq.Selected = []uuid.UUID{}
-		}
-		for _, item := range items[id] {
-			rq.Items = append(rq.Items, ReviewItem{
-				ID:              item.ID,
-				TextBn:          item.TextBn,
-				Side:            item.PairSide,
-				IsCorrect:       item.IsCorrect,
-				CorrectPosition: intPtr(item.CorrectPosition),
-				PairKey:         intPtr(item.PairKey),
-			})
-		}
-		review.Questions = append(review.Questions, rq)
+		review.Questions = append(review.Questions, reviewQuestion(i+1, question, items[id], answers[id]))
 	}
-	// Wrong answers first, otherwise in the order they were asked.
-	slices.SortStableFunc(review.Questions, func(a, b ReviewQuestion) int {
-		switch {
-		case a.Correct == b.Correct:
-			return 0
-		case !a.Correct:
-			return -1
-		default:
-			return 1
-		}
-	})
+	sortWrongFirst(review.Questions)
 	return review, nil
 }
 
@@ -603,6 +570,10 @@ func (s *Service) finish(
 	})
 	if err != nil {
 		return Outcome{}, fmt.Errorf("save question results: %w", err)
+	}
+	attempt.SubmittedAt = &submittedAt
+	if err := trackMistakes(ctx, q, userID, attempt, answers, correctIDs); err != nil {
+		return Outcome{}, err
 	}
 
 	if xp > 0 || coins > 0 {

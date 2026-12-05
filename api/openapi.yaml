@@ -415,6 +415,117 @@ paths:
         "409":
           $ref: "#/components/responses/Problem"
 
+  /v1/questions/{questionId}/reports:
+    post:
+      operationId: reportQuestion
+      tags: [play]
+      summary: Tell the reviewers that something is wrong with a question
+      description: >
+        Only a question the player has played can be reported. Reporting it
+        again replaces the player's report that is still open.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionReportRequest"
+      responses:
+        "204":
+          description: Report saved.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/mistakes:
+    get:
+      operationId: listMistakes
+      tags: [practice]
+      summary: Questions the player got wrong and has not learned yet
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The mistakes list, the latest mistake first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MistakeList"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/practice/mistakes:
+    post:
+      operationId: startMistakesPractice
+      tags: [practice]
+      summary: Draw up to ten of the player's mistakes to practise
+      description: Practice has no timer and gives no XP, coins or stars.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticeRequest"
+      responses:
+        "200":
+          description: Questions without the answer key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Practice"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/practice/mistakes/check:
+    post:
+      operationId: checkMistakesPractice
+      tags: [practice]
+      summary: Mark practice answers and get the answer key
+      description: >
+        A right answer counts towards learning the question and a wrong one
+        starts the count again. Questions that are not on the player's
+        mistakes list are left out of the result.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticeAnswers"
+      responses:
+        "200":
+          description: Result with the answer key and explanations, wrong answers first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PracticeResult"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     LevelNumber:
@@ -963,6 +1074,117 @@ components:
       properties:
         result:
           $ref: "#/components/schemas/AttemptResult"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewQuestion"
+
+    ReportReason:
+      type: string
+      enum: [wrong_answer, outdated, typo, unclear, broken_source, other]
+
+    QuestionReportRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          $ref: "#/components/schemas/ReportReason"
+        detail:
+          type: string
+          maxLength: 500
+
+    Mistake:
+      type: object
+      required: [question_id, level_number, prompt_bn, prompt_en, times_wrong, learned_count]
+      properties:
+        question_id:
+          type: string
+          format: uuid
+        level_number:
+          type: integer
+        prompt_bn:
+          type: string
+        prompt_en:
+          type: string
+          nullable: true
+        times_wrong:
+          type: integer
+        learned_count:
+          type: integer
+          description: Right answers in a row since the last mistake.
+
+    MistakeTopic:
+      type: object
+      required: [level_number, title_bn, title_en, count]
+      properties:
+        level_number:
+          type: integer
+        title_bn:
+          type: string
+        title_en:
+          type: string
+        count:
+          type: integer
+
+    MistakeList:
+      type: object
+      required: [total, learn_target, topics, items]
+      properties:
+        total:
+          type: integer
+        learn_target:
+          type: integer
+          description: Right answers in a row that take a question off the list.
+        topics:
+          type: array
+          items:
+            $ref: "#/components/schemas/MistakeTopic"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Mistake"
+
+    PracticeRequest:
+      type: object
+      properties:
+        level_number:
+          type: integer
+          minimum: 1
+          description: Practise the mistakes of one level only.
+
+    Practice:
+      type: object
+      required: [id, questions]
+      properties:
+        id:
+          type: string
+          format: uuid
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+
+    PracticeAnswers:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          $ref: "#/components/schemas/Answers"
+
+    PracticeResult:
+      type: object
+      required: [correct_count, total, learned, remaining, questions]
+      properties:
+        correct_count:
+          type: integer
+        total:
+          type: integer
+        learned:
+          type: integer
+          description: Questions that left the mistakes list with this practice.
+        remaining:
+          type: integer
+          description: Mistakes still on the list.
         questions:
           type: array
           items:

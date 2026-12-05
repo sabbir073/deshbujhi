@@ -228,6 +228,95 @@ func (ns NullQuestionType) Value() (driver.Value, error) {
 	return string(ns.QuestionType), nil
 }
 
+type ReportReason string
+
+const (
+	ReportReasonWrongAnswer  ReportReason = "wrong_answer"
+	ReportReasonOutdated     ReportReason = "outdated"
+	ReportReasonTypo         ReportReason = "typo"
+	ReportReasonUnclear      ReportReason = "unclear"
+	ReportReasonBrokenSource ReportReason = "broken_source"
+	ReportReasonOther        ReportReason = "other"
+)
+
+func (e *ReportReason) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = ReportReason(s)
+	case string:
+		*e = ReportReason(s)
+	default:
+		return fmt.Errorf("unsupported scan type for ReportReason: %T", src)
+	}
+	return nil
+}
+
+type NullReportReason struct {
+	ReportReason ReportReason
+	Valid        bool // Valid is true if ReportReason is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullReportReason) Scan(value interface{}) error {
+	if value == nil {
+		ns.ReportReason, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.ReportReason.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullReportReason) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.ReportReason), nil
+}
+
+type ReportStatus string
+
+const (
+	ReportStatusOpen      ReportStatus = "open"
+	ReportStatusResolved  ReportStatus = "resolved"
+	ReportStatusDismissed ReportStatus = "dismissed"
+)
+
+func (e *ReportStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = ReportStatus(s)
+	case string:
+		*e = ReportStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for ReportStatus: %T", src)
+	}
+	return nil
+}
+
+type NullReportStatus struct {
+	ReportStatus ReportStatus
+	Valid        bool // Valid is true if ReportStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullReportStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.ReportStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.ReportStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullReportStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.ReportStatus), nil
+}
+
 type RoundStatus string
 
 const (
@@ -432,6 +521,18 @@ type QuestionItem struct {
 	PairSide        *PairSide
 }
 
+type QuestionReport struct {
+	ID              uuid.UUID
+	QuestionID      uuid.UUID
+	UserID          uuid.UUID
+	Reason          ReportReason
+	Detail          string
+	Status          ReportStatus
+	QuestionVersion int32
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+}
+
 type RefreshToken struct {
 	ID         uuid.UUID
 	UserID     uuid.UUID
@@ -496,6 +597,14 @@ type UserLevelSet struct {
 	QuestionIds []uuid.UUID
 	IsCurrent   bool
 	CreatedAt   time.Time
+}
+
+type UserMistake struct {
+	UserID       uuid.UUID
+	QuestionID   uuid.UUID
+	TimesWrong   int32
+	LearnedCount int16
+	LastWrongAt  time.Time
 }
 
 type UserRound struct {

@@ -29,6 +29,9 @@ var playProblems = []struct {
 	{game.ErrAttemptRunning, http.StatusConflict, "attempt_not_submitted"},
 	{game.ErrDeadlinePassed, http.StatusConflict, "deadline_passed"},
 	{game.ErrInvalidAnswers, http.StatusBadRequest, "invalid_answers"},
+	{game.ErrNoMistakes, http.StatusNotFound, "no_mistakes"},
+	{game.ErrQuestionNotFound, http.StatusNotFound, "question_not_found"},
+	{game.ErrInvalidReport, http.StatusUnprocessableEntity, "invalid_report"},
 }
 
 func (s *Server) playError(w http.ResponseWriter, r *http.Request, what string, err error) {
@@ -133,35 +136,10 @@ func (s *Server) GetAttemptReview(w http.ResponseWriter, r *http.Request, attemp
 		s.playError(w, r, "load review", err)
 		return
 	}
-	out := AttemptReview{
+	writeJSON(w, http.StatusOK, AttemptReview{
 		Result:    toResult(review.Result),
-		Questions: make([]ReviewQuestion, 0, len(review.Questions)),
-	}
-	for _, q := range review.Questions {
-		items := make([]ReviewItem, 0, len(q.Items))
-		for _, item := range q.Items {
-			items = append(items, ReviewItem{
-				Id:              item.ID,
-				TextBn:          item.TextBn,
-				Side:            (*PairSide)(item.Side),
-				IsCorrect:       item.IsCorrect,
-				CorrectPosition: item.CorrectPosition,
-				PairKey:         item.PairKey,
-			})
-		}
-		out.Questions = append(out.Questions, ReviewQuestion{
-			Id:            q.ID,
-			Number:        q.Number,
-			Type:          QuestionType(q.Type),
-			PromptBn:      q.PromptBn,
-			PromptEn:      q.PromptEn,
-			ExplanationBn: q.ExplanationBn,
-			Correct:       q.Correct,
-			Selected:      q.Selected,
-			Items:         items,
-		})
-	}
-	writeJSON(w, http.StatusOK, out)
+		Questions: toReviewQuestions(review.Questions),
+	})
 }
 
 func toLevel(level game.Level) Level {
