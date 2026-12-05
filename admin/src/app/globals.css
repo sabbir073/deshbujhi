@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* The colours, type and corners of the Figma admin screens (page 14). */
+@theme {
+  --color-canvas: #f5f3ff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eeebfb;
+  --color-hero: #2a1b7a;
+  --color-primary: #5b3df5;
+  --color-primary-strong: #3b24b8;
+  --color-primary-soft: #ece8ff;
+  --color-line: #e6e2f5;
+  --color-line-strong: #cfc9ea;
+  --color-ink: #1b1640;
+  --color-ink-2: #5e5a7a;
+  --color-ink-3: #9a97b0;
+  --color-brand: #4b32d6;
+  --color-gold: #ffc233;
+  --color-gold-soft: #fff4d6;
+  --color-gold-strong: #de9a00;
+  --color-success: #1fb874;
+  --color-success-soft: #ddf7ea;
+  --color-success-strong: #12925a;
+  --color-danger: #f0435a;
+  --color-danger-soft: #fde4e8;
+  --color-danger-strong: #c42036;
+  --color-info: #2fa8f5;
+  --color-info-soft: #e0f2ff;
+
+  --font-sans: "Hind Siliguri", system-ui, sans-serif;
+  --font-display: "Baloo Da 2", "Hind Siliguri", system-ui, sans-serif;
+
+  --radius-control: 10px;
+  --radius-card: 16px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* One visible focus ring everywhere, for people who use the keyboard. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Number boxes without the small arrows, which the design does not have. */
+input[type="number"] {
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* An icon file drawn in the current text colour. */
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}

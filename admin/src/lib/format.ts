@@ -1,0 +1,108 @@
+// Numbers are shown in Bangla digits, as in the app. Times follow the Dhaka clock,
+// wherever the team member sits.
+
+const DHAKA = "Asia/Dhaka";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const bnNumber = new Intl.NumberFormat("bn-BD");
+const bnDigits = "০১২৩৪৫৬৭৮৯";
+
+/** 12480 becomes "১২,৪৮০". */
+export function bn(value: number): string {
+  return bnNumber.format(value);
+}
+
+/** Turns the digits of a text into Bangla digits and leaves the rest alone. */
+export function toBnDigits(text: string): string {
+  return text.replace(/\d/g, (digit) => bnDigits.charAt(Number(digit)));
+}
+
+/** 64 becomes "৬৪%". */
+export function bnPercent(value: number): string {
+  return `${bn(value)}%`;
+}
+
+/** A change against an earlier value, with its sign: "+৮%" or "−২%". */
+export function bnChange(value: number): string {
+  const sign = value < 0 ? "−" : "+";
+  return `${sign}${bn(Math.abs(value))}%`;
+}
+
+/** "2026-12-04" becomes "Friday 4 December". */
+export function longDay(isoDay: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDay}T00:00:00Z`));
+}
+
+/** "2026-11-22" becomes "22 Nov". */
+export function shortDay(isoDay: string): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(
+    new Date(`${isoDay}T00:00:00Z`),
+  );
+}
+
+/** The Dhaka calendar day of a moment, as "2026-12-04". */
+export function dhakaDay(moment: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: DHAKA }).format(moment);
+}
+
+/** How many Dhaka calendar days lie between a moment and now. Today is 0. */
+function daysAgo(moment: Date, now: Date): number {
+  const then = Date.parse(`${dhakaDay(moment)}T00:00:00Z`);
+  const today = Date.parse(`${dhakaDay(now)}T00:00:00Z`);
+  return Math.round((today - then) / DAY_MS);
+}
+
+/** The time of an audit entry, as the log shows it: "আজ ১০:৪২", "গতকাল ২১:০৩", "২ ডিসে ১০:৪২". */
+export function auditWhen(iso: string, now: Date = new Date()): string {
+  const moment = new Date(iso);
+  const time = new Intl.DateTimeFormat("bn-BD", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: DHAKA,
+  }).format(moment);
+
+  const days = daysAgo(moment, now);
+  if (days === 0) return `আজ ${time}`;
+  if (days === 1) return `গতকাল ${time}`;
+
+  const day = new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "short", timeZone: DHAKA }).format(moment);
+  return `${day} ${time}`;
+}
+
+/** How long ago something happened: "Just now", "12 min ago", "1 h ago", "Yesterday", "3 days ago". */
+export function ago(iso: string, now: Date = new Date()): string {
+  const moment = new Date(iso);
+  const minutes = Math.floor((now.getTime() - moment.getTime()) / 60_000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+
+  const days = daysAgo(moment, now);
+  if (days === 0 || minutes < 12 * 60) return `${Math.floor(minutes / 60)} h ago`;
+  if (days === 1) return "Yesterday";
+  if (days < 30) return `${days} days ago`;
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: DHAKA }).format(
+    moment,
+  );
+}
+
+/** An hour of the day as people say it in Bangla: 20 becomes "রাত ৮টা". */
+export function hourLabel(hour: number): string {
+  let part = "রাত";
+  if (hour >= 4 && hour < 6) part = "ভোর";
+  else if (hour >= 6 && hour < 12) part = "সকাল";
+  else if (hour >= 12 && hour < 15) part = "দুপুর";
+  else if (hour >= 15 && hour < 18) part = "বিকেল";
+  else if (hour >= 18 && hour < 20) part = "সন্ধ্যা";
+  return `${part} ${bn(hour % 12 || 12)}টা`;
+}
+
+/** The first letter of a name, for the round avatar. */
+export function initial(name: string): string {
+  return name.trim().charAt(0).toUpperCase() || "?";
+}
