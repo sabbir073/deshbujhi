@@ -17,6 +17,7 @@ import (
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 	"github.com/sabbir073/deshbujhi/backend/internal/config"
 	"github.com/sabbir073/deshbujhi/backend/internal/database"
+	"github.com/sabbir073/deshbujhi/backend/internal/errreport"
 	"github.com/sabbir073/deshbujhi/backend/internal/game"
 	"github.com/sabbir073/deshbujhi/backend/internal/httpapi"
 )
@@ -38,20 +39,41 @@ func main() {
 		os.Exit(healthcheck())
 	}
 
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	slog.SetDefault(logger)
+	cfg, err := config.Load()
+	if err != nil {
+		slog.New(slog.NewJSONHandler(os.Stdout, nil)).Error("api stopped", "err", err)
+		os.Exit(1)
+	}
 
-	if err := run(logger); err != nil {
+	// Every error the API logs also goes to the error tracker, when one is set.
+	var handler slog.Handler = slog.NewJSONHandler(os.Stdout, nil)
+	flushReports := func() {}
+	if cfg.ErrorReportsDSN != "" {
+		flush, err := errreport.Start(cfg.ErrorReportsDSN, cfg.Environment)
+		if err != nil {
+			slog.New(handler).Error("api stopped", "err", err)
+			os.Exit(1)
+		}
+		flushReports = flush
+		handler = errreport.Wrap(handler)
+	}
+	logger := slog.New(handler)
+	slog.SetDefault(logger)
+	if cfg.ErrorReportsDSN == "" {
+		logger.Warn("SENTRY_DSN is not set, errors are only logged")
+	}
+
+	err = run(logger, cfg)
+	if err != nil {
 		logger.Error("api stopped", "err", err)
+	}
+	flushReports()
+	if err != nil {
 		os.Exit(1)
 	}
 }
 
-func run(logger *slog.Logger) error {
-	cfg, err := config.Load()
-	if err != nil {
-		return err
-	}
+func run(logger *slog.Logger, cfg config.Config) error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

@@ -44,6 +44,8 @@ services:
       ADMIN_OWNER_EMAIL: ${ADMIN_OWNER_EMAIL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_DRAFT_MODEL: ${AI_DRAFT_MODEL:-}
+      SENTRY_DSN: ${API_SENTRY_DSN:-}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
     depends_on:
       postgres:
         condition: service_healthy
@@ -71,6 +73,48 @@ services:
     volumes:
       - media:/media:ro
 
+  # GlitchTip collects the crashes and errors of the app, the API and the admin panel.
+  # It speaks the Sentry protocol and keeps everything on our own server.
+  glitchtip-db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    # GlitchTip spreads its tables over many parts and needs more locks than the default.
+    command: ["postgres", "-c", "max_locks_per_transaction=512"]
+    environment:
+      POSTGRES_DB: glitchtip
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:?set GLITCHTIP_DB_PASSWORD in infra/.env}
+    volumes:
+      - glitchtipdb:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  glitchtip:
+    image: glitchtip/glitchtip:6
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD}@glitchtip-db:5432/glitchtip
+      # No Valkey: the queue and the cache live in its database, which keeps the memory low.
+      VALKEY_URL: ""
+      SERVER_ROLE: all_in_one
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:?set GLITCHTIP_SECRET_KEY in infra/.env}
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8090}
+      DEFAULT_FROM_EMAIL: ${GLITCHTIP_FROM_EMAIL:-errors@deshbujhi.com}
+      EMAIL_URL: ${GLITCHTIP_EMAIL_URL:-consolemail://}
+      # The first person to register owns the tracker; after that it is closed.
+      ENABLE_USER_REGISTRATION: "False"
+      GLITCHTIP_ENABLE_LOGS: "False"
+      GLITCHTIP_ENABLE_UPTIME: "False"
+      GLITCHTIP_EVENT_RETENTION_DAYS: "90"
+    volumes:
+      - glitchtipuploads:/code/uploads
+    depends_on:
+      glitchtip-db:
+        condition: service_healthy
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -89,5 +133,7 @@ volumes:
   pgdata:
   valkeydata:
   media:
+  glitchtipdb:
+  glitchtipuploads:
   caddydata:
   caddyconfig:

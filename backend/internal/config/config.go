@@ -31,6 +31,10 @@ type Config struct {
 	AnthropicAPIKey string
 	// AIDraftModel is the Claude model that writes the drafts. Empty means the default.
 	AIDraftModel string
+	// ErrorReportsDSN is the address of our error tracker for this API. Empty sends no reports.
+	ErrorReportsDSN string
+	// Environment names where this API runs, such as production, in the error reports.
+	Environment string
 }
 
 func Load() (Config, error) {
@@ -46,6 +50,9 @@ func Load() (Config, error) {
 
 		AnthropicAPIKey: os.Getenv("ANTHROPIC_API_KEY"),
 		AIDraftModel:    os.Getenv("AI_DRAFT_MODEL"),
+
+		ErrorReportsDSN: os.Getenv("SENTRY_DSN"),
+		Environment:     getenv("ENVIRONMENT", "development"),
 	}
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL is required")
