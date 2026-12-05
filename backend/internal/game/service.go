@@ -41,6 +41,8 @@ type Level struct {
 	Number            int
 	TitleBn           string
 	TitleEn           string
+	SubtitleBn        string
+	SubtitleEn        string
 	TimeLimitSeconds  int
 	QuestionsPerRound int
 	PassPercent       int
@@ -892,6 +894,8 @@ func levelView(ctx context.Context, q *store.Queries, userID uuid.UUID, level st
 		Number:            int(level.Number),
 		TitleBn:           level.TitleBn,
 		TitleEn:           level.TitleEn,
+		SubtitleBn:        level.SubtitleBn,
+		SubtitleEn:        level.SubtitleEn,
 		TimeLimitSeconds:  int(level.TimeLimitSeconds),
 		QuestionsPerRound: int(level.QuestionsPerRound),
 		PassPercent:       int(level.PassPercent),
@@ -1045,4 +1049,9 @@ func lockProfile(ctx context.Context, q *store.Queries, userID uuid.UUID) (store
 		return store.LockProfileRow{}, fmt.Errorf("lock profile: %w", err)
 	}
 	return profile, nil
+}
+
+// Today returns the current Dhaka calendar day, in the form the streak columns store it.
+func (s *Service) Today() time.Time {
+	return dhakaDay(s.now())
 }

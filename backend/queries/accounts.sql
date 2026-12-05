@@ -65,6 +65,9 @@ SELECT u.id,
        u.is_guest,
        p.username,
        p.display_name,
+       p.avatar,
+       p.profile_completed_at,
+       p.last_played_date,
        p.district_id,
        p.area_type,
        p.language,
@@ -111,3 +114,30 @@ WHERE id = $1;
 UPDATE profiles
 SET display_name = $2
 WHERE user_id = $1;
+
+-- name: UpdateProfile :exec
+-- Changes only the columns the caller names; a null argument keeps the stored value.
+UPDATE profiles
+SET display_name         = COALESCE(sqlc.narg(display_name), display_name),
+    username             = COALESCE(sqlc.narg(username), username),
+    avatar               = COALESCE(sqlc.narg(avatar), avatar),
+    district_id          = COALESCE(sqlc.narg(district_id), district_id),
+    area_type            = COALESCE(sqlc.narg(area_type), area_type),
+    language             = COALESCE(sqlc.narg(language), language),
+    profile_completed_at = CASE
+                               WHEN sqlc.arg(complete_setup)::boolean THEN COALESCE(profile_completed_at, now())
+                               ELSE profile_completed_at
+        END,
+    updated_at           = now()
+WHERE user_id = sqlc.arg(user_id);
+
+-- name: UsernameTakenByOther :one
+SELECT EXISTS (SELECT 1
+               FROM profiles
+               WHERE username = sqlc.arg(username)
+                 AND user_id <> sqlc.arg(user_id));
+
+-- name: ListDistricts :many
+SELECT id, name_bn, name_en, division_bn, division_en
+FROM districts
+ORDER BY name_en;

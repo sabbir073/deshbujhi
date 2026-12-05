@@ -167,17 +167,20 @@ func (s *Server) loadMe(ctx context.Context, userID uuid.UUID) (Me, error) {
 		return Me{}, err
 	}
 	me := Me{
-		Id:            row.ID,
-		IsGuest:       row.IsGuest,
-		Username:      row.Username,
-		DisplayName:   row.DisplayName,
-		Language:      Language(row.Language),
-		XpTotal:       row.XpTotal,
-		Coins:         int(row.Coins),
-		CurrentLevel:  int(row.CurrentLevel),
-		StreakCurrent: int(row.StreakCurrent),
-		StreakBest:    int(row.StreakBest),
-		Shields:       int(row.Shields),
+		Id:              row.ID,
+		IsGuest:         row.IsGuest,
+		Username:        row.Username,
+		DisplayName:     row.DisplayName,
+		Avatar:          row.Avatar,
+		ProfileComplete: row.ProfileCompletedAt != nil,
+		PlayedToday:     row.LastPlayedDate != nil && row.LastPlayedDate.Equal(s.game.Today()),
+		Language:        Language(row.Language),
+		XpTotal:         row.XpTotal,
+		Coins:           int(row.Coins),
+		CurrentLevel:    int(row.CurrentLevel),
+		StreakCurrent:   int(row.StreakCurrent),
+		StreakBest:      int(row.StreakBest),
+		Shields:         int(row.Shields),
 	}
 	if row.DistrictID != nil {
 		id := int(*row.DistrictID)

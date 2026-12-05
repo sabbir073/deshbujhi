@@ -15,8 +15,8 @@ DELETE FROM questions WHERE level_id IN (SELECT id FROM old_demo);
 DELETE FROM levels WHERE id IN (SELECT id FROM old_demo);
 
 WITH level AS (
-    INSERT INTO levels (number, title_bn, title_en, min_to_publish, is_published, published_at)
-        VALUES (1, 'ডেমো স্তর', 'Demo level', 50, true, now())
+    INSERT INTO levels (number, title_bn, title_en, subtitle_bn, subtitle_en, min_to_publish, is_published, published_at)
+        VALUES (1, 'ডেমো স্তর', 'Demo level', '৯৯৯, ফায়ার সার্ভিস, হাসপাতাল', '999, fire service, hospital', 50, true, now())
         RETURNING id),
      comment AS (
          INSERT INTO level_comments (level_id, text_bn)

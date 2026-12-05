@@ -150,6 +150,77 @@ paths:
                 $ref: "#/components/schemas/Me"
         "401":
           $ref: "#/components/responses/Problem"
+    patch:
+      operationId: updateMe
+      tags: [me]
+      summary: Change the player's own profile
+      description: Only the fields that are sent change.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: The profile after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/usernames/{username}:
+    get:
+      operationId: checkUsername
+      tags: [me]
+      summary: Whether a username is free for the signed-in player
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 32
+      responses:
+        "200":
+          description: Availability.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsernameAvailability"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/districts:
+    get:
+      operationId: listDistricts
+      tags: [me]
+      summary: The 64 districts, for the profile form
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Districts ordered by English name.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/District"
+        "401":
+          $ref: "#/components/responses/Problem"
 
   /v1/levels/{number}:
     get:
@@ -495,6 +566,54 @@ components:
       type: string
       enum: [bn, en]
 
+    UpdateProfileRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          maxLength: 80
+        username:
+          type: string
+          maxLength: 32
+          description: Three to twenty of a-z, 0-9 and underscore. Capitals and a leading @ are accepted.
+        avatar:
+          type: string
+          maxLength: 32
+        district_id:
+          type: integer
+        area_type:
+          $ref: "#/components/schemas/AreaType"
+        language:
+          $ref: "#/components/schemas/Language"
+        complete_setup:
+          type: boolean
+          description: Sent by the profile setup form, so the app does not show it again.
+
+    UsernameAvailability:
+      type: object
+      required: [username, available]
+      properties:
+        username:
+          type: string
+          description: The username as it would be stored.
+        available:
+          type: boolean
+
+    District:
+      type: object
+      required: [id, name_bn, name_en, division_bn, division_en]
+      properties:
+        id:
+          type: integer
+        name_bn:
+          type: string
+        name_en:
+          type: string
+        division_bn:
+          type: string
+        division_en:
+          type: string
+
     AreaType:
       type: string
       enum: [city_corporation, pourashava, union_parishad]
@@ -506,7 +625,10 @@ components:
         - is_guest
         - username
         - display_name
+        - avatar
         - avatar_url
+        - profile_complete
+        - played_today
         - district_id
         - area_type
         - language
@@ -526,9 +648,19 @@ components:
           type: string
         display_name:
           type: string
+        avatar:
+          type: string
+          nullable: true
+          description: Key of one of the avatar pictures drawn into the app.
         avatar_url:
           type: string
           nullable: true
+        profile_complete:
+          type: boolean
+          description: True once the player has saved the profile setup form.
+        played_today:
+          type: boolean
+          description: True when the player has finished a round today, Dhaka time.
         district_id:
           type: integer
           nullable: true
@@ -586,6 +718,8 @@ components:
         - number
         - title_bn
         - title_en
+        - subtitle_bn
+        - subtitle_en
         - time_limit_seconds
         - questions_per_round
         - pass_percent
@@ -598,6 +732,10 @@ components:
         title_bn:
           type: string
         title_en:
+          type: string
+        subtitle_bn:
+          type: string
+        subtitle_en:
           type: string
         time_limit_seconds:
           type: integer

@@ -46,6 +46,9 @@ SELECT u.id,
        u.is_guest,
        p.username,
        p.display_name,
+       p.avatar,
+       p.profile_completed_at,
+       p.last_played_date,
        p.district_id,
        p.area_type,
        p.language,
@@ -62,19 +65,22 @@ WHERE u.id = $1
 `
 
 type GetMeRow struct {
-	ID            uuid.UUID
-	IsGuest       bool
-	Username      string
-	DisplayName   string
-	DistrictID    *int16
-	AreaType      *AreaType
-	Language      AppLanguage
-	XpTotal       int64
-	Coins         int32
-	CurrentLevel  int32
-	StreakCurrent int32
-	StreakBest    int32
-	Shields       int32
+	ID                 uuid.UUID
+	IsGuest            bool
+	Username           string
+	DisplayName        string
+	Avatar             *string
+	ProfileCompletedAt *time.Time
+	LastPlayedDate     *time.Time
+	DistrictID         *int16
+	AreaType           *AreaType
+	Language           AppLanguage
+	XpTotal            int64
+	Coins              int32
+	CurrentLevel       int32
+	StreakCurrent      int32
+	StreakBest         int32
+	Shields            int32
 }
 
 func (q *Queries) GetMe(ctx context.Context, id uuid.UUID) (GetMeRow, error) {
@@ -85,6 +91,9 @@ func (q *Queries) GetMe(ctx context.Context, id uuid.UUID) (GetMeRow, error) {
 		&i.IsGuest,
 		&i.Username,
 		&i.DisplayName,
+		&i.Avatar,
+		&i.ProfileCompletedAt,
+		&i.LastPlayedDate,
 		&i.DistrictID,
 		&i.AreaType,
 		&i.Language,
@@ -236,6 +245,38 @@ func (q *Queries) LinkIdentity(ctx context.Context, arg LinkIdentityParams) erro
 	return err
 }
 
+const listDistricts = `-- name: ListDistricts :many
+SELECT id, name_bn, name_en, division_bn, division_en
+FROM districts
+ORDER BY name_en
+`
+
+func (q *Queries) ListDistricts(ctx context.Context) ([]District, error) {
+	rows, err := q.db.Query(ctx, listDistricts)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []District
+	for rows.Next() {
+		var i District
+		if err := rows.Scan(
+			&i.ID,
+			&i.NameBn,
+			&i.NameEn,
+			&i.DivisionBn,
+			&i.DivisionEn,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const markRefreshTokenRotated = `-- name: MarkRefreshTokenRotated :exec
 UPDATE refresh_tokens
 SET revoked_at  = $2,
@@ -334,6 +375,48 @@ func (q *Queries) TouchIdentityEmail(ctx context.Context, arg TouchIdentityEmail
 	return err
 }
 
+const updateProfile = `-- name: UpdateProfile :exec
+UPDATE profiles
+SET display_name         = COALESCE($1, display_name),
+    username             = COALESCE($2, username),
+    avatar               = COALESCE($3, avatar),
+    district_id          = COALESCE($4, district_id),
+    area_type            = COALESCE($5, area_type),
+    language             = COALESCE($6, language),
+    profile_completed_at = CASE
+                               WHEN $7::boolean THEN COALESCE(profile_completed_at, now())
+                               ELSE profile_completed_at
+        END,
+    updated_at           = now()
+WHERE user_id = $8
+`
+
+type UpdateProfileParams struct {
+	DisplayName   *string
+	Username      *string
+	Avatar        *string
+	DistrictID    *int16
+	AreaType      *AreaType
+	Language      *AppLanguage
+	CompleteSetup bool
+	UserID        uuid.UUID
+}
+
+// Changes only the columns the caller names; a null argument keeps the stored value.
+func (q *Queries) UpdateProfile(ctx context.Context, arg UpdateProfileParams) error {
+	_, err := q.db.Exec(ctx, updateProfile,
+		arg.DisplayName,
+		arg.Username,
+		arg.Avatar,
+		arg.DistrictID,
+		arg.AreaType,
+		arg.Language,
+		arg.CompleteSetup,
+		arg.UserID,
+	)
+	return err
+}
+
 const upsertDevice = `-- name: UpsertDevice :one
 INSERT INTO devices (user_id, install_id, app_version, os_version, model)
 VALUES ($1, $2, $3, $4, $5)
@@ -364,4 +447,23 @@ func (q *Queries) UpsertDevice(ctx context.Context, arg UpsertDeviceParams) (uui
 	var id uuid.UUID
 	err := row.Scan(&id)
 	return id, err
+}
+
+const usernameTakenByOther = `-- name: UsernameTakenByOther :one
+SELECT EXISTS (SELECT 1
+               FROM profiles
+               WHERE username = $1
+                 AND user_id <> $2)
+`
+
+type UsernameTakenByOtherParams struct {
+	Username string
+	UserID   uuid.UUID
+}
+
+func (q *Queries) UsernameTakenByOther(ctx context.Context, arg UsernameTakenByOtherParams) (bool, error) {
+	row := q.db.QueryRow(ctx, usernameTakenByOther, arg.Username, arg.UserID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
 }

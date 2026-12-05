@@ -169,6 +169,8 @@ func toLevel(level game.Level) Level {
 		Number:            level.Number,
 		TitleBn:           level.TitleBn,
 		TitleEn:           level.TitleEn,
+		SubtitleBn:        level.SubtitleBn,
+		SubtitleEn:        level.SubtitleEn,
 		TimeLimitSeconds:  level.TimeLimitSeconds,
 		QuestionsPerRound: level.QuestionsPerRound,
 		PassPercent:       level.PassPercent,

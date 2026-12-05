@@ -260,6 +260,15 @@ type DeviceInfo struct {
 	OsVersion  string `json:"os_version"`
 }
 
+// District defines model for District.
+type District struct {
+	DivisionBn string `json:"division_bn"`
+	DivisionEn string `json:"division_en"`
+	Id         int    `json:"id"`
+	NameBn     string `json:"name_bn"`
+	NameEn     string `json:"name_en"`
+}
+
 // GoogleSignInRequest defines model for GoogleSignInRequest.
 type GoogleSignInRequest struct {
 	Device DeviceInfo `json:"device"`
@@ -313,6 +322,8 @@ type Level struct {
 	Passed            bool    `json:"passed"`
 	QuestionsPerRound int     `json:"questions_per_round"`
 	Rounds            []Round `json:"rounds"`
+	SubtitleBn        string  `json:"subtitle_bn"`
+	SubtitleEn        string  `json:"subtitle_en"`
 	TimeLimitSeconds  int     `json:"time_limit_seconds"`
 	TitleBn           string  `json:"title_bn"`
 	TitleEn           string  `json:"title_en"`
@@ -320,20 +331,29 @@ type Level struct {
 
 // Me defines model for Me.
 type Me struct {
-	AreaType      *AreaType          `json:"area_type"`
-	AvatarUrl     *string            `json:"avatar_url"`
-	Coins         int                `json:"coins"`
-	CurrentLevel  int                `json:"current_level"`
-	DisplayName   string             `json:"display_name"`
-	DistrictId    *int               `json:"district_id"`
-	Id            openapi_types.UUID `json:"id"`
-	IsGuest       bool               `json:"is_guest"`
-	Language      Language           `json:"language"`
-	Shields       int                `json:"shields"`
-	StreakBest    int                `json:"streak_best"`
-	StreakCurrent int                `json:"streak_current"`
-	Username      string             `json:"username"`
-	XpTotal       int64              `json:"xp_total"`
+	AreaType *AreaType `json:"area_type"`
+
+	// Avatar Key of one of the avatar pictures drawn into the app.
+	Avatar       *string            `json:"avatar"`
+	AvatarUrl    *string            `json:"avatar_url"`
+	Coins        int                `json:"coins"`
+	CurrentLevel int                `json:"current_level"`
+	DisplayName  string             `json:"display_name"`
+	DistrictId   *int               `json:"district_id"`
+	Id           openapi_types.UUID `json:"id"`
+	IsGuest      bool               `json:"is_guest"`
+	Language     Language           `json:"language"`
+
+	// PlayedToday True when the player has finished a round today, Dhaka time.
+	PlayedToday bool `json:"played_today"`
+
+	// ProfileComplete True once the player has saved the profile setup form.
+	ProfileComplete bool   `json:"profile_complete"`
+	Shields         int    `json:"shields"`
+	StreakBest      int    `json:"streak_best"`
+	StreakCurrent   int    `json:"streak_current"`
+	Username        string `json:"username"`
+	XpTotal         int64  `json:"xp_total"`
 }
 
 // PairSide defines model for PairSide.
@@ -413,6 +433,29 @@ type Round struct {
 // RoundStatus defines model for RoundStatus.
 type RoundStatus string
 
+// UpdateProfileRequest defines model for UpdateProfileRequest.
+type UpdateProfileRequest struct {
+	AreaType *AreaType `json:"area_type,omitempty"`
+	Avatar   *string   `json:"avatar,omitempty"`
+
+	// CompleteSetup Sent by the profile setup form, so the app does not show it again.
+	CompleteSetup *bool     `json:"complete_setup,omitempty"`
+	DisplayName   *string   `json:"display_name,omitempty"`
+	DistrictId    *int      `json:"district_id,omitempty"`
+	Language      *Language `json:"language,omitempty"`
+
+	// Username Three to twenty of a-z, 0-9 and underscore. Capitals and a leading @ are accepted.
+	Username *string `json:"username,omitempty"`
+}
+
+// UsernameAvailability defines model for UsernameAvailability.
+type UsernameAvailability struct {
+	Available bool `json:"available"`
+
+	// Username The username as it would be stored.
+	Username string `json:"username"`
+}
+
 // AttemptId defines model for AttemptId.
 type AttemptId = openapi_types.UUID
 
@@ -436,6 +479,9 @@ type LogoutJSONRequestBody = RefreshRequest
 
 // RefreshTokensJSONRequestBody defines body for RefreshTokens for application/json ContentType.
 type RefreshTokensJSONRequestBody = RefreshRequest
+
+// UpdateMeJSONRequestBody defines body for UpdateMe for application/json ContentType.
+type UpdateMeJSONRequestBody = UpdateProfileRequest
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -466,6 +512,9 @@ type ServerInterface interface {
 	// RefreshTokens Exchange a refresh token for a new token pair
 	// (POST /v1/auth/refresh)
 	RefreshTokens(w http.ResponseWriter, r *http.Request)
+	// ListDistricts The 64 districts, for the profile form
+	// (GET /v1/districts)
+	ListDistricts(w http.ResponseWriter, r *http.Request)
 	// GetLevel A level the player has reached, with their five round states
 	// (GET /v1/levels/{number})
 	GetLevel(w http.ResponseWriter, r *http.Request, number LevelNumber)
@@ -478,6 +527,12 @@ type ServerInterface interface {
 	// GetMe The signed-in player's own profile
 	// (GET /v1/me)
 	GetMe(w http.ResponseWriter, r *http.Request)
+	// UpdateMe Change the player's own profile
+	// (PATCH /v1/me)
+	UpdateMe(w http.ResponseWriter, r *http.Request)
+	// CheckUsername Whether a username is free for the signed-in player
+	// (GET /v1/usernames/{username})
+	CheckUsername(w http.ResponseWriter, r *http.Request, username string)
 }
 
 // Unimplemented server implementation that returns http.StatusNotImplemented for each endpoint.
@@ -537,6 +592,12 @@ func (_ Unimplemented) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// ListDistricts The 64 districts, for the profile form
+// (GET /v1/districts)
+func (_ Unimplemented) ListDistricts(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // GetLevel A level the player has reached, with their five round states
 // (GET /v1/levels/{number})
 func (_ Unimplemented) GetLevel(w http.ResponseWriter, r *http.Request, number LevelNumber) {
@@ -558,6 +619,18 @@ func (_ Unimplemented) StartAttempt(w http.ResponseWriter, r *http.Request, numb
 // GetMe The signed-in player's own profile
 // (GET /v1/me)
 func (_ Unimplemented) GetMe(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateMe Change the player's own profile
+// (PATCH /v1/me)
+func (_ Unimplemented) UpdateMe(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CheckUsername Whether a username is free for the signed-in player
+// (GET /v1/usernames/{username})
+func (_ Unimplemented) CheckUsername(w http.ResponseWriter, r *http.Request, username string) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -732,6 +805,20 @@ func (siw *ServerInterfaceWrapper) RefreshTokens(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ListDistricts operation middleware
+func (siw *ServerInterfaceWrapper) ListDistricts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDistricts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetLevel operation middleware
 func (siw *ServerInterfaceWrapper) GetLevel(w http.ResponseWriter, r *http.Request) {
 
@@ -824,6 +911,46 @@ func (siw *ServerInterfaceWrapper) GetMe(w http.ResponseWriter, r *http.Request)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetMe(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateMe operation middleware
+func (siw *ServerInterfaceWrapper) UpdateMe(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateMe(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CheckUsername operation middleware
+func (siw *ServerInterfaceWrapper) CheckUsername(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "username" -------------
+	var username string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "username", chi.URLParam(r, "username"), &username, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "username", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CheckUsername(w, r, username)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -964,6 +1091,15 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/me", wrapper.GetMe)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/v1/me", wrapper.UpdateMe)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/usernames/{username}", wrapper.CheckUsername)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/districts", wrapper.ListDistricts)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/levels/{number}", wrapper.GetLevel)

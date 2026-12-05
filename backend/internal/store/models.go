@@ -372,6 +372,8 @@ type Level struct {
 	PublishedAt       *time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+	SubtitleBn        string
+	SubtitleEn        string
 }
 
 type LevelComment struct {
@@ -383,22 +385,24 @@ type LevelComment struct {
 }
 
 type Profile struct {
-	UserID         uuid.UUID
-	Username       string
-	DisplayName    string
-	DistrictID     *int16
-	AreaType       *AreaType
-	Language       AppLanguage
-	XpTotal        int64
-	XpWeek         int32
-	Coins          int32
-	CurrentLevel   int32
-	StreakCurrent  int32
-	StreakBest     int32
-	Shields        int32
-	LastPlayedDate *time.Time
-	CreatedAt      time.Time
-	UpdatedAt      time.Time
+	UserID             uuid.UUID
+	Username           string
+	DisplayName        string
+	DistrictID         *int16
+	AreaType           *AreaType
+	Language           AppLanguage
+	XpTotal            int64
+	XpWeek             int32
+	Coins              int32
+	CurrentLevel       int32
+	StreakCurrent      int32
+	StreakBest         int32
+	Shields            int32
+	LastPlayedDate     *time.Time
+	CreatedAt          time.Time
+	UpdatedAt          time.Time
+	Avatar             *string
+	ProfileCompletedAt *time.Time
 }
 
 type Question struct {
