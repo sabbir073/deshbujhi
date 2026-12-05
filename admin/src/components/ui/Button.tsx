@@ -16,7 +16,7 @@ const variants: Record<Variant, string> = {
   primary: "bg-primary text-white hover:bg-brand",
   secondary: "border border-line-strong bg-surface text-brand hover:bg-primary-soft",
   ghost: "text-brand hover:bg-primary-soft",
-  danger: "bg-danger-strong text-white hover:brightness-95",
+  danger: "bg-danger text-white hover:brightness-95",
 };
 
 export function Button({ variant = "primary", icon, busy = false, disabled, className, children, ...rest }: Props) {

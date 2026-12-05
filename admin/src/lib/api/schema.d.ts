@@ -1089,6 +1089,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/fair-play": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The numbers of the week and the flagged players */
+        get: operations["adminGetFairPlay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/fair-play/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The weekly board with every player who earned XP, as a CSV file
+         * @description The file has no e-mail addresses. The export is written to the audit log.
+         */
+        get: operations["adminExportWeek"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/fair-play/flags/{playerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Clear the flag of a player who was found fair
+         * @description The player is also put back on the boards. The checks count again from now.
+         */
+        delete: operations["adminClearFlag"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/fair-play/hidden/{playerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Leave a flagged player off the boards for this week
+         * @description Their progress is kept and they still see themselves, so nothing tells them.
+         */
+        put: operations["adminHideFromBoards"];
+        post?: never;
+        /** Put a hidden player back on the boards */
+        delete: operations["adminShowOnBoards"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/boards/players": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The top players of the week or of all time */
+        get: operations["adminGetPlayerBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/boards/districts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The districts by the XP of their players this week */
+        get: operations["adminGetDistrictBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1817,6 +1929,71 @@ export interface components {
             reports: number;
             /** @description What each of those players got. 0 when the reports were dismissed. */
             coins_each: number;
+        };
+        FairPlay: {
+            /** @description The number of the week in the year. */
+            week_number: number;
+            /**
+             * Format: date
+             * @description The Sunday the week opened in Dhaka. It closes with the Saturday after.
+             */
+            week_start: string;
+            players_in_leagues: number;
+            /** @description Every player with a flag. */
+            flagged: number;
+            flagged_this_week: number;
+            flagged_today: number;
+            /** @description Players left off the boards this week. */
+            hidden: number;
+            flags: components["schemas"]["FlaggedPlayer"][];
+        };
+        FlaggedPlayer: {
+            /** Format: uuid */
+            player_id: string;
+            name: string;
+            username: string;
+            guest: boolean;
+            district_bn: string;
+            level: number;
+            /** @description What the checks noticed, in words. */
+            signal: string;
+            /** Format: date-time */
+            flagged_at: string;
+            weekly_xp: number;
+            hidden: boolean;
+        };
+        /** @enum {string} */
+        BoardKind: "weekly" | "all_time";
+        PlayerBoard: {
+            rows: components["schemas"]["BoardRow"][];
+        };
+        BoardRow: {
+            rank: number;
+            /** Format: uuid */
+            player_id: string;
+            name: string;
+            username: string;
+            guest: boolean;
+            district_bn: string;
+            level: number;
+            stars: number;
+            league_tier: number;
+            /** @description The XP of the week on the weekly board, all XP on the all-time board. */
+            score: number;
+            flagged: boolean;
+            hidden: boolean;
+        };
+        DistrictBoard: {
+            rows: components["schemas"]["DistrictRow"][];
+        };
+        DistrictRow: {
+            rank: number;
+            district_id: number;
+            name_bn: string;
+            players: number;
+            weekly_xp: number;
+            /** Format: int64 */
+            xp_total: number;
         };
     };
     responses: {
@@ -3332,6 +3509,160 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["ReportsClosed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetFairPlay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The week, its counts and the flagged players, the latest flag first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairPlay"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminExportWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The board of the week. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminClearFlag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The flag is cleared. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminHideFromBoards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description The player is hidden. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminShowOnBoards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The player is shown again. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetPlayerBoard: {
+        parameters: {
+            query?: {
+                /** @description Weekly if left out. */
+                board?: components["schemas"]["BoardKind"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The first fifty players. Hidden players are listed and marked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerBoard"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetDistrictBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every district that has players. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DistrictBoard"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };
