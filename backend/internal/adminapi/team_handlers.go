@@ -271,6 +271,11 @@ func (s *Server) refused(w http.ResponseWriter, r *http.Request, what string, er
 	if err == nil {
 		return false
 	}
+	var explained explainedRefusal
+	if errors.As(err, &explained) {
+		httpx.WriteProblem(w, explained.status, explained.code, explained.detail)
+		return true
+	}
 	var no refusal
 	if errors.As(err, &no) {
 		httpx.WriteProblem(w, no.status, no.code, "")

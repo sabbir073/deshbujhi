@@ -155,7 +155,7 @@ func TestLevels(t *testing.T) {
 		res = editor.do(t, http.MethodPost, "/admin/v1/levels", input)
 		expect(t, res, http.StatusCreated, "")
 		res.decode(t, &second)
-		if first.Number != 1 || second.Number != 2 || first.Status != NeedsQuestions || second.Status != Draft || first.Rounds != 5 || first.PassPercent != 90 {
+		if first.Number != 1 || second.Number != 2 || first.Status != LevelStatusNeedsQuestions || second.Status != LevelStatusDraft || first.Rounds != 5 || first.PassPercent != 90 {
 			t.Fatalf("first = %+v, second = %+v", first, second)
 		}
 	})
@@ -228,7 +228,7 @@ func TestLevels(t *testing.T) {
 		res := owner.do(t, http.MethodPost, firstPath+"/publish", nil)
 		expect(t, res, http.StatusOK, "")
 		res.decode(t, &first)
-		if first.Status != Live || first.Approved != 2 || len(first.Comments) != 5 {
+		if first.Status != LevelStatusLive || first.Approved != 2 || len(first.Comments) != 5 {
 			t.Fatalf("level = %+v", first)
 		}
 		expect(t, owner.do(t, http.MethodPost, firstPath+"/publish", nil), http.StatusConflict, "level_already_live")
@@ -264,7 +264,7 @@ func TestLevels(t *testing.T) {
 		if list.Live != 1 || list.InProgress != 1 || list.MinComments != 5 || len(list.Items) != 2 {
 			t.Fatalf("list = %+v", list)
 		}
-		if got := list.Items[1]; got.Status != Draft || got.Approved != 2 || got.Comments != 5 || got.Missing != 0 {
+		if got := list.Items[1]; got.Status != LevelStatusDraft || got.Approved != 2 || got.Comments != 5 || got.Missing != 0 {
 			t.Fatalf("second = %+v", got)
 		}
 	})

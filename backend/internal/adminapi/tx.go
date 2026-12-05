@@ -26,3 +26,11 @@ type refusal struct {
 }
 
 func (e refusal) Error() string { return e.code }
+
+// because gives a refusal a sentence that tells the member what to fix.
+func (e refusal) because(detail string) error { return explainedRefusal{e, detail} }
+
+type explainedRefusal struct {
+	refusal
+	detail string
+}

@@ -669,3 +669,19 @@ func TestRoundTimer(t *testing.T) {
 		env.submit(t, token, fresh.Id, nil)
 	})
 }
+
+func TestRoundsFeedTheCorrectRate(t *testing.T) {
+	env := newTestEnv(t)
+	env.seedLevel(t, 1, true)
+	token := env.signInGuest(t).Tokens.AccessToken
+	attempt, _ := env.playRound(t, token, 1, 1, 2)
+
+	var answered, correct int
+	err := env.db.QueryRow(t.Context(), `SELECT sum(times_answered), sum(times_correct) FROM questions`).Scan(&answered, &correct)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := len(attempt.Questions); answered != want || correct != want-2 {
+		t.Fatalf("answered %d and correct %d, want %d and %d", answered, correct, want, want-2)
+	}
+}

@@ -16,19 +16,19 @@ import (
 
 // Defines values for LevelStatus.
 const (
-	Draft          LevelStatus = "draft"
-	Live           LevelStatus = "live"
-	NeedsQuestions LevelStatus = "needs_questions"
+	LevelStatusDraft          LevelStatus = "draft"
+	LevelStatusLive           LevelStatus = "live"
+	LevelStatusNeedsQuestions LevelStatus = "needs_questions"
 )
 
 // Valid indicates whether the value is a known member of the LevelStatus enum.
 func (e LevelStatus) Valid() bool {
 	switch e {
-	case Draft:
+	case LevelStatusDraft:
 		return true
-	case Live:
+	case LevelStatusLive:
 		return true
-	case NeedsQuestions:
+	case LevelStatusNeedsQuestions:
 		return true
 	default:
 		return false
@@ -98,24 +98,117 @@ func (e Permission) Valid() bool {
 	}
 }
 
+// Defines values for QuestionOrigin.
+const (
+	QuestionOriginAi     QuestionOrigin = "ai"
+	QuestionOriginEditor QuestionOrigin = "editor"
+	QuestionOriginImport QuestionOrigin = "import"
+)
+
+// Valid indicates whether the value is a known member of the QuestionOrigin enum.
+func (e QuestionOrigin) Valid() bool {
+	switch e {
+	case QuestionOriginAi:
+		return true
+	case QuestionOriginEditor:
+		return true
+	case QuestionOriginImport:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QuestionStatus.
+const (
+	QuestionStatusApproved QuestionStatus = "approved"
+	QuestionStatusDraft    QuestionStatus = "draft"
+	QuestionStatusInReview QuestionStatus = "in_review"
+	QuestionStatusRetired  QuestionStatus = "retired"
+)
+
+// Valid indicates whether the value is a known member of the QuestionStatus enum.
+func (e QuestionStatus) Valid() bool {
+	switch e {
+	case QuestionStatusApproved:
+		return true
+	case QuestionStatusDraft:
+		return true
+	case QuestionStatusInReview:
+		return true
+	case QuestionStatusRetired:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QuestionType.
+const (
+	Match     QuestionType = "match"
+	Mcq       QuestionType = "mcq"
+	Order     QuestionType = "order"
+	Scenario  QuestionType = "scenario"
+	TrueFalse QuestionType = "true_false"
+)
+
+// Valid indicates whether the value is a known member of the QuestionType enum.
+func (e QuestionType) Valid() bool {
+	switch e {
+	case Match:
+		return true
+	case Mcq:
+		return true
+	case Order:
+		return true
+	case Scenario:
+		return true
+	case TrueFalse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReviewDecisionDecision.
+const (
+	Approve  ReviewDecisionDecision = "approve"
+	Reject   ReviewDecisionDecision = "reject"
+	SendBack ReviewDecisionDecision = "send_back"
+)
+
+// Valid indicates whether the value is a known member of the ReviewDecisionDecision enum.
+func (e ReviewDecisionDecision) Valid() bool {
+	switch e {
+	case Approve:
+		return true
+	case Reject:
+		return true
+	case SendBack:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Role.
 const (
-	Editor   Role = "editor"
-	Owner    Role = "owner"
-	Reviewer Role = "reviewer"
-	Support  Role = "support"
+	RoleEditor   Role = "editor"
+	RoleOwner    Role = "owner"
+	RoleReviewer Role = "reviewer"
+	RoleSupport  Role = "support"
 )
 
 // Valid indicates whether the value is a known member of the Role enum.
 func (e Role) Valid() bool {
 	switch e {
-	case Editor:
+	case RoleEditor:
 		return true
-	case Owner:
+	case RoleOwner:
 		return true
-	case Reviewer:
+	case RoleReviewer:
 		return true
-	case Support:
+	case RoleSupport:
 		return true
 	default:
 		return false
@@ -403,12 +496,39 @@ type MemberList struct {
 	Items []Member `json:"items"`
 }
 
+// MemberRef defines model for MemberRef.
+type MemberRef struct {
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
+}
+
 // MemberUpdate defines model for MemberUpdate.
 type MemberUpdate struct {
 	Name   *string `json:"name,omitempty"`
 	Note   *string `json:"note,omitempty"`
 	Reason string  `json:"reason"`
 	Role   *Role   `json:"role,omitempty"`
+}
+
+// OfficeList defines model for OfficeList.
+type OfficeList struct {
+	Items []OfficeRow `json:"items"`
+}
+
+// OfficeRow defines model for OfficeRow.
+type OfficeRow struct {
+	Hotline     string `json:"hotline"`
+	Key         string `json:"key"`
+	LevelNumber int    `json:"level_number"`
+
+	// Live False while the card is a draft that players do not see.
+	Live      bool   `json:"live"`
+	NameBn    string `json:"name_bn"`
+	NameEn    string `json:"name_en"`
+	SummaryEn string `json:"summary_en"`
+
+	// UnlockedBy Players who have won the card.
+	UnlockedBy int `json:"unlocked_by"`
 }
 
 // Overview defines model for Overview.
@@ -464,10 +584,214 @@ type Problem struct {
 	Type   string  `json:"type"`
 }
 
+// Question defines model for Question.
+type Question struct {
+	// ActionBn What the player can do now, such as which hotline to call. May be empty.
+	ActionBn string `json:"action_bn"`
+
+	// AreaNote Set when the answer differs by place.
+	AreaNote       string              `json:"area_note"`
+	AssignedTo     *MemberRef          `json:"assigned_to"`
+	CheckedOn      *openapi_types.Date `json:"checked_on"`
+	CorrectPercent *int                `json:"correct_percent"`
+	Difficulty     int                 `json:"difficulty"`
+
+	// ExplanationBn Why the answer is right, shown after the round.
+	ExplanationBn string     `json:"explanation_bn"`
+	FirstApproval *MemberRef `json:"first_approval"`
+
+	// History Newest first.
+	History      []QuestionEvent    `json:"history"`
+	Id           openapi_types.UUID `json:"id"`
+	LevelNumber  int                `json:"level_number"`
+	LevelTitleBn string             `json:"level_title_bn"`
+	NeedsRecheck bool               `json:"needs_recheck"`
+
+	// NeedsTwoApprovals True for the questions of a law level.
+	NeedsTwoApprovals bool `json:"needs_two_approvals"`
+	Number            int  `json:"number"`
+
+	// OfficeKey The office whose card the question belongs to.
+	OfficeKey *string `json:"office_key"`
+
+	// Options The choices of a multiple choice (4), a scenario (2 to 4) or a true or false question (সত্য and মিথ্যা). Exactly one is correct. Empty for the other types.
+	Options []QuestionOption `json:"options"`
+
+	// Origin Written by hand, read from a spreadsheet, or drafted by the AI tool.
+	Origin QuestionOrigin `json:"origin"`
+
+	// Pairs The pairs of a match question (3 to 5).
+	Pairs    []QuestionPair `json:"pairs"`
+	PromptBn string         `json:"prompt_bn"`
+	PromptEn string         `json:"prompt_en"`
+
+	// ReviewNote What the reviewer wrote when sending the question back.
+	ReviewNote string `json:"review_note"`
+
+	// SourceId The official source the answer rests on. Needed before review.
+	SourceId    *openapi_types.UUID `json:"source_id"`
+	SourceQuote string              `json:"source_quote"`
+
+	// SourceRef The section or page of the source.
+	SourceRef   string `json:"source_ref"`
+	SourceTitle string `json:"source_title"`
+	SourceUrl   string `json:"source_url"`
+
+	// Status Only approved questions are played.
+	Status QuestionStatus `json:"status"`
+
+	// Steps The steps of a put in order question (3 to 6), in the right order.
+	Steps         []string     `json:"steps"`
+	TimesAnswered int          `json:"times_answered"`
+	Type          QuestionType `json:"type"`
+	UpdatedAt     time.Time    `json:"updated_at"`
+	Version       int          `json:"version"`
+
+	// WrittenBy Who wrote the current version. That member may not approve it.
+	WrittenBy *MemberRef `json:"written_by"`
+}
+
+// QuestionEvent defines model for QuestionEvent.
+type QuestionEvent struct {
+	// Action One of created, edited, sent_to_review, first_approval, approved, sent_back, rejected, retired and restored.
+	Action     string    `json:"action"`
+	At         time.Time `json:"at"`
+	MemberName string    `json:"member_name"`
+	Note       string    `json:"note"`
+	Version    int       `json:"version"`
+}
+
+// QuestionInput defines model for QuestionInput.
+type QuestionInput struct {
+	// ActionBn What the player can do now, such as which hotline to call. May be empty.
+	ActionBn string `json:"action_bn"`
+
+	// AreaNote Set when the answer differs by place.
+	AreaNote   string              `json:"area_note"`
+	CheckedOn  *openapi_types.Date `json:"checked_on"`
+	Difficulty int                 `json:"difficulty"`
+
+	// ExplanationBn Why the answer is right, shown after the round.
+	ExplanationBn string `json:"explanation_bn"`
+	LevelNumber   int    `json:"level_number"`
+
+	// OfficeKey The office whose card the question belongs to.
+	OfficeKey *string `json:"office_key"`
+
+	// Options The choices of a multiple choice (4), a scenario (2 to 4) or a true or false question (সত্য and মিথ্যা). Exactly one is correct. Empty for the other types.
+	Options []QuestionOption `json:"options"`
+
+	// Pairs The pairs of a match question (3 to 5).
+	Pairs    []QuestionPair `json:"pairs"`
+	PromptBn string         `json:"prompt_bn"`
+	PromptEn string         `json:"prompt_en"`
+
+	// SourceId The official source the answer rests on. Needed before review.
+	SourceId    *openapi_types.UUID `json:"source_id"`
+	SourceQuote string              `json:"source_quote"`
+
+	// SourceRef The section or page of the source.
+	SourceRef string `json:"source_ref"`
+
+	// Steps The steps of a put in order question (3 to 6), in the right order.
+	Steps []string     `json:"steps"`
+	Type  QuestionType `json:"type"`
+}
+
+// QuestionList defines model for QuestionList.
+type QuestionList struct {
+	Approved int           `json:"approved"`
+	Items    []QuestionRow `json:"items"`
+
+	// Matching How many questions fit the filters, over all pages.
+	Matching int `json:"matching"`
+
+	// Total All questions that are not retired.
+	Total int `json:"total"`
+}
+
+// QuestionOption defines model for QuestionOption.
+type QuestionOption struct {
+	Correct bool   `json:"correct"`
+	TextBn  string `json:"text_bn"`
+}
+
+// QuestionOrigin Written by hand, read from a spreadsheet, or drafted by the AI tool.
+type QuestionOrigin string
+
+// QuestionPair defines model for QuestionPair.
+type QuestionPair struct {
+	LeftBn  string `json:"left_bn"`
+	RightBn string `json:"right_bn"`
+}
+
+// QuestionRow defines model for QuestionRow.
+type QuestionRow struct {
+	AreaNote string `json:"area_note"`
+
+	// CorrectPercent How often players answered it right in rounds. Null while nobody answered it.
+	CorrectPercent *int               `json:"correct_percent"`
+	Id             openapi_types.UUID `json:"id"`
+	LevelNumber    int                `json:"level_number"`
+	NeedsRecheck   bool               `json:"needs_recheck"`
+
+	// Number The short number people use for the question, shown as Q-1182.
+	Number int `json:"number"`
+
+	// Origin Written by hand, read from a spreadsheet, or drafted by the AI tool.
+	Origin      QuestionOrigin `json:"origin"`
+	PromptBn    string         `json:"prompt_bn"`
+	SourceTitle string         `json:"source_title"`
+
+	// Status Only approved questions are played.
+	Status QuestionStatus `json:"status"`
+	Type   QuestionType   `json:"type"`
+}
+
+// QuestionStatus Only approved questions are played.
+type QuestionStatus string
+
+// QuestionType defines model for QuestionType.
+type QuestionType string
+
 // ReasonRequest defines model for ReasonRequest.
 type ReasonRequest struct {
 	// Reason Why the change is made. It is written to the audit log.
 	Reason string `json:"reason"`
+}
+
+// ReviewDecision defines model for ReviewDecision.
+type ReviewDecision struct {
+	Decision ReviewDecisionDecision `json:"decision"`
+
+	// Note For the editor. Needed when sending back.
+	Note string `json:"note"`
+}
+
+// ReviewDecisionDecision defines model for ReviewDecision.Decision.
+type ReviewDecisionDecision string
+
+// ReviewItem defines model for ReviewItem.
+type ReviewItem struct {
+	AssignedTo *MemberRef `json:"assigned_to"`
+
+	// FirstApproved True when the question waits for its second approval.
+	FirstApproved bool               `json:"first_approved"`
+	Id            openapi_types.UUID `json:"id"`
+	LevelNumber   int                `json:"level_number"`
+
+	// Origin Written by hand, read from a spreadsheet, or drafted by the AI tool.
+	Origin      QuestionOrigin `json:"origin"`
+	PromptBn    string         `json:"prompt_bn"`
+	SubmittedAt time.Time      `json:"submitted_at"`
+}
+
+// ReviewQueue defines model for ReviewQueue.
+type ReviewQueue struct {
+	// Items The 200 questions that wait longest.
+	Items    []ReviewItem `json:"items"`
+	OldestAt *time.Time   `json:"oldest_at"`
+	Waiting  int          `json:"waiting"`
 }
 
 // Role defines model for Role.
@@ -577,6 +901,9 @@ type LevelId = int
 // MemberId defines model for MemberId.
 type MemberId = openapi_types.UUID
 
+// QuestionId defines model for QuestionId.
+type QuestionId = openapi_types.UUID
+
 // SourceId defines model for SourceId.
 type SourceId = openapi_types.UUID
 
@@ -588,6 +915,29 @@ type AdminListAuditParams struct {
 	// Before The id of the last entry of the previous page.
 	Before *openapi_types.UUID `form:"before,omitempty" json:"before,omitempty"`
 	Limit  *int                `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// AdminListQuestionsParams defines parameters for AdminListQuestions.
+type AdminListQuestionsParams struct {
+	// Search Words of the question, or its number such as Q-1182.
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+
+	// Level The number of a level.
+	Level  *int            `form:"level,omitempty" json:"level,omitempty"`
+	Type   *QuestionType   `form:"type,omitempty" json:"type,omitempty"`
+	Status *QuestionStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Office The key of an office.
+	Office *string             `form:"office,omitempty" json:"office,omitempty"`
+	Source *openapi_types.UUID `form:"source,omitempty" json:"source,omitempty"`
+
+	// AreaNote Only questions whose answer differs by place.
+	AreaNote *bool `form:"area_note,omitempty" json:"area_note,omitempty"`
+
+	// Recheck Only questions whose source changed.
+	Recheck *bool `form:"recheck,omitempty" json:"recheck,omitempty"`
+	Offset  *int  `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit   *int  `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // AdminDevSignInJSONRequestBody defines body for AdminDevSignIn for application/json ContentType.
@@ -610,6 +960,15 @@ type AdminAddLevelCommentJSONRequestBody = LevelCommentInput
 
 // AdminUpdateLevelCommentJSONRequestBody defines body for AdminUpdateLevelComment for application/json ContentType.
 type AdminUpdateLevelCommentJSONRequestBody = LevelCommentInput
+
+// AdminCreateQuestionJSONRequestBody defines body for AdminCreateQuestion for application/json ContentType.
+type AdminCreateQuestionJSONRequestBody = QuestionInput
+
+// AdminUpdateQuestionJSONRequestBody defines body for AdminUpdateQuestion for application/json ContentType.
+type AdminUpdateQuestionJSONRequestBody = QuestionInput
+
+// AdminReviewQuestionJSONRequestBody defines body for AdminReviewQuestion for application/json ContentType.
+type AdminReviewQuestionJSONRequestBody = ReviewDecision
 
 // AdminSaveSettingsJSONRequestBody defines body for AdminSaveSettings for application/json ContentType.
 type AdminSaveSettingsJSONRequestBody = AppSettings
@@ -688,9 +1047,42 @@ type ServerInterface interface {
 	// AdminPublishLevel Open the level to players
 	// (POST /admin/v1/levels/{levelId}/publish)
 	AdminPublishLevel(w http.ResponseWriter, r *http.Request, levelId LevelId)
+	// AdminListOffices The offices of the directory
+	// (GET /admin/v1/offices)
+	AdminListOffices(w http.ResponseWriter, r *http.Request)
 	// AdminGetOverview Health of the game at a glance
 	// (GET /admin/v1/overview)
 	AdminGetOverview(w http.ResponseWriter, r *http.Request)
+	// AdminListQuestions The questions of the levels, newest first
+	// (GET /admin/v1/questions)
+	AdminListQuestions(w http.ResponseWriter, r *http.Request, params AdminListQuestionsParams)
+	// AdminCreateQuestion Write a question
+	// (POST /admin/v1/questions)
+	AdminCreateQuestion(w http.ResponseWriter, r *http.Request)
+	// AdminGetQuestion One question with its answer key and history
+	// (GET /admin/v1/questions/{questionId})
+	AdminGetQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId)
+	// AdminUpdateQuestion Change a question
+	// (PUT /admin/v1/questions/{questionId})
+	AdminUpdateQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId)
+	// AdminAssignQuestion Take a question from the review queue
+	// (POST /admin/v1/questions/{questionId}/assign)
+	AdminAssignQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId)
+	// AdminRestoreQuestion Bring a retired question back as a draft
+	// (POST /admin/v1/questions/{questionId}/restore)
+	AdminRestoreQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId)
+	// AdminRetireQuestion Take a question out of the game for good
+	// (POST /admin/v1/questions/{questionId}/retire)
+	AdminRetireQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId)
+	// AdminReviewQuestion Approve a question, send it back or reject it
+	// (POST /admin/v1/questions/{questionId}/review)
+	AdminReviewQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId)
+	// AdminSubmitQuestion Send a draft to the review queue
+	// (POST /admin/v1/questions/{questionId}/submit)
+	AdminSubmitQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId)
+	// AdminGetReviewQueue The questions that wait for a reviewer, oldest first
+	// (GET /admin/v1/review-queue)
+	AdminGetReviewQueue(w http.ResponseWriter, r *http.Request)
 	// AdminGetSettings App versions, maintenance mode, game numbers, feature switches and links
 	// (GET /admin/v1/settings)
 	AdminGetSettings(w http.ResponseWriter, r *http.Request)
@@ -840,9 +1232,75 @@ func (_ Unimplemented) AdminPublishLevel(w http.ResponseWriter, r *http.Request,
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// AdminListOffices The offices of the directory
+// (GET /admin/v1/offices)
+func (_ Unimplemented) AdminListOffices(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // AdminGetOverview Health of the game at a glance
 // (GET /admin/v1/overview)
 func (_ Unimplemented) AdminGetOverview(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminListQuestions The questions of the levels, newest first
+// (GET /admin/v1/questions)
+func (_ Unimplemented) AdminListQuestions(w http.ResponseWriter, r *http.Request, params AdminListQuestionsParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCreateQuestion Write a question
+// (POST /admin/v1/questions)
+func (_ Unimplemented) AdminCreateQuestion(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetQuestion One question with its answer key and history
+// (GET /admin/v1/questions/{questionId})
+func (_ Unimplemented) AdminGetQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUpdateQuestion Change a question
+// (PUT /admin/v1/questions/{questionId})
+func (_ Unimplemented) AdminUpdateQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminAssignQuestion Take a question from the review queue
+// (POST /admin/v1/questions/{questionId}/assign)
+func (_ Unimplemented) AdminAssignQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminRestoreQuestion Bring a retired question back as a draft
+// (POST /admin/v1/questions/{questionId}/restore)
+func (_ Unimplemented) AdminRestoreQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminRetireQuestion Take a question out of the game for good
+// (POST /admin/v1/questions/{questionId}/retire)
+func (_ Unimplemented) AdminRetireQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminReviewQuestion Approve a question, send it back or reject it
+// (POST /admin/v1/questions/{questionId}/review)
+func (_ Unimplemented) AdminReviewQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminSubmitQuestion Send a draft to the review queue
+// (POST /admin/v1/questions/{questionId}/submit)
+func (_ Unimplemented) AdminSubmitQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetReviewQueue The questions that wait for a reviewer, oldest first
+// (GET /admin/v1/review-queue)
+func (_ Unimplemented) AdminGetReviewQueue(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1299,11 +1757,385 @@ func (siw *ServerInterfaceWrapper) AdminPublishLevel(w http.ResponseWriter, r *h
 	handler.ServeHTTP(w, r)
 }
 
+// AdminListOffices operation middleware
+func (siw *ServerInterfaceWrapper) AdminListOffices(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListOffices(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AdminGetOverview operation middleware
 func (siw *ServerInterfaceWrapper) AdminGetOverview(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminGetOverview(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminListQuestions operation middleware
+func (siw *ServerInterfaceWrapper) AdminListQuestions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AdminListQuestionsParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "level" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "level", r.URL.Query(), &params.Level, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "level"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "level", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "type" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "type", r.URL.Query(), &params.Type, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "type"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "type", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "office" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "office", r.URL.Query(), &params.Office, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "office"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "office", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "source" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "source", r.URL.Query(), &params.Source, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "source"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "source", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "area_note" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "area_note", r.URL.Query(), &params.AreaNote, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "area_note"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "area_note", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "recheck" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "recheck", r.URL.Query(), &params.Recheck, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "recheck"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "recheck", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListQuestions(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCreateQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminCreateQuestion(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCreateQuestion(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "questionId" -------------
+	var questionId QuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "questionId", chi.URLParam(r, "questionId"), &questionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "questionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetQuestion(w, r, questionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUpdateQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminUpdateQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "questionId" -------------
+	var questionId QuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "questionId", chi.URLParam(r, "questionId"), &questionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "questionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUpdateQuestion(w, r, questionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminAssignQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminAssignQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "questionId" -------------
+	var questionId QuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "questionId", chi.URLParam(r, "questionId"), &questionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "questionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminAssignQuestion(w, r, questionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminRestoreQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminRestoreQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "questionId" -------------
+	var questionId QuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "questionId", chi.URLParam(r, "questionId"), &questionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "questionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminRestoreQuestion(w, r, questionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminRetireQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminRetireQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "questionId" -------------
+	var questionId QuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "questionId", chi.URLParam(r, "questionId"), &questionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "questionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminRetireQuestion(w, r, questionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminReviewQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminReviewQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "questionId" -------------
+	var questionId QuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "questionId", chi.URLParam(r, "questionId"), &questionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "questionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminReviewQuestion(w, r, questionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminSubmitQuestion operation middleware
+func (siw *ServerInterfaceWrapper) AdminSubmitQuestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "questionId" -------------
+	var questionId QuestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "questionId", chi.URLParam(r, "questionId"), &questionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "questionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminSubmitQuestion(w, r, questionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetReviewQueue operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetReviewQueue(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetReviewQueue(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1814,6 +2646,39 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/admin/v1/levels/{levelId}/comments/{commentId}", wrapper.AdminUpdateLevelComment)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/questions", wrapper.AdminListQuestions)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/questions", wrapper.AdminCreateQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/questions/{questionId}", wrapper.AdminGetQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/questions/{questionId}", wrapper.AdminUpdateQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/questions/{questionId}/submit", wrapper.AdminSubmitQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/questions/{questionId}/retire", wrapper.AdminRetireQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/questions/{questionId}/restore", wrapper.AdminRestoreQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/questions/{questionId}/assign", wrapper.AdminAssignQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/questions/{questionId}/review", wrapper.AdminReviewQuestion)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/review-queue", wrapper.AdminGetReviewQueue)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/offices", wrapper.AdminListOffices)
 	})
 
 	return r

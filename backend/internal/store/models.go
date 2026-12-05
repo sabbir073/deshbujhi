@@ -1146,6 +1146,9 @@ type Question struct {
 	SubmittedAt   *time.Time
 	WrittenBy     *uuid.UUID
 	FirstApproval *uuid.UUID
+	Number        int32
+	TimesAnswered int32
+	TimesCorrect  int32
 }
 
 type QuestionHistory struct {

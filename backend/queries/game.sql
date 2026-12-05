@@ -263,3 +263,17 @@ ORDER BY day;
 SELECT streak_current, streak_best, shields
 FROM profiles
 WHERE user_id = $1;
+
+-- name: CountQuestionAnswers :exec
+-- Adds one finished round to the "correct rate" of its questions. The rows are locked
+-- in the order of their ids, so two rounds that share questions never wait on each other in a ring.
+WITH picked AS (SELECT q.id
+                FROM questions q
+                WHERE q.id = ANY (sqlc.arg(question_ids)::uuid[])
+                ORDER BY q.id
+                    FOR NO KEY UPDATE)
+UPDATE questions
+SET times_answered = times_answered + 1,
+    times_correct  = times_correct + (questions.id = ANY (sqlc.arg(correct_ids)::uuid[]))::int
+FROM picked
+WHERE questions.id = picked.id;

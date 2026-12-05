@@ -72,6 +72,31 @@ func (q *Queries) BumpDailyActivity(ctx context.Context, arg BumpDailyActivityPa
 	return err
 }
 
+const countQuestionAnswers = `-- name: CountQuestionAnswers :exec
+WITH picked AS (SELECT q.id
+                FROM questions q
+                WHERE q.id = ANY ($2::uuid[])
+                ORDER BY q.id
+                    FOR NO KEY UPDATE)
+UPDATE questions
+SET times_answered = times_answered + 1,
+    times_correct  = times_correct + (questions.id = ANY ($1::uuid[]))::int
+FROM picked
+WHERE questions.id = picked.id
+`
+
+type CountQuestionAnswersParams struct {
+	CorrectIds  []uuid.UUID
+	QuestionIds []uuid.UUID
+}
+
+// Adds one finished round to the "correct rate" of its questions. The rows are locked
+// in the order of their ids, so two rounds that share questions never wait on each other in a ring.
+func (q *Queries) CountQuestionAnswers(ctx context.Context, arg CountQuestionAnswersParams) error {
+	_, err := q.db.Exec(ctx, countQuestionAnswers, arg.CorrectIds, arg.QuestionIds)
+	return err
+}
+
 const countUnpassedRounds = `-- name: CountUnpassedRounds :one
 SELECT count(*)
 FROM user_rounds

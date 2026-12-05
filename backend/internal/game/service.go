@@ -579,6 +579,12 @@ func (s *Service) finish(
 	if err != nil {
 		return Outcome{}, fmt.Errorf("save question results: %w", err)
 	}
+	err = q.CountQuestionAnswers(ctx, store.CountQuestionAnswersParams{
+		QuestionIds: attempt.QuestionIds, CorrectIds: correctIDs,
+	})
+	if err != nil {
+		return Outcome{}, fmt.Errorf("count question answers: %w", err)
+	}
 	attempt.SubmittedAt = &submittedAt
 	if err := trackMistakes(ctx, q, userID, attempt, answers, correctIDs); err != nil {
 		return Outcome{}, err

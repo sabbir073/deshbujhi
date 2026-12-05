@@ -523,6 +523,232 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/questions:
+    get:
+      operationId: adminListQuestions
+      tags: [content]
+      summary: The questions of the levels, newest first
+      description: Retired questions are left out unless the status filter asks for them.
+      parameters:
+        - name: search
+          in: query
+          description: Words of the question, or its number such as Q-1182.
+          schema:
+            type: string
+            maxLength: 100
+        - name: level
+          in: query
+          description: The number of a level.
+          schema:
+            type: integer
+            minimum: 1
+        - name: type
+          in: query
+          schema:
+            $ref: "#/components/schemas/QuestionType"
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/QuestionStatus"
+        - name: office
+          in: query
+          description: The key of an office.
+          schema:
+            type: string
+        - name: source
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: area_note
+          in: query
+          description: Only questions whose answer differs by place.
+          schema:
+            type: boolean
+        - name: recheck
+          in: query
+          description: Only questions whose source changed.
+          schema:
+            type: boolean
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        "200":
+          description: One page of questions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionList"
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: adminCreateQuestion
+      tags: [content]
+      summary: Write a question
+      description: It starts as a draft. A draft may be unfinished.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/Question"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/questions/{questionId}:
+    parameters:
+      - $ref: "#/components/parameters/QuestionId"
+    get:
+      operationId: adminGetQuestion
+      tags: [content]
+      summary: One question with its answer key and history
+      responses:
+        "200":
+          $ref: "#/components/responses/Question"
+        default:
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: adminUpdateQuestion
+      tags: [content]
+      summary: Change a question
+      description: >
+        Saves a new version. An approved question becomes a draft again and leaves the rounds
+        until a reviewer approves it. A retired question cannot be changed (question_retired).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/Question"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/questions/{questionId}/submit:
+    parameters:
+      - $ref: "#/components/parameters/QuestionId"
+    post:
+      operationId: adminSubmitQuestion
+      tags: [content]
+      summary: Send a draft to the review queue
+      description: >
+        Refused while the question is unfinished (question_incomplete; the detail names what is
+        missing) or is not a draft (not_a_draft).
+      responses:
+        "200":
+          $ref: "#/components/responses/Question"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/questions/{questionId}/retire:
+    parameters:
+      - $ref: "#/components/parameters/QuestionId"
+    post:
+      operationId: adminRetireQuestion
+      tags: [content]
+      summary: Take a question out of the game for good
+      responses:
+        "200":
+          $ref: "#/components/responses/Question"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/questions/{questionId}/restore:
+    parameters:
+      - $ref: "#/components/parameters/QuestionId"
+    post:
+      operationId: adminRestoreQuestion
+      tags: [content]
+      summary: Bring a retired question back as a draft
+      responses:
+        "200":
+          $ref: "#/components/responses/Question"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/questions/{questionId}/assign:
+    parameters:
+      - $ref: "#/components/parameters/QuestionId"
+    post:
+      operationId: adminAssignQuestion
+      tags: [content]
+      summary: Take a question from the review queue
+      description: The signed-in reviewer becomes the one who checks it.
+      responses:
+        "200":
+          $ref: "#/components/responses/Question"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/questions/{questionId}/review:
+    parameters:
+      - $ref: "#/components/parameters/QuestionId"
+    post:
+      operationId: adminReviewQuestion
+      tags: [content]
+      summary: Approve a question, send it back or reject it
+      description: >
+        Nobody approves a version they wrote themselves (own_question). A question of a law level
+        needs two approvals by two members (already_approved_by_you). Sending back needs a note
+        (note_required). Only a question in review can be decided (not_in_review).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewDecision"
+      responses:
+        "200":
+          $ref: "#/components/responses/Question"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/review-queue:
+    get:
+      operationId: adminGetReviewQueue
+      tags: [content]
+      summary: The questions that wait for a reviewer, oldest first
+      responses:
+        "200":
+          description: The queue.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewQueue"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/offices:
+    get:
+      operationId: adminListOffices
+      tags: [content]
+      summary: The offices of the directory
+      responses:
+        "200":
+          description: Every office, in the order of the directory.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfficeList"
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -548,6 +774,14 @@ components:
         type: integer
     CommentId:
       name: commentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    QuestionId:
+      name: questionId
       in: path
       required: true
       schema:
@@ -586,6 +820,13 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Level"
+
+    Question:
+      description: The question as it stands.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Question"
 
   schemas:
     Problem:
@@ -1209,3 +1450,365 @@ components:
         updated_at:
           type: string
           format: date-time
+
+    QuestionType:
+      type: string
+      enum: [mcq, true_false, scenario, order, match]
+
+    QuestionStatus:
+      type: string
+      description: Only approved questions are played.
+      enum: [draft, in_review, approved, retired]
+
+    QuestionOrigin:
+      type: string
+      description: Written by hand, read from a spreadsheet, or drafted by the AI tool.
+      enum: [editor, import, ai]
+
+    QuestionRow:
+      type: object
+      required:
+        [id, number, prompt_bn, level_number, type, correct_percent, source_title, origin, status, needs_recheck, area_note]
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          description: The short number people use for the question, shown as Q-1182.
+        prompt_bn:
+          type: string
+        level_number:
+          type: integer
+        type:
+          $ref: "#/components/schemas/QuestionType"
+        correct_percent:
+          type: integer
+          nullable: true
+          description: How often players answered it right in rounds. Null while nobody answered it.
+        source_title:
+          type: string
+        origin:
+          $ref: "#/components/schemas/QuestionOrigin"
+        status:
+          $ref: "#/components/schemas/QuestionStatus"
+        needs_recheck:
+          type: boolean
+        area_note:
+          type: string
+
+    QuestionList:
+      type: object
+      required: [total, approved, matching, items]
+      properties:
+        total:
+          type: integer
+          description: All questions that are not retired.
+        approved:
+          type: integer
+        matching:
+          type: integer
+          description: How many questions fit the filters, over all pages.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionRow"
+
+    QuestionOption:
+      type: object
+      required: [text_bn, correct]
+      properties:
+        text_bn:
+          type: string
+          maxLength: 200
+        correct:
+          type: boolean
+
+    QuestionPair:
+      type: object
+      required: [left_bn, right_bn]
+      properties:
+        left_bn:
+          type: string
+          maxLength: 120
+        right_bn:
+          type: string
+          maxLength: 120
+
+    QuestionInput:
+      type: object
+      required:
+        - type
+        - level_number
+        - prompt_bn
+        - prompt_en
+        - explanation_bn
+        - action_bn
+        - options
+        - steps
+        - pairs
+        - difficulty
+        - source_id
+        - source_ref
+        - source_quote
+        - office_key
+        - area_note
+        - checked_on
+      properties:
+        type:
+          $ref: "#/components/schemas/QuestionType"
+        level_number:
+          type: integer
+          minimum: 1
+        prompt_bn:
+          type: string
+          maxLength: 500
+        prompt_en:
+          type: string
+          maxLength: 500
+        explanation_bn:
+          type: string
+          maxLength: 1000
+          description: Why the answer is right, shown after the round.
+        action_bn:
+          type: string
+          maxLength: 200
+          description: What the player can do now, such as which hotline to call. May be empty.
+        options:
+          type: array
+          maxItems: 4
+          description: >
+            The choices of a multiple choice (4), a scenario (2 to 4) or a true or false question
+            (সত্য and মিথ্যা). Exactly one is correct. Empty for the other types.
+          items:
+            $ref: "#/components/schemas/QuestionOption"
+        steps:
+          type: array
+          maxItems: 6
+          description: The steps of a put in order question (3 to 6), in the right order.
+          items:
+            type: string
+            maxLength: 200
+        pairs:
+          type: array
+          maxItems: 5
+          description: The pairs of a match question (3 to 5).
+          items:
+            $ref: "#/components/schemas/QuestionPair"
+        difficulty:
+          type: integer
+          minimum: 1
+          maximum: 5
+        source_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The official source the answer rests on. Needed before review.
+        source_ref:
+          type: string
+          maxLength: 200
+          description: The section or page of the source.
+        source_quote:
+          type: string
+          maxLength: 1000
+        office_key:
+          type: string
+          nullable: true
+          description: The office whose card the question belongs to.
+        area_note:
+          type: string
+          maxLength: 200
+          description: Set when the answer differs by place.
+        checked_on:
+          type: string
+          format: date
+          nullable: true
+
+    MemberRef:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+
+    QuestionEvent:
+      type: object
+      required: [version, action, member_name, note, at]
+      properties:
+        version:
+          type: integer
+        action:
+          type: string
+          description: >
+            One of created, edited, sent_to_review, first_approval, approved, sent_back, rejected,
+            retired and restored.
+        member_name:
+          type: string
+        note:
+          type: string
+        at:
+          type: string
+          format: date-time
+
+    Question:
+      allOf:
+        - $ref: "#/components/schemas/QuestionInput"
+        - type: object
+          required:
+            - id
+            - number
+            - status
+            - origin
+            - version
+            - level_title_bn
+            - source_title
+            - source_url
+            - needs_recheck
+            - review_note
+            - written_by
+            - assigned_to
+            - first_approval
+            - needs_two_approvals
+            - correct_percent
+            - times_answered
+            - updated_at
+            - history
+          properties:
+            id:
+              type: string
+              format: uuid
+            number:
+              type: integer
+            status:
+              $ref: "#/components/schemas/QuestionStatus"
+            origin:
+              $ref: "#/components/schemas/QuestionOrigin"
+            version:
+              type: integer
+            level_title_bn:
+              type: string
+            source_title:
+              type: string
+            source_url:
+              type: string
+            needs_recheck:
+              type: boolean
+            review_note:
+              type: string
+              description: What the reviewer wrote when sending the question back.
+            written_by:
+              allOf:
+                - $ref: "#/components/schemas/MemberRef"
+              nullable: true
+              description: Who wrote the current version. That member may not approve it.
+            assigned_to:
+              allOf:
+                - $ref: "#/components/schemas/MemberRef"
+              nullable: true
+            first_approval:
+              allOf:
+                - $ref: "#/components/schemas/MemberRef"
+              nullable: true
+            needs_two_approvals:
+              type: boolean
+              description: True for the questions of a law level.
+            correct_percent:
+              type: integer
+              nullable: true
+            times_answered:
+              type: integer
+            updated_at:
+              type: string
+              format: date-time
+            history:
+              type: array
+              description: Newest first.
+              items:
+                $ref: "#/components/schemas/QuestionEvent"
+
+    ReviewDecision:
+      type: object
+      required: [decision, note]
+      properties:
+        decision:
+          type: string
+          enum: [approve, send_back, reject]
+        note:
+          type: string
+          maxLength: 500
+          description: For the editor. Needed when sending back.
+
+    ReviewItem:
+      type: object
+      required: [id, prompt_bn, level_number, origin, submitted_at, assigned_to, first_approved]
+      properties:
+        id:
+          type: string
+          format: uuid
+        prompt_bn:
+          type: string
+        level_number:
+          type: integer
+        origin:
+          $ref: "#/components/schemas/QuestionOrigin"
+        submitted_at:
+          type: string
+          format: date-time
+        assigned_to:
+          allOf:
+            - $ref: "#/components/schemas/MemberRef"
+          nullable: true
+        first_approved:
+          type: boolean
+          description: True when the question waits for its second approval.
+
+    ReviewQueue:
+      type: object
+      required: [waiting, oldest_at, items]
+      properties:
+        waiting:
+          type: integer
+        oldest_at:
+          type: string
+          format: date-time
+          nullable: true
+        items:
+          type: array
+          description: The 200 questions that wait longest.
+          items:
+            $ref: "#/components/schemas/ReviewItem"
+
+    OfficeRow:
+      type: object
+      required: [key, name_bn, name_en, summary_en, hotline, level_number, live, unlocked_by]
+      properties:
+        key:
+          type: string
+        name_bn:
+          type: string
+        name_en:
+          type: string
+        summary_en:
+          type: string
+        hotline:
+          type: string
+        level_number:
+          type: integer
+        live:
+          type: boolean
+          description: False while the card is a draft that players do not see.
+        unlocked_by:
+          type: integer
+          description: Players who have won the card.
+
+    OfficeList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OfficeRow"

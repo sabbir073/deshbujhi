@@ -1,0 +1,293 @@
+package adminapi
+
+import (
+	"net/http"
+	"testing"
+)
+
+// mcqInput is a finished multiple choice question for level 1. Its second option is correct.
+func mcqInput(sourceID *Source) QuestionInput {
+	input := QuestionInput{
+		Type:          Mcq,
+		LevelNumber:   1,
+		PromptBn:      " রাস্তার বাতি নষ্ট হলে কে ঠিক করে? ",
+		ExplanationBn: "রাস্তার বাতি স্থানীয় সরকারের কাজ।",
+		ActionBn:      "পৌরসভার হটলাইনে অভিযোগ করুন",
+		Options: []QuestionOption{
+			{TextBn: "জেলা প্রশাসকের কার্যালয়"},
+			{TextBn: "সিটি কর্পোরেশন বা পৌরসভা", Correct: true},
+			{TextBn: "বিদ্যুৎ মন্ত্রণালয়"},
+			{TextBn: "স্থানীয় থানা"},
+		},
+		Steps:      []string{},
+		Pairs:      []QuestionPair{},
+		Difficulty: 3,
+		AreaNote:   "City / pourashava / union differ",
+	}
+	if sourceID != nil {
+		input.SourceId = &sourceID.Id
+	}
+	return input
+}
+
+func TestQuestions(t *testing.T) {
+	env := newTestEnv(t, Options{})
+	env.addMember(t, "editor", "editor")
+	env.addMember(t, "reviewer", "reviewer")
+	env.addMember(t, "second", "reviewer")
+	env.addMember(t, "support", "support")
+	editor := env.signIn(t, "editor")
+	reviewer := env.signIn(t, "reviewer")
+
+	level := LevelInput{TitleBn: "জরুরি সেবা", TitleEn: "Emergency", Difficulty: 1, Topic: Emergency}
+	expect(t, editor.do(t, http.MethodPost, "/admin/v1/levels", level), http.StatusCreated, "")
+	lawLevel := LevelInput{TitleBn: "অধিকার", TitleEn: "Rights", Difficulty: 3, Topic: Rights}
+	expect(t, editor.do(t, http.MethodPost, "/admin/v1/levels", lawLevel), http.StatusCreated, "")
+
+	var source Source
+	editor.do(t, http.MethodPost, "/admin/v1/sources",
+		SourceInput{TitleBn: "স্থানীয় সরকার আইন", Url: "https://lgd.gov.bd/act", Kind: Act}).decode(t, &source)
+
+	var question Question
+	path := func() string { return "/admin/v1/questions/" + question.Id.String() }
+
+	t.Run("an editor writes a draft without a source", func(t *testing.T) {
+		res := editor.do(t, http.MethodPost, "/admin/v1/questions", mcqInput(nil))
+		expect(t, res, http.StatusCreated, "")
+		res.decode(t, &question)
+		if question.Number != 1 || question.Status != QuestionStatusDraft || question.Version != 1 ||
+			question.PromptBn != "রাস্তার বাতি নষ্ট হলে কে ঠিক করে?" || len(question.Options) != 4 || !question.Options[1].Correct ||
+			question.ActionBn != "পৌরসভার হটলাইনে অভিযোগ করুন" || question.WrittenBy == nil || question.WrittenBy.Name != "editor" ||
+			len(question.History) != 1 || question.History[0].Action != "created" {
+			t.Fatalf("question = %+v", question)
+		}
+	})
+
+	t.Run("a question needs a text, a real level and at most one correct option", func(t *testing.T) {
+		bad := mcqInput(nil)
+		bad.PromptBn = " "
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/questions", bad), http.StatusUnprocessableEntity, "invalid_question")
+		bad = mcqInput(nil)
+		bad.LevelNumber = 99
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/questions", bad), http.StatusUnprocessableEntity, "invalid_question")
+		bad = mcqInput(nil)
+		bad.Options[0].Correct = true
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/questions", bad), http.StatusUnprocessableEntity, "invalid_question")
+	})
+
+	t.Run("support and reviewers may not write", func(t *testing.T) {
+		support := env.signIn(t, "support")
+		expect(t, support.do(t, http.MethodPost, "/admin/v1/questions", mcqInput(nil)), http.StatusForbidden, "not_allowed")
+		expect(t, reviewer.do(t, http.MethodPut, path(), mcqInput(nil)), http.StatusForbidden, "not_allowed")
+	})
+
+	t.Run("an unfinished draft cannot go to review", func(t *testing.T) {
+		res := editor.do(t, http.MethodPost, path()+"/submit", nil)
+		expect(t, res, http.StatusUnprocessableEntity, "question_incomplete")
+		var problem struct{ Detail string }
+		res.decode(t, &problem)
+		if problem.Detail != "Pick the official source." {
+			t.Fatalf("detail = %q", problem.Detail)
+		}
+	})
+
+	t.Run("saving makes a new version and keeps the option rows", func(t *testing.T) {
+		before := env.count(t, `SELECT count(*) FROM question_items WHERE question_id = $1`, question.Id)
+		input := mcqInput(&source)
+		input.Options[3].TextBn = "ইউনিয়ন পরিষদ"
+		res := editor.do(t, http.MethodPut, path(), input)
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &question)
+		after := env.count(t, `SELECT count(*) FROM question_items WHERE question_id = $1`, question.Id)
+		if question.Version != 2 || question.SourceTitle != "স্থানীয় সরকার আইন" || question.Options[3].TextBn != "ইউনিয়ন পরিষদ" || before != 4 || after != 4 {
+			t.Fatalf("question = %+v, rows %d then %d", question, before, after)
+		}
+	})
+
+	t.Run("the finished draft goes to the queue", func(t *testing.T) {
+		res := editor.do(t, http.MethodPost, path()+"/submit", nil)
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &question)
+		if question.Status != QuestionStatusInReview {
+			t.Fatalf("status = %s", question.Status)
+		}
+		expect(t, editor.do(t, http.MethodPost, path()+"/submit", nil), http.StatusConflict, "not_a_draft")
+
+		var queue ReviewQueue
+		reviewer.do(t, http.MethodGet, "/admin/v1/review-queue", nil).decode(t, &queue)
+		if queue.Waiting != 1 || len(queue.Items) != 1 || queue.Items[0].Id != question.Id || queue.OldestAt == nil {
+			t.Fatalf("queue = %+v", queue)
+		}
+	})
+
+	t.Run("a reviewer takes it and sends it back with a note", func(t *testing.T) {
+		expect(t, editor.do(t, http.MethodPost, path()+"/assign", nil), http.StatusForbidden, "not_allowed")
+		res := reviewer.do(t, http.MethodPost, path()+"/assign", nil)
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &question)
+		if question.AssignedTo == nil || question.AssignedTo.Name != "reviewer" {
+			t.Fatalf("assigned = %+v", question.AssignedTo)
+		}
+
+		expect(t, reviewer.do(t, http.MethodPost, path()+"/review", ReviewDecision{Decision: SendBack}), http.StatusUnprocessableEntity, "note_required")
+		res = reviewer.do(t, http.MethodPost, path()+"/review", ReviewDecision{Decision: SendBack, Note: "গ্রামে ইউনিয়ন পরিষদ, ব্যাখ্যায় লিখুন"})
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &question)
+		if question.Status != QuestionStatusDraft || question.ReviewNote == "" || question.AssignedTo != nil || question.History[0].Action != "sent_back" {
+			t.Fatalf("question = %+v", question)
+		}
+		expect(t, reviewer.do(t, http.MethodPost, path()+"/review", ReviewDecision{Decision: Approve}), http.StatusConflict, "not_in_review")
+	})
+
+	t.Run("a reviewer approves it and it counts for the level", func(t *testing.T) {
+		expect(t, editor.do(t, http.MethodPost, path()+"/submit", nil), http.StatusOK, "")
+		res := reviewer.do(t, http.MethodPost, path()+"/review", ReviewDecision{Decision: Approve})
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &question)
+		if question.Status != QuestionStatusApproved || question.ReviewNote != "" || question.CheckedOn == nil || question.History[0].Action != "approved" {
+			t.Fatalf("question = %+v", question)
+		}
+		var list QuestionList
+		reviewer.do(t, http.MethodGet, "/admin/v1/questions?status=approved&level=1&search=Q-1", nil).decode(t, &list)
+		if list.Total != 1 || list.Approved != 1 || list.Matching != 1 || len(list.Items) != 1 || list.Items[0].CorrectPercent != nil ||
+			list.Items[0].SourceTitle != "স্থানীয় সরকার আইন" {
+			t.Fatalf("list = %+v", list)
+		}
+		reviewer.do(t, http.MethodGet, "/admin/v1/questions?search=বাতি&area_note=true", nil).decode(t, &list)
+		if list.Matching != 1 {
+			t.Fatalf("search by words found %d", list.Matching)
+		}
+		reviewer.do(t, http.MethodGet, "/admin/v1/questions?type=order", nil).decode(t, &list)
+		if list.Matching != 0 || len(list.Items) != 0 || list.Total != 1 {
+			t.Fatalf("filter by type = %+v", list)
+		}
+	})
+
+	t.Run("editing an approved question takes it out of the rounds", func(t *testing.T) {
+		res := editor.do(t, http.MethodPut, path(), mcqInput(&source))
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &question)
+		if question.Status != QuestionStatusDraft || question.Version != 3 {
+			t.Fatalf("question = %+v", question)
+		}
+	})
+
+	t.Run("nobody approves their own version", func(t *testing.T) {
+		env.addMember(t, "owner", "owner")
+		owner := env.signIn(t, "owner")
+		expect(t, owner.do(t, http.MethodPut, path(), mcqInput(&source)), http.StatusOK, "")
+		expect(t, owner.do(t, http.MethodPost, path()+"/submit", nil), http.StatusOK, "")
+		expect(t, owner.do(t, http.MethodPost, path()+"/review", ReviewDecision{Decision: Approve}), http.StatusForbidden, "own_question")
+		expect(t, reviewer.do(t, http.MethodPost, path()+"/review", ReviewDecision{Decision: Reject, Note: "একই প্রশ্ন আগে আছে"}), http.StatusOK, "")
+	})
+
+	t.Run("a retired question can only be restored", func(t *testing.T) {
+		expect(t, editor.do(t, http.MethodPut, path(), mcqInput(&source)), http.StatusConflict, "question_retired")
+		expect(t, editor.do(t, http.MethodPost, path()+"/retire", nil), http.StatusConflict, "question_retired")
+		var list QuestionList
+		editor.do(t, http.MethodGet, "/admin/v1/questions", nil).decode(t, &list)
+		if list.Matching != 0 || list.Total != 0 {
+			t.Fatalf("a retired question shows in the list: %+v", list)
+		}
+		editor.do(t, http.MethodGet, "/admin/v1/questions?status=retired", nil).decode(t, &list)
+		if list.Matching != 1 {
+			t.Fatalf("retired filter found %d", list.Matching)
+		}
+		res := editor.do(t, http.MethodPost, path()+"/restore", nil)
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &question)
+		if question.Status != QuestionStatusDraft {
+			t.Fatalf("status = %s", question.Status)
+		}
+		expect(t, editor.do(t, http.MethodPost, path()+"/restore", nil), http.StatusConflict, "not_retired")
+	})
+
+	t.Run("a question of a law level needs two reviewers", func(t *testing.T) {
+		input := mcqInput(&source)
+		input.LevelNumber = 2
+		var law Question
+		editor.do(t, http.MethodPost, "/admin/v1/questions", input).decode(t, &law)
+		lawPath := "/admin/v1/questions/" + law.Id.String()
+		expect(t, editor.do(t, http.MethodPost, lawPath+"/submit", nil), http.StatusOK, "")
+
+		res := reviewer.do(t, http.MethodPost, lawPath+"/review", ReviewDecision{Decision: Approve})
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &law)
+		if !law.NeedsTwoApprovals || law.Status != QuestionStatusInReview || law.FirstApproval == nil || law.History[0].Action != "first_approval" {
+			t.Fatalf("after the first approval: %+v", law)
+		}
+		expect(t, reviewer.do(t, http.MethodPost, lawPath+"/review", ReviewDecision{Decision: Approve}), http.StatusConflict, "already_approved_by_you")
+
+		second := env.signIn(t, "second")
+		res = second.do(t, http.MethodPost, lawPath+"/review", ReviewDecision{Decision: Approve})
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &law)
+		if law.Status != QuestionStatusApproved {
+			t.Fatalf("status = %s", law.Status)
+		}
+	})
+
+	t.Run("each type keeps its own shape", func(t *testing.T) {
+		order := mcqInput(&source)
+		order.Type = Order
+		order.Options = []QuestionOption{{TextBn: "ignored", Correct: true}}
+		order.Steps = []string{"আবেদন", "ফি পরিশোধ", "যাচাই", "সনদ সংগ্রহ"}
+		var saved Question
+		res := editor.do(t, http.MethodPost, "/admin/v1/questions", order)
+		expect(t, res, http.StatusCreated, "")
+		res.decode(t, &saved)
+		if len(saved.Options) != 0 || len(saved.Steps) != 4 || saved.Steps[2] != "যাচাই" {
+			t.Fatalf("order = %+v", saved)
+		}
+
+		match := mcqInput(&source)
+		match.Type = Match
+		match.Pairs = []QuestionPair{{LeftBn: "পাসপোর্ট", RightBn: "পাসপোর্ট অধিদপ্তর"}, {LeftBn: "এনআইডি", RightBn: "নির্বাচন কমিশন"}}
+		res = editor.do(t, http.MethodPost, "/admin/v1/questions", match)
+		expect(t, res, http.StatusCreated, "")
+		res.decode(t, &saved)
+		if len(saved.Pairs) != 2 || saved.Pairs[1].RightBn != "নির্বাচন কমিশন" {
+			t.Fatalf("match = %+v", saved)
+		}
+		res = editor.do(t, http.MethodPost, "/admin/v1/questions/"+saved.Id.String()+"/submit", nil)
+		expect(t, res, http.StatusUnprocessableEntity, "question_incomplete")
+
+		truth := mcqInput(&source)
+		truth.Type = TrueFalse
+		truth.Options = []QuestionOption{{TextBn: "yes"}, {TextBn: "no", Correct: true}}
+		res = editor.do(t, http.MethodPost, "/admin/v1/questions", truth)
+		expect(t, res, http.StatusCreated, "")
+		res.decode(t, &saved)
+		if saved.Options[0].TextBn != "সত্য" || saved.Options[1].TextBn != "মিথ্যা" || !saved.Options[1].Correct {
+			t.Fatalf("true or false = %+v", saved.Options)
+		}
+		truth.Options = truth.Options[:1]
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/questions", truth), http.StatusUnprocessableEntity, "invalid_question")
+	})
+
+	t.Run("every step is in the audit log", func(t *testing.T) {
+		summaries := env.auditSummaries(t)
+		want := "Approved question Q-2 of level 2"
+		for _, summary := range summaries {
+			if summary == want {
+				return
+			}
+		}
+		t.Fatalf("no %q in %v", want, summaries)
+	})
+}
+
+func TestOfficesList(t *testing.T) {
+	env := newTestEnv(t, Options{})
+	env.addMember(t, "editor", "editor")
+	editor := env.signIn(t, "editor")
+	env.exec(t, `INSERT INTO offices (key, level_number, name_bn, name_en, summary_bn, summary_en, reach_bn, reach_en,
+                     when_title_bn, when_title_en, source_title_bn, source_title_en, hotline, is_active)
+                 VALUES ('ec', 3, 'নির্বাচন কমিশন', 'Election Commission', 'এনআইডি', 'NID', 'জাতীয়', 'National',
+                         'কখন যাবেন', 'When to go', 'ইসি', 'EC', '105', false)`)
+	var list OfficeList
+	editor.do(t, http.MethodGet, "/admin/v1/offices", nil).decode(t, &list)
+	if len(list.Items) != 1 || list.Items[0].Hotline != "105" || list.Items[0].Live || list.Items[0].UnlockedBy != 0 {
+		t.Fatalf("offices = %+v", list)
+	}
+}

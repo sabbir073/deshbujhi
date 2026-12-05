@@ -384,7 +384,7 @@ func TestTeam(t *testing.T) {
 	ownerBrowser := env.signIn(t, "owner")
 	editorBrowser := env.signIn(t, "editor")
 
-	invite := InviteRequest{Email: "Reviewer@Example.com", Name: "Reviewer R", Role: Reviewer}
+	invite := InviteRequest{Email: "Reviewer@Example.com", Name: "Reviewer R", Role: RoleReviewer}
 
 	t.Run("only an owner manages the team", func(t *testing.T) {
 		expect(t, editorBrowser.do(t, http.MethodPost, "/admin/v1/team", invite), http.StatusForbidden, "not_allowed")
@@ -413,20 +413,20 @@ func TestTeam(t *testing.T) {
 	})
 
 	t.Run("a change needs a reason", func(t *testing.T) {
-		role := Editor
+		role := RoleEditor
 		path := "/admin/v1/team/" + reviewer.Id.String()
 		expect(t, ownerBrowser.do(t, http.MethodPatch, path, MemberUpdate{Role: &role, Reason: " "}), http.StatusUnprocessableEntity, "reason_required")
 		res := ownerBrowser.do(t, http.MethodPatch, path, MemberUpdate{Role: &role, Reason: "Now writes questions"})
 		expect(t, res, http.StatusOK, "")
 		var changed Member
 		res.decode(t, &changed)
-		if changed.Role != Editor || changed.Name != "Reviewer R" {
+		if changed.Role != RoleEditor || changed.Name != "Reviewer R" {
 			t.Fatalf("member = %+v", changed)
 		}
 	})
 
 	t.Run("the team always keeps an owner", func(t *testing.T) {
-		role := Support
+		role := RoleSupport
 		path := "/admin/v1/team/" + owner.ID.String()
 		expect(t, ownerBrowser.do(t, http.MethodPatch, path, MemberUpdate{Role: &role, Reason: "Stepping down"}), http.StatusConflict, "last_owner")
 		expect(t, ownerBrowser.do(t, http.MethodPost, path+"/remove", ReasonRequest{Reason: "Leaving"}), http.StatusConflict, "cannot_remove_self")
@@ -617,10 +617,10 @@ func TestOverview(t *testing.T) {
 		t.Fatalf("levels = %+v", overview.Levels)
 	}
 	live, filling := overview.Levels[0], overview.Levels[1]
-	if live.Status != Live || live.Players != 2 || live.PassPercent == nil || *live.PassPercent != 66 || live.Missing != 2 {
+	if live.Status != LevelStatusLive || live.Players != 2 || live.PassPercent == nil || *live.PassPercent != 66 || live.Missing != 2 {
 		t.Errorf("live level = %+v", live)
 	}
-	if filling.Status != NeedsQuestions || filling.Missing != 1 || filling.PassPercent != nil || filling.Players != 1 {
+	if filling.Status != LevelStatusNeedsQuestions || filling.Missing != 1 || filling.PassPercent != nil || filling.Players != 1 {
 		t.Errorf("filling level = %+v", filling)
 	}
 	if len(overview.Activity) != 1 || overview.Activity[0].Summary != "Set up two-step verification" {

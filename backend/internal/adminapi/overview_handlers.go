@@ -136,11 +136,11 @@ func toOverviewLevel(level store.AdminLevelHealthRow, nextToOpen bool) OverviewL
 func levelStatus(published, nextToOpen bool, missing int32) LevelStatus {
 	switch {
 	case published:
-		return Live
+		return LevelStatusLive
 	case nextToOpen && missing > 0:
-		return NeedsQuestions
+		return LevelStatusNeedsQuestions
 	default:
-		return Draft
+		return LevelStatusDraft
 	}
 }
 
