@@ -76,6 +76,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../web/dist:/srv/web:ro
       - caddydata:/data
       - caddyconfig:/config
     depends_on:

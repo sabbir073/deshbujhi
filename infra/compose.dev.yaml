@@ -26,6 +26,7 @@ services:
       SITE_ADDRESS: ":80"
     ports:
       - "127.0.0.1:8088:80"
+      - "127.0.0.1:8089:8081"
 
   mailpit:
     image: axllent/mailpit:latest

@@ -1,0 +1,14 @@
+{
+  "name": "deshbujhi-web",
+  "private": true,
+  "type": "module",
+  "description": "The public website of Desh Bujhi: plain HTML and CSS, written out by one small script.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@fontsource/baloo-da-2": "5.3.0",
+    "@fontsource/hind-siliguri": "5.3.0"
+  }
+}

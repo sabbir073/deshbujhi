@@ -1,0 +1,30 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@fontsource/baloo-da-2':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@fontsource/hind-siliguri':
+        specifier: 5.3.0
+        version: 5.3.0
+
+packages:
+
+  '@fontsource/baloo-da-2@5.3.0':
+    resolution: {integrity: sha512-jujnLa2d6xPt4HGmWf8/aoWgV2BC9CSyrx5wF3KUFzbNOxxUndQ+0IPKMk723LVGmJcALcexab5MK2KBEGsdew==}
+
+  '@fontsource/hind-siliguri@5.3.0':
+    resolution: {integrity: sha512-jTxXVXLTUYpiCqQ8zGzX9gK4pHkJ6nOn05nKqFjPEpqf3VY6gGREKAIvHfHprE/6N4ittSudnHsMPT10QQfgtw==}
+
+snapshots:
+
+  '@fontsource/baloo-da-2@5.3.0': {}
+
+  '@fontsource/hind-siliguri@5.3.0': {}

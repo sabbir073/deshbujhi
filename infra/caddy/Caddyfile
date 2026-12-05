@@ -18,3 +18,44 @@
 		reverse_proxy api:8080
 	}
 }
+
+# The public website and the pages behind shared links, written by `pnpm build` in web/.
+{$WEB_ADDRESS::8081} {
+	encode zstd gzip
+	root * /srv/web
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Deleting an account from the website goes to the API on the same address.
+	handle /v1/account-deletions {
+		reverse_proxy api:8080
+	}
+
+	# Android reads this file to trust our links. It must be JSON and must not redirect.
+	handle /.well-known/assetlinks.json {
+		header Content-Type application/json
+		file_server
+	}
+
+	# One page answers every link of a kind, such as /d/K7P4Q2.
+	@shared path_regexp shared ^/(d|c|f|u)/[^/]+/?$
+	handle @shared {
+		rewrite * /{re.shared.1}/index.html
+		file_server
+	}
+
+	handle {
+		@fonts path /fonts/*
+		header @fonts Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle_errors {
+		rewrite * /index.html
+		file_server
+	}
+}
