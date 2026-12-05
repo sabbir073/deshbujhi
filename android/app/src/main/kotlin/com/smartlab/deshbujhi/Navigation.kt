@@ -82,6 +82,7 @@ fun DeshBujhiNavigation() {
                     onOpenLevel = { level -> backStack.add(Level(level)) },
                     onOpenSignIn = { backStack.add(SignIn) },
                     onPractise = { level -> backStack.add(Practice(level)) },
+                    onEditProfile = { backStack.add(ProfileSetup) },
                 )
             }
             entry<SignIn> {

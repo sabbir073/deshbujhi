@@ -2,11 +2,17 @@ package com.smartlab.deshbujhi.core.designsystem.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -108,3 +114,20 @@ private val TOPIC_ART = intArrayOf(
     R.drawable.art_topic_state,
     R.drawable.art_topic_mixed,
 )
+
+/** A profile picture inside a coloured ring, as on the podium and the profile card. */
+@Composable
+fun FramedAvatar(art: AvatarArt, size: Dp, ring: Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.size(size).background(ring, Radius.full).padding(size * FRAME_RING_FRACTION),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painterResource(art.drawable),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().clip(Radius.full),
+        )
+    }
+}
+
+private const val FRAME_RING_FRACTION = 0.07f

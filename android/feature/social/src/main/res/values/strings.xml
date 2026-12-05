@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lb_title">লিডারবোর্ড</string>
+    <string name="lb_tab_weekly">সাপ্তাহিক</string>
+    <string name="lb_tab_all_time">সর্বকালের</string>
+    <string name="lb_tab_district">জেলা</string>
+    <string name="lb_week_title">এই সপ্তাহের সেরা</string>
+    <string name="lb_week_days_left">নতুন সপ্তাহ শুরু %1$s দিন পরে</string>
+    <string name="lb_week_last_day">আজ সপ্তাহের শেষ দিন</string>
+    <string name="lb_all_time_title">সর্বকালের সেরা</string>
+    <string name="lb_all_time_body">সর্বোচ্চ লেভেল, তারপর মোট তারা</string>
+    <string name="lb_xp">%1$s XP</string>
+    <string name="lb_level">লেভেল %1$s</string>
+    <string name="lb_level_short">লে. %1$s</string>
+    <string name="lb_you">আপনি</string>
+    <string name="lb_me_next">আরও %1$s XP হলে এক ধাপ উপরে</string>
+    <string name="lb_me_top">আপনি সবার উপরে</string>
+    <string name="lb_me_start">একটি রাউন্ড পাস করে তালিকায় উঠুন</string>
+    <string name="lb_me_all_time">লেভেল %1$s · %2$s তারা</string>
+    <string name="lb_players">%1$s জন</string>
+    <string name="lb_district_question">কোন জেলা দেশ বেশি বোঝে?</string>
+    <string name="lb_average">গড় %1$s</string>
+    <string name="lb_district_pick">জেলা বেছে নিন</string>
+    <string name="lb_district_loading">জেলার তালিকা আসছে…</string>
+    <string name="lb_no_district_title">আপনার জেলা বেছে নিন</string>
+    <string name="lb_no_district_body">জেলা বেছে নিলে সেই জেলার সেরা খেলোয়াড়দের দেখবেন।</string>
+    <string name="lb_empty_title">এখনো কেউ নেই</string>
+    <string name="lb_empty_week_body">এই সপ্তাহে একটি রাউন্ড পাস করে এক নম্বরে উঠুন।</string>
+    <string name="lb_empty_district_body">এই জেলা থেকে এখনো কেউ খেলেনি।</string>
+    <string name="lb_rank_label">%1$s নম্বরে %2$s</string>
+    <string name="social_error_title">লোড করা গেল না</string>
+    <string name="social_error_body">একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="social_offline_title">ইন্টারনেট নেই</string>
+    <string name="social_offline_body">সংযোগ ঠিক করে আবার চেষ্টা করুন।</string>
+    <string name="social_retry">আবার চেষ্টা করুন</string>
+    <string name="profile_level">লেভেল %1$s</string>
+    <string name="profile_stat_xp">এক্সপি</string>
+    <string name="profile_stat_streak">দিনের ধারা</string>
+    <string name="profile_stat_stars">তারা</string>
+    <string name="profile_stat_best_streak">সেরা ধারা</string>
+    <string name="profile_edit">প্রোফাইল এডিট</string>
+    <string name="profile_share">প্রোফাইল শেয়ার</string>
+    <string name="profile_latest_comment">সর্বশেষ মন্তব্য কার্ড · লেভেল %1$s</string>
+    <string name="profile_share_text">আমি "দেশ বুঝি" খেলছি: লেভেল %1$s, %2$s XP। তুমিও খেলে দেখো, দেশটা কতটা বোঝো!</string>
+    <string name="profile_share_chooser">প্রোফাইল শেয়ার করুন</string>
+</resources>

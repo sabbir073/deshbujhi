@@ -6,3 +6,7 @@ plugins {
 android {
     namespace = "com.smartlab.deshbujhi.core.designsystem"
 }
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+}

@@ -23,9 +23,13 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshNavigationBar
 import com.smartlab.deshbujhi.core.designsystem.component.NavTab
 import com.smartlab.deshbujhi.feature.home.HomeRoute
 import com.smartlab.deshbujhi.feature.round.MistakesRoute
+import com.smartlab.deshbujhi.feature.social.LeaderboardRoute
+import com.smartlab.deshbujhi.feature.social.ProfileRoute
 
 private const val TAB_HOME = 0
+private const val TAB_RANK = 1
 private const val TAB_COLLECTION = 2
+private const val TAB_PROFILE = 3
 
 /** The four main tabs and the bar that switches between them. Each tab keeps its own state. */
 @Composable
@@ -33,6 +37,7 @@ fun MainScreen(
     onOpenLevel: (Int) -> Unit,
     onOpenSignIn: () -> Unit,
     onPractise: (levelNumber: Int) -> Unit,
+    onEditProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selected by rememberSaveable { mutableIntStateOf(TAB_HOME) }
@@ -45,17 +50,16 @@ fun MainScreen(
     )
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
-        Box(
-            Modifier
-                .weight(1f)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
-        ) {
+        // The profile draws its own top under the status bar; the other tabs start below it.
+        val sides = if (selected == TAB_PROFILE) WindowInsetsSides.Horizontal else WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+        Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(sides))) {
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {
                     TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn)
                     // Until the rest of the collection is built, the tab is the mistakes list.
                     TAB_COLLECTION -> MistakesRoute(onPractice = onPractise)
-                    else -> ComingSoonTab()
+                    TAB_RANK -> LeaderboardRoute()
+                    else -> ProfileRoute(onEditProfile = onEditProfile)
                 }
             }
         }

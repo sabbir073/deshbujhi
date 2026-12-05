@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lb_title">Leaderboard</string>
+    <string name="lb_tab_weekly">Weekly</string>
+    <string name="lb_tab_all_time">All-time</string>
+    <string name="lb_tab_district">District</string>
+    <string name="lb_week_title">Best of this week</string>
+    <string name="lb_week_days_left">A new week starts in %1$s days</string>
+    <string name="lb_week_last_day">Today is the last day of the week</string>
+    <string name="lb_all_time_title">Best of all time</string>
+    <string name="lb_all_time_body">Highest level, then total stars</string>
+    <string name="lb_xp">%1$s XP</string>
+    <string name="lb_level">Level %1$s</string>
+    <string name="lb_level_short">Lv. %1$s</string>
+    <string name="lb_you">You</string>
+    <string name="lb_me_next">%1$s more XP to move up a place</string>
+    <string name="lb_me_top">You are at the top</string>
+    <string name="lb_me_start">Pass a round to get on the board</string>
+    <string name="lb_me_all_time">Level %1$s · %2$s stars</string>
+    <string name="lb_players">%1$s players</string>
+    <string name="lb_district_question">Which district knows the country best?</string>
+    <string name="lb_average">Avg %1$s</string>
+    <string name="lb_district_pick">Choose a district</string>
+    <string name="lb_district_loading">Loading the districts…</string>
+    <string name="lb_no_district_title">Choose your district</string>
+    <string name="lb_no_district_body">Pick a district to see its best players.</string>
+    <string name="lb_empty_title">No one here yet</string>
+    <string name="lb_empty_week_body">Pass a round this week and take first place.</string>
+    <string name="lb_empty_district_body">No one from this district has played yet.</string>
+    <string name="lb_rank_label">%2$s in place %1$s</string>
+    <string name="social_error_title">Could not load</string>
+    <string name="social_error_body">Please try again in a moment.</string>
+    <string name="social_offline_title">No internet</string>
+    <string name="social_offline_body">Check your connection and try again.</string>
+    <string name="social_retry">Try again</string>
+    <string name="profile_level">Level %1$s</string>
+    <string name="profile_stat_xp">XP</string>
+    <string name="profile_stat_streak">Day streak</string>
+    <string name="profile_stat_stars">Stars</string>
+    <string name="profile_stat_best_streak">Best streak</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_share">Share profile</string>
+    <string name="profile_latest_comment">Latest comment card · Level %1$s</string>
+    <string name="profile_share_text">I am playing Desh Bujhi: level %1$s, %2$s XP. Try it and see how well you know the country!</string>
+    <string name="profile_share_chooser">Share your profile</string>
+</resources>

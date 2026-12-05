@@ -7,9 +7,11 @@ import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInSessionDto
 import com.smartlab.deshbujhi.core.network.dto.DistrictDto
+import com.smartlab.deshbujhi.core.network.dto.LeaderboardDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
 import com.smartlab.deshbujhi.core.network.dto.MistakeListDto
+import com.smartlab.deshbujhi.core.network.dto.PlayerCardDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeAnswersDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeRequest
@@ -23,6 +25,7 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /** Calls of the signed-in player. */
 interface PlayApi {
@@ -75,4 +78,10 @@ interface PlayApi {
 
     @POST("v1/practice/mistakes/check")
     suspend fun checkPractice(@Body body: PracticeAnswersDto): PracticeResultDto
+
+    @GET("v1/leaderboards/{scope}")
+    suspend fun leaderboard(@Path("scope") scope: String, @Query("district_id") districtId: Int?): LeaderboardDto
+
+    @GET("v1/players/{id}")
+    suspend fun player(@Path("id") userId: String): PlayerCardDto
 }
