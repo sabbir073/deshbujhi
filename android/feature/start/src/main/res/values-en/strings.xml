@@ -60,10 +60,4 @@
     <string name="start_reminder_skip">Not now</string>
     <string name="start_reminder_sample_source">Desh Bujhi · %1$s</string>
     <string name="start_reminder_sample_text">Today\'s round is still waiting! Keep your streak</string>
-    <string name="start_time_late_night">%1$s AM</string>
-    <string name="start_time_morning">%1$s AM</string>
-    <string name="start_time_noon">%1$s PM</string>
-    <string name="start_time_afternoon">%1$s PM</string>
-    <string name="start_time_evening">%1$s PM</string>
-    <string name="start_time_night">%1$s PM</string>
 </resources>

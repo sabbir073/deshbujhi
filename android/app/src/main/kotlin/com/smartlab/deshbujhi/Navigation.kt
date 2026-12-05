@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.smartlab.deshbujhi.feature.home.LevelRoute
+import com.smartlab.deshbujhi.feature.home.StreakRoute
 import com.smartlab.deshbujhi.feature.round.ResultRoute
 import com.smartlab.deshbujhi.feature.social.OfficeCardRoute
 import com.smartlab.deshbujhi.feature.social.OfficeDirectoryRoute
@@ -71,6 +72,9 @@ private data object OfficeDirectory : NavKey
 @Serializable
 private data object Shop : NavKey
 
+@Serializable
+private data object Streak : NavKey
+
 /** A practice of the player's mistakes; [level] 0 draws from every level. */
 @Serializable
 private data class Practice(val level: Int) : NavKey
@@ -101,6 +105,7 @@ fun DeshBujhiNavigation() {
                     onOpenOffice = { key -> backStack.add(OfficeCard(key)) },
                     onOpenDirectory = { backStack.add(OfficeDirectory) },
                     onOpenShop = { backStack.add(Shop) },
+                    onOpenStreak = { backStack.add(Streak) },
                     onEditProfile = { backStack.add(ProfileSetup) },
                 )
             }
@@ -170,6 +175,13 @@ fun DeshBujhiNavigation() {
             }
             entry<Shop> {
                 ShopRoute(onBack = { backStack.removeLastOrNull() })
+            }
+            entry<Streak> {
+                StreakRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenShop = { backStack.add(Shop) },
+                    onOpenReminder = { backStack.add(Reminder) },
+                )
             }
             entry<Practice> { key ->
                 PracticeRoute(levelNumber = key.level, onClose = { backStack.removeLastOrNull() })

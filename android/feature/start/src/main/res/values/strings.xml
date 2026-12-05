@@ -60,10 +60,4 @@
     <string name="start_reminder_skip">এখন না</string>
     <string name="start_reminder_sample_source">দেশ বুঝি · %1$s</string>
     <string name="start_reminder_sample_text">আজকের রাউন্ড এখনো বাকি! ধারা ধরে রাখুন</string>
-    <string name="start_time_late_night">রাত %1$s</string>
-    <string name="start_time_morning">সকাল %1$s</string>
-    <string name="start_time_noon">দুপুর %1$s</string>
-    <string name="start_time_afternoon">বিকাল %1$s</string>
-    <string name="start_time_evening">সন্ধ্যা %1$s</string>
-    <string name="start_time_night">রাত %1$s</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_late_night">রাত %1$s</string>
+    <string name="time_morning">সকাল %1$s</string>
+    <string name="time_noon">দুপুর %1$s</string>
+    <string name="time_afternoon">বিকাল %1$s</string>
+    <string name="time_evening">সন্ধ্যা %1$s</string>
+    <string name="time_night">রাত %1$s</string>
+    <string name="time_whole_hour">%1$sটা</string>
+</resources>

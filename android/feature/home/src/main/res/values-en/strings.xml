@@ -71,4 +71,33 @@
     <string name="home_reset_keeps_badge">The badge of a passed level stays</string>
     <string name="home_reset_keeps_comment">Your shared comment card stays</string>
     <string name="home_reset_keeps_xp">XP and coins do not go down</string>
+    <string name="streak_title">Streak</string>
+    <string name="streak_back">Back</string>
+    <string name="streak_running">Your streak is running!</string>
+    <string name="streak_play_today">Play today to keep your streak</string>
+    <string name="streak_start">Play today to start a streak</string>
+    <string name="streak_best">Best: %1$s days</string>
+    <string name="streak_month">%1$s %2$s</string>
+    <string name="streak_day_played">%1$s, played</string>
+    <string name="streak_day_shielded">%1$s, saved by a shield</string>
+    <string name="streak_day_today">%1$s, today</string>
+    <string name="streak_day_empty">%1$s</string>
+    <string name="streak_shields">Streak shields: %1$s</string>
+    <string name="streak_shields_body">One is used by itself on a day you miss</string>
+    <string name="streak_shields_none">A shield keeps your streak on a day you miss</string>
+    <string name="streak_buy_shields">Buy shields</string>
+    <string name="streak_reminder">Reminder</string>
+    <string name="streak_reminder_at">Every day at %1$s</string>
+    <string name="streak_reminder_off">Turned off</string>
+    <string name="streak_change_reminder">Change the reminder</string>
+    <!-- The week runs from Saturday to Friday. -->
+    <string-array name="streak_weekdays">
+        <item>Sat</item>
+        <item>Sun</item>
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+    </string-array>
 </resources>

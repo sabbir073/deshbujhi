@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_late_night">%1$s AM</string>
+    <string name="time_morning">%1$s AM</string>
+    <string name="time_noon">%1$s PM</string>
+    <string name="time_afternoon">%1$s PM</string>
+    <string name="time_evening">%1$s PM</string>
+    <string name="time_night">%1$s PM</string>
+    <string name="time_whole_hour">%1$s</string>
+</resources>

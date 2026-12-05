@@ -71,4 +71,33 @@
     <string name="home_reset_keeps_badge">পাস করা লেভেলের ব্যাজ থাকবে</string>
     <string name="home_reset_keeps_comment">শেয়ার করা মন্তব্য কার্ড থাকবে</string>
     <string name="home_reset_keeps_xp">এক্সপি ও কয়েন কমবে না</string>
+    <string name="streak_title">দিনের ধারা</string>
+    <string name="streak_back">ফিরে যান</string>
+    <string name="streak_running">দিনের ধারা চলছে!</string>
+    <string name="streak_play_today">আজ খেলে ধারা ধরে রাখুন</string>
+    <string name="streak_start">আজ খেলে ধারা শুরু করুন</string>
+    <string name="streak_best">সেরা: %1$s দিন</string>
+    <string name="streak_month">%1$s %2$s</string>
+    <string name="streak_day_played">%1$s, খেলেছেন</string>
+    <string name="streak_day_shielded">%1$s, শিল্ড ধারা বাঁচিয়েছে</string>
+    <string name="streak_day_today">%1$s, আজ</string>
+    <string name="streak_day_empty">%1$s</string>
+    <string name="streak_shields">%1$sটি স্ট্রিক শিল্ড</string>
+    <string name="streak_shields_body">না খেললে একটি নিজে থেকে কাজে লাগবে</string>
+    <string name="streak_shields_none">শিল্ড থাকলে একদিন না খেললেও ধারা ভাঙে না</string>
+    <string name="streak_buy_shields">শিল্ড কিনুন</string>
+    <string name="streak_reminder">রিমাইন্ডার</string>
+    <string name="streak_reminder_at">প্রতিদিন %1$s</string>
+    <string name="streak_reminder_off">বন্ধ আছে</string>
+    <string name="streak_change_reminder">রিমাইন্ডার বদলান</string>
+    <!-- The week runs from Saturday to Friday. -->
+    <string-array name="streak_weekdays">
+        <item>শনি</item>
+        <item>রবি</item>
+        <item>সোম</item>
+        <item>মঙ্গল</item>
+        <item>বুধ</item>
+        <item>বৃহঃ</item>
+        <item>শুক্র</item>
+    </string-array>
 </resources>

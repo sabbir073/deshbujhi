@@ -62,6 +62,7 @@ fun HomeRoute(
     onOpenLevel: (level: Int) -> Unit,
     onOpenSignIn: () -> Unit,
     onOpenShop: () -> Unit,
+    onOpenStreak: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -93,6 +94,7 @@ fun HomeRoute(
                 onOpenLevel = { onOpenLevel(s.level.number) },
                 onOpenSignIn = onOpenSignIn,
                 onOpenShop = onOpenShop,
+                onOpenStreak = onOpenStreak,
             )
         }
     }
@@ -104,6 +106,7 @@ private fun HomeContent(
     onOpenLevel: () -> Unit,
     onOpenSignIn: () -> Unit,
     onOpenShop: () -> Unit,
+    onOpenStreak: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -115,7 +118,7 @@ private fun HomeContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PlayerHeader(state.player)
-            StatRow(state.player, onOpenShop)
+            StatRow(state.player, onOpenShop, onOpenStreak)
 
             if (state.allLevelsPassed) {
                 NewLevelsComing(onReplay = onOpenLevel)
@@ -171,9 +174,9 @@ private val AFTERNOON = 15..17
 private val EVENING = 18..20
 
 @Composable
-private fun StatRow(player: Player, onOpenShop: () -> Unit) {
+private fun StatRow(player: Player, onOpenShop: () -> Unit, onOpenStreak: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        StatPill(StatKind.Streak, localDigits(player.streakCurrent), stringResource(R.string.home_streak))
+        StatPill(StatKind.Streak, localDigits(player.streakCurrent), stringResource(R.string.home_streak), onClick = onOpenStreak)
         // Coins are spent in the shop, and shields come from it.
         StatPill(StatKind.Coins, localGrouped(player.coins.toLong()), stringResource(R.string.home_coins), onClick = onOpenShop)
         StatPill(StatKind.Xp, localGrouped(player.xpTotal), stringResource(R.string.home_xp))

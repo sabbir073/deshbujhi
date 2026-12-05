@@ -20,6 +20,7 @@ import com.smartlab.deshbujhi.core.network.dto.PracticeRequest
 import com.smartlab.deshbujhi.core.network.dto.PracticeResultDto
 import com.smartlab.deshbujhi.core.network.dto.QuestionReportRequest
 import com.smartlab.deshbujhi.core.network.dto.ShopDto
+import com.smartlab.deshbujhi.core.network.dto.StreakCalendarDto
 import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
 import com.smartlab.deshbujhi.core.network.dto.UsernameAvailabilityDto
 import com.smartlab.deshbujhi.core.network.dto.WearFrameRequest
@@ -98,6 +99,9 @@ interface PlayApi {
 
     @GET("v1/comment-cards")
     suspend fun commentCards(): List<WonCommentDto>
+
+    @GET("v1/streak")
+    suspend fun streak(): StreakCalendarDto
 
     @GET("v1/shop")
     suspend fun shop(): ShopDto

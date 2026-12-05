@@ -56,11 +56,11 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
+import com.smartlab.deshbujhi.core.designsystem.localClockTime
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.ReminderSettings
 import com.smartlab.deshbujhi.core.notifications.ReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -139,7 +139,7 @@ private fun ReminderScreen(
     onSkip: () -> Unit,
 ) {
     val colors = DeshTheme.colors
-    val time = reminderTimeText(minuteOfDay)
+    val time = localClockTime(minuteOfDay)
     var pickingTime by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -265,22 +265,3 @@ private fun TimeDialog(minuteOfDay: Int, onPick: (hour: Int, minute: Int) -> Uni
     }
 }
 
-/** The time as people say it: "রাত ৮:০০" in Bangla, "8:00 PM" in English. */
-@Composable
-private fun reminderTimeText(minuteOfDay: Int): String {
-    val hour = minuteOfDay / MINUTES_PER_HOUR
-    val minute = minuteOfDay % MINUTES_PER_HOUR
-    val hourOnClock = (hour % HOURS_ON_CLOCK).let { if (it == 0) HOURS_ON_CLOCK else it }
-    val clock = localDigits(String.format(Locale.ROOT, "%d:%02d", hourOnClock, minute))
-    val partOfDay = when (hour) {
-        in 0..3 -> R.string.start_time_late_night
-        in 4..11 -> R.string.start_time_morning
-        in 12..14 -> R.string.start_time_noon
-        in 15..17 -> R.string.start_time_afternoon
-        in 18..19 -> R.string.start_time_evening
-        else -> R.string.start_time_night
-    }
-    return stringResource(partOfDay, clock)
-}
-
-private const val HOURS_ON_CLOCK = 12
