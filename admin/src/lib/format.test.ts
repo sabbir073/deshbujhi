@@ -1,9 +1,37 @@
 import { describe, expect, it } from "vitest";
 
-import { ago, auditWhen, bn, bnChange, bnDay, hourLabel, longDay, shortDay, toBnDigits } from "./format";
+import {
+  ago,
+  auditWhen,
+  bn,
+  bnChange,
+  bnDay,
+  bnDayOfMoment,
+  hourLabel,
+  longAge,
+  longDay,
+  shortAge,
+  shortDay,
+  toBnDigits,
+} from "./format";
 
 // Friday 4 December 2026, 11:00 in Dhaka.
 const now = new Date("2026-12-04T05:00:00Z");
+
+describe("ages", () => {
+  const now = new Date("2026-12-05T12:00:00Z");
+  it("uses the largest unit that fits", () => {
+    expect(shortAge("2026-12-05T11:48:00Z", now)).toBe("12 min");
+    expect(shortAge("2026-12-05T09:00:00Z", now)).toBe("3 h");
+    expect(shortAge("2026-12-03T11:00:00Z", now)).toBe("2 d");
+    expect(longAge("2026-12-04T11:00:00Z", now)).toBe("1 day");
+    expect(longAge("2026-12-05T10:00:00Z", now)).toBe("2 hours");
+    expect(longAge("2026-12-05T11:59:40Z", now)).toBe("under a minute");
+  });
+  it("shows a Dhaka day without the year", () => {
+    expect(bnDayOfMoment("2026-12-01T19:00:00Z")).toBe("২ ডিসেম্বর");
+  });
+});
 
 describe("numbers", () => {
   it("writes Bangla digits with separators", () => {

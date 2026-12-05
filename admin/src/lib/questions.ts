@@ -1,0 +1,123 @@
+import type { Tone } from "@/components/ui/Badge";
+
+import type { Schemas } from "./api/client";
+
+type QuestionType = Schemas["QuestionType"];
+type QuestionInput = Schemas["QuestionInput"];
+type QuestionEvent = Schemas["QuestionEvent"];
+type QuestionOrigin = Schemas["QuestionOrigin"];
+
+export const questionTypes: QuestionType[] = ["mcq", "true_false", "scenario", "order", "match"];
+
+export const questionTypeLabels: Record<QuestionType, string> = {
+  mcq: "Multiple choice",
+  true_false: "True or false",
+  scenario: "Scenario",
+  order: "Put in order",
+  match: "Match pairs",
+};
+
+export const questionStatusBadges: Record<Schemas["QuestionStatus"], { label: string; tone: Tone }> = {
+  draft: { label: "Draft", tone: "neutral" },
+  in_review: { label: "In review", tone: "gold" },
+  approved: { label: "Approved", tone: "success" },
+  retired: { label: "Retired", tone: "danger" },
+};
+
+/** Where a question came from, as the review queue names it. */
+export const questionOriginLabels: Record<QuestionOrigin, string> = {
+  editor: "editor",
+  import: "import",
+  ai: "AI draft",
+};
+
+/** The letters before the options of a question, as in the app. */
+export const optionLetters = ["ক", "খ", "গ", "ঘ"];
+
+export const MCQ_OPTIONS = 4;
+export const MIN_OPTIONS = 2;
+export const MAX_OPTIONS = 4;
+export const MIN_STEPS = 3;
+export const MAX_STEPS = 6;
+export const MIN_PAIRS = 3;
+export const MAX_PAIRS = 5;
+export const MAX_QUESTION_DIFFICULTY = 5;
+
+const blankOptions = (count: number) => Array.from({ length: count }, () => ({ text_bn: "", correct: false }));
+
+/** A new, empty question for a level. */
+export function emptyQuestion(levelNumber: number): QuestionInput {
+  return {
+    type: "mcq",
+    level_number: levelNumber,
+    prompt_bn: "",
+    prompt_en: "",
+    explanation_bn: "",
+    action_bn: "",
+    options: blankOptions(MCQ_OPTIONS),
+    steps: [],
+    pairs: [],
+    difficulty: 1,
+    source_id: null,
+    source_ref: "",
+    source_quote: "",
+    office_key: null,
+    area_note: "",
+    checked_on: null,
+  };
+}
+
+/**
+ * Gives a question the starting shape of another type. What was typed for the old type is
+ * dropped, except that the options carry over between the types that have options.
+ */
+export function withType(input: QuestionInput, type: QuestionType): QuestionInput {
+  const next: QuestionInput = { ...input, type, options: [], steps: [], pairs: [] };
+  switch (type) {
+    case "true_false":
+      next.options = [
+        { text_bn: "সত্য", correct: true },
+        { text_bn: "মিথ্যা", correct: false },
+      ];
+      break;
+    case "mcq":
+    case "scenario": {
+      const kept = input.type === "mcq" || input.type === "scenario" ? input.options : [];
+      next.options = [...kept, ...blankOptions(MCQ_OPTIONS)].slice(0, MCQ_OPTIONS);
+      break;
+    }
+    case "order":
+      next.steps = Array.from({ length: 4 }, () => "");
+      break;
+    case "match":
+      next.pairs = Array.from({ length: 4 }, () => ({ left_bn: "", right_bn: "" }));
+      break;
+  }
+  return next;
+}
+
+/** Moves one item of a list to another place and gives the new list. */
+export function moved<T>(items: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || to < 0 || from >= items.length || to >= items.length) return items;
+  const next = [...items];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item as T);
+  return next;
+}
+
+/** One line of a question's history: "v3 approved by Reviewer R". */
+export function historyLine(step: QuestionEvent, origin: QuestionOrigin): string {
+  const by = `by ${step.member_name}`;
+  const what: Record<string, string> = {
+    created: origin === "ai" ? "AI draft from source" : origin === "import" ? `imported ${by}` : `written ${by}`,
+    edited: `edited ${by}`,
+    sent_to_review: `sent to review ${by}`,
+    first_approval: `first approval ${by}`,
+    approved: `approved ${by}`,
+    sent_back: `sent back ${by}`,
+    rejected: `rejected ${by}`,
+    retired: `retired ${by}`,
+    restored: `restored ${by}`,
+  };
+  return `v${step.version} ${what[step.action] ?? `${step.action} ${by}`}`;
+}

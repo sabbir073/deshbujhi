@@ -23,9 +23,14 @@ export function QuestionsCard({ level }: { level: Level }) {
           ? `${bn(waiting)} more are being written or wait for review.`
           : "No questions are being written or wait for review."}
       </p>
-      <Link href={`/questions?level=${level.number}`} className="self-start text-sm font-semibold text-brand hover:underline">
-        Open the questions of this level
-      </Link>
+      <div className="flex gap-5 text-sm font-semibold text-brand">
+        <Link href={`/questions?level=${level.number}`} className="hover:underline">
+          Open the questions of this level
+        </Link>
+        <Link href={`/questions/new?level=${level.number}`} className="hover:underline">
+          Write a question
+        </Link>
+      </div>
     </Card>
   );
 }

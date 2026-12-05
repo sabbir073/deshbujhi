@@ -447,6 +447,191 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The questions of the levels, newest first
+         * @description Retired questions are left out unless the status filter asks for them.
+         */
+        get: operations["adminListQuestions"];
+        put?: never;
+        /**
+         * Write a question
+         * @description It starts as a draft. A draft may be unfinished.
+         */
+        post: operations["adminCreateQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        /** One question with its answer key and history */
+        get: operations["adminGetQuestion"];
+        /**
+         * Change a question
+         * @description Saves a new version. An approved question becomes a draft again and leaves the rounds until a reviewer approves it. A retired question cannot be changed (question_retired).
+         */
+        put: operations["adminUpdateQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/questions/{questionId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a draft to the review queue
+         * @description Refused while the question is unfinished (question_incomplete; the detail names what is missing) or is not a draft (not_a_draft).
+         */
+        post: operations["adminSubmitQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/questions/{questionId}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a question out of the game for good */
+        post: operations["adminRetireQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/questions/{questionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring a retired question back as a draft */
+        post: operations["adminRestoreQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/questions/{questionId}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a question from the review queue
+         * @description The signed-in reviewer becomes the one who checks it.
+         */
+        post: operations["adminAssignQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/questions/{questionId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a question, send it back or reject it
+         * @description Nobody approves a version they wrote themselves (own_question). A question of a law level needs two approvals by two members (already_approved_by_you). Sending back needs a note (note_required). Only a question in review can be decided (not_in_review).
+         */
+        post: operations["adminReviewQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/review-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The questions that wait for a reviewer, oldest first */
+        get: operations["adminGetReviewQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/offices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The offices of the directory */
+        get: operations["adminListOffices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -739,6 +924,161 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        /** @enum {string} */
+        QuestionType: "mcq" | "true_false" | "scenario" | "order" | "match";
+        /**
+         * @description Only approved questions are played.
+         * @enum {string}
+         */
+        QuestionStatus: "draft" | "in_review" | "approved" | "retired";
+        /**
+         * @description Written by hand, read from a spreadsheet, or drafted by the AI tool.
+         * @enum {string}
+         */
+        QuestionOrigin: "editor" | "import" | "ai";
+        QuestionRow: {
+            /** Format: uuid */
+            id: string;
+            /** @description The short number people use for the question, shown as Q-1182. */
+            number: number;
+            prompt_bn: string;
+            level_number: number;
+            type: components["schemas"]["QuestionType"];
+            /** @description How often players answered it right in rounds. Null while nobody answered it. */
+            correct_percent: number | null;
+            source_title: string;
+            origin: components["schemas"]["QuestionOrigin"];
+            status: components["schemas"]["QuestionStatus"];
+            needs_recheck: boolean;
+            area_note: string;
+        };
+        QuestionList: {
+            /** @description All questions that are not retired. */
+            total: number;
+            approved: number;
+            /** @description How many questions fit the filters, over all pages. */
+            matching: number;
+            items: components["schemas"]["QuestionRow"][];
+        };
+        QuestionOption: {
+            text_bn: string;
+            correct: boolean;
+        };
+        QuestionPair: {
+            left_bn: string;
+            right_bn: string;
+        };
+        QuestionInput: {
+            type: components["schemas"]["QuestionType"];
+            level_number: number;
+            prompt_bn: string;
+            prompt_en: string;
+            /** @description Why the answer is right, shown after the round. */
+            explanation_bn: string;
+            /** @description What the player can do now, such as which hotline to call. May be empty. */
+            action_bn: string;
+            /** @description The choices of a multiple choice (4), a scenario (2 to 4) or a true or false question (সত্য and মিথ্যা). Exactly one is correct. Empty for the other types. */
+            options: components["schemas"]["QuestionOption"][];
+            /** @description The steps of a put in order question (3 to 6), in the right order. */
+            steps: string[];
+            /** @description The pairs of a match question (3 to 5). */
+            pairs: components["schemas"]["QuestionPair"][];
+            difficulty: number;
+            /**
+             * Format: uuid
+             * @description The official source the answer rests on. Needed before review.
+             */
+            source_id: string | null;
+            /** @description The section or page of the source. */
+            source_ref: string;
+            source_quote: string;
+            /** @description The office whose card the question belongs to. */
+            office_key: string | null;
+            /** @description Set when the answer differs by place. */
+            area_note: string;
+            /** Format: date */
+            checked_on: string | null;
+        };
+        MemberRef: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        QuestionEvent: {
+            version: number;
+            /** @description One of created, edited, sent_to_review, first_approval, approved, sent_back, rejected, retired and restored. */
+            action: string;
+            member_name: string;
+            note: string;
+            /** Format: date-time */
+            at: string;
+        };
+        Question: components["schemas"]["QuestionInput"] & {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            status: components["schemas"]["QuestionStatus"];
+            origin: components["schemas"]["QuestionOrigin"];
+            version: number;
+            level_title_bn: string;
+            source_title: string;
+            source_url: string;
+            needs_recheck: boolean;
+            /** @description What the reviewer wrote when sending the question back. */
+            review_note: string;
+            /** @description Who wrote the current version. That member may not approve it. */
+            written_by: components["schemas"]["MemberRef"] | null;
+            assigned_to: components["schemas"]["MemberRef"] | null;
+            first_approval: components["schemas"]["MemberRef"] | null;
+            /** @description True for the questions of a law level. */
+            needs_two_approvals: boolean;
+            correct_percent: number | null;
+            times_answered: number;
+            /** Format: date-time */
+            updated_at: string;
+            /** @description Newest first. */
+            history: components["schemas"]["QuestionEvent"][];
+        };
+        ReviewDecision: {
+            /** @enum {string} */
+            decision: "approve" | "send_back" | "reject";
+            /** @description For the editor. Needed when sending back. */
+            note: string;
+        };
+        ReviewItem: {
+            /** Format: uuid */
+            id: string;
+            prompt_bn: string;
+            level_number: number;
+            origin: components["schemas"]["QuestionOrigin"];
+            /** Format: date-time */
+            submitted_at: string;
+            assigned_to: components["schemas"]["MemberRef"] | null;
+            /** @description True when the question waits for its second approval. */
+            first_approved: boolean;
+        };
+        ReviewQueue: {
+            waiting: number;
+            /** Format: date-time */
+            oldest_at: string | null;
+            /** @description The 200 questions that wait longest. */
+            items: components["schemas"]["ReviewItem"][];
+        };
+        OfficeRow: {
+            key: string;
+            name_bn: string;
+            name_en: string;
+            summary_en: string;
+            hotline: string;
+            level_number: number;
+            /** @description False while the card is a draft that players do not see. */
+            live: boolean;
+            /** @description Players who have won the card. */
+            unlocked_by: number;
+        };
+        OfficeList: {
+            items: components["schemas"]["OfficeRow"][];
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -786,12 +1126,22 @@ export interface components {
                 "application/json": components["schemas"]["Level"];
             };
         };
+        /** @description The question as it stands. */
+        Question: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
     };
     parameters: {
         MemberId: string;
         SourceId: string;
         LevelId: number;
         CommentId: string;
+        QuestionId: string;
     };
     requestBodies: never;
     headers: never;
@@ -1410,6 +1760,215 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Level"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListQuestions: {
+        parameters: {
+            query?: {
+                /** @description Words of the question, or its number such as Q-1182. */
+                search?: string;
+                /** @description The number of a level. */
+                level?: number;
+                type?: components["schemas"]["QuestionType"];
+                status?: components["schemas"]["QuestionStatus"];
+                /** @description The key of an office. */
+                office?: string;
+                source?: string;
+                /** @description Only questions whose answer differs by place. */
+                area_note?: boolean;
+                /** @description Only questions whose source changed. */
+                recheck?: boolean;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of questions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCreateQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["Question"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Question"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUpdateQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Question"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminSubmitQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Question"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminRetireQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Question"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminRestoreQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Question"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminAssignQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Question"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminReviewQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: components["parameters"]["QuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecision"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Question"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetReviewQueue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The queue. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewQueue"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListOffices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every office, in the order of the directory. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficeList"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

@@ -30,6 +30,16 @@ const messages: Record<string, string> = {
   not_enough_questions: "The level does not have enough approved questions yet.",
   not_enough_comments: "The level needs at least five level-up comments.",
   earlier_level_not_live: "Levels open in order. Publish the earlier levels first.",
+  question_not_found: "This question no longer exists.",
+  invalid_question: "Check the question. A text is too long, or something is missing.",
+  question_incomplete: "The question is not finished yet.",
+  question_retired: "This question is retired. Restore it first.",
+  not_a_draft: "Only a draft can be sent to review.",
+  not_in_review: "This question is not in review any more.",
+  not_retired: "This question is not retired.",
+  own_question: "You wrote this version, so someone else has to approve it.",
+  already_approved_by_you: "You gave the first approval. A second reviewer has to give the other one.",
+  note_required: "Write a note for the editor before you send it back.",
   invalid_parameter: "Something in the request was not understood.",
 };
 
@@ -50,6 +60,10 @@ export function errorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return "Something went wrong. Try again.";
   if (error.code === "invalid_settings") {
     return `Check ${settingsFields[error.detail] ?? "the settings"}.`;
+  }
+  // For these the API says in a sentence what to fix.
+  if ((error.code === "question_incomplete" || error.code === "invalid_question") && error.detail) {
+    return error.detail;
   }
   return messages[error.code] ?? "Something went wrong on the server. Try again.";
 }

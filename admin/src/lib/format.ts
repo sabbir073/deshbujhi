@@ -98,6 +98,27 @@ export function ago(iso: string, now: Date = new Date()): string {
   );
 }
 
+/** How long something has waited, in few letters: "12 min", "3 h", "2 d". */
+export function shortAge(iso: string, now: Date = new Date()): string {
+  const minutes = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000));
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h`;
+  return `${Math.floor(minutes / (24 * 60))} d`;
+}
+
+/** How long something has waited, in words: "under a minute", "12 minutes", "1 hour", "2 days". */
+export function longAge(iso: string, now: Date = new Date()): string {
+  const [count, unit] = shortAge(iso, now).split(" ") as [string, string];
+  if (count === "0") return "under a minute";
+  const word = { min: "minute", h: "hour", d: "day" }[unit] ?? unit;
+  return `${count} ${word}${count === "1" ? "" : "s"}`;
+}
+
+/** The Dhaka day of a moment without the year: "২ ডিসেম্বর". */
+export function bnDayOfMoment(iso: string): string {
+  return new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "long", timeZone: DHAKA }).format(new Date(iso));
+}
+
 /** An hour of the day as people say it in Bangla: 20 becomes "রাত ৮টা". */
 export function hourLabel(hour: number): string {
   let part = "রাত";

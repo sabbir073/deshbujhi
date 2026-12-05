@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useId } from "react";
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 import { Icon } from "./Icon";
 
@@ -47,6 +47,27 @@ export function TextField({ label, hint, className, prefix, suffix, ...input }: 
         />
         {suffix && <span className="ml-1.5 shrink-0 text-ink-2">{suffix}</span>}
       </div>
+    </Labelled>
+  );
+}
+
+type TextAreaFieldProps = FieldProps & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "className">;
+
+/** A text box of several lines, for an explanation or a passage of a law. */
+export function TextAreaField({ label, hint, className, rows = 3, ...textarea }: TextAreaFieldProps) {
+  const id = useId();
+  return (
+    <Labelled id={id} label={label} hint={hint} className={className}>
+      <textarea
+        id={id}
+        rows={rows}
+        {...textarea}
+        className={clsx(
+          "w-full resize-y rounded-control border border-line-strong px-[13px] py-2.5 text-sm leading-5 outline-none",
+          "placeholder:text-ink-3 focus:border-primary focus:ring-2 focus:ring-primary-soft",
+          textarea.disabled ? "cursor-not-allowed bg-canvas text-ink-2" : "bg-surface text-ink",
+        )}
+      />
     </Labelled>
   );
 }
