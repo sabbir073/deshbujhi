@@ -49,7 +49,8 @@ SELECT mine.xp,
 FROM mine;
 
 -- name: ListLeagueLeaders :many
--- The players of a group who have XP this week, the most first.
+-- The players of a group who have XP this week, the most first. A player the team hid
+-- from the boards this week is left out for everyone but themselves.
 SELECT m.user_id,
        w.xp,
        p.display_name,
@@ -63,6 +64,8 @@ FROM league_members m
          LEFT JOIN districts d ON d.id = p.district_id
 WHERE m.group_id = sqlc.arg(group_id)
   AND w.xp > 0
+  AND (m.user_id = sqlc.arg(viewer)
+    OR NOT EXISTS (SELECT 1 FROM board_hides h WHERE h.user_id = m.user_id AND h.week_start = m.week_start))
 ORDER BY w.xp DESC, m.user_id;
 
 -- name: SettleLeague :exec

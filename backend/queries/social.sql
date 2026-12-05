@@ -41,7 +41,8 @@ SELECT mine.xp,
 FROM mine;
 
 -- name: ListAllTimeLeaders :many
--- The highest level first, then the most stars.
+-- The highest level first, then the most stars. A player the team hid from the boards
+-- this week is left out for everyone but themselves.
 SELECT p.user_id,
        p.current_level,
        p.stars_total,
@@ -53,6 +54,8 @@ SELECT p.user_id,
 FROM profiles p
          JOIN users u ON u.id = p.user_id AND u.status = 'active'
          LEFT JOIN districts d ON d.id = p.district_id
+WHERE p.user_id = sqlc.arg(viewer)
+   OR NOT EXISTS (SELECT 1 FROM board_hides h WHERE h.user_id = p.user_id AND h.week_start = sqlc.arg(week_start)::date)
 ORDER BY p.current_level DESC, p.stars_total DESC, p.user_id
 LIMIT sqlc.arg(max_count);
 
@@ -84,6 +87,8 @@ SELECT p.user_id,
 FROM profiles p
          JOIN users u ON u.id = p.user_id AND u.status = 'active'
 WHERE p.district_id = sqlc.arg(district_id)
+  AND (p.user_id = sqlc.arg(viewer)
+    OR NOT EXISTS (SELECT 1 FROM board_hides h WHERE h.user_id = p.user_id AND h.week_start = sqlc.arg(week_start)::date))
 ORDER BY p.xp_total DESC, p.user_id
 LIMIT sqlc.arg(max_count);
 

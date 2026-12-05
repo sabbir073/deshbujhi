@@ -292,6 +292,12 @@ func (s *Server) supportPlayer(w http.ResponseWriter, r *http.Request, id uuid.U
 		return false
 	}
 
+	return s.changePlayer(w, r, current.member, id, reason, action)
+}
+
+// changePlayer runs an action on a player and writes it to the audit log, both or neither.
+// It reports whether the action went through; if not, the refusal is already written.
+func (s *Server) changePlayer(w http.ResponseWriter, r *http.Request, by store.AdminMember, id uuid.UUID, reason string, action supportAction) bool {
 	err := s.inTx(r.Context(), func(q *store.Queries) error {
 		player, err := q.AdminLockPlayer(r.Context(), id)
 		if isNoRows(err) {
@@ -307,7 +313,7 @@ func (s *Server) supportPlayer(w http.ResponseWriter, r *http.Request, id uuid.U
 		done.reason = reason
 		done.targetType = "user"
 		done.targetID = player.ID.String()
-		return s.record(r.Context(), q, current.member, done)
+		return s.record(r.Context(), q, by, done)
 	})
 	return !s.refused(w, r, action.what, err)
 }

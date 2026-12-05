@@ -169,7 +169,7 @@ func (s *Service) WeeklyLeaderboard(ctx context.Context, userID uuid.UUID) (Lead
 		if err != nil {
 			return err
 		}
-		rows, err := q.ListLeagueLeaders(ctx, groupID)
+		rows, err := q.ListLeagueLeaders(ctx, store.ListLeagueLeadersParams{GroupID: groupID, Viewer: userID})
 		if err != nil {
 			return fmt.Errorf("list league leaders: %w", err)
 		}

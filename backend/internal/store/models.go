@@ -862,6 +862,12 @@ type Badge struct {
 	SortOrder     int32
 }
 
+type BoardHide struct {
+	WeekStart time.Time
+	UserID    uuid.UUID
+	HiddenAt  time.Time
+}
+
 type Class struct {
 	ID          uuid.UUID
 	Code        string
@@ -1002,6 +1008,12 @@ type EventScore struct {
 	UserID    uuid.UUID
 	BestCount int16
 	BestAt    time.Time
+}
+
+type FlagClearance struct {
+	UserID         uuid.UUID
+	ClearedAt      time.Time
+	SharedAccounts int32
 }
 
 type Friendship struct {

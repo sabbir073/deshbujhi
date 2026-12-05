@@ -176,8 +176,15 @@ FROM league_members m
          LEFT JOIN districts d ON d.id = p.district_id
 WHERE m.group_id = $1
   AND w.xp > 0
+  AND (m.user_id = $2
+    OR NOT EXISTS (SELECT 1 FROM board_hides h WHERE h.user_id = m.user_id AND h.week_start = m.week_start))
 ORDER BY w.xp DESC, m.user_id
 `
+
+type ListLeagueLeadersParams struct {
+	GroupID uuid.UUID
+	Viewer  uuid.UUID
+}
 
 type ListLeagueLeadersRow struct {
 	UserID      uuid.UUID
@@ -188,9 +195,10 @@ type ListLeagueLeadersRow struct {
 	DistrictEn  *string
 }
 
-// The players of a group who have XP this week, the most first.
-func (q *Queries) ListLeagueLeaders(ctx context.Context, groupID uuid.UUID) ([]ListLeagueLeadersRow, error) {
-	rows, err := q.db.Query(ctx, listLeagueLeaders, groupID)
+// The players of a group who have XP this week, the most first. A player the team hid
+// from the boards this week is left out for everyone but themselves.
+func (q *Queries) ListLeagueLeaders(ctx context.Context, arg ListLeagueLeadersParams) ([]ListLeagueLeadersRow, error) {
+	rows, err := q.db.Query(ctx, listLeagueLeaders, arg.GroupID, arg.Viewer)
 	if err != nil {
 		return nil, err
 	}

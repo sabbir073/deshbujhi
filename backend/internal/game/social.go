@@ -113,7 +113,9 @@ func (s *Service) AllTimeLeaderboard(ctx context.Context, userID uuid.UUID) (Lea
 	if err != nil {
 		return Leaderboard{}, err
 	}
-	rows, err := q.ListAllTimeLeaders(ctx, leaderboardSize)
+	rows, err := q.ListAllTimeLeaders(ctx, store.ListAllTimeLeadersParams{
+		Viewer: userID, WeekStart: weekStart(dhakaDay(s.now())), MaxCount: leaderboardSize,
+	})
 	if err != nil {
 		return Leaderboard{}, fmt.Errorf("list all-time leaders: %w", err)
 	}
@@ -174,7 +176,9 @@ func (s *Service) DistrictLeaderboard(ctx context.Context, userID uuid.UUID, dis
 			NameEn:  summary.NameEn,
 			Players: int(summary.Players),
 		}
-		rows, err := q.ListDistrictLeaders(ctx, store.ListDistrictLeadersParams{DistrictID: shown, MaxCount: leaderboardSize})
+		rows, err := q.ListDistrictLeaders(ctx, store.ListDistrictLeadersParams{
+			DistrictID: shown, Viewer: userID, WeekStart: weekStart(dhakaDay(s.now())), MaxCount: leaderboardSize,
+		})
 		if err != nil {
 			return Leaderboard{}, fmt.Errorf("list district leaders: %w", err)
 		}

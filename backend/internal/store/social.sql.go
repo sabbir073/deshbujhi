@@ -226,9 +226,17 @@ SELECT p.user_id,
 FROM profiles p
          JOIN users u ON u.id = p.user_id AND u.status = 'active'
          LEFT JOIN districts d ON d.id = p.district_id
+WHERE p.user_id = $1
+   OR NOT EXISTS (SELECT 1 FROM board_hides h WHERE h.user_id = p.user_id AND h.week_start = $2::date)
 ORDER BY p.current_level DESC, p.stars_total DESC, p.user_id
-LIMIT $1
+LIMIT $3
 `
+
+type ListAllTimeLeadersParams struct {
+	Viewer    uuid.UUID
+	WeekStart time.Time
+	MaxCount  int32
+}
 
 type ListAllTimeLeadersRow struct {
 	UserID       uuid.UUID
@@ -241,9 +249,10 @@ type ListAllTimeLeadersRow struct {
 	DistrictEn   *string
 }
 
-// The highest level first, then the most stars.
-func (q *Queries) ListAllTimeLeaders(ctx context.Context, maxCount int32) ([]ListAllTimeLeadersRow, error) {
-	rows, err := q.db.Query(ctx, listAllTimeLeaders, maxCount)
+// The highest level first, then the most stars. A player the team hid from the boards
+// this week is left out for everyone but themselves.
+func (q *Queries) ListAllTimeLeaders(ctx context.Context, arg ListAllTimeLeadersParams) ([]ListAllTimeLeadersRow, error) {
+	rows, err := q.db.Query(ctx, listAllTimeLeaders, arg.Viewer, arg.WeekStart, arg.MaxCount)
 	if err != nil {
 		return nil, err
 	}
@@ -325,12 +334,16 @@ SELECT p.user_id,
 FROM profiles p
          JOIN users u ON u.id = p.user_id AND u.status = 'active'
 WHERE p.district_id = $1
+  AND (p.user_id = $2
+    OR NOT EXISTS (SELECT 1 FROM board_hides h WHERE h.user_id = p.user_id AND h.week_start = $3::date))
 ORDER BY p.xp_total DESC, p.user_id
-LIMIT $2
+LIMIT $4
 `
 
 type ListDistrictLeadersParams struct {
 	DistrictID *int16
+	Viewer     uuid.UUID
+	WeekStart  time.Time
 	MaxCount   int32
 }
 
@@ -342,7 +355,12 @@ type ListDistrictLeadersRow struct {
 }
 
 func (q *Queries) ListDistrictLeaders(ctx context.Context, arg ListDistrictLeadersParams) ([]ListDistrictLeadersRow, error) {
-	rows, err := q.db.Query(ctx, listDistrictLeaders, arg.DistrictID, arg.MaxCount)
+	rows, err := q.db.Query(ctx, listDistrictLeaders,
+		arg.DistrictID,
+		arg.Viewer,
+		arg.WeekStart,
+		arg.MaxCount,
+	)
 	if err != nil {
 		return nil, err
 	}

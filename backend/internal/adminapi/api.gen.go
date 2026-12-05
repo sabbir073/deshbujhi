@@ -56,6 +56,24 @@ func (e AiDraftRunStatus) Valid() bool {
 	}
 }
 
+// Defines values for BoardKind.
+const (
+	BoardAllTime BoardKind = "all_time"
+	BoardWeekly  BoardKind = "weekly"
+)
+
+// Valid indicates whether the value is a known member of the BoardKind enum.
+func (e BoardKind) Valid() bool {
+	switch e {
+	case BoardAllTime:
+		return true
+	case BoardWeekly:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LevelStatus.
 const (
 	LevelStatusDraft          LevelStatus = "draft"
@@ -600,6 +618,27 @@ type AuditPage struct {
 	NextBefore *openapi_types.UUID `json:"next_before"`
 }
 
+// BoardKind defines model for BoardKind.
+type BoardKind string
+
+// BoardRow defines model for BoardRow.
+type BoardRow struct {
+	DistrictBn string             `json:"district_bn"`
+	Flagged    bool               `json:"flagged"`
+	Guest      bool               `json:"guest"`
+	Hidden     bool               `json:"hidden"`
+	LeagueTier int                `json:"league_tier"`
+	Level      int                `json:"level"`
+	Name       string             `json:"name"`
+	PlayerId   openapi_types.UUID `json:"player_id"`
+	Rank       int                `json:"rank"`
+
+	// Score The XP of the week on the weekly board, all XP on the all-time board.
+	Score    int    `json:"score"`
+	Stars    int    `json:"stars"`
+	Username string `json:"username"`
+}
+
 // Counts defines model for Counts.
 type Counts struct {
 	OpenReports int `json:"open_reports"`
@@ -617,6 +656,40 @@ type DevSignInRequest struct {
 	Email string `json:"email"`
 }
 
+// DistrictBoard defines model for DistrictBoard.
+type DistrictBoard struct {
+	Rows []DistrictRow `json:"rows"`
+}
+
+// DistrictRow defines model for DistrictRow.
+type DistrictRow struct {
+	DistrictId int    `json:"district_id"`
+	NameBn     string `json:"name_bn"`
+	Players    int    `json:"players"`
+	Rank       int    `json:"rank"`
+	WeeklyXp   int    `json:"weekly_xp"`
+	XpTotal    int64  `json:"xp_total"`
+}
+
+// FairPlay defines model for FairPlay.
+type FairPlay struct {
+	// Flagged Every player with a flag.
+	Flagged         int             `json:"flagged"`
+	FlaggedThisWeek int             `json:"flagged_this_week"`
+	FlaggedToday    int             `json:"flagged_today"`
+	Flags           []FlaggedPlayer `json:"flags"`
+
+	// Hidden Players left off the boards this week.
+	Hidden           int `json:"hidden"`
+	PlayersInLeagues int `json:"players_in_leagues"`
+
+	// WeekNumber The number of the week in the year.
+	WeekNumber int `json:"week_number"`
+
+	// WeekStart The Sunday the week opened in Dhaka. It closes with the Saturday after.
+	WeekStart openapi_types.Date `json:"week_start"`
+}
+
 // FeatureSettings defines model for FeatureSettings.
 type FeatureSettings struct {
 	Classroom bool `json:"classroom"`
@@ -629,6 +702,22 @@ type FeatureSettings struct {
 
 	// ReviewPrompt Ask for a store review after a level-up.
 	ReviewPrompt bool `json:"review_prompt"`
+}
+
+// FlaggedPlayer defines model for FlaggedPlayer.
+type FlaggedPlayer struct {
+	DistrictBn string             `json:"district_bn"`
+	FlaggedAt  time.Time          `json:"flagged_at"`
+	Guest      bool               `json:"guest"`
+	Hidden     bool               `json:"hidden"`
+	Level      int                `json:"level"`
+	Name       string             `json:"name"`
+	PlayerId   openapi_types.UUID `json:"player_id"`
+
+	// Signal What the checks noticed, in words.
+	Signal   string `json:"signal"`
+	Username string `json:"username"`
+	WeeklyXp int    `json:"weekly_xp"`
 }
 
 // Funnel Players who installed the app in the last seven days.
@@ -1061,6 +1150,11 @@ type Player struct {
 
 // PlayerAccount defines model for PlayerAccount.
 type PlayerAccount string
+
+// PlayerBoard defines model for PlayerBoard.
+type PlayerBoard struct {
+	Rows []BoardRow `json:"rows"`
+}
 
 // PlayerDevice defines model for PlayerDevice.
 type PlayerDevice struct {
@@ -1598,6 +1692,12 @@ type AdminListAuditParams struct {
 	Limit  *int                `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// AdminGetPlayerBoardParams defines parameters for AdminGetPlayerBoard.
+type AdminGetPlayerBoardParams struct {
+	// Board Weekly if left out.
+	Board *BoardKind `form:"board,omitempty" json:"board,omitempty"`
+}
+
 // AdminListPlayersParams defines parameters for AdminListPlayers.
 type AdminListPlayersParams struct {
 	// Search Part of a name, a username or an e-mail address.
@@ -1670,6 +1770,9 @@ type AdminGoogleSignInJSONRequestBody = GoogleSignInRequest
 
 // AdminVerifyTwoStepJSONRequestBody defines body for AdminVerifyTwoStep for application/json ContentType.
 type AdminVerifyTwoStepJSONRequestBody = TwoStepRequest
+
+// AdminHideFromBoardsJSONRequestBody defines body for AdminHideFromBoards for application/json ContentType.
+type AdminHideFromBoardsJSONRequestBody = ReasonRequest
 
 // AdminCreateLevelJSONRequestBody defines body for AdminCreateLevel for application/json ContentType.
 type AdminCreateLevelJSONRequestBody = LevelInput
@@ -1784,9 +1887,30 @@ type ServerInterface interface {
 	// AdminSetUpTwoStep The secret a member adds to an authenticator app, until the first code confirms it
 	// (POST /admin/v1/auth/two-step/setup)
 	AdminSetUpTwoStep(w http.ResponseWriter, r *http.Request)
+	// AdminGetDistrictBoard The districts by the XP of their players this week
+	// (GET /admin/v1/boards/districts)
+	AdminGetDistrictBoard(w http.ResponseWriter, r *http.Request)
+	// AdminGetPlayerBoard The top players of the week or of all time
+	// (GET /admin/v1/boards/players)
+	AdminGetPlayerBoard(w http.ResponseWriter, r *http.Request, params AdminGetPlayerBoardParams)
 	// AdminGetCounts The numbers shown next to the menu entries
 	// (GET /admin/v1/counts)
 	AdminGetCounts(w http.ResponseWriter, r *http.Request)
+	// AdminGetFairPlay The numbers of the week and the flagged players
+	// (GET /admin/v1/fair-play)
+	AdminGetFairPlay(w http.ResponseWriter, r *http.Request)
+	// AdminExportWeek The weekly board with every player who earned XP, as a CSV file
+	// (GET /admin/v1/fair-play/export)
+	AdminExportWeek(w http.ResponseWriter, r *http.Request)
+	// AdminClearFlag Clear the flag of a player who was found fair
+	// (DELETE /admin/v1/fair-play/flags/{playerId})
+	AdminClearFlag(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminShowOnBoards Put a hidden player back on the boards
+	// (DELETE /admin/v1/fair-play/hidden/{playerId})
+	AdminShowOnBoards(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminHideFromBoards Leave a flagged player off the boards for this week
+	// (PUT /admin/v1/fair-play/hidden/{playerId})
+	AdminHideFromBoards(w http.ResponseWriter, r *http.Request, playerId PlayerId)
 	// AdminListLevels Every level with its counts and status
 	// (GET /admin/v1/levels)
 	AdminListLevels(w http.ResponseWriter, r *http.Request)
@@ -2035,9 +2159,51 @@ func (_ Unimplemented) AdminSetUpTwoStep(w http.ResponseWriter, r *http.Request)
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// AdminGetDistrictBoard The districts by the XP of their players this week
+// (GET /admin/v1/boards/districts)
+func (_ Unimplemented) AdminGetDistrictBoard(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetPlayerBoard The top players of the week or of all time
+// (GET /admin/v1/boards/players)
+func (_ Unimplemented) AdminGetPlayerBoard(w http.ResponseWriter, r *http.Request, params AdminGetPlayerBoardParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // AdminGetCounts The numbers shown next to the menu entries
 // (GET /admin/v1/counts)
 func (_ Unimplemented) AdminGetCounts(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetFairPlay The numbers of the week and the flagged players
+// (GET /admin/v1/fair-play)
+func (_ Unimplemented) AdminGetFairPlay(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminExportWeek The weekly board with every player who earned XP, as a CSV file
+// (GET /admin/v1/fair-play/export)
+func (_ Unimplemented) AdminExportWeek(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminClearFlag Clear the flag of a player who was found fair
+// (DELETE /admin/v1/fair-play/flags/{playerId})
+func (_ Unimplemented) AdminClearFlag(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminShowOnBoards Put a hidden player back on the boards
+// (DELETE /admin/v1/fair-play/hidden/{playerId})
+func (_ Unimplemented) AdminShowOnBoards(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminHideFromBoards Leave a flagged player off the boards for this week
+// (PUT /admin/v1/fair-play/hidden/{playerId})
+func (_ Unimplemented) AdminHideFromBoards(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2604,11 +2770,164 @@ func (siw *ServerInterfaceWrapper) AdminSetUpTwoStep(w http.ResponseWriter, r *h
 	handler.ServeHTTP(w, r)
 }
 
+// AdminGetDistrictBoard operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetDistrictBoard(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetDistrictBoard(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetPlayerBoard operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetPlayerBoard(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AdminGetPlayerBoardParams
+
+	// ------------- Optional query parameter "board" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "board", r.URL.Query(), &params.Board, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "board"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "board", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetPlayerBoard(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AdminGetCounts operation middleware
 func (siw *ServerInterfaceWrapper) AdminGetCounts(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminGetCounts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetFairPlay operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetFairPlay(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetFairPlay(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminExportWeek operation middleware
+func (siw *ServerInterfaceWrapper) AdminExportWeek(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminExportWeek(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminClearFlag operation middleware
+func (siw *ServerInterfaceWrapper) AdminClearFlag(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminClearFlag(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminShowOnBoards operation middleware
+func (siw *ServerInterfaceWrapper) AdminShowOnBoards(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminShowOnBoards(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminHideFromBoards operation middleware
+func (siw *ServerInterfaceWrapper) AdminHideFromBoards(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminHideFromBoards(w, r, playerId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -4488,6 +4807,27 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/admin/v1/reports/{reportedQuestionId}/fix", wrapper.AdminFixReports)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/fair-play", wrapper.AdminGetFairPlay)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/fair-play/export", wrapper.AdminExportWeek)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/fair-play/flags/{playerId}", wrapper.AdminClearFlag)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/fair-play/hidden/{playerId}", wrapper.AdminShowOnBoards)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/fair-play/hidden/{playerId}", wrapper.AdminHideFromBoards)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/boards/players", wrapper.AdminGetPlayerBoard)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/boards/districts", wrapper.AdminGetDistrictBoard)
 	})
 
 	return r

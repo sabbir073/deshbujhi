@@ -621,6 +621,9 @@ func (s *Service) finish(
 			return Outcome{}, fmt.Errorf("log coins: %w", err)
 		}
 	}
+	if err := CheckFairPlay(ctx, q, userID, submittedAt); err != nil {
+		return Outcome{}, err
+	}
 
 	outcome := Outcome{
 		Result: Result{

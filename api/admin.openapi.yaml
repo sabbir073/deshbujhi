@@ -18,6 +18,7 @@ tags:
   - name: content
   - name: players
   - name: reports
+  - name: fair-play
 
 paths:
   /admin/v1/auth/google:
@@ -1249,6 +1250,118 @@ paths:
       responses:
         "200":
           $ref: "#/components/responses/ReportsClosed"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/fair-play:
+    get:
+      operationId: adminGetFairPlay
+      tags: [fair-play]
+      summary: The numbers of the week and the flagged players
+      responses:
+        "200":
+          description: The week, its counts and the flagged players, the latest flag first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FairPlay"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/fair-play/export:
+    get:
+      operationId: adminExportWeek
+      tags: [fair-play]
+      summary: The weekly board with every player who earned XP, as a CSV file
+      description: The file has no e-mail addresses. The export is written to the audit log.
+      responses:
+        "200":
+          description: The board of the week.
+          content:
+            text/csv:
+              schema:
+                type: string
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/fair-play/flags/{playerId}:
+    delete:
+      operationId: adminClearFlag
+      tags: [fair-play]
+      summary: Clear the flag of a player who was found fair
+      description: The player is also put back on the boards. The checks count again from now.
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      responses:
+        "204":
+          description: The flag is cleared.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/fair-play/hidden/{playerId}:
+    put:
+      operationId: adminHideFromBoards
+      tags: [fair-play]
+      summary: Leave a flagged player off the boards for this week
+      description: Their progress is kept and they still see themselves, so nothing tells them.
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "204":
+          description: The player is hidden.
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: adminShowOnBoards
+      tags: [fair-play]
+      summary: Put a hidden player back on the boards
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      responses:
+        "204":
+          description: The player is shown again.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/boards/players:
+    get:
+      operationId: adminGetPlayerBoard
+      tags: [fair-play]
+      summary: The top players of the week or of all time
+      parameters:
+        - name: board
+          in: query
+          description: Weekly if left out.
+          schema:
+            $ref: "#/components/schemas/BoardKind"
+      responses:
+        "200":
+          description: The first fifty players. Hidden players are listed and marked.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerBoard"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/boards/districts:
+    get:
+      operationId: adminGetDistrictBoard
+      tags: [fair-play]
+      summary: The districts by the XP of their players this week
+      responses:
+        "200":
+          description: Every district that has players.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DistrictBoard"
         default:
           $ref: "#/components/responses/Problem"
 
@@ -3040,3 +3153,131 @@ components:
         coins_each:
           type: integer
           description: What each of those players got. 0 when the reports were dismissed.
+
+    FairPlay:
+      type: object
+      required: [week_number, week_start, players_in_leagues, flagged, flagged_this_week, flagged_today, hidden, flags]
+      properties:
+        week_number:
+          type: integer
+          description: The number of the week in the year.
+        week_start:
+          type: string
+          format: date
+          description: The Sunday the week opened in Dhaka. It closes with the Saturday after.
+        players_in_leagues:
+          type: integer
+        flagged:
+          type: integer
+          description: Every player with a flag.
+        flagged_this_week:
+          type: integer
+        flagged_today:
+          type: integer
+        hidden:
+          type: integer
+          description: Players left off the boards this week.
+        flags:
+          type: array
+          items:
+            $ref: "#/components/schemas/FlaggedPlayer"
+
+    FlaggedPlayer:
+      type: object
+      required: [player_id, name, username, guest, district_bn, level, signal, flagged_at, weekly_xp, hidden]
+      properties:
+        player_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        username:
+          type: string
+        guest:
+          type: boolean
+        district_bn:
+          type: string
+        level:
+          type: integer
+        signal:
+          type: string
+          description: What the checks noticed, in words.
+        flagged_at:
+          type: string
+          format: date-time
+        weekly_xp:
+          type: integer
+        hidden:
+          type: boolean
+
+    BoardKind:
+      type: string
+      enum: [weekly, all_time]
+      x-enum-varnames: [BoardWeekly, BoardAllTime]
+
+    PlayerBoard:
+      type: object
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/BoardRow"
+
+    BoardRow:
+      type: object
+      required: [rank, player_id, name, username, guest, district_bn, level, stars, league_tier, score, flagged, hidden]
+      properties:
+        rank:
+          type: integer
+        player_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        username:
+          type: string
+        guest:
+          type: boolean
+        district_bn:
+          type: string
+        level:
+          type: integer
+        stars:
+          type: integer
+        league_tier:
+          type: integer
+        score:
+          type: integer
+          description: The XP of the week on the weekly board, all XP on the all-time board.
+        flagged:
+          type: boolean
+        hidden:
+          type: boolean
+
+    DistrictBoard:
+      type: object
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/DistrictRow"
+
+    DistrictRow:
+      type: object
+      required: [rank, district_id, name_bn, players, weekly_xp, xp_total]
+      properties:
+        rank:
+          type: integer
+        district_id:
+          type: integer
+        name_bn:
+          type: string
+        players:
+          type: integer
+        weekly_xp:
+          type: integer
+        xp_total:
+          type: integer
+          format: int64
