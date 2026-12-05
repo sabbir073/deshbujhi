@@ -82,6 +82,20 @@ export function auditWhen(iso: string, now: Date = new Date()): string {
   return `${day} ${time}`;
 }
 
+/** How long ago a player was last seen, as the list of players says it: "২ মিনিট আগে", "১ ঘণ্টা আগে", "আজ", "গতকাল", "৯ দিন আগে". */
+export function bnAgo(iso: string, now: Date = new Date()): string {
+  const moment = new Date(iso);
+  const minutes = Math.floor((now.getTime() - moment.getTime()) / 60_000);
+  if (minutes < 1) return "এইমাত্র";
+  if (minutes < 60) return `${bn(minutes)} মিনিট আগে`;
+  if (minutes < 6 * 60) return `${bn(Math.floor(minutes / 60))} ঘণ্টা আগে`;
+
+  const days = daysAgo(moment, now);
+  if (days === 0) return "আজ";
+  if (days === 1) return "গতকাল";
+  return `${bn(days)} দিন আগে`;
+}
+
 /** How long ago something happened: "Just now", "12 min ago", "1 h ago", "Yesterday", "3 days ago". */
 export function ago(iso: string, now: Date = new Date()): string {
   const moment = new Date(iso);

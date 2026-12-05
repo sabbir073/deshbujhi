@@ -862,6 +862,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/players": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The players, with search, a filter and a sort
+         * @description Deleted accounts are left out.
+         */
+        get: operations["adminListPlayers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/players/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The players that match the search and the filter, as a CSV file
+         * @description The file has no e-mail addresses. The export is written to the audit log.
+         */
+        get: operations["adminExportPlayers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/players/{playerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One player with their progress, recent rounds and profile */
+        get: operations["adminGetPlayer"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete the account of a player
+         * @description A guest is removed at once. An account with Google sign-in is closed and removed after the same week of grace as when the player deletes it in the app.
+         */
+        delete: operations["adminDeletePlayer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/players/{playerId}/suspension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Suspend a player, who is signed out and cannot sign in again */
+        put: operations["adminSuspendPlayer"];
+        post?: never;
+        /** Let a suspended player in again */
+        delete: operations["adminLiftPlayerSuspension"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/players/{playerId}/shield": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a player one streak shield */
+        post: operations["adminGivePlayerShield"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/players/{playerId}/progress-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put a player back at level 1
+         * @description Levels, rounds, stars, XP, mistakes, badges, office cards and the running streak start again. Coins, shop items, friends and the class stay.
+         */
+        post: operations["adminResetPlayerProgress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/players/{playerId}/data-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Everything the game holds about a player, as a JSON file */
+        post: operations["adminExportPlayerData"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1432,6 +1565,101 @@ export interface components {
         AiDraftsSent: {
             sent: number;
         };
+        /** @enum {string} */
+        PlayerFilter: "everyone" | "guests" | "google" | "flagged" | "teachers";
+        /** @enum {string} */
+        PlayerSort: "last_active" | "level" | "weekly_xp" | "streak" | "joined";
+        /** @enum {string} */
+        PlayerAccount: "guest" | "google";
+        PlayerRow: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            username: string;
+            /** @description Empty when the player named no district. */
+            district_bn: string;
+            level: number;
+            streak: number;
+            weekly_xp: number;
+            account: components["schemas"]["PlayerAccount"];
+            /** Format: date-time */
+            last_active_at: string;
+            suspended: boolean;
+            flagged: boolean;
+            teacher: boolean;
+        };
+        PlayerList: {
+            /** @description All players, whatever the search and the filter. */
+            players: number;
+            /** @description How many of all players signed in with Google. */
+            with_google: number;
+            /** @description How many players match the search and the filter. */
+            total: number;
+            items: components["schemas"]["PlayerRow"][];
+        };
+        /** @enum {string} */
+        PlayerRoundKind: "level" | "daily";
+        PlayerRound: {
+            kind: components["schemas"]["PlayerRoundKind"];
+            /** @description 0 for the daily challenge. */
+            level_number: number;
+            /** @description 0 for the daily challenge. */
+            round_number: number;
+            correct: number;
+            total: number;
+            stars: number;
+            /** @description How long the player took. */
+            seconds: number;
+            /** Format: date-time */
+            finished_at: string;
+        };
+        PlayerDevice: {
+            /** @description The Android version, such as 13. */
+            os_version: string;
+            model: string;
+            /** @description The version code of the app. */
+            app_version: number;
+        };
+        Player: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            username: string;
+            /** @description The key of the avatar the player picked. Empty when they picked none. */
+            avatar: string;
+            /** Format: date-time */
+            joined_at: string;
+            account: components["schemas"]["PlayerAccount"];
+            /** @description The Google address. Empty for a guest and for a member without the player support permission. */
+            email: string;
+            suspended: boolean;
+            /** @description What the fair-play checks noticed. Empty when the player is not flagged. */
+            flag_signal: string;
+            teacher: boolean;
+            /** Format: date-time */
+            last_active_at: string;
+            level: number;
+            stars: number;
+            streak: number;
+            streak_best: number;
+            shields: number;
+            weekly_xp: number;
+            /** @description 1 Shapla, 2 Padma, 3 Meghna, 4 Jamuna, 5 Surma. */
+            league_tier: number;
+            coins: number;
+            badges: number;
+            district_bn: string;
+            /** @description city_corporation, pourashava or union_parishad. Empty when not given. */
+            area_type: string;
+            /** @description bn or en. */
+            language: string;
+            /** @description The class the player joined. Empty when they are in none. */
+            class_name: string;
+            reports_sent: number;
+            reports_accepted: number;
+            device: components["schemas"]["PlayerDevice"] | null;
+            recent_rounds: components["schemas"]["PlayerRound"][];
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -1506,6 +1734,15 @@ export interface components {
                 "application/json": components["schemas"]["QuestionImport"];
             };
         };
+        /** @description The player as they stand. */
+        Player: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Player"];
+            };
+        };
     };
     parameters: {
         MemberId: string;
@@ -1516,6 +1753,11 @@ export interface components {
         OfficeKey: string;
         ImportId: string;
         DraftId: string;
+        PlayerId: string;
+        /** @description Part of a name, a username or an e-mail address. */
+        PlayerSearch: string;
+        PlayerFilterParam: components["schemas"]["PlayerFilter"];
+        PlayerSortParam: components["schemas"]["PlayerSort"];
     };
     requestBodies: never;
     headers: never;
@@ -2614,6 +2856,205 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AiDraft"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListPlayers: {
+        parameters: {
+            query?: {
+                /** @description Part of a name, a username or an e-mail address. */
+                search?: components["parameters"]["PlayerSearch"];
+                filter?: components["parameters"]["PlayerFilterParam"];
+                sort?: components["parameters"]["PlayerSortParam"];
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of players and the totals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminExportPlayers: {
+        parameters: {
+            query?: {
+                /** @description Part of a name, a username or an e-mail address. */
+                search?: components["parameters"]["PlayerSearch"];
+                filter?: components["parameters"]["PlayerFilterParam"];
+                sort?: components["parameters"]["PlayerSortParam"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The players. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetPlayer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Player"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminDeletePlayer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminSuspendPlayer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Player"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminLiftPlayerSuspension: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Player"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGivePlayerShield: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Player"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminResetPlayerProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Player"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminExportPlayerData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description The data of the player. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             default: components["responses"]["Problem"];
