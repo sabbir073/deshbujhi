@@ -639,6 +639,80 @@ type BoardRow struct {
 	Username string `json:"username"`
 }
 
+// ClassDetail defines model for ClassDetail.
+type ClassDetail struct {
+	AssignedLevel *int `json:"assigned_level,omitempty"`
+
+	// AverageScore The average number of right answers in the rounds of this week. 0 when nobody played.
+	AverageScore float32             `json:"average_score"`
+	Code         string              `json:"code"`
+	CreatedAt    time.Time           `json:"created_at"`
+	DueOn        *openapi_types.Date `json:"due_on,omitempty"`
+	Id           openapi_types.UUID  `json:"id"`
+
+	// MostMissed The three questions the class gets wrong most.
+	MostMissed     []ClassMissedQuestion `json:"most_missed"`
+	Name           string                `json:"name"`
+	PlayedThisWeek int                   `json:"played_this_week"`
+	Reported       bool                  `json:"reported"`
+
+	// Reports The open reports about the teacher, the latest first.
+	Reports         []ClassReport      `json:"reports"`
+	School          string             `json:"school"`
+	Students        int                `json:"students"`
+	TeacherId       openapi_types.UUID `json:"teacher_id"`
+	TeacherName     string             `json:"teacher_name"`
+	TeacherUsername string             `json:"teacher_username"`
+}
+
+// ClassList defines model for ClassList.
+type ClassList struct {
+	// ActiveThisWeek Classes with a student who finished a round since the week began.
+	ActiveThisWeek int        `json:"active_this_week"`
+	Classes        int        `json:"classes"`
+	Items          []ClassRow `json:"items"`
+	Reported       int        `json:"reported"`
+	Students       int        `json:"students"`
+
+	// StudentsPlayed Students who finished a round since the week began.
+	StudentsPlayed int `json:"students_played"`
+}
+
+// ClassMissedQuestion defines model for ClassMissedQuestion.
+type ClassMissedQuestion struct {
+	PromptBn   string             `json:"prompt_bn"`
+	QuestionId openapi_types.UUID `json:"question_id"`
+
+	// WrongPercent Of the students who saw the question, the share whose last answer was wrong.
+	WrongPercent int `json:"wrong_percent"`
+}
+
+// ClassReport defines model for ClassReport.
+type ClassReport struct {
+	At   time.Time          `json:"at"`
+	Id   openapi_types.UUID `json:"id"`
+	Note string             `json:"note"`
+
+	// Reason What the player picked - name, cheating, harassment or other.
+	Reason string `json:"reason"`
+}
+
+// ClassRow defines model for ClassRow.
+type ClassRow struct {
+	// AssignedLevel The level the class works on. Left out when the teacher set none.
+	AssignedLevel *int `json:"assigned_level,omitempty"`
+
+	// DueOn The day the work is due.
+	DueOn          *openapi_types.Date `json:"due_on,omitempty"`
+	Id             openapi_types.UUID  `json:"id"`
+	Name           string              `json:"name"`
+	PlayedThisWeek int                 `json:"played_this_week"`
+	Reported       bool                `json:"reported"`
+	School         string              `json:"school"`
+	Students       int                 `json:"students"`
+	TeacherName    string              `json:"teacher_name"`
+}
+
 // Counts defines model for Counts.
 type Counts struct {
 	OpenReports int `json:"open_reports"`
@@ -1604,6 +1678,12 @@ type SourceList struct {
 // SourceStatus check_due: nobody compared the source with its questions for 30 days. changed: the source was found changed and its questions wait for a recheck.
 type SourceStatus string
 
+// TeacherMessage defines model for TeacherMessage.
+type TeacherMessage struct {
+	BodyBn  string `json:"body_bn"`
+	TitleBn string `json:"title_bn"`
+}
+
 // Trend defines model for Trend.
 type Trend struct {
 	// ChangePercent Against the same day a week earlier. Null when that day has nothing to compare with.
@@ -1639,6 +1719,9 @@ type VersionSettings struct {
 	// SuggestCode Players on an older version code are asked to update.
 	SuggestCode int `json:"suggest_code"`
 }
+
+// ClassId defines model for ClassId.
+type ClassId = openapi_types.UUID
 
 // CommentId defines model for CommentId.
 type CommentId = openapi_types.UUID
@@ -1771,6 +1854,12 @@ type AdminGoogleSignInJSONRequestBody = GoogleSignInRequest
 // AdminVerifyTwoStepJSONRequestBody defines body for AdminVerifyTwoStep for application/json ContentType.
 type AdminVerifyTwoStepJSONRequestBody = TwoStepRequest
 
+// AdminCloseClassJSONRequestBody defines body for AdminCloseClass for application/json ContentType.
+type AdminCloseClassJSONRequestBody = ReasonRequest
+
+// AdminMessageTeacherJSONRequestBody defines body for AdminMessageTeacher for application/json ContentType.
+type AdminMessageTeacherJSONRequestBody = TeacherMessage
+
 // AdminHideFromBoardsJSONRequestBody defines body for AdminHideFromBoards for application/json ContentType.
 type AdminHideFromBoardsJSONRequestBody = ReasonRequest
 
@@ -1893,6 +1982,24 @@ type ServerInterface interface {
 	// AdminGetPlayerBoard The top players of the week or of all time
 	// (GET /admin/v1/boards/players)
 	AdminGetPlayerBoard(w http.ResponseWriter, r *http.Request, params AdminGetPlayerBoardParams)
+	// AdminListClasses The classes teachers opened, with the numbers of the week
+	// (GET /admin/v1/classes)
+	AdminListClasses(w http.ResponseWriter, r *http.Request)
+	// AdminExportClasses Every class as a CSV file
+	// (GET /admin/v1/classes/export)
+	AdminExportClasses(w http.ResponseWriter, r *http.Request)
+	// AdminCloseClass Close a class
+	// (DELETE /admin/v1/classes/{classId})
+	AdminCloseClass(w http.ResponseWriter, r *http.Request, classId ClassId)
+	// AdminGetClass One class with how it played this week and what it gets wrong most
+	// (GET /admin/v1/classes/{classId})
+	AdminGetClass(w http.ResponseWriter, r *http.Request, classId ClassId)
+	// AdminMessageTeacher Leave the teacher of a class a message in their inbox
+	// (POST /admin/v1/classes/{classId}/message)
+	AdminMessageTeacher(w http.ResponseWriter, r *http.Request, classId ClassId)
+	// AdminDismissClassReports Close the open reports about the teacher of a class as nothing to act on
+	// (DELETE /admin/v1/classes/{classId}/reports)
+	AdminDismissClassReports(w http.ResponseWriter, r *http.Request, classId ClassId)
 	// AdminGetCounts The numbers shown next to the menu entries
 	// (GET /admin/v1/counts)
 	AdminGetCounts(w http.ResponseWriter, r *http.Request)
@@ -2168,6 +2275,42 @@ func (_ Unimplemented) AdminGetDistrictBoard(w http.ResponseWriter, r *http.Requ
 // AdminGetPlayerBoard The top players of the week or of all time
 // (GET /admin/v1/boards/players)
 func (_ Unimplemented) AdminGetPlayerBoard(w http.ResponseWriter, r *http.Request, params AdminGetPlayerBoardParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminListClasses The classes teachers opened, with the numbers of the week
+// (GET /admin/v1/classes)
+func (_ Unimplemented) AdminListClasses(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminExportClasses Every class as a CSV file
+// (GET /admin/v1/classes/export)
+func (_ Unimplemented) AdminExportClasses(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCloseClass Close a class
+// (DELETE /admin/v1/classes/{classId})
+func (_ Unimplemented) AdminCloseClass(w http.ResponseWriter, r *http.Request, classId ClassId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetClass One class with how it played this week and what it gets wrong most
+// (GET /admin/v1/classes/{classId})
+func (_ Unimplemented) AdminGetClass(w http.ResponseWriter, r *http.Request, classId ClassId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminMessageTeacher Leave the teacher of a class a message in their inbox
+// (POST /admin/v1/classes/{classId}/message)
+func (_ Unimplemented) AdminMessageTeacher(w http.ResponseWriter, r *http.Request, classId ClassId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminDismissClassReports Close the open reports about the teacher of a class as nothing to act on
+// (DELETE /admin/v1/classes/{classId}/reports)
+func (_ Unimplemented) AdminDismissClassReports(w http.ResponseWriter, r *http.Request, classId ClassId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2808,6 +2951,138 @@ func (siw *ServerInterfaceWrapper) AdminGetPlayerBoard(w http.ResponseWriter, r 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminGetPlayerBoard(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminListClasses operation middleware
+func (siw *ServerInterfaceWrapper) AdminListClasses(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListClasses(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminExportClasses operation middleware
+func (siw *ServerInterfaceWrapper) AdminExportClasses(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminExportClasses(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCloseClass operation middleware
+func (siw *ServerInterfaceWrapper) AdminCloseClass(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId ClassId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCloseClass(w, r, classId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetClass operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetClass(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId ClassId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetClass(w, r, classId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminMessageTeacher operation middleware
+func (siw *ServerInterfaceWrapper) AdminMessageTeacher(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId ClassId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminMessageTeacher(w, r, classId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminDismissClassReports operation middleware
+func (siw *ServerInterfaceWrapper) AdminDismissClassReports(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId ClassId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminDismissClassReports(w, r, classId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -4828,6 +5103,24 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/admin/v1/boards/districts", wrapper.AdminGetDistrictBoard)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/classes", wrapper.AdminListClasses)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/classes/export", wrapper.AdminExportClasses)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/classes/{classId}", wrapper.AdminCloseClass)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/classes/{classId}", wrapper.AdminGetClass)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/classes/{classId}/message", wrapper.AdminMessageTeacher)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/classes/{classId}/reports", wrapper.AdminDismissClassReports)
 	})
 
 	return r

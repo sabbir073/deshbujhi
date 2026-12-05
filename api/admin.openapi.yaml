@@ -19,6 +19,7 @@ tags:
   - name: players
   - name: reports
   - name: fair-play
+  - name: classes
 
 paths:
   /admin/v1/auth/google:
@@ -1365,6 +1366,107 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/classes:
+    get:
+      operationId: adminListClasses
+      tags: [classes]
+      summary: The classes teachers opened, with the numbers of the week
+      description: Reported classes come first, then the largest. Two hundred at most.
+      responses:
+        "200":
+          description: The classes and the totals.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassList"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/classes/export:
+    get:
+      operationId: adminExportClasses
+      tags: [classes]
+      summary: Every class as a CSV file
+      description: The file names teachers but no students. The export is written to the audit log.
+      responses:
+        "200":
+          description: The classes.
+          content:
+            text/csv:
+              schema:
+                type: string
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/classes/{classId}:
+    get:
+      operationId: adminGetClass
+      tags: [classes]
+      summary: One class with how it played this week and what it gets wrong most
+      parameters:
+        - $ref: "#/components/parameters/ClassId"
+      responses:
+        "200":
+          description: The class.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassDetail"
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: adminCloseClass
+      tags: [classes]
+      summary: Close a class
+      description: >-
+        The class and its work are removed and its students are free to join another.
+        Nobody loses progress. The teacher gets a notice, and the reports about them are closed.
+      parameters:
+        - $ref: "#/components/parameters/ClassId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "204":
+          description: The class is closed.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/classes/{classId}/message:
+    post:
+      operationId: adminMessageTeacher
+      tags: [classes]
+      summary: Leave the teacher of a class a message in their inbox
+      parameters:
+        - $ref: "#/components/parameters/ClassId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeacherMessage"
+      responses:
+        "204":
+          description: The message is in the inbox of the teacher.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/classes/{classId}/reports:
+    delete:
+      operationId: adminDismissClassReports
+      tags: [classes]
+      summary: Close the open reports about the teacher of a class as nothing to act on
+      parameters:
+        - $ref: "#/components/parameters/ClassId"
+      responses:
+        "204":
+          description: The reports are closed.
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -1471,6 +1573,14 @@ components:
       description: Which tab of the queue. Open if left out.
       schema:
         $ref: "#/components/schemas/ReportState"
+
+    ClassId:
+      name: classId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
 
   responses:
     Problem:
@@ -3281,3 +3391,155 @@ components:
         xp_total:
           type: integer
           format: int64
+
+    ClassList:
+      type: object
+      required: [classes, students, active_this_week, students_played, reported, items]
+      properties:
+        classes:
+          type: integer
+        students:
+          type: integer
+        active_this_week:
+          type: integer
+          description: Classes with a student who finished a round since the week began.
+        students_played:
+          type: integer
+          description: Students who finished a round since the week began.
+        reported:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassRow"
+
+    ClassRow:
+      type: object
+      required: [id, name, school, teacher_name, students, played_this_week, reported]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        school:
+          type: string
+        teacher_name:
+          type: string
+        students:
+          type: integer
+        played_this_week:
+          type: integer
+        assigned_level:
+          type: integer
+          description: The level the class works on. Left out when the teacher set none.
+        due_on:
+          type: string
+          format: date
+          description: The day the work is due.
+        reported:
+          type: boolean
+
+    ClassDetail:
+      type: object
+      required:
+        - id
+        - name
+        - school
+        - code
+        - teacher_id
+        - teacher_name
+        - teacher_username
+        - created_at
+        - students
+        - played_this_week
+        - average_score
+        - reported
+        - most_missed
+        - reports
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        school:
+          type: string
+        code:
+          type: string
+        teacher_id:
+          type: string
+          format: uuid
+        teacher_name:
+          type: string
+        teacher_username:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        students:
+          type: integer
+        played_this_week:
+          type: integer
+        average_score:
+          type: number
+          description: The average number of right answers in the rounds of this week. 0 when nobody played.
+        assigned_level:
+          type: integer
+        due_on:
+          type: string
+          format: date
+        reported:
+          type: boolean
+        most_missed:
+          type: array
+          description: The three questions the class gets wrong most.
+          items:
+            $ref: "#/components/schemas/ClassMissedQuestion"
+        reports:
+          type: array
+          description: The open reports about the teacher, the latest first.
+          items:
+            $ref: "#/components/schemas/ClassReport"
+
+    ClassMissedQuestion:
+      type: object
+      required: [question_id, prompt_bn, wrong_percent]
+      properties:
+        question_id:
+          type: string
+          format: uuid
+        prompt_bn:
+          type: string
+        wrong_percent:
+          type: integer
+          description: Of the students who saw the question, the share whose last answer was wrong.
+
+    ClassReport:
+      type: object
+      required: [id, reason, note, at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          description: What the player picked - name, cheating, harassment or other.
+        note:
+          type: string
+        at:
+          type: string
+          format: date-time
+
+    TeacherMessage:
+      type: object
+      required: [title_bn, body_bn]
+      properties:
+        title_bn:
+          type: string
+          minLength: 1
+          maxLength: 80
+        body_bn:
+          type: string
+          minLength: 1
+          maxLength: 1000
