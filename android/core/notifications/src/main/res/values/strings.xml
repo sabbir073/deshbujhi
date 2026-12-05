@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel_name">প্রতিদিনের রিমাইন্ডার</string>
+    <string name="reminder_channel_description">আজকের রাউন্ড বাকি থাকলে দিনে একবার মনে করিয়ে দেয়</string>
+    <string name="reminder_title">আজকের রাউন্ড এখনো বাকি!</string>
+    <string name="reminder_text">একটি রাউন্ড খেলে ধারা ধরে রাখুন।</string>
+</resources>

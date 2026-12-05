@@ -16,6 +16,10 @@ data class Player(
     val shields: Int,
     /** True when a round was finished today, by the Dhaka calendar. */
     val playedToday: Boolean,
+    /** True once the profile setup form has been saved. */
+    val profileComplete: Boolean,
+    val districtId: Int?,
+    val areaType: AreaType?,
 )
 
 /** What signing in with Google did to the account on this phone. */

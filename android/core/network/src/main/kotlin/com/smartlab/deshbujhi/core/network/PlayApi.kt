@@ -6,10 +6,14 @@ import com.smartlab.deshbujhi.core.network.dto.AttemptOutcomeDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInSessionDto
+import com.smartlab.deshbujhi.core.network.dto.DistrictDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
+import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
+import com.smartlab.deshbujhi.core.network.dto.UsernameAvailabilityDto
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -19,6 +23,15 @@ interface PlayApi {
 
     @GET("v1/me")
     suspend fun me(): MeDto
+
+    @PATCH("v1/me")
+    suspend fun updateMe(@Body body: UpdateProfileRequest): MeDto
+
+    @GET("v1/usernames/{username}")
+    suspend fun checkUsername(@Path("username") username: String): UsernameAvailabilityDto
+
+    @GET("v1/districts")
+    suspend fun districts(): List<DistrictDto>
 
     /** Sent as the current player, so a guest's account is the one that gets linked. */
     @POST("v1/auth/google")

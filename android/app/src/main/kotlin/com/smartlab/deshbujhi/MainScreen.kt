@@ -27,7 +27,7 @@ private const val TAB_HOME = 0
 
 /** The four main tabs and the bar that switches between them. Each tab keeps its own state. */
 @Composable
-fun MainScreen(onOpenLevel: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun MainScreen(onOpenLevel: (Int) -> Unit, onOpenSignIn: () -> Unit, modifier: Modifier = Modifier) {
     var selected by rememberSaveable { mutableIntStateOf(TAB_HOME) }
     val tabStates = rememberSaveableStateHolder()
     val tabs = listOf(
@@ -45,7 +45,7 @@ fun MainScreen(onOpenLevel: (Int) -> Unit, modifier: Modifier = Modifier) {
         ) {
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {
-                    TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel)
+                    TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn)
                     else -> ComingSoonTab()
                 }
             }

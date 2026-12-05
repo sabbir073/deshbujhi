@@ -19,4 +19,5 @@ object ErrorCodes {
     const val ATTEMPT_IN_PROGRESS = "attempt_in_progress"
     const val ATTEMPT_SUBMITTED = "attempt_submitted"
     const val DEADLINE_PASSED = "deadline_passed"
+    const val USERNAME_TAKEN = "username_taken"
 }

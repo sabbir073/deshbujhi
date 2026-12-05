@@ -10,13 +10,33 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.smartlab.deshbujhi.feature.home.LevelRoute
 import com.smartlab.deshbujhi.feature.round.ResultRoute
+import com.smartlab.deshbujhi.feature.start.OnboardingRoute
+import com.smartlab.deshbujhi.feature.start.ProfileSetupRoute
+import com.smartlab.deshbujhi.feature.start.ReminderRoute
+import com.smartlab.deshbujhi.feature.start.SignInRoute
+import com.smartlab.deshbujhi.feature.start.SplashRoute
 import com.smartlab.deshbujhi.feature.round.ReviewRoute
 import com.smartlab.deshbujhi.feature.round.RoundRoute
 import java.util.UUID
 import kotlinx.serialization.Serializable
 
 @Serializable
+private data object Splash : NavKey
+
+@Serializable
+private data object Onboarding : NavKey
+
+@Serializable
 private data object Home : NavKey
+
+@Serializable
+private data object SignIn : NavKey
+
+@Serializable
+private data object ProfileSetup : NavKey
+
+@Serializable
+private data object Reminder : NavKey
 
 @Serializable
 private data class Level(val number: Int) : NavKey
@@ -36,7 +56,7 @@ private data class Review(val attemptId: String) : NavKey
 
 @Composable
 fun DeshBujhiNavigation() {
-    val backStack = rememberNavBackStack(Home)
+    val backStack = rememberNavBackStack(Splash)
 
     NavDisplay(
         backStack = backStack,
@@ -46,8 +66,37 @@ fun DeshBujhiNavigation() {
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
+            entry<Splash> {
+                SplashRoute(onDone = { onboarded -> backStack.replaceTop(if (onboarded) Home else Onboarding) })
+            }
+            entry<Onboarding> {
+                OnboardingRoute(onFinished = { backStack.replaceTop(Home) })
+            }
             entry<Home> {
-                MainScreen(onOpenLevel = { level -> backStack.add(Level(level)) })
+                MainScreen(
+                    onOpenLevel = { level -> backStack.add(Level(level)) },
+                    onOpenSignIn = { backStack.add(SignIn) },
+                )
+            }
+            entry<SignIn> {
+                SignInRoute(
+                    onClose = { backStack.removeLastOrNull() },
+                    onSignedIn = { profileComplete ->
+                        if (profileComplete) backStack.removeLastOrNull() else backStack.replaceTop(ProfileSetup)
+                    },
+                )
+            }
+            entry<ProfileSetup> {
+                ProfileSetupRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    // The reminder question is asked once, after the first profile.
+                    onSaved = { askReminder ->
+                        if (askReminder) backStack.replaceTop(Reminder) else backStack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<Reminder> {
+                ReminderRoute(onDone = { backStack.removeLastOrNull() })
             }
             entry<Level> { key ->
                 LevelRoute(

@@ -70,6 +70,11 @@ class SessionRepository @Inject internal constructor(
         if (player.id == before) GoogleSignInResult.LINKED else GoogleSignInResult.SWITCHED
     }
 
+    /** The server sent a newer copy of the player, after a profile change. */
+    internal fun playerChanged(player: Player) {
+        _player.value = player
+    }
+
     private fun thisDevice() = DeviceInfoDto(
         appVersion = config.appVersionCode,
         osVersion = Build.VERSION.RELEASE.orEmpty().take(MAX_OS_VERSION),

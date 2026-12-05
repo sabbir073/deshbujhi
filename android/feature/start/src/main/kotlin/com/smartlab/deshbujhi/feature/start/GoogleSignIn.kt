@@ -1,4 +1,4 @@
-package com.smartlab.deshbujhi.feature.home
+package com.smartlab.deshbujhi.feature.start
 
 import android.app.Activity
 import androidx.credentials.CredentialManager

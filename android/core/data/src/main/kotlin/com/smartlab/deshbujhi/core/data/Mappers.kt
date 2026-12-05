@@ -36,6 +36,9 @@ internal fun MeDto.toModel() = Player(
     streakBest = streakBest,
     shields = shields,
     playedToday = playedToday,
+    profileComplete = profileComplete,
+    districtId = districtId,
+    areaType = areaTypeOf(areaType),
 )
 
 internal fun LevelDto.toModel() = Level(

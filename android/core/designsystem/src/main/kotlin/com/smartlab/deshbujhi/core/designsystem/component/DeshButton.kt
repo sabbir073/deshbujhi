@@ -79,8 +79,10 @@ fun DeshButton(
     iconRes: Int? = null,
     /** False for a logo that brings its own colours. */
     tintIcon: Boolean = true,
+    /** Replaces the label colour of the style, where a screen calls for it. */
+    contentColor: Color? = null,
 ) {
-    val colors = style.colors()
+    val colors = style.colors().let { if (contentColor != null) it.copy(content = contentColor) else it }
     val faceHeight = size.face
     val corner = size.corner
     val haptics = LocalHapticFeedback.current

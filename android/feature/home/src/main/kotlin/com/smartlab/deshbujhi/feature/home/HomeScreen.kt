@@ -1,6 +1,5 @@
 package com.smartlab.deshbujhi.feature.home
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,14 +16,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,12 +55,12 @@ import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.Player
 import java.time.LocalTime
-import kotlinx.coroutines.launch
 
 private val HeroShape = RoundedCornerShape(28.dp)
 @Composable
 fun HomeRoute(
     onOpenLevel: (level: Int) -> Unit,
+    onOpenSignIn: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -94,9 +90,7 @@ fun HomeRoute(
             is HomeUiState.Ready -> HomeContent(
                 state = s,
                 onOpenLevel = { onOpenLevel(s.level.number) },
-                onGoogleToken = viewModel::signInWithGoogle,
-                onGoogleUnavailable = viewModel::signInUnavailable,
-                onSignInMessageShown = viewModel::signInMessageShown,
+                onOpenSignIn = onOpenSignIn,
             )
         }
     }
@@ -106,32 +100,8 @@ fun HomeRoute(
 private fun HomeContent(
     state: HomeUiState.Ready,
     onOpenLevel: () -> Unit,
-    onGoogleToken: (String) -> Unit,
-    onGoogleUnavailable: (noAccount: Boolean) -> Unit,
-    onSignInMessageShown: () -> Unit,
+    onOpenSignIn: () -> Unit,
 ) {
-    val snackbar = remember { SnackbarHostState() }
-    val signInText = state.signInMessage?.let { message ->
-        stringResource(
-            when (message) {
-                SignInMessage.SAVED -> R.string.home_sign_in_saved
-                SignInMessage.SWITCHED -> R.string.home_sign_in_switched
-                SignInMessage.NO_ACCOUNT -> R.string.home_sign_in_no_account
-                SignInMessage.OFFLINE -> R.string.home_sign_in_offline
-                SignInMessage.FAILED -> R.string.home_sign_in_failed
-            },
-        )
-    }
-    LaunchedEffect(signInText) {
-        if (signInText != null) {
-            snackbar.showSnackbar(signInText)
-            onSignInMessageShown()
-        }
-    }
-
-    val activity = LocalActivity.current
-    val scope = rememberCoroutineScope()
-
     Box(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -152,23 +122,9 @@ private fun HomeContent(
             }
 
             if (state.canSignIn) {
-                SaveProgressCard(
-                    busy = state.signingIn,
-                    onSignIn = {
-                        val host = activity ?: return@SaveProgressCard
-                        scope.launch {
-                            when (val answer = askGoogleForIdToken(host, state.googleClientId)) {
-                                is GoogleAnswer.Token -> onGoogleToken(answer.idToken)
-                                GoogleAnswer.Cancelled -> Unit
-                                GoogleAnswer.NoAccount -> onGoogleUnavailable(true)
-                                GoogleAnswer.Failed -> onGoogleUnavailable(false)
-                            }
-                        }
-                    },
-                )
+                SaveProgressCard(onSignIn = onOpenSignIn)
             }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -328,7 +284,7 @@ private fun DailyGoalCard(player: Player) {
 
 /** Shown to guests: their progress lives only on this phone until they sign in. */
 @Composable
-private fun SaveProgressCard(busy: Boolean, onSignIn: () -> Unit) {
+private fun SaveProgressCard(onSignIn: () -> Unit) {
     val colors = DeshTheme.colors
     SurfaceCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -353,7 +309,6 @@ private fun SaveProgressCard(busy: Boolean, onSignIn: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 style = DeshButtonStyle.Neutral,
                 size = DeshButtonSize.Medium,
-                enabled = !busy,
                 iconRes = DeshIcons.Google,
                 tintIcon = false,
             )

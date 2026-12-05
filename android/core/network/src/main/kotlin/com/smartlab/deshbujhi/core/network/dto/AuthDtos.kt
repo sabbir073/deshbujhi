@@ -62,6 +62,9 @@ data class MeDto(
     @SerialName("streak_best") val streakBest: Int,
     val shields: Int,
     @SerialName("played_today") val playedToday: Boolean = false,
+    @SerialName("profile_complete") val profileComplete: Boolean = false,
+    @SerialName("district_id") val districtId: Int? = null,
+    @SerialName("area_type") val areaType: String? = null,
 )
 
 @Serializable
