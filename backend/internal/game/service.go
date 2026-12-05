@@ -106,7 +106,9 @@ type Outcome struct {
 	NextRoundUnlocked *int
 	LevelPassed       bool
 	LevelCommentBn    *string
-	StreakCurrent     int
+	// LevelCommentTitleBn is the name the comment gives the player.
+	LevelCommentTitleBn *string
+	StreakCurrent       int
 	// NewBadges are the badges this round earned.
 	NewBadges []Badge
 	// NewOffices are the office cards this round won.
@@ -719,6 +721,7 @@ func (s *Service) applyPass(
 	// The celebration is shown once, the first time the level is passed.
 	outcome.LevelPassed = before.PassedAt == nil
 	outcome.LevelCommentBn = after.CommentBn
+	outcome.LevelCommentTitleBn = after.CommentTitleBn
 	return nil
 }
 

@@ -425,7 +425,7 @@ func (q *Queries) GetLevelByNumber(ctx context.Context, number int32) (Level, er
 }
 
 const getLevelProgress = `-- name: GetLevelProgress :one
-SELECT p.passed_at, p.reset_count, c.text_bn AS comment_bn
+SELECT p.passed_at, p.reset_count, c.text_bn AS comment_bn, c.title_bn AS comment_title_bn
 FROM user_level_progress p
          LEFT JOIN level_comments c ON c.id = p.comment_id
 WHERE p.user_id = $1
@@ -438,15 +438,21 @@ type GetLevelProgressParams struct {
 }
 
 type GetLevelProgressRow struct {
-	PassedAt   *time.Time
-	ResetCount int32
-	CommentBn  *string
+	PassedAt       *time.Time
+	ResetCount     int32
+	CommentBn      *string
+	CommentTitleBn *string
 }
 
 func (q *Queries) GetLevelProgress(ctx context.Context, arg GetLevelProgressParams) (GetLevelProgressRow, error) {
 	row := q.db.QueryRow(ctx, getLevelProgress, arg.UserID, arg.LevelID)
 	var i GetLevelProgressRow
-	err := row.Scan(&i.PassedAt, &i.ResetCount, &i.CommentBn)
+	err := row.Scan(
+		&i.PassedAt,
+		&i.ResetCount,
+		&i.CommentBn,
+		&i.CommentTitleBn,
+	)
 	return i, err
 }
 

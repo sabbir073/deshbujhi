@@ -124,13 +124,14 @@ func (s *Server) SubmitAttempt(w http.ResponseWriter, r *http.Request, attemptId
 		return
 	}
 	writeJSON(w, http.StatusOK, AttemptOutcome{
-		Result:            toResult(outcome.Result),
-		NextRoundUnlocked: outcome.NextRoundUnlocked,
-		LevelPassed:       outcome.LevelPassed,
-		LevelCommentBn:    outcome.LevelCommentBn,
-		StreakCurrent:     outcome.StreakCurrent,
-		NewBadges:         toBadges(outcome.NewBadges),
-		NewOffices:        toOffices(outcome.NewOffices),
+		Result:              toResult(outcome.Result),
+		NextRoundUnlocked:   outcome.NextRoundUnlocked,
+		LevelPassed:         outcome.LevelPassed,
+		LevelCommentBn:      outcome.LevelCommentBn,
+		LevelCommentTitleBn: outcome.LevelCommentTitleBn,
+		StreakCurrent:       outcome.StreakCurrent,
+		NewBadges:           toBadges(outcome.NewBadges),
+		NewOffices:          toOffices(outcome.NewOffices),
 	})
 }
 

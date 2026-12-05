@@ -1115,7 +1115,7 @@ components:
 
     AttemptOutcome:
       type: object
-      required: [result, next_round_unlocked, level_passed, level_comment_bn, streak_current, new_badges, new_offices]
+      required: [result, next_round_unlocked, level_passed, level_comment_bn, level_comment_title_bn, streak_current, new_badges, new_offices]
       properties:
         result:
           $ref: "#/components/schemas/AttemptResult"
@@ -1128,6 +1128,10 @@ components:
         level_comment_bn:
           type: string
           nullable: true
+        level_comment_title_bn:
+          type: string
+          nullable: true
+          description: The name the comment gives the player, such as an expert of the level's topic.
         streak_current:
           type: integer
         new_badges:

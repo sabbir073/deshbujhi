@@ -19,8 +19,8 @@ WITH level AS (
         VALUES (1, 'ডেমো স্তর', 'Demo level', '৯৯৯, ফায়ার সার্ভিস, হাসপাতাল', '999, fire service, hospital', 50, true, now())
         RETURNING id),
      comment AS (
-         INSERT INTO level_comments (level_id, text_bn)
-             SELECT id, 'দারুণ! আপনি দেশ বুঝতে শুরু করেছেন।' FROM level),
+         INSERT INTO level_comments (level_id, title_bn, text_bn)
+             SELECT id, 'জরুরি সেবার বন্ধু', 'দারুণ! আপনি দেশ বুঝতে শুরু করেছেন।' FROM level),
      kind (slot, type, prompt, explanation) AS (
          VALUES (0, 'mcq'::question_type, 'সঠিক উত্তর কোনটি?', 'প্রথম উত্তরটি সঠিক।'),
                 (1, 'true_false'::question_type, 'এই বাক্যটি সত্য।', 'বাক্যটি সত্য।'),

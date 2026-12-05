@@ -189,7 +189,7 @@ INSERT INTO coin_transactions (user_id, amount, reason, ref_id)
 VALUES ($1, $2, $3, $4);
 
 -- name: GetLevelProgress :one
-SELECT p.passed_at, p.reset_count, c.text_bn AS comment_bn
+SELECT p.passed_at, p.reset_count, c.text_bn AS comment_bn, c.title_bn AS comment_title_bn
 FROM user_level_progress p
          LEFT JOIN level_comments c ON c.id = p.comment_id
 WHERE p.user_id = $1

@@ -283,6 +283,9 @@ type Attempt struct {
 type AttemptOutcome struct {
 	LevelCommentBn *string `json:"level_comment_bn"`
 
+	// LevelCommentTitleBn The name the comment gives the player, such as an expert of the level's topic.
+	LevelCommentTitleBn *string `json:"level_comment_title_bn"`
+
 	// LevelPassed True only on the submit that passes the level for the first time.
 	LevelPassed bool `json:"level_passed"`
 
