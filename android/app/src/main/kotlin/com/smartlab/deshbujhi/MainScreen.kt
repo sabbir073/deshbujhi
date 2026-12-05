@@ -24,6 +24,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.NavTab
 import com.smartlab.deshbujhi.feature.home.HomeRoute
 import com.smartlab.deshbujhi.feature.social.CollectionRoute
 import com.smartlab.deshbujhi.feature.social.LeaderboardRoute
+import com.smartlab.deshbujhi.feature.social.NewOfficeCards
 import com.smartlab.deshbujhi.feature.social.ProfileRoute
 
 private const val TAB_HOME = 0
@@ -71,4 +72,5 @@ fun MainScreen(
         }
         DeshNavigationBar(tabs, selected, onSelect = { selected = it })
     }
+    NewOfficeCards(onOpenOffice = onOpenOffice)
 }

@@ -91,6 +91,7 @@ internal fun AttemptOutcomeDto.toModel() = RoundOutcome(
     nextRoundUnlocked = nextRoundUnlocked,
     levelPassed = levelPassed,
     levelComment = levelCommentBn,
+    levelCommentTitle = levelCommentTitleBn,
     streak = streakCurrent,
     newBadges = newBadges.map { it.toModel() },
     newOffices = newOffices.map { it.toModel() },

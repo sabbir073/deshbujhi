@@ -44,7 +44,8 @@ import com.smartlab.deshbujhi.core.model.OfficeRarity
 
 private const val OFFICE_COLUMNS = 2
 
-private val CardShape = RoundedCornerShape(20.dp)
+internal val OfficeCardShape = RoundedCornerShape(20.dp)
+private val CardShape = OfficeCardShape
 
 // The label of the big card sits on gold or white in both themes, so it keeps the dark ink of the light theme.
 private val InkOnGold = Color(0xFF1B1640)
@@ -93,15 +94,22 @@ internal fun OfficeGrid(offices: OfficeList, onOpen: (Office) -> Unit, onOpenDir
 
 @Composable
 private fun OfficeCell(office: Office, onClick: () -> Unit) {
-    val colors = DeshTheme.colors
-    Column(
-        modifier = Modifier
+    OfficeFace(
+        office,
+        Modifier
             .fillMaxWidth()
             .softShadow(CardShape, raised = true)
             .clip(CardShape)
-            .background(colors.surface)
+            .background(DeshTheme.colors.surface)
             .clickable(role = Role.Button, onClick = onClick),
-    ) {
+    )
+}
+
+/** The face of a won card: the picture of its topic, the office's name and how rare the card is. */
+@Composable
+internal fun OfficeFace(office: Office, modifier: Modifier = Modifier) {
+    val colors = DeshTheme.colors
+    Column(modifier) {
         Box(
             modifier = Modifier.fillMaxWidth().height(104.dp).background(topicBrush(office.levelNumber)),
             contentAlignment = Alignment.Center,

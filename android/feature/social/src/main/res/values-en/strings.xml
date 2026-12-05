@@ -92,4 +92,8 @@
     <string name="office_results">Results: %1$s</string>
     <string name="office_none_title">Nothing found</string>
     <string name="office_none_body">Try another word.</string>
+    <string name="office_new_title">A new office card!</string>
+    <string name="office_new_body">%1$s is now in your collection. See what it does, when to go and the source.</string>
+    <string name="office_new_open">See the card</string>
+    <string name="office_new_later">Later</string>
 </resources>

@@ -23,6 +23,7 @@ class PlayRepository @Inject internal constructor(
     private val api: PlayApi,
     private val clock: ServerClock,
     private val launches: RoundLaunchStore,
+    private val rewards: RewardInbox,
 ) {
     // The submit result has details the review call does not repeat (unlocked round,
     // level pass), so the last one is kept for the result screen.
@@ -62,7 +63,10 @@ class PlayRepository @Inject internal constructor(
     }
 
     suspend fun submit(attemptId: String, seq: Int, answers: AnswerSheet): RoundOutcome =
-        apiCall { api.submit(attemptId, AnswerSheetDto(seq, answers)) }.toModel().also { lastOutcome = it }
+        apiCall { api.submit(attemptId, AnswerSheetDto(seq, answers)) }.toModel().also {
+            lastOutcome = it
+            rewards.add(it.newOffices)
+        }
 
     suspend fun review(attemptId: String): RoundReview = apiCall { api.review(attemptId) }.toModel()
 

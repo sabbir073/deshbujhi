@@ -141,6 +141,11 @@ fun DeshBujhiNavigation() {
                     onPlayRound = { level, round -> backStack.replaceTop(newRound(level, round)) },
                     onReview = { backStack.add(Review(key.attemptId)) },
                     onBackToLevel = { backStack.removeLastOrNull() },
+                    // The result leaves, and the level under it gives way to the next one.
+                    onOpenLevel = { level ->
+                        backStack.removeLastOrNull()
+                        if (backStack.lastOrNull() is Level) backStack.replaceTop(Level(level)) else backStack.add(Level(level))
+                    },
                 )
             }
             entry<Mistakes> {

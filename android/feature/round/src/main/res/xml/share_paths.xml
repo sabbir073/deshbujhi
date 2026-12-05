@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one folder of the cache whose pictures other apps may read while the player shares a card. -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>

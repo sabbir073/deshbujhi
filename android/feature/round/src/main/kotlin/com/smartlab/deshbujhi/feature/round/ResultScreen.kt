@@ -26,6 +26,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -43,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
@@ -61,6 +65,7 @@ fun ResultRoute(
     onPlayRound: (level: Int, round: Int) -> Unit,
     onReview: () -> Unit,
     onBackToLevel: () -> Unit,
+    onOpenLevel: (level: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel = hiltViewModel<ResultViewModel, ResultViewModel.Factory>(
@@ -69,11 +74,35 @@ fun ResultRoute(
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    var step by rememberSaveable { mutableStateOf(ResultStep.Score) }
+
     // The round is over, so back goes to the level and never into the round again.
-    BackHandler(onBack = onBackToLevel)
+    BackHandler { if (step == ResultStep.Share) step = ResultStep.Comment else onBackToLevel() }
 
     when (val s = state) {
-        is ResultUiState.Ready -> ResultContent(s, onPlayRound, onReview, onBackToLevel, modifier)
+        is ResultUiState.Ready -> {
+            val nextLevel = s.nextLevel
+            val leave = { if (nextLevel != null) onOpenLevel(nextLevel) else onBackToLevel() }
+            val leaveLabel = stringResource(if (nextLevel != null) R.string.comment_next_level else R.string.result_back_to_level)
+            val card = s.shareCard()
+            when (step) {
+                ResultStep.Score -> ResultContent(
+                    s, onPlayRound, onReview, onBackToLevel, onCelebrate = { step = ResultStep.LevelUp }, modifier,
+                )
+                ResultStep.LevelUp -> LevelUpContent(
+                    state = s,
+                    continueLabel = if (card != null) stringResource(R.string.levelup_open_comment) else leaveLabel,
+                    onContinue = { if (card != null) step = ResultStep.Comment else leave() },
+                    modifier = modifier,
+                )
+                ResultStep.Comment -> if (card != null) {
+                    CommentRevealContent(card, leaveLabel, onShare = { step = ResultStep.Share }, leave, onBackToLevel, modifier)
+                }
+                ResultStep.Share -> if (card != null) {
+                    ShareContent(card, onBack = { step = ResultStep.Comment }, modifier)
+                }
+            }
+        }
 
         else -> Box(
             modifier
@@ -96,6 +125,21 @@ internal fun LoadFailed(offline: Boolean, onRetry: () -> Unit) {
     )
 }
 
+/** The screens a finished round walks through. Only a level passed for the first time goes past the score. */
+private enum class ResultStep { Score, LevelUp, Comment, Share }
+
+/** The comment card of the level pass, or null when the round won none. */
+private fun ResultUiState.Ready.shareCard(): ShareCardContent? {
+    val comment = levelComment?.takeIf { levelPassed && it.isNotBlank() } ?: return null
+    return ShareCardContent(
+        playerName = player?.displayName.orEmpty(),
+        avatar = AvatarArt.of(player?.avatar, seed = player?.id.orEmpty()),
+        levelNumber = result.levelNumber,
+        title = levelCommentTitle.orEmpty(),
+        comment = comment,
+    )
+}
+
 private enum class Verdict { Passed, Close, Failed }
 
 private fun RoundResult.verdict() = when {
@@ -110,6 +154,7 @@ private fun ResultContent(
     onPlayRound: (Int, Int) -> Unit,
     onReview: () -> Unit,
     onBackToLevel: () -> Unit,
+    onCelebrate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val result = state.result
@@ -152,7 +197,6 @@ private fun ResultContent(
             )
             Mascot(
                 pose = when {
-                    state.levelPassed -> MascotPose.Trophy
                     verdict == Verdict.Passed -> MascotPose.Cheer
                     verdict == Verdict.Close -> MascotPose.Think
                     else -> MascotPose.Sad
@@ -179,19 +223,18 @@ private fun ResultContent(
             )
             ScoreCard(result, state.passMark)
             RewardRow(result, state.streak)
-            if (state.levelPassed && !state.levelComment.isNullOrBlank()) {
-                SurfaceCard(Modifier.fillMaxWidth(), color = DeshTheme.colors.goldSoft, contentPadding = PaddingValues(16.dp)) {
-                    Text(
-                        state.levelComment,
-                        style = DeshTheme.typography.bodyLarge,
-                        color = DeshTheme.colors.textPrimary,
-                    )
-                }
-            }
+            // A level pass shows its badges on the celebration that follows.
+            if (!state.levelPassed) state.newBadges.forEach { NewBadgeRow(it) }
 
             Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
 
             when {
+                state.levelPassed -> DeshButton(
+                    text = stringResource(R.string.result_continue),
+                    onClick = onCelebrate,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = DeshButtonStyle.Gold,
+                )
                 !result.passed -> DeshButton(
                     text = stringResource(R.string.result_play_again),
                     onClick = { onPlayRound(result.levelNumber, result.roundNumber) },
@@ -324,7 +367,7 @@ private fun RewardRow(result: RoundResult, streak: Int?) {
 }
 
 @Composable
-private fun RewardTile(@DrawableRes iconRes: Int, tint: Color, value: String, label: String, modifier: Modifier = Modifier) {
+internal fun RewardTile(@DrawableRes iconRes: Int, tint: Color, value: String, label: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .background(Color.White.copy(alpha = REWARD_ALPHA), RoundedCornerShape(18.dp))

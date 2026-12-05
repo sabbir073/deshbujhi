@@ -3,6 +3,9 @@ package com.smartlab.deshbujhi.feature.round
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.PlayRepository
+import com.smartlab.deshbujhi.core.data.SessionRepository
+import com.smartlab.deshbujhi.core.model.Badge
+import com.smartlab.deshbujhi.core.model.Player
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.RoundResult
 import dagger.assisted.Assisted
@@ -29,6 +32,12 @@ sealed interface ResultUiState {
         val nextRound: Int? = null,
         val levelPassed: Boolean = false,
         val levelComment: String? = null,
+        val levelCommentTitle: String? = null,
+        val newBadges: List<Badge> = emptyList(),
+        val newOfficeCards: Int = 0,
+        /** The level after this one, once it is known to be open to the player. */
+        val nextLevel: Int? = null,
+        val player: Player? = null,
         val streak: Int? = null,
         val passMark: Int? = null,
     ) : ResultUiState
@@ -38,6 +47,7 @@ sealed interface ResultUiState {
 class ResultViewModel @AssistedInject constructor(
     @Assisted private val attemptId: String,
     private val play: PlayRepository,
+    private val session: SessionRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -60,9 +70,14 @@ class ResultViewModel @AssistedInject constructor(
                 nextRound = outcome.nextRoundUnlocked,
                 levelPassed = outcome.levelPassed,
                 levelComment = outcome.levelComment,
+                levelCommentTitle = outcome.levelCommentTitle,
+                newBadges = outcome.newBadges,
+                newOfficeCards = outcome.newOffices.size,
+                player = session.player.value,
                 streak = outcome.streak,
             )
             loadPassMark(outcome.result.levelNumber)
+            if (outcome.levelPassed) loadNextLevel(outcome.result.levelNumber + 1)
             return
         }
         _state.value = ResultUiState.Loading
@@ -73,6 +88,18 @@ class ResultViewModel @AssistedInject constructor(
                 ResultUiState.Failed(offline = e is AppError.Offline)
             }
             (_state.value as? ResultUiState.Ready)?.let { loadPassMark(it.result.levelNumber) }
+        }
+    }
+
+    /** The way to the next level is offered only when that level is there to play. */
+    private fun loadNextLevel(number: Int) {
+        viewModelScope.launch {
+            try {
+                play.level(number)
+            } catch (e: AppError) {
+                return@launch
+            }
+            _state.update { if (it is ResultUiState.Ready) it.copy(nextLevel = number) else it }
         }
     }
 

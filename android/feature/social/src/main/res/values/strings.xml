@@ -92,4 +92,8 @@
     <string name="office_results">%1$sটি ফলাফল</string>
     <string name="office_none_title">কিছু পাওয়া যায়নি</string>
     <string name="office_none_body">অন্য শব্দ দিয়ে খুঁজে দেখুন।</string>
+    <string name="office_new_title">নতুন দপ্তর কার্ড!</string>
+    <string name="office_new_body">%1$s এখন আপনার সংগ্রহে। কী করে, কখন যাবেন আর সূত্র দেখুন।</string>
+    <string name="office_new_open">কার্ড দেখুন</string>
+    <string name="office_new_later">পরে</string>
 </resources>

@@ -40,6 +40,8 @@ data class RoundOutcome(
     val nextRoundUnlocked: Int?,
     val levelPassed: Boolean,
     val levelComment: String?,
+    /** The name the comment gives the player. */
+    val levelCommentTitle: String?,
     val streak: Int,
     /** Badges this round earned. */
     val newBadges: List<Badge> = emptyList(),
