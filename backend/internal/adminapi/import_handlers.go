@@ -182,22 +182,13 @@ func (s *Server) importQuestion(ctx context.Context, q *store.Queries, by store.
 	if !ok {
 		return errImportStale
 	}
-	question, err := s.addQuestion(ctx, q, by, input, store.QuestionOriginImport)
+	err := s.sendNewToReview(ctx, q, by, input, store.QuestionOriginImport)
 	// The level, source and office were there at the upload. One of them is gone now.
 	var gone explainedRefusal
 	if errors.As(err, &gone) {
 		return errImportStale
 	}
-	if err != nil {
-		return err
-	}
-	if err := s.addHistory(ctx, q, by, question, "created", ""); err != nil {
-		return err
-	}
-	if err := q.AdminSendQuestionToReview(ctx, store.AdminSendQuestionToReviewParams{ID: question.ID, Now: s.now()}); err != nil {
-		return err
-	}
-	return s.addHistory(ctx, q, by, question, "sent_to_review", "")
+	return err
 }
 
 func (s *Server) AdminExportImportProblems(w http.ResponseWriter, r *http.Request, importId ImportId) {

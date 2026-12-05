@@ -7,12 +7,14 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/sabbir073/deshbujhi/backend/internal/admin"
+	"github.com/sabbir073/deshbujhi/backend/internal/aidraft"
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 	"github.com/sabbir073/deshbujhi/backend/internal/httpx"
 	"github.com/sabbir073/deshbujhi/backend/internal/store"
@@ -24,6 +26,8 @@ type Options struct {
 	SecureCookie bool
 	// DevLogin lets a team member start a session by e-mail alone. Never on in production.
 	DevLogin bool
+	// Drafter writes the drafts of the AI draft tool. Nil turns the tool off.
+	Drafter aidraft.Drafter
 }
 
 // Server implements the generated ServerInterface.
@@ -34,6 +38,8 @@ type Server struct {
 	box    *admin.SecretBox
 	now    func() time.Time
 	opts   Options
+	// Work that goes on after its request was answered, such as a run of the AI draft tool.
+	background sync.WaitGroup
 }
 
 var _ ServerInterface = (*Server)(nil)
@@ -42,6 +48,9 @@ var _ ServerInterface = (*Server)(nil)
 func New(logger *slog.Logger, db *pgxpool.Pool, google *auth.GoogleVerifier, box *admin.SecretBox, now func() time.Time, opts Options) *Server {
 	return &Server{logger: logger, db: db, google: google, box: box, now: now, opts: opts}
 }
+
+// Wait returns when the work that outlives its request is done.
+func (s *Server) Wait() { s.background.Wait() }
 
 // Mount adds the admin routes to the router of the API.
 func (s *Server) Mount(r chi.Router) {

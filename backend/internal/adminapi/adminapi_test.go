@@ -55,6 +55,7 @@ type testEnv struct {
 	clock  *fakeClock
 	google *authtest.Google
 	box    *admin.SecretBox
+	server *Server
 }
 
 func newTestEnv(t *testing.T, opts Options) *testEnv {
@@ -69,10 +70,11 @@ func newTestEnv(t *testing.T, opts Options) *testEnv {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 
 	router := chi.NewRouter()
-	New(logger, db, google.Verifier(clock.Now), box, clock.Now, opts).Mount(router)
+	server := New(logger, db, google.Verifier(clock.Now), box, clock.Now, opts)
+	server.Mount(router)
 	srv := httptest.NewServer(router)
 	t.Cleanup(srv.Close)
-	return &testEnv{url: srv.URL, db: db, clock: clock, google: google, box: box}
+	return &testEnv{url: srv.URL, db: db, clock: clock, google: google, box: box, server: server}
 }
 
 // addMember puts a person on the team, as an invitation would. Their e-mail is name@example.com.
@@ -197,7 +199,7 @@ func (e *testEnv) signIn(t *testing.T, name string) *browser {
 	t.Helper()
 	b := e.browser(t)
 	session := b.signInGoogle(t, name)
-	if session.Step == SetUp {
+	if session.Step == SessionStepSetUp {
 		expect(t, b.do(t, http.MethodPost, "/admin/v1/auth/two-step/setup", nil), http.StatusOK, "")
 	}
 	// A code works once, so a member who signs in again waits for the next one.
@@ -251,7 +253,7 @@ func TestSignIn(t *testing.T) {
 	b := env.browser(t)
 	t.Run("Google alone is not enough", func(t *testing.T) {
 		session := b.signInGoogle(t, "owner")
-		if session.Step != SetUp || len(session.Permissions) != 0 {
+		if session.Step != SessionStepSetUp || len(session.Permissions) != 0 {
 			t.Fatalf("session = %+v", session)
 		}
 		expect(t, b.do(t, http.MethodGet, "/admin/v1/team", nil), http.StatusForbidden, "two_step_required")
@@ -277,7 +279,7 @@ func TestSignIn(t *testing.T) {
 		expect(t, res, http.StatusOK, "")
 		var session Session
 		res.decode(t, &session)
-		if session.Step != Done || len(session.Permissions) != 6 || !session.Member.TwoStep {
+		if session.Step != SessionStepDone || len(session.Permissions) != 6 || !session.Member.TwoStep {
 			t.Fatalf("session = %+v", session)
 		}
 		expect(t, b.do(t, http.MethodGet, "/admin/v1/team", nil), http.StatusOK, "")
@@ -285,7 +287,7 @@ func TestSignIn(t *testing.T) {
 
 		// The same code does not open a second session.
 		other := env.browser(t)
-		if other.signInGoogle(t, "owner").Step != Verify {
+		if other.signInGoogle(t, "owner").Step != SessionStepVerify {
 			t.Fatalf("a member with an authenticator was asked to set one up")
 		}
 		expect(t, other.do(t, http.MethodPost, "/admin/v1/auth/two-step", TwoStepRequest{Code: code}), http.StatusUnauthorized, "wrong_code")
@@ -437,7 +439,7 @@ func TestTeam(t *testing.T) {
 		path := "/admin/v1/team/" + reviewer.Id.String() + "/reset-two-step"
 		expect(t, ownerBrowser.do(t, http.MethodPost, path, ReasonRequest{Reason: "Lost phone"}), http.StatusNoContent, "")
 		expect(t, b.do(t, http.MethodGet, "/admin/v1/team", nil), http.StatusUnauthorized, "unauthorized")
-		if step := env.browser(t).signInGoogle(t, "reviewer").Step; step != SetUp {
+		if step := env.browser(t).signInGoogle(t, "reviewer").Step; step != SessionStepSetUp {
 			t.Fatalf("step = %s", step)
 		}
 	})

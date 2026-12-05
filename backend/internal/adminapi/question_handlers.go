@@ -492,6 +492,24 @@ func (s *Server) noteQuestion(
 	})
 }
 
+// sendNewToReview saves a finished question that did not come from the editor and puts
+// it in the review queue. The caller writes one audit entry for the whole batch.
+func (s *Server) sendNewToReview(
+	ctx context.Context, q *store.Queries, by store.AdminMember, input questionInput, origin store.QuestionOrigin,
+) error {
+	question, err := s.addQuestion(ctx, q, by, input, origin)
+	if err != nil {
+		return err
+	}
+	if err := s.addHistory(ctx, q, by, question, "created", ""); err != nil {
+		return err
+	}
+	if err := q.AdminSendQuestionToReview(ctx, store.AdminSendQuestionToReviewParams{ID: question.ID, Now: s.now()}); err != nil {
+		return err
+	}
+	return s.addHistory(ctx, q, by, question, "sent_to_review", "")
+}
+
 // addHistory writes one line of the history of a question.
 func (s *Server) addHistory(
 	ctx context.Context, q *store.Queries, by store.AdminMember, question store.Question, action, note string,

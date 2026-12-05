@@ -68,11 +68,11 @@ type session struct {
 func (s session) step() SessionStep {
 	switch {
 	case s.member.TotpConfirmedAt == nil:
-		return SetUp
+		return SessionStepSetUp
 	case !s.verified:
-		return Verify
+		return SessionStepVerify
 	default:
-		return Done
+		return SessionStepDone
 	}
 }
 
@@ -192,7 +192,7 @@ func (s *Server) clearCookie(w http.ResponseWriter) {
 
 func toSession(current session) Session {
 	permissions := rolePermissions[current.member.Role]
-	if current.step() != Done {
+	if current.step() != SessionStepDone {
 		permissions = nil
 	}
 	out := Session{Member: toMember(current.member), Step: current.step(), Permissions: make([]Permission, 0, len(permissions))}

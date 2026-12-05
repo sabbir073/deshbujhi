@@ -42,6 +42,8 @@ services:
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in infra/.env}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       ADMIN_OWNER_EMAIL: ${ADMIN_OWNER_EMAIL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_DRAFT_MODEL: ${AI_DRAFT_MODEL:-}
     depends_on:
       postgres:
         condition: service_healthy

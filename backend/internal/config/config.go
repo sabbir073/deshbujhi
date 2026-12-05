@@ -26,6 +26,11 @@ type Config struct {
 	// AdminDevLogin lets a team member sign in to the admin panel by e-mail alone,
 	// without Google. Only for local development.
 	AdminDevLogin bool
+	// AnthropicAPIKey lets the AI draft tool of the admin panel ask Claude for question
+	// drafts. Empty turns the tool off.
+	AnthropicAPIKey string
+	// AIDraftModel is the Claude model that writes the drafts. Empty means the default.
+	AIDraftModel string
 }
 
 func Load() (Config, error) {
@@ -38,6 +43,9 @@ func Load() (Config, error) {
 		AdminOwnerEmail:     os.Getenv("ADMIN_OWNER_EMAIL"),
 		AdminInsecureCookie: os.Getenv("ADMIN_INSECURE_COOKIE") == "true",
 		AdminDevLogin:       os.Getenv("ADMIN_DEV_LOGIN") == "true",
+
+		AnthropicAPIKey: os.Getenv("ANTHROPIC_API_KEY"),
+		AIDraftModel:    os.Getenv("AI_DRAFT_MODEL"),
 	}
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL is required")

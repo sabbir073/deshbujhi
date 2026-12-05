@@ -790,6 +790,19 @@ type AiDraft struct {
 	CreatedAt time.Time
 }
 
+type AiDraftRun struct {
+	MemberID   uuid.UUID
+	SourceID   uuid.UUID
+	LevelID    int32
+	Section    string
+	Types      []string
+	Wanted     int16
+	Status     string
+	Failure    string
+	StartedAt  time.Time
+	FinishedAt *time.Time
+}
+
 type Announcement struct {
 	ID        uuid.UUID
 	UserID    *uuid.UUID

@@ -899,6 +899,89 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/ai-drafts:
+    get:
+      operationId: adminGetAiDrafts
+      tags: [content]
+      summary: The AI drafts of the member and how the last run is going
+      responses:
+        "200":
+          description: The drafts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiDraftBoard"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/ai-drafts/run:
+    post:
+      operationId: adminStartAiDrafts
+      tags: [content]
+      summary: Ask the AI model to draft questions from a source
+      description: >
+        The model takes a minute or more, so the run only starts here and the panel asks the
+        board how it is going. Drafts of the member that were not kept are cleared. Refused
+        with ai_unavailable when no model is set up, with source_has_no_text when the text of
+        the source was not pasted into the library, and with ai_draft_running while a run is
+        under way.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiDraftRequest"
+      responses:
+        "202":
+          description: The run started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiDraftBoard"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/ai-drafts/send:
+    post:
+      operationId: adminSendAiDrafts
+      tags: [content]
+      summary: Save the kept drafts as questions and send them to review
+      description: >
+        Refused with nothing_kept when no draft is kept, and with draft_incomplete and a
+        sentence when a kept draft is not finished.
+      responses:
+        "200":
+          description: How many questions went to the review queue.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiDraftsSent"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/ai-drafts/{draftId}:
+    parameters:
+      - $ref: "#/components/parameters/DraftId"
+    put:
+      operationId: adminUpdateAiDraft
+      tags: [content]
+      summary: Keep, discard or change a draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiDraftUpdate"
+      responses:
+        "200":
+          description: The draft as it stands.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiDraft"
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -948,6 +1031,14 @@ components:
 
     ImportId:
       name: importId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    DraftId:
+      name: draftId
       in: path
       required: true
       schema:
@@ -2164,4 +2255,115 @@ components:
       required: [imported]
       properties:
         imported:
+          type: integer
+
+    AiDraftRequest:
+      type: object
+      required: [source_id, section, level_number, types, count]
+      properties:
+        source_id:
+          type: string
+          format: uuid
+        section:
+          type: string
+          maxLength: 200
+          description: The pages or the section to draft from. Empty means the whole source.
+        level_number:
+          type: integer
+          minimum: 1
+        types:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/QuestionType"
+        count:
+          type: integer
+          minimum: 1
+          maximum: 20
+
+    AiDraftRunStatus:
+      type: string
+      enum: [running, done, failed]
+
+    AiDraftRun:
+      type: object
+      required: [status, failure, source_id, section, level_number, types, count, started_at, finished_at]
+      properties:
+        status:
+          $ref: "#/components/schemas/AiDraftRunStatus"
+        failure:
+          type: string
+          description: >
+            Why a failed run failed: refused, cut_off, nothing_usable, timed_out or failed.
+            Empty otherwise.
+        source_id:
+          type: string
+          format: uuid
+        section:
+          type: string
+        level_number:
+          type: integer
+        types:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionType"
+        count:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    AiDraftDecision:
+      type: string
+      enum: [open, kept, discarded]
+
+    AiDraft:
+      type: object
+      required: [id, decision, question, quote_found]
+      properties:
+        id:
+          type: string
+          format: uuid
+        decision:
+          $ref: "#/components/schemas/AiDraftDecision"
+        question:
+          $ref: "#/components/schemas/QuestionInput"
+        quote_found:
+          type: boolean
+          description: False when the quoted passage does not stand in the text of the source.
+
+    AiDraftUpdate:
+      type: object
+      required: [decision, question]
+      properties:
+        decision:
+          $ref: "#/components/schemas/AiDraftDecision"
+        question:
+          $ref: "#/components/schemas/QuestionInput"
+
+    AiDraftBoard:
+      type: object
+      required: [available, run, drafts]
+      properties:
+        available:
+          type: boolean
+          description: False when no AI model is set up on the server.
+        run:
+          allOf:
+            - $ref: "#/components/schemas/AiDraftRun"
+          nullable: true
+        drafts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiDraft"
+
+    AiDraftsSent:
+      type: object
+      required: [sent]
+      properties:
+        sent:
           type: integer

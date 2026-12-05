@@ -13,6 +13,7 @@ import (
 
 	"github.com/sabbir073/deshbujhi/backend/internal/admin"
 	"github.com/sabbir073/deshbujhi/backend/internal/adminapi"
+	"github.com/sabbir073/deshbujhi/backend/internal/aidraft"
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 	"github.com/sabbir073/deshbujhi/backend/internal/config"
 	"github.com/sabbir073/deshbujhi/backend/internal/database"
@@ -79,10 +80,13 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	adminServer := adminapi.New(logger, db, google, secretBox, time.Now, adminapi.Options{
-		SecureCookie: !cfg.AdminInsecureCookie,
-		DevLogin:     cfg.AdminDevLogin,
-	})
+	adminOptions := adminapi.Options{SecureCookie: !cfg.AdminInsecureCookie, DevLogin: cfg.AdminDevLogin}
+	if cfg.AnthropicAPIKey != "" {
+		adminOptions.Drafter = aidraft.NewClaude(cfg.AnthropicAPIKey, cfg.AIDraftModel)
+	} else {
+		logger.Warn("ANTHROPIC_API_KEY is not set, the AI draft tool of the admin panel is off")
+	}
+	adminServer := adminapi.New(logger, db, google, secretBox, time.Now, adminOptions)
 	if cfg.AdminOwnerEmail != "" {
 		if err := adminapi.EnsureOwner(ctx, db, cfg.AdminOwnerEmail, time.Now()); err != nil {
 			return err
@@ -126,7 +130,10 @@ func run(logger *slog.Logger) error {
 	logger.Info("shutting down")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	return srv.Shutdown(shutdownCtx)
+	err = srv.Shutdown(shutdownCtx)
+	// A run of the AI draft tool that is under way may still save its answer.
+	adminServer.Wait()
+	return err
 }
 
 func healthcheck() int {

@@ -14,6 +14,48 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for AiDraftDecision.
+const (
+	Discarded AiDraftDecision = "discarded"
+	Kept      AiDraftDecision = "kept"
+	Open      AiDraftDecision = "open"
+)
+
+// Valid indicates whether the value is a known member of the AiDraftDecision enum.
+func (e AiDraftDecision) Valid() bool {
+	switch e {
+	case Discarded:
+		return true
+	case Kept:
+		return true
+	case Open:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AiDraftRunStatus.
+const (
+	AiDraftRunStatusDone    AiDraftRunStatus = "done"
+	AiDraftRunStatusFailed  AiDraftRunStatus = "failed"
+	AiDraftRunStatusRunning AiDraftRunStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the AiDraftRunStatus enum.
+func (e AiDraftRunStatus) Valid() bool {
+	switch e {
+	case AiDraftRunStatusDone:
+		return true
+	case AiDraftRunStatusFailed:
+		return true
+	case AiDraftRunStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LevelStatus.
 const (
 	LevelStatusDraft          LevelStatus = "draft"
@@ -259,19 +301,19 @@ func (e Role) Valid() bool {
 
 // Defines values for SessionStep.
 const (
-	Done   SessionStep = "done"
-	SetUp  SessionStep = "set_up"
-	Verify SessionStep = "verify"
+	SessionStepDone   SessionStep = "done"
+	SessionStepSetUp  SessionStep = "set_up"
+	SessionStepVerify SessionStep = "verify"
 )
 
 // Valid indicates whether the value is a known member of the SessionStep enum.
 func (e SessionStep) Valid() bool {
 	switch e {
-	case Done:
+	case SessionStepDone:
 		return true
-	case SetUp:
+	case SessionStepSetUp:
 		return true
-	case Verify:
+	case SessionStepVerify:
 		return true
 	default:
 		return false
@@ -324,6 +366,67 @@ func (e SourceStatus) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// AiDraft defines model for AiDraft.
+type AiDraft struct {
+	Decision AiDraftDecision    `json:"decision"`
+	Id       openapi_types.UUID `json:"id"`
+	Question QuestionInput      `json:"question"`
+
+	// QuoteFound False when the quoted passage does not stand in the text of the source.
+	QuoteFound bool `json:"quote_found"`
+}
+
+// AiDraftBoard defines model for AiDraftBoard.
+type AiDraftBoard struct {
+	// Available False when no AI model is set up on the server.
+	Available bool        `json:"available"`
+	Drafts    []AiDraft   `json:"drafts"`
+	Run       *AiDraftRun `json:"run"`
+}
+
+// AiDraftDecision defines model for AiDraftDecision.
+type AiDraftDecision string
+
+// AiDraftRequest defines model for AiDraftRequest.
+type AiDraftRequest struct {
+	Count       int `json:"count"`
+	LevelNumber int `json:"level_number"`
+
+	// Section The pages or the section to draft from. Empty means the whole source.
+	Section  string             `json:"section"`
+	SourceId openapi_types.UUID `json:"source_id"`
+	Types    []QuestionType     `json:"types"`
+}
+
+// AiDraftRun defines model for AiDraftRun.
+type AiDraftRun struct {
+	Count int `json:"count"`
+
+	// Failure Why a failed run failed: refused, cut_off, nothing_usable, timed_out or failed. Empty otherwise.
+	Failure     string             `json:"failure"`
+	FinishedAt  *time.Time         `json:"finished_at"`
+	LevelNumber int                `json:"level_number"`
+	Section     string             `json:"section"`
+	SourceId    openapi_types.UUID `json:"source_id"`
+	StartedAt   time.Time          `json:"started_at"`
+	Status      AiDraftRunStatus   `json:"status"`
+	Types       []QuestionType     `json:"types"`
+}
+
+// AiDraftRunStatus defines model for AiDraftRunStatus.
+type AiDraftRunStatus string
+
+// AiDraftUpdate defines model for AiDraftUpdate.
+type AiDraftUpdate struct {
+	Decision AiDraftDecision `json:"decision"`
+	Question QuestionInput   `json:"question"`
+}
+
+// AiDraftsSent defines model for AiDraftsSent.
+type AiDraftsSent struct {
+	Sent int `json:"sent"`
 }
 
 // AppSettings defines model for AppSettings.
@@ -1103,6 +1206,9 @@ type VersionSettings struct {
 // CommentId defines model for CommentId.
 type CommentId = openapi_types.UUID
 
+// DraftId defines model for DraftId.
+type DraftId = openapi_types.UUID
+
 // ImportId defines model for ImportId.
 type ImportId = openapi_types.UUID
 
@@ -1158,6 +1264,12 @@ type AdminListQuestionsParams struct {
 	Offset  *int  `form:"offset,omitempty" json:"offset,omitempty"`
 	Limit   *int  `form:"limit,omitempty" json:"limit,omitempty"`
 }
+
+// AdminStartAiDraftsJSONRequestBody defines body for AdminStartAiDrafts for application/json ContentType.
+type AdminStartAiDraftsJSONRequestBody = AiDraftRequest
+
+// AdminUpdateAiDraftJSONRequestBody defines body for AdminUpdateAiDraft for application/json ContentType.
+type AdminUpdateAiDraftJSONRequestBody = AiDraftUpdate
 
 // AdminDevSignInJSONRequestBody defines body for AdminDevSignIn for application/json ContentType.
 type AdminDevSignInJSONRequestBody = DevSignInRequest
@@ -1224,6 +1336,18 @@ type AdminResetTwoStepJSONRequestBody = ReasonRequest
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// AdminGetAiDrafts The AI drafts of the member and how the last run is going
+	// (GET /admin/v1/ai-drafts)
+	AdminGetAiDrafts(w http.ResponseWriter, r *http.Request)
+	// AdminStartAiDrafts Ask the AI model to draft questions from a source
+	// (POST /admin/v1/ai-drafts/run)
+	AdminStartAiDrafts(w http.ResponseWriter, r *http.Request)
+	// AdminSendAiDrafts Save the kept drafts as questions and send them to review
+	// (POST /admin/v1/ai-drafts/send)
+	AdminSendAiDrafts(w http.ResponseWriter, r *http.Request)
+	// AdminUpdateAiDraft Keep, discard or change a draft
+	// (PUT /admin/v1/ai-drafts/{draftId})
+	AdminUpdateAiDraft(w http.ResponseWriter, r *http.Request, draftId DraftId)
 	// AdminListAudit The record of every change made in the panel, newest first
 	// (GET /admin/v1/audit)
 	AdminListAudit(w http.ResponseWriter, r *http.Request, params AdminListAuditParams)
@@ -1384,6 +1508,30 @@ type ServerInterface interface {
 
 // Unimplemented server implementation that returns http.StatusNotImplemented for each endpoint.
 type Unimplemented struct{}
+
+// AdminGetAiDrafts The AI drafts of the member and how the last run is going
+// (GET /admin/v1/ai-drafts)
+func (_ Unimplemented) AdminGetAiDrafts(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminStartAiDrafts Ask the AI model to draft questions from a source
+// (POST /admin/v1/ai-drafts/run)
+func (_ Unimplemented) AdminStartAiDrafts(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminSendAiDrafts Save the kept drafts as questions and send them to review
+// (POST /admin/v1/ai-drafts/send)
+func (_ Unimplemented) AdminSendAiDrafts(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUpdateAiDraft Keep, discard or change a draft
+// (PUT /admin/v1/ai-drafts/{draftId})
+func (_ Unimplemented) AdminUpdateAiDraft(w http.ResponseWriter, r *http.Request, draftId DraftId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
 
 // AdminListAudit The record of every change made in the panel, newest first
 // (GET /admin/v1/audit)
@@ -1705,6 +1853,74 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// AdminGetAiDrafts operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetAiDrafts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetAiDrafts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminStartAiDrafts operation middleware
+func (siw *ServerInterfaceWrapper) AdminStartAiDrafts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminStartAiDrafts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminSendAiDrafts operation middleware
+func (siw *ServerInterfaceWrapper) AdminSendAiDrafts(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminSendAiDrafts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUpdateAiDraft operation middleware
+func (siw *ServerInterfaceWrapper) AdminUpdateAiDraft(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "draftId" -------------
+	var draftId DraftId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "draftId", chi.URLParam(r, "draftId"), &draftId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "draftId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUpdateAiDraft(w, r, draftId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // AdminListAudit operation middleware
 func (siw *ServerInterfaceWrapper) AdminListAudit(w http.ResponseWriter, r *http.Request) {
@@ -3201,6 +3417,18 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/admin/v1/question-imports/{importId}/problems", wrapper.AdminExportImportProblems)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/ai-drafts", wrapper.AdminGetAiDrafts)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/ai-drafts/run", wrapper.AdminStartAiDrafts)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/ai-drafts/send", wrapper.AdminSendAiDrafts)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/ai-drafts/{draftId}", wrapper.AdminUpdateAiDraft)
 	})
 
 	return r
