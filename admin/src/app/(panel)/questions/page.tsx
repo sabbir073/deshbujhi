@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { PageError, PageLoading } from "@/components/shell/PageState";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/Icon";
 import { Table, Td, Th } from "@/components/ui/Table";
 import { useLevels } from "@/lib/api/content";
@@ -24,22 +25,6 @@ import { useDebounced } from "@/lib/useDebounced";
 type Chosen = Omit<QuestionFilters, "search" | "page">;
 
 const statuses = Object.keys(questionStatusBadges) as QuestionStatus[];
-
-/** A link that looks like one of the page's buttons. */
-function ButtonLink({ href, icon, primary, children }: { href: string; icon: string; primary?: boolean; children: string }) {
-  const look = primary
-    ? "bg-primary text-white hover:bg-brand"
-    : "border border-line-strong bg-surface text-brand hover:bg-primary-soft";
-  return (
-    <Link
-      href={href}
-      className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-control px-4 text-sm font-semibold whitespace-nowrap transition-colors ${look}`}
-    >
-      <Icon name={icon} />
-      {children}
-    </Link>
-  );
-}
 
 function QuestionsList() {
   // A link from a level opens the list narrowed to that level.
@@ -81,7 +66,7 @@ function QuestionsList() {
             <ButtonLink href="/questions/import" icon="download">
               Bulk import
             </ButtonLink>
-            <ButtonLink href="/questions/new" icon="add" primary>
+            <ButtonLink href="/questions/new" icon="add" variant="primary">
               New question
             </ButtonLink>
           </>

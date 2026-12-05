@@ -672,6 +672,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/question-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read and check a spreadsheet of questions
+         * @description Takes a CSV or XLSX file made from the template. Every row is checked, and nothing is saved as a question yet. An earlier file of the member that was not imported is dropped. Refused with invalid_import_file and a sentence when the file cannot be used at all.
+         */
+        post: operations["adminUploadQuestionImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/question-imports/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The file the member uploaded and has not imported yet */
+        get: operations["adminGetOpenQuestionImport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/question-imports/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The empty spreadsheet to fill in, as a CSV file */
+        get: operations["adminGetImportTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/question-imports/{importId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importId: components["parameters"]["ImportId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Drop an uploaded file without importing it */
+        delete: operations["adminCancelQuestionImport"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/question-imports/{importId}/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importId: components["parameters"]["ImportId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save the good rows as questions and send them to review
+         * @description Refused with nothing_to_import when no row passed, and with import_stale when a level, source or office of a row was removed since the upload.
+         */
+        post: operations["adminCommitQuestionImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/question-imports/{importId}/problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importId: components["parameters"]["ImportId"];
+            };
+            cookie?: never;
+        };
+        /** The rows with errors as a CSV file */
+        get: operations["adminExportImportProblems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1168,6 +1282,31 @@ export interface components {
             key: string;
             unlocked_by: number;
         };
+        ImportProblem: {
+            /** @description The number of the row in the spreadsheet. */
+            row: number;
+            /** @description The question text of the row, which may be empty. */
+            question: string;
+            /** @description What is wrong, in one sentence. */
+            problem: string;
+            /** @description The column to fix, such as option_d. */
+            column: string;
+        };
+        QuestionImport: {
+            /** Format: uuid */
+            id: string;
+            file_name: string;
+            rows_read: number;
+            /** @description Rows that passed every check. */
+            ready: number;
+            with_errors: number;
+            problems: components["schemas"]["ImportProblem"][];
+            /** Format: date-time */
+            uploaded_at: string;
+        };
+        ImportDone: {
+            imported: number;
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -1233,6 +1372,15 @@ export interface components {
                 "application/json": components["schemas"]["Office"];
             };
         };
+        /** @description The uploaded file and what the check found. */
+        QuestionImport: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["QuestionImport"];
+            };
+        };
     };
     parameters: {
         MemberId: string;
@@ -1241,6 +1389,7 @@ export interface components {
         CommentId: string;
         QuestionId: string;
         OfficeKey: string;
+        ImportId: string;
     };
     requestBodies: never;
     headers: never;
@@ -2119,6 +2268,134 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Office"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUploadQuestionImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: components["responses"]["QuestionImport"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetOpenQuestionImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["QuestionImport"];
+            /** @description No file is waiting. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetImportTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The template. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCancelQuestionImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importId: components["parameters"]["ImportId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dropped. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCommitQuestionImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importId: components["parameters"]["ImportId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many questions went to the review queue. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDone"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminExportImportProblems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                importId: components["parameters"]["ImportId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The error report. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

@@ -12,12 +12,14 @@ type Props = {
   iconTone?: "primary" | "danger";
   /** The small pill under the number. Left out when there is nothing to compare with. */
   badge?: { text: string; tone: Tone };
+  /** Lets a card without a pill be as low as its number, instead of as high as its neighbours. */
+  fitContent?: boolean;
 };
 
 /** One of the four big numbers at the top of the overview. */
-export function StatCard({ title, value, icon, iconTone = "primary", badge }: Props) {
+export function StatCard({ title, value, icon, iconTone = "primary", badge, fitContent = false }: Props) {
   return (
-    <Card className="flex h-[140px] flex-col">
+    <Card className={clsx("flex flex-col", !fitContent && "h-[140px]")}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[13px] leading-[18px] text-ink-2">{title}</h2>
         <span

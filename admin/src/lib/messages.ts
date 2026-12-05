@@ -43,6 +43,11 @@ const messages: Record<string, string> = {
   office_not_found: "This office no longer exists.",
   office_exists: "An office with this English name is already in the directory.",
   invalid_office: "Check the office. Both names are needed, and a link must start with https://.",
+  invalid_import_file: "This file cannot be used. Start from the template.",
+  import_not_found: "This file is no longer waiting. Upload it again.",
+  nothing_to_import: "No row of this file passed the checks, so there is nothing to import.",
+  import_stale: "A level, source or office changed since the upload. Upload the file again.",
+  body_too_large: "The file is too large. Keep it under 1 MB, or split it into smaller files.",
   invalid_parameter: "Something in the request was not understood.",
 };
 
@@ -65,7 +70,7 @@ export function errorMessage(error: unknown): string {
     return `Check ${settingsFields[error.detail] ?? "the settings"}.`;
   }
   // For these the API says in a sentence what to fix.
-  if ((error.code === "question_incomplete" || error.code === "invalid_question") && error.detail) {
+  if ((error.code === "question_incomplete" || error.code === "invalid_question" || error.code === "invalid_import_file") && error.detail) {
     return error.detail;
   }
   return messages[error.code] ?? "Something went wrong on the server. Try again.";
