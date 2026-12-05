@@ -178,10 +178,10 @@ ON CONFLICT (user_id, level_id, round_no) DO UPDATE
 
 -- name: AddRewards :exec
 UPDATE profiles
-SET xp_total   = xp_total + sqlc.arg(xp)::int,
-    xp_week    = xp_week + sqlc.arg(xp)::int,
-    coins      = coins + sqlc.arg(coins)::int,
-    updated_at = now()
+SET xp_total    = xp_total + sqlc.arg(xp)::int,
+    coins       = coins + sqlc.arg(coins)::int,
+    stars_total = stars_total + sqlc.arg(stars)::int,
+    updated_at  = now()
 WHERE user_id = sqlc.arg(user_id);
 
 -- name: InsertCoinTransaction :exec

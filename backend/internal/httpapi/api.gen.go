@@ -4,6 +4,7 @@
 package httpapi
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
@@ -103,6 +104,27 @@ func (e Language) Valid() bool {
 	case Bn:
 		return true
 	case En:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LeaderboardScope.
+const (
+	LeaderboardScopeAllTime  LeaderboardScope = "all_time"
+	LeaderboardScopeDistrict LeaderboardScope = "district"
+	LeaderboardScopeWeekly   LeaderboardScope = "weekly"
+)
+
+// Valid indicates whether the value is a known member of the LeaderboardScope enum.
+func (e LeaderboardScope) Valid() bool {
+	switch e {
+	case LeaderboardScopeAllTime:
+		return true
+	case LeaderboardScopeDistrict:
+		return true
+	case LeaderboardScopeWeekly:
 		return true
 	default:
 		return false
@@ -282,6 +304,13 @@ type AuthTokens struct {
 	RefreshToken     string    `json:"refresh_token"`
 }
 
+// CommentCard defines model for CommentCard.
+type CommentCard struct {
+	LevelNumber int    `json:"level_number"`
+	TextBn      string `json:"text_bn"`
+	TitleBn     string `json:"title_bn"`
+}
+
 // DeviceInfo defines model for DeviceInfo.
 type DeviceInfo struct {
 	// AppVersion Android versionCode.
@@ -297,6 +326,24 @@ type District struct {
 	Id         int    `json:"id"`
 	NameBn     string `json:"name_bn"`
 	NameEn     string `json:"name_en"`
+}
+
+// DistrictAverage defines model for DistrictAverage.
+type DistrictAverage struct {
+	// Average Average best round score of the district's players.
+	Average float64 `json:"average"`
+	Id      int     `json:"id"`
+	NameBn  string  `json:"name_bn"`
+	NameEn  string  `json:"name_en"`
+	Rank    int     `json:"rank"`
+}
+
+// DistrictSummary defines model for DistrictSummary.
+type DistrictSummary struct {
+	Id      int    `json:"id"`
+	NameBn  string `json:"name_bn"`
+	NameEn  string `json:"name_en"`
+	Players int    `json:"players"`
 }
 
 // GoogleSignInRequest defines model for GoogleSignInRequest.
@@ -342,6 +389,45 @@ type HealthStatus string
 
 // Language defines model for Language.
 type Language string
+
+// Leader defines model for Leader.
+type Leader struct {
+	Avatar      *string `json:"avatar"`
+	DisplayName string  `json:"display_name"`
+	DistrictBn  *string `json:"district_bn"`
+	DistrictEn  *string `json:"district_en"`
+
+	// Level All-time board only, otherwise 0.
+	Level int `json:"level"`
+	Rank  int `json:"rank"`
+
+	// Stars All-time board only, otherwise 0.
+	Stars  int                `json:"stars"`
+	UserId openapi_types.UUID `json:"user_id"`
+
+	// Xp XP of this week on the weekly board, total XP on the others.
+	Xp int64 `json:"xp"`
+}
+
+// Leaderboard defines model for Leaderboard.
+type Leaderboard struct {
+	District *DistrictSummary `json:"district"`
+
+	// Districts District board. The three best districts and the one on screen.
+	Districts []DistrictAverage `json:"districts"`
+	Entries   []Leader          `json:"entries"`
+
+	// Me The player's own row. Null on the board of a district they do not live in.
+	Me         *Leader          `json:"me"`
+	Scope      LeaderboardScope `json:"scope"`
+	WeekEndsAt *time.Time       `json:"week_ends_at"`
+
+	// XpToNextRank Weekly board. XP still needed to move up one place, 0 when unknown.
+	XpToNextRank int `json:"xp_to_next_rank"`
+}
+
+// LeaderboardScope defines model for LeaderboardScope.
+type LeaderboardScope string
 
 // Level defines model for Level.
 type Level struct {
@@ -417,6 +503,22 @@ type MistakeTopic struct {
 
 // PairSide defines model for PairSide.
 type PairSide string
+
+// PlayerCard defines model for PlayerCard.
+type PlayerCard struct {
+	Avatar        *string            `json:"avatar"`
+	DisplayName   string             `json:"display_name"`
+	DistrictBn    *string            `json:"district_bn"`
+	DistrictEn    *string            `json:"district_en"`
+	LatestComment *CommentCard       `json:"latest_comment"`
+	Level         int                `json:"level"`
+	Stars         int                `json:"stars"`
+	StreakBest    int                `json:"streak_best"`
+	StreakCurrent int                `json:"streak_current"`
+	UserId        openapi_types.UUID `json:"user_id"`
+	Username      string             `json:"username"`
+	Xp            int64              `json:"xp"`
+}
 
 // Practice defines model for Practice.
 type Practice struct {
@@ -561,6 +663,12 @@ type AttemptId = openapi_types.UUID
 // LevelNumber defines model for LevelNumber.
 type LevelNumber = int
 
+// GetLeaderboardParams defines parameters for GetLeaderboard.
+type GetLeaderboardParams struct {
+	// DistrictId District board only. The player's own district when left out.
+	DistrictId *int `form:"district_id,omitempty" json:"district_id,omitempty"`
+}
+
 // SaveAnswersJSONRequestBody defines body for SaveAnswers for application/json ContentType.
 type SaveAnswersJSONRequestBody = AnswerSheet
 
@@ -623,6 +731,9 @@ type ServerInterface interface {
 	// ListDistricts The 64 districts, for the profile form
 	// (GET /v1/districts)
 	ListDistricts(w http.ResponseWriter, r *http.Request)
+	// GetLeaderboard A leaderboard with the player's own place
+	// (GET /v1/leaderboards/{scope})
+	GetLeaderboard(w http.ResponseWriter, r *http.Request, scope LeaderboardScope, params GetLeaderboardParams)
 	// GetLevel A level the player has reached, with their five round states
 	// (GET /v1/levels/{number})
 	GetLevel(w http.ResponseWriter, r *http.Request, number LevelNumber)
@@ -641,6 +752,9 @@ type ServerInterface interface {
 	// ListMistakes Questions the player got wrong and has not learned yet
 	// (GET /v1/mistakes)
 	ListMistakes(w http.ResponseWriter, r *http.Request)
+	// GetPlayer The profile card of a player
+	// (GET /v1/players/{userId})
+	GetPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID)
 	// StartMistakesPractice Draw up to ten of the player's mistakes to practise
 	// (POST /v1/practice/mistakes)
 	StartMistakesPractice(w http.ResponseWriter, r *http.Request)
@@ -718,6 +832,12 @@ func (_ Unimplemented) ListDistricts(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// GetLeaderboard A leaderboard with the player's own place
+// (GET /v1/leaderboards/{scope})
+func (_ Unimplemented) GetLeaderboard(w http.ResponseWriter, r *http.Request, scope LeaderboardScope, params GetLeaderboardParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // GetLevel A level the player has reached, with their five round states
 // (GET /v1/levels/{number})
 func (_ Unimplemented) GetLevel(w http.ResponseWriter, r *http.Request, number LevelNumber) {
@@ -751,6 +871,12 @@ func (_ Unimplemented) UpdateMe(w http.ResponseWriter, r *http.Request) {
 // ListMistakes Questions the player got wrong and has not learned yet
 // (GET /v1/mistakes)
 func (_ Unimplemented) ListMistakes(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetPlayer The profile card of a player
+// (GET /v1/players/{userId})
+func (_ Unimplemented) GetPlayer(w http.ResponseWriter, r *http.Request, userId openapi_types.UUID) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -963,6 +1089,48 @@ func (siw *ServerInterfaceWrapper) ListDistricts(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// GetLeaderboard operation middleware
+func (siw *ServerInterfaceWrapper) GetLeaderboard(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "scope" -------------
+	var scope LeaderboardScope
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scope", chi.URLParam(r, "scope"), &scope, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "scope", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetLeaderboardParams
+
+	// ------------- Optional query parameter "district_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "district_id", r.URL.Query(), &params.DistrictId, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "district_id"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "district_id", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLeaderboard(w, r, scope, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetLevel operation middleware
 func (siw *ServerInterfaceWrapper) GetLevel(w http.ResponseWriter, r *http.Request) {
 
@@ -1083,6 +1251,32 @@ func (siw *ServerInterfaceWrapper) ListMistakes(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListMistakes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPlayer operation middleware
+func (siw *ServerInterfaceWrapper) GetPlayer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "userId" -------------
+	var userId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", chi.URLParam(r, "userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "userId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPlayer(w, r, userId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1345,6 +1539,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/practice/mistakes/check", wrapper.CheckMistakesPractice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/leaderboards/{scope}", wrapper.GetLeaderboard)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/players/{userId}", wrapper.GetPlayer)
 	})
 
 	return r

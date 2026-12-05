@@ -471,6 +471,7 @@ type LevelComment struct {
 	TextBn    string
 	IsActive  bool
 	CreatedAt time.Time
+	TitleBn   string
 }
 
 type Profile struct {
@@ -481,7 +482,6 @@ type Profile struct {
 	AreaType           *AreaType
 	Language           AppLanguage
 	XpTotal            int64
-	XpWeek             int32
 	Coins              int32
 	CurrentLevel       int32
 	StreakCurrent      int32
@@ -492,6 +492,7 @@ type Profile struct {
 	UpdatedAt          time.Time
 	Avatar             *string
 	ProfileCompletedAt *time.Time
+	StarsTotal         int32
 }
 
 type Question struct {
@@ -628,4 +629,10 @@ type UserSeenQuestion struct {
 	TimesSeen   int32
 	LastSeenAt  time.Time
 	LastCorrect *bool
+}
+
+type WeeklyXp struct {
+	WeekStart time.Time
+	UserID    uuid.UUID
+	Xp        int32
 }

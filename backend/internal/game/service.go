@@ -576,10 +576,22 @@ func (s *Service) finish(
 		return Outcome{}, err
 	}
 
-	if xp > 0 || coins > 0 {
-		err = q.AddRewards(ctx, store.AddRewardsParams{UserID: userID, Xp: int32(xp), Coins: int32(coins)})
+	// Only stars above the round's old best are new stars.
+	newStars := max(0, stars-int(best.BestStars))
+	if xp > 0 || coins > 0 || newStars > 0 {
+		err = q.AddRewards(ctx, store.AddRewardsParams{
+			UserID: userID, Xp: int32(xp), Coins: int32(coins), Stars: int32(newStars),
+		})
 		if err != nil {
 			return Outcome{}, fmt.Errorf("add rewards: %w", err)
+		}
+	}
+	if xp > 0 {
+		err = q.AddWeeklyXp(ctx, store.AddWeeklyXpParams{
+			WeekStart: weekStart(dhakaDay(submittedAt)), UserID: userID, Xp: int32(xp),
+		})
+		if err != nil {
+			return Outcome{}, fmt.Errorf("add weekly xp: %w", err)
 		}
 	}
 	if coins > 0 {

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -324,7 +325,14 @@ func TestAccessToken(t *testing.T) {
 	session := env.signInGuest(t)
 
 	t.Run("missing, malformed and tampered tokens are refused", func(t *testing.T) {
-		tampered := session.Tokens.AccessToken[:len(session.Tokens.AccessToken)-2] + "AA"
+		// The first character of the signature is swapped for one that is surely different.
+		token := session.Tokens.AccessToken
+		dot := strings.LastIndex(token, ".")
+		swapped := "A"
+		if token[dot+1] == 'A' {
+			swapped = "B"
+		}
+		tampered := token[:dot+1] + swapped + token[dot+2:]
 		cases := map[string]map[string]string{
 			"unauthorized":         nil,
 			"invalid_access_token": bearer("not-a-jwt"),

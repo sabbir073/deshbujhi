@@ -526,6 +526,67 @@ paths:
         "404":
           $ref: "#/components/responses/Problem"
 
+  /v1/leaderboards/{scope}:
+    get:
+      operationId: getLeaderboard
+      tags: [social]
+      summary: A leaderboard with the player's own place
+      description: >
+        The weekly board ranks by XP earned since Sunday, Dhaka time. The
+        all-time board ranks by level and then by stars. The district board
+        ranks the players of one district by total XP and compares districts.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: scope
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/LeaderboardScope"
+        - name: district_id
+          in: query
+          description: District board only. The player's own district when left out.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: The board.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Leaderboard"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/players/{userId}:
+    get:
+      operationId: getPlayer
+      tags: [social]
+      summary: The profile card of a player
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The player.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerCard"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     LevelNumber:
@@ -1189,3 +1250,159 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ReviewQuestion"
+
+    LeaderboardScope:
+      type: string
+      enum: [weekly, all_time, district]
+
+    Leader:
+      type: object
+      required: [rank, user_id, display_name, avatar, district_bn, district_en, xp, level, stars]
+      properties:
+        rank:
+          type: integer
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        district_bn:
+          type: string
+          nullable: true
+        district_en:
+          type: string
+          nullable: true
+        xp:
+          type: integer
+          format: int64
+          description: XP of this week on the weekly board, total XP on the others.
+        level:
+          type: integer
+          description: All-time board only, otherwise 0.
+        stars:
+          type: integer
+          description: All-time board only, otherwise 0.
+
+    DistrictSummary:
+      type: object
+      required: [id, name_bn, name_en, players]
+      properties:
+        id:
+          type: integer
+        name_bn:
+          type: string
+        name_en:
+          type: string
+        players:
+          type: integer
+
+    DistrictAverage:
+      type: object
+      required: [rank, id, name_bn, name_en, average]
+      properties:
+        rank:
+          type: integer
+        id:
+          type: integer
+        name_bn:
+          type: string
+        name_en:
+          type: string
+        average:
+          type: number
+          format: double
+          description: Average best round score of the district's players.
+
+    Leaderboard:
+      type: object
+      required: [scope, entries, me, xp_to_next_rank, week_ends_at, district, districts]
+      properties:
+        scope:
+          $ref: "#/components/schemas/LeaderboardScope"
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/Leader"
+        me:
+          allOf:
+            - $ref: "#/components/schemas/Leader"
+          nullable: true
+          description: The player's own row. Null on the board of a district they do not live in.
+        xp_to_next_rank:
+          type: integer
+          description: Weekly board. XP still needed to move up one place, 0 when unknown.
+        week_ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        district:
+          allOf:
+            - $ref: "#/components/schemas/DistrictSummary"
+          nullable: true
+        districts:
+          type: array
+          description: District board. The three best districts and the one on screen.
+          items:
+            $ref: "#/components/schemas/DistrictAverage"
+
+    CommentCard:
+      type: object
+      required: [level_number, title_bn, text_bn]
+      properties:
+        level_number:
+          type: integer
+        title_bn:
+          type: string
+        text_bn:
+          type: string
+
+    PlayerCard:
+      type: object
+      required:
+        - user_id
+        - username
+        - display_name
+        - avatar
+        - district_bn
+        - district_en
+        - level
+        - xp
+        - stars
+        - streak_current
+        - streak_best
+        - latest_comment
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        display_name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        district_bn:
+          type: string
+          nullable: true
+        district_en:
+          type: string
+          nullable: true
+        level:
+          type: integer
+        xp:
+          type: integer
+          format: int64
+        stars:
+          type: integer
+        streak_current:
+          type: integer
+        streak_best:
+          type: integer
+        latest_comment:
+          allOf:
+            - $ref: "#/components/schemas/CommentCard"
+          nullable: true

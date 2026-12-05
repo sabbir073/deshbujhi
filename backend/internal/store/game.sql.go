@@ -14,21 +14,27 @@ import (
 
 const addRewards = `-- name: AddRewards :exec
 UPDATE profiles
-SET xp_total   = xp_total + $1::int,
-    xp_week    = xp_week + $1::int,
-    coins      = coins + $2::int,
-    updated_at = now()
-WHERE user_id = $3
+SET xp_total    = xp_total + $1::int,
+    coins       = coins + $2::int,
+    stars_total = stars_total + $3::int,
+    updated_at  = now()
+WHERE user_id = $4
 `
 
 type AddRewardsParams struct {
 	Xp     int32
 	Coins  int32
+	Stars  int32
 	UserID uuid.UUID
 }
 
 func (q *Queries) AddRewards(ctx context.Context, arg AddRewardsParams) error {
-	_, err := q.db.Exec(ctx, addRewards, arg.Xp, arg.Coins, arg.UserID)
+	_, err := q.db.Exec(ctx, addRewards,
+		arg.Xp,
+		arg.Coins,
+		arg.Stars,
+		arg.UserID,
+	)
 	return err
 }
 

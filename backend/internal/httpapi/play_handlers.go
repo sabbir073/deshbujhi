@@ -32,6 +32,8 @@ var playProblems = []struct {
 	{game.ErrNoMistakes, http.StatusNotFound, "no_mistakes"},
 	{game.ErrQuestionNotFound, http.StatusNotFound, "question_not_found"},
 	{game.ErrInvalidReport, http.StatusUnprocessableEntity, "invalid_report"},
+	{game.ErrDistrictNotFound, http.StatusNotFound, "district_not_found"},
+	{game.ErrPlayerHidden, http.StatusNotFound, "player_not_found"},
 }
 
 func (s *Server) playError(w http.ResponseWriter, r *http.Request, what string, err error) {
