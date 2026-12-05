@@ -177,3 +177,11 @@ DELETE
 FROM users
 WHERE status = 'deleted'
   AND deleted_at < $1;
+
+-- name: PurgeIdleGuests :execrows
+-- A guest who has not opened the app since the cutoff is removed with everything they own.
+DELETE
+FROM users u
+WHERE u.is_guest
+  AND u.created_at < sqlc.arg(cutoff)::timestamptz
+  AND NOT EXISTS (SELECT 1 FROM devices d WHERE d.user_id = u.id AND d.last_seen_at >= sqlc.arg(cutoff)::timestamptz);

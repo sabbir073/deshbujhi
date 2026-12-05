@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
+	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 	"github.com/sabbir073/deshbujhi/backend/internal/store"
 )
 
@@ -23,6 +24,30 @@ func (s *Server) DeleteMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) RequestAccountDeletion(w http.ResponseWriter, r *http.Request) {
+	var req AccountDeletionRequest
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	if req.IdToken == "" || len(req.IdToken) > maxIDTokenLen {
+		writeProblem(w, http.StatusBadRequest, "invalid_id_token", "")
+		return
+	}
+	err := s.auth.DeleteGoogleAccount(r.Context(), req.IdToken)
+	switch {
+	case errors.Is(err, auth.ErrInvalidGoogleToken):
+		writeProblem(w, http.StatusUnauthorized, "invalid_google_token", "")
+	case errors.Is(err, auth.ErrNoAccount):
+		writeProblem(w, http.StatusNotFound, "account_not_found", "")
+	case errors.Is(err, auth.ErrGoogleSignInOff):
+		writeProblem(w, http.StatusServiceUnavailable, "google_sign_in_unavailable", "")
+	case err != nil:
+		s.internalError(w, r, "delete account from the website", err)
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
 }
 
 // maintenanceConfig is the shape of the maintenance row in app_config.

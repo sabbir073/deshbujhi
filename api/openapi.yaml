@@ -192,6 +192,33 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/account-deletions:
+    post:
+      operationId: requestAccountDeletion
+      tags: [me]
+      summary: Delete the account of a Google sign-in, from the website
+      description: >
+        For a player who no longer has the app. The website signs the player in with Google
+        and sends the ID token. The account is deleted exactly as by DELETE /v1/me, and no
+        session is started.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountDeletionRequest"
+      responses:
+        "204":
+          description: The account is deleted.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "503":
+          $ref: "#/components/responses/Problem"
+
   /v1/app/status:
     get:
       operationId: getAppStatus
@@ -1782,6 +1809,15 @@ components:
           description: Random ID created by the app on first launch. Not a hardware or advertising ID.
         device:
           $ref: "#/components/schemas/DeviceInfo"
+
+    AccountDeletionRequest:
+      type: object
+      required: [id_token]
+      properties:
+        id_token:
+          type: string
+          maxLength: 4096
+          description: The ID token Google gave the website for the Web client ID of this server.
 
     GoogleSignInRequest:
       type: object

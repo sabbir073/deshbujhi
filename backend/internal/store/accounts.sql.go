@@ -362,6 +362,23 @@ func (q *Queries) PurgeDeletedUsers(ctx context.Context, deletedAt *time.Time) (
 	return result.RowsAffected(), nil
 }
 
+const purgeIdleGuests = `-- name: PurgeIdleGuests :execrows
+DELETE
+FROM users u
+WHERE u.is_guest
+  AND u.created_at < $1::timestamptz
+  AND NOT EXISTS (SELECT 1 FROM devices d WHERE d.user_id = u.id AND d.last_seen_at >= $1::timestamptz)
+`
+
+// A guest who has not opened the app since the cutoff is removed with everything they own.
+func (q *Queries) PurgeIdleGuests(ctx context.Context, cutoff time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, purgeIdleGuests, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const restoreUser = `-- name: RestoreUser :exec
 UPDATE users
 SET status     = 'active',

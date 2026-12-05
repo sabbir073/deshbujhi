@@ -311,6 +311,12 @@ func (e StreakDayKind) Valid() bool {
 	}
 }
 
+// AccountDeletionRequest defines model for AccountDeletionRequest.
+type AccountDeletionRequest struct {
+	// IdToken The ID token Google gave the website for the Web client ID of this server.
+	IdToken string `json:"id_token"`
+}
+
 // AddFriendRequest defines model for AddFriendRequest.
 type AddFriendRequest struct {
 	Code   *string             `json:"code,omitempty"`
@@ -1432,6 +1438,9 @@ type GetStreakParams struct {
 	Month *string `form:"month,omitempty" json:"month,omitempty"`
 }
 
+// RequestAccountDeletionJSONRequestBody defines body for RequestAccountDeletion for application/json ContentType.
+type RequestAccountDeletionJSONRequestBody = AccountDeletionRequest
+
 // SaveAnswersJSONRequestBody defines body for SaveAnswers for application/json ContentType.
 type SaveAnswersJSONRequestBody = AnswerSheet
 
@@ -1500,6 +1509,9 @@ type ServerInterface interface {
 	// GetHealth Liveness and database check
 	// (GET /health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
+	// RequestAccountDeletion Delete the account of a Google sign-in, from the website
+	// (POST /v1/account-deletions)
+	RequestAccountDeletion(w http.ResponseWriter, r *http.Request)
 	// ListAnnouncements Messages from the team, newest first
 	// (GET /v1/announcements)
 	ListAnnouncements(w http.ResponseWriter, r *http.Request)
@@ -1709,6 +1721,12 @@ type Unimplemented struct{}
 // GetHealth Liveness and database check
 // (GET /health)
 func (_ Unimplemented) GetHealth(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// RequestAccountDeletion Delete the account of a Google sign-in, from the website
+// (POST /v1/account-deletions)
+func (_ Unimplemented) RequestAccountDeletion(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2128,6 +2146,20 @@ func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetHealth(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RequestAccountDeletion operation middleware
+func (siw *ServerInterfaceWrapper) RequestAccountDeletion(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RequestAccountDeletion(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3646,6 +3678,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/v1/me", wrapper.UpdateMe)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/account-deletions", wrapper.RequestAccountDeletion)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/app/status", wrapper.GetAppStatus)

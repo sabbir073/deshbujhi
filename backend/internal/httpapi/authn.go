@@ -11,11 +11,12 @@ import (
 // publicRoutes lists the only operations that work without an access token.
 // Anything not listed here needs one, so a new endpoint is protected by default.
 var publicRoutes = map[string]bool{
-	"GET /health":           true,
-	"GET /v1/app/status":    true,
-	"POST /v1/auth/guest":   true,
-	"POST /v1/auth/refresh": true,
-	"POST /v1/auth/logout":  true,
+	"GET /health":                true,
+	"GET /v1/app/status":         true,
+	"POST /v1/auth/guest":        true,
+	"POST /v1/account-deletions": true,
+	"POST /v1/auth/refresh":      true,
+	"POST /v1/auth/logout":       true,
 }
 
 // optionalAuthRoutes work with or without an access token. A valid token is used,

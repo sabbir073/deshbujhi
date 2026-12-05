@@ -246,3 +246,67 @@ func TestDeleteAccount(t *testing.T) {
 		}
 	})
 }
+
+// The website deletes the account of a player who no longer has the app.
+func TestAccountDeletionFromTheWebsite(t *testing.T) {
+	env := newTestEnv(t)
+	now := env.clock.Now()
+	const path = "/v1/account-deletions"
+
+	var player GoogleSignInSession
+	env.googleSignIn(t, env.google.idToken(t, now, "web-delete-1", nil), nil).decode(t, &player)
+
+	if res := env.do(t, http.MethodPost, path, AccountDeletionRequest{IdToken: "not a token"}, nil); res.status != http.StatusUnauthorized {
+		t.Fatalf("a bad token: status = %d, body = %s", res.status, res.body)
+	}
+	stranger := AccountDeletionRequest{IdToken: env.google.idToken(t, now, "never-played", nil)}
+	if res := env.do(t, http.MethodPost, path, stranger, nil); res.status != http.StatusNotFound {
+		t.Fatalf("a Google account without a player: status = %d, body = %s", res.status, res.body)
+	}
+
+	request := AccountDeletionRequest{IdToken: env.google.idToken(t, now, "web-delete-1", nil)}
+	if res := env.do(t, http.MethodPost, path, request, nil); res.status != http.StatusNoContent {
+		t.Fatalf("status = %d, body = %s", res.status, res.body)
+	}
+	if res := env.refresh(t, player.Tokens.RefreshToken); res.status != http.StatusUnauthorized {
+		t.Fatalf("refresh after delete: status = %d", res.status)
+	}
+	// Asking twice is fine, and does not start the week of grace again.
+	env.clock.Advance(6 * 24 * time.Hour)
+	request.IdToken = env.google.idToken(t, env.clock.Now(), "web-delete-1", nil)
+	if res := env.do(t, http.MethodPost, path, request, nil); res.status != http.StatusNoContent {
+		t.Fatalf("second request: status = %d, body = %s", res.status, res.body)
+	}
+	env.clock.Advance(2 * 24 * time.Hour)
+	if n, err := env.auth.PurgeDeleted(t.Context()); err != nil || n != 1 {
+		t.Fatalf("purge removed %d, err = %v", n, err)
+	}
+}
+
+func TestIdleGuestsAreRemoved(t *testing.T) {
+	env := newTestEnv(t)
+	idle := env.signInGuest(t)
+	active := env.signInGuest(t)
+	var player GoogleSignInSession
+	env.googleSignIn(t, env.google.idToken(t, env.clock.Now(), "idle-1", nil), nil).decode(t, &player)
+
+	// Half a year later only one of the guests has opened the app in between.
+	env.clock.Advance(181 * 24 * time.Hour)
+	longAgo := env.clock.Now().Add(-181 * 24 * time.Hour)
+	if _, err := env.db.Exec(t.Context(), `UPDATE users SET created_at = $1`, longAgo); err != nil {
+		t.Fatalf("age users: %v", err)
+	}
+	if _, err := env.db.Exec(t.Context(), `UPDATE devices SET last_seen_at = $1 WHERE user_id <> $2`, longAgo, active.Me.Id); err != nil {
+		t.Fatalf("age devices: %v", err)
+	}
+	if _, err := env.db.Exec(t.Context(), `UPDATE devices SET last_seen_at = $1 WHERE user_id = $2`, env.clock.Now(), active.Me.Id); err != nil {
+		t.Fatalf("touch device: %v", err)
+	}
+
+	if n, err := env.auth.PurgeIdleGuests(t.Context()); err != nil || n != 1 {
+		t.Fatalf("purge removed %d, err = %v", n, err)
+	}
+	if env.userExists(t, idle.Me.Id) || !env.userExists(t, active.Me.Id) || !env.userExists(t, player.Me.Id) {
+		t.Fatal("the wrong accounts went")
+	}
+}
