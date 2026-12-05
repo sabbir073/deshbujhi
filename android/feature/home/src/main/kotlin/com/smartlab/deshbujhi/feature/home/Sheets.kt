@@ -146,36 +146,3 @@ internal fun NextLevelSheet(level: Level, onDismiss: () -> Unit) {
         DeshButton(stringResource(R.string.home_ok), onDismiss, Modifier.fillMaxWidth())
     }
 }
-
-@Composable
-internal fun ResetLevelSheet(levelNumber: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val colors = DeshTheme.colors
-    DeshBottomSheet(onDismiss) {
-        Mascot(MascotPose.Think, 110.dp)
-        Text(
-            stringResource(R.string.home_reset_title, localDigits(levelNumber)),
-            style = DeshTheme.typography.headline,
-            color = colors.textPrimary,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            stringResource(R.string.home_reset_body),
-            style = DeshTheme.typography.bodyLarge,
-            color = colors.textSecondary,
-            textAlign = TextAlign.Center,
-        )
-        DeshButton(
-            text = stringResource(R.string.home_reset_confirm),
-            onClick = onConfirm,
-            modifier = Modifier.fillMaxWidth(),
-            style = DeshButtonStyle.Danger,
-        )
-        DeshButton(
-            text = stringResource(R.string.home_cancel),
-            onClick = onDismiss,
-            modifier = Modifier.width(160.dp),
-            style = DeshButtonStyle.Ghost,
-            size = DeshButtonSize.Medium,
-        )
-    }
-}

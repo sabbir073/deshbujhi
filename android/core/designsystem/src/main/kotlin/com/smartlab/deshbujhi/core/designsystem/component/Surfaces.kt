@@ -131,12 +131,13 @@ fun Tag(
     }
 }
 
-/** The bottom sheet of the design: 28dp top corners, a short handle, centred content. */
+/** The bottom sheet of the design: 28dp top corners, a short handle, content centred unless told otherwise. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeshBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(
@@ -162,7 +163,7 @@ fun DeshBottomSheet(
                 .navigationBarsPadding()
                 .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = horizontalAlignment,
             content = content,
         )
     }

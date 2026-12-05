@@ -27,7 +27,6 @@
     <string name="home_start_later">পরে</string>
 
     <string name="home_reset_title">লেভেল %1$s রিসেট করবেন?</string>
-    <string name="home_reset_body">এই লেভেলের রাউন্ডগুলো আবার শুরু থেকে খেলবেন, নতুন প্রশ্ন নিয়ে। পাস, সেরা স্কোর ও অর্জন থেকে যাবে।</string>
     <string name="home_reset_confirm">রিসেট করুন</string>
     <string name="home_cancel">বাতিল</string>
     <string name="home_reset_failed">রিসেট করা যায়নি। আবার চেষ্টা করুন।</string>
@@ -62,4 +61,14 @@
     <string name="home_next_level_body">লেভেল %1$s-এর %2$sটি রাউন্ডই পাস করলে খুলবে। আর মাত্র %3$sটি বাকি!</string>
     <string name="home_next_level_open_body">আপনি এই লেভেলের সব রাউন্ড পাস করেছেন। পরের লেভেল খুলে গেছে।</string>
     <string name="home_ok">ঠিক আছে</string>
+    <string name="home_replay_title">আবার খেলতে চান?</string>
+    <string name="home_replay_round">রাউন্ড %1$s আবার খেলুন</string>
+    <string name="home_replay_round_body">লেভেলের ব্যাংক থেকে নতুন %1$sটি প্রশ্ন। আগের সেরা স্কোর থাকবে।</string>
+    <string name="home_replay_reset">পুরো লেভেল রিসেট</string>
+    <string name="home_replay_reset_body">নতুন %1$sটি প্রশ্ন, %2$sটি রাউন্ড আবার শুরু। পাস, ব্যাজ ও মন্তব্য থাকবে।</string>
+    <string name="home_replay_start">শুরু করুন</string>
+    <string name="home_reset_body">এই লেভেলের রাউন্ডগুলো আবার শুরু থেকে খেলবেন, নতুন %1$sটি প্রশ্নে।</string>
+    <string name="home_reset_keeps_badge">পাস করা লেভেলের ব্যাজ থাকবে</string>
+    <string name="home_reset_keeps_comment">শেয়ার করা মন্তব্য কার্ড থাকবে</string>
+    <string name="home_reset_keeps_xp">এক্সপি ও কয়েন কমবে না</string>
 </resources>

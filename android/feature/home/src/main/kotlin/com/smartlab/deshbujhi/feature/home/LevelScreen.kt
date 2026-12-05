@@ -83,6 +83,7 @@ fun LevelRoute(
 
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     var roundToStart by rememberSaveable { mutableStateOf<Int?>(null) }
+    var roundToReplay by rememberSaveable { mutableStateOf<Int?>(null) }
     var showNextLevel by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val ready = state as? LevelUiState.Ready
@@ -119,7 +120,10 @@ fun LevelRoute(
                 )
                 is LevelUiState.Ready -> LevelContent(
                     level = s.level,
-                    onRoundClick = { roundToStart = it.number },
+                    // A passed round offers a choice first: that round again, or the whole level.
+                    onRoundClick = { round ->
+                        if (round.status == RoundStatus.PASSED) roundToReplay = round.number else roundToStart = round.number
+                    },
                     onNextLevelClick = { showNextLevel = true },
                 )
             }
@@ -140,9 +144,24 @@ fun LevelRoute(
             )
         }
         if (showNextLevel) NextLevelSheet(ready.level, onDismiss = { showNextLevel = false })
+        roundToReplay?.let { round ->
+            ReplayOrResetSheet(
+                level = ready.level,
+                round = round,
+                onReplay = {
+                    roundToReplay = null
+                    onPlayRound(levelNumber, round)
+                },
+                onReset = {
+                    roundToReplay = null
+                    confirmReset = true
+                },
+                onDismiss = { roundToReplay = null },
+            )
+        }
         if (confirmReset) {
-            ResetLevelSheet(
-                levelNumber = levelNumber,
+            ResetLevelDialog(
+                level = ready.level,
                 onConfirm = {
                     confirmReset = false
                     viewModel.reset()

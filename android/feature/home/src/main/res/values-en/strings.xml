@@ -27,7 +27,6 @@
     <string name="home_start_later">Later</string>
 
     <string name="home_reset_title">Reset level %1$s?</string>
-    <string name="home_reset_body">You will play this level\'s rounds again from the start with new questions. Your pass, best scores and rewards stay.</string>
     <string name="home_reset_confirm">Reset</string>
     <string name="home_cancel">Cancel</string>
     <string name="home_reset_failed">Could not reset. Please try again.</string>
@@ -62,4 +61,14 @@
     <string name="home_next_level_body">It opens when you pass all %2$s rounds of level %1$s. Only %3$s to go!</string>
     <string name="home_next_level_open_body">You passed every round of this level. The next level is open.</string>
     <string name="home_ok">OK</string>
+    <string name="home_replay_title">Play again?</string>
+    <string name="home_replay_round">Play round %1$s again</string>
+    <string name="home_replay_round_body">%1$s new questions from the level’s bank. Your best score stays.</string>
+    <string name="home_replay_reset">Reset the whole level</string>
+    <string name="home_replay_reset_body">%1$s new questions, %2$s rounds from the start. Passes, badges and comments stay.</string>
+    <string name="home_replay_start">Start</string>
+    <string name="home_reset_body">You will play this level’s rounds from the start, with %1$s new questions.</string>
+    <string name="home_reset_keeps_badge">The badge of a passed level stays</string>
+    <string name="home_reset_keeps_comment">Your shared comment card stays</string>
+    <string name="home_reset_keeps_xp">XP and coins do not go down</string>
 </resources>
