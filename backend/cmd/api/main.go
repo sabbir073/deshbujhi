@@ -11,6 +11,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/sabbir073/deshbujhi/backend/internal/admin"
+	"github.com/sabbir073/deshbujhi/backend/internal/adminapi"
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 	"github.com/sabbir073/deshbujhi/backend/internal/config"
 	"github.com/sabbir073/deshbujhi/backend/internal/database"
@@ -22,6 +24,9 @@ const autoSubmitInterval = 5 * time.Second
 
 // How often accounts whose week of grace has run out are looked for.
 const purgeInterval = time.Hour
+
+// How often admin sessions that ended are cleared away.
+const adminSweepInterval = time.Hour
 
 func main() {
 	// The runtime image has no shell or curl, so the container health check calls the binary itself.
@@ -70,14 +75,32 @@ func run(logger *slog.Logger) error {
 	authService := auth.NewService(db, issuer, google, time.Now)
 	gameService := game.NewService(db, logger, time.Now)
 
+	secretBox, err := admin.NewSecretBox(cfg.JWTSigningKey)
+	if err != nil {
+		return err
+	}
+	adminServer := adminapi.New(logger, db, google, secretBox, time.Now, adminapi.Options{
+		SecureCookie: !cfg.AdminInsecureCookie,
+		DevLogin:     cfg.AdminDevLogin,
+	})
+	if cfg.AdminOwnerEmail != "" {
+		if err := adminapi.EnsureOwner(ctx, db, cfg.AdminOwnerEmail, time.Now()); err != nil {
+			return err
+		}
+	}
+	if cfg.AdminDevLogin {
+		logger.Warn("ADMIN_DEV_LOGIN is on: the admin panel can be entered without Google")
+	}
+
 	// Rounds whose time ran out while the app was closed are marked here.
 	go gameService.RunAutoSubmit(ctx, autoSubmitInterval)
 	// Accounts deleted more than a week ago are removed for good here.
 	go authService.RunPurge(ctx, purgeInterval, logger)
+	go adminServer.RunSessionSweep(ctx, adminSweepInterval)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           httpapi.NewRouter(logger, db, authService, gameService),
+		Handler:           httpapi.NewRouter(logger, db, authService, gameService, adminServer.Mount),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,

@@ -3,11 +3,7 @@ package httpapi
 import (
 	"crypto/rand"
 	"crypto/rsa"
-	"encoding/base64"
-	"encoding/json"
-	"math/big"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -15,62 +11,29 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
+	"github.com/sabbir073/deshbujhi/backend/internal/auth/authtest"
 )
 
-const testGoogleClientID = "test-client.apps.googleusercontent.com"
+const testGoogleClientID = authtest.ClientID
 
 // fakeGoogle signs ID tokens and serves the matching public key, like Google does.
 type fakeGoogle struct {
-	key     *rsa.PrivateKey
-	keysURL string
+	*authtest.Google
 }
 
 func newFakeGoogle(t *testing.T) *fakeGoogle {
 	t.Helper()
-	key, err := rsa.GenerateKey(rand.Reader, 2048)
-	if err != nil {
-		t.Fatalf("generate key: %v", err)
-	}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]any{"keys": []map[string]string{{
-			"kid": "test-key",
-			"kty": "RSA",
-			"n":   base64.RawURLEncoding.EncodeToString(key.N.Bytes()),
-			"e":   base64.RawURLEncoding.EncodeToString(big.NewInt(int64(key.E)).Bytes()),
-		}}})
-	}))
-	t.Cleanup(srv.Close)
-	return &fakeGoogle{key: key, keysURL: srv.URL}
+	return &fakeGoogle{authtest.NewGoogle(t)}
 }
 
 func (g *fakeGoogle) verifier(now func() time.Time) *auth.GoogleVerifier {
-	return auth.NewGoogleVerifier(testGoogleClientID, g.keysURL, now)
+	return g.Verifier(now)
 }
 
 // idToken signs a token for subject. change may alter the claims or the key used.
 func (g *fakeGoogle) idToken(t *testing.T, now time.Time, subject string, change func(jwt.MapClaims, **rsa.PrivateKey)) string {
 	t.Helper()
-	claims := jwt.MapClaims{
-		"iss":            "https://accounts.google.com",
-		"aud":            testGoogleClientID,
-		"sub":            subject,
-		"email":          subject + "@example.com",
-		"email_verified": true,
-		"name":           "রহিম উদ্দিন",
-		"iat":            now.Unix(),
-		"exp":            now.Add(time.Hour).Unix(),
-	}
-	key := g.key
-	if change != nil {
-		change(claims, &key)
-	}
-	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
-	token.Header["kid"] = "test-key"
-	signed, err := token.SignedString(key)
-	if err != nil {
-		t.Fatalf("sign id token: %v", err)
-	}
-	return signed
+	return g.IDToken(t, now, subject, change)
 }
 
 func (e *testEnv) googleSignIn(t *testing.T, idToken string, headers map[string]string) response {

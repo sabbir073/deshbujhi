@@ -12,6 +12,50 @@ import (
 	"github.com/google/uuid"
 )
 
+type AdminRole string
+
+const (
+	AdminRoleOwner    AdminRole = "owner"
+	AdminRoleEditor   AdminRole = "editor"
+	AdminRoleReviewer AdminRole = "reviewer"
+	AdminRoleSupport  AdminRole = "support"
+)
+
+func (e *AdminRole) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = AdminRole(s)
+	case string:
+		*e = AdminRole(s)
+	default:
+		return fmt.Errorf("unsupported scan type for AdminRole: %T", src)
+	}
+	return nil
+}
+
+type NullAdminRole struct {
+	AdminRole AdminRole
+	Valid     bool // Valid is true if AdminRole is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullAdminRole) Scan(value interface{}) error {
+	if value == nil {
+		ns.AdminRole, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.AdminRole.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullAdminRole) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.AdminRole), nil
+}
+
 type AppLanguage string
 
 const (
@@ -621,6 +665,33 @@ func (ns NullUserStatus) Value() (driver.Value, error) {
 	return string(ns.UserStatus), nil
 }
 
+type AdminMember struct {
+	ID              uuid.UUID
+	Email           string
+	Name            string
+	Note            string
+	Role            AdminRole
+	GoogleSubject   *string
+	TotpSecret      []byte
+	TotpConfirmedAt *time.Time
+	TotpLastStep    int64
+	FailedCodes     int16
+	LockedUntil     *time.Time
+	InvitedBy       *uuid.UUID
+	CreatedAt       time.Time
+	LastSeenAt      *time.Time
+	RemovedAt       *time.Time
+}
+
+type AdminSession struct {
+	TokenHash  []byte
+	MemberID   uuid.UUID
+	VerifiedAt *time.Time
+	CreatedAt  time.Time
+	LastUsedAt time.Time
+	ExpiresAt  time.Time
+}
+
 type Announcement struct {
 	ID        uuid.UUID
 	UserID    *uuid.UUID
@@ -650,6 +721,19 @@ type AppConfig struct {
 	Value     []byte
 	UpdatedAt time.Time
 	UpdatedBy *uuid.UUID
+}
+
+type AuditLog struct {
+	ID         uuid.UUID
+	MemberID   *uuid.UUID
+	MemberName string
+	MemberRole AdminRole
+	Action     string
+	Summary    string
+	Reason     string
+	TargetType string
+	TargetID   string
+	CreatedAt  time.Time
 }
 
 type Badge struct {

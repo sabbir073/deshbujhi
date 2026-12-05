@@ -10,6 +10,10 @@ services:
       - "127.0.0.1:6379:6379"
 
   api:
+    environment:
+      # Plain HTTP on localhost, and sign-in to the admin panel by e-mail alone.
+      ADMIN_INSECURE_COOKIE: "true"
+      ADMIN_DEV_LOGIN: "true"
     ports:
       - "127.0.0.1:8080:8080"
 

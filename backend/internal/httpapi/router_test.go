@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"regexp"
 	"strings"
 	"sync"
@@ -17,11 +18,10 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/testcontainers/testcontainers-go/modules/postgres"
 
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
-	"github.com/sabbir073/deshbujhi/backend/internal/database"
 	"github.com/sabbir073/deshbujhi/backend/internal/game"
+	"github.com/sabbir073/deshbujhi/backend/internal/testdb"
 )
 
 // fakeClock lets tests move time forward to check expiry rules.
@@ -51,34 +51,14 @@ type testEnv struct {
 	google *fakeGoogle
 }
 
-// newTestEnv starts a throwaway PostgreSQL 18, applies all migrations and serves the API.
+func TestMain(m *testing.M) {
+	os.Exit(testdb.Main(m))
+}
+
+// newTestEnv serves the API on a fresh PostgreSQL 18 database with all migrations applied.
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
-	ctx := context.Background()
-
-	ctr, err := postgres.Run(ctx, "postgres:18-alpine",
-		postgres.WithDatabase("test"),
-		postgres.WithUsername("test"),
-		postgres.WithPassword("test"),
-		postgres.BasicWaitStrategies(),
-	)
-	if err != nil {
-		t.Fatalf("start postgres: %v", err)
-	}
-	t.Cleanup(func() { _ = ctr.Terminate(context.Background()) })
-
-	url, err := ctr.ConnectionString(ctx, "sslmode=disable")
-	if err != nil {
-		t.Fatalf("connection string: %v", err)
-	}
-	db, err := database.Open(ctx, url, 4)
-	if err != nil {
-		t.Fatalf("open: %v", err)
-	}
-	t.Cleanup(db.Close)
-	if err := database.Migrate(ctx, db); err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
+	db := testdb.New(t)
 
 	clock := &fakeClock{now: time.Now()}
 	seed := base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{7}, 32))

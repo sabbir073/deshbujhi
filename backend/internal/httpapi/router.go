@@ -32,7 +32,8 @@ type Server struct {
 var _ ServerInterface = (*Server)(nil)
 
 // NewRouter builds the full HTTP handler for the API.
-func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service, gameService *game.Service) http.Handler {
+// Each mount adds the routes of another API, such as the admin API, behind the same middleware.
+func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service, gameService *game.Service, mounts ...func(chi.Router)) http.Handler {
 	srv := &Server{logger: logger, db: db, auth: authService, game: gameService}
 
 	r := chi.NewRouter()
@@ -50,6 +51,10 @@ func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service,
 	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
 		writeProblem(w, http.StatusMethodNotAllowed, "method_not_allowed", "")
 	})
+
+	for _, mount := range mounts {
+		mount(r)
+	}
 
 	return HandlerWithOptions(srv, ChiServerOptions{
 		BaseRouter:  r,

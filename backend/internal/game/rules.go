@@ -162,3 +162,10 @@ func dateOnly(t time.Time) time.Time {
 	y, m, d := t.Date()
 	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
 }
+
+// DhakaDay returns the Dhaka calendar day of an instant as a UTC midnight date.
+// The admin panel counts its days the way the game does.
+func DhakaDay(t time.Time) time.Time { return dhakaDay(t) }
+
+// DhakaMidnight is the moment the Dhaka day of a time began.
+func DhakaMidnight(t time.Time) time.Time { return dhakaMidnight(t) }

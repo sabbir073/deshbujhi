@@ -1,0 +1,721 @@
+openapi: 3.0.3
+info:
+  title: Desh Bujhi admin API
+  version: 0.1.0
+  description: >
+    The contract between the Go API and the admin panel. Every operation except the
+    sign-in steps needs the session cookie of a team member who passed two-step
+    verification, and every change needs the X-Admin-Request header.
+servers:
+  - url: http://localhost:8080
+    description: Local Docker stack
+
+tags:
+  - name: auth
+  - name: overview
+  - name: team
+  - name: settings
+
+paths:
+  /admin/v1/auth/google:
+    post:
+      operationId: adminGoogleSignIn
+      tags: [auth]
+      summary: Start a session with a Google ID token of an invited team member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoogleSignInRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/auth/dev:
+    post:
+      operationId: adminDevSignIn
+      tags: [auth]
+      summary: Start a session by e-mail alone. Works only where ADMIN_DEV_LOGIN is on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DevSignInRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/auth/session:
+    get:
+      operationId: adminGetSession
+      tags: [auth]
+      summary: Who is signed in and which sign-in step is next
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/auth/two-step/setup:
+    post:
+      operationId: adminSetUpTwoStep
+      tags: [auth]
+      summary: The secret a member adds to an authenticator app, until the first code confirms it
+      responses:
+        "200":
+          description: The secret, as text and as a link for a QR code.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TwoStepSetup"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/auth/two-step:
+    post:
+      operationId: adminVerifyTwoStep
+      tags: [auth]
+      summary: Finish signing in with a code from the authenticator app
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TwoStepRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/auth/logout:
+    post:
+      operationId: adminLogout
+      tags: [auth]
+      summary: End the session
+      responses:
+        "204":
+          description: Signed out.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/counts:
+    get:
+      operationId: adminGetCounts
+      tags: [overview]
+      summary: The numbers shown next to the menu entries
+      responses:
+        "200":
+          description: Work waiting for the team.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Counts"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/overview:
+    get:
+      operationId: adminGetOverview
+      tags: [overview]
+      summary: Health of the game at a glance
+      responses:
+        "200":
+          description: Players, rounds, the daily goal, reports, new players, levels and team activity.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Overview"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/team:
+    get:
+      operationId: adminListTeam
+      tags: [team]
+      summary: Every team member and invitation
+      responses:
+        "200":
+          description: The team.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberList"
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: adminInviteMember
+      tags: [team]
+      summary: Invite a person by their Google e-mail address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteRequest"
+      responses:
+        "201":
+          description: Invited.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/team/{memberId}:
+    parameters:
+      - $ref: "#/components/parameters/MemberId"
+    patch:
+      operationId: adminUpdateMember
+      tags: [team]
+      summary: Change a member's name, note or role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberUpdate"
+      responses:
+        "200":
+          description: Changed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/team/{memberId}/remove:
+    parameters:
+      - $ref: "#/components/parameters/MemberId"
+    post:
+      operationId: adminRemoveMember
+      tags: [team]
+      summary: Take a member off the team and end their sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "204":
+          description: Removed.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/team/{memberId}/reset-two-step:
+    parameters:
+      - $ref: "#/components/parameters/MemberId"
+    post:
+      operationId: adminResetTwoStep
+      tags: [team]
+      summary: Let a member who lost their phone set up two-step verification again
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "204":
+          description: Reset. The member's sessions are ended.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/audit:
+    get:
+      operationId: adminListAudit
+      tags: [team]
+      summary: The record of every change made in the panel, newest first
+      parameters:
+        - name: before
+          in: query
+          description: The id of the last entry of the previous page.
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: One page of the log.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditPage"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/audit/export:
+    get:
+      operationId: adminExportAudit
+      tags: [team]
+      summary: The whole audit log as a CSV file
+      responses:
+        "200":
+          description: The log.
+          content:
+            text/csv:
+              schema:
+                type: string
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/settings:
+    get:
+      operationId: adminGetSettings
+      tags: [settings]
+      summary: App versions, maintenance mode, game numbers, feature switches and links
+      responses:
+        "200":
+          $ref: "#/components/responses/Settings"
+        default:
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: adminSaveSettings
+      tags: [settings]
+      summary: Replace the app settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppSettings"
+      responses:
+        "200":
+          $ref: "#/components/responses/Settings"
+        default:
+          $ref: "#/components/responses/Problem"
+
+components:
+  parameters:
+    MemberId:
+      name: memberId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    Problem:
+      description: Error (RFC 9457 problem details).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Session:
+      description: The session as it stands.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Session"
+    Settings:
+      description: The app settings.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/AppSettings"
+
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+          description: Stable machine-readable code that the panel maps to a message.
+        detail:
+          type: string
+
+    ReasonRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 300
+          description: Why the change is made. It is written to the audit log.
+
+    GoogleSignInRequest:
+      type: object
+      required: [id_token]
+      properties:
+        id_token:
+          type: string
+
+    DevSignInRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+
+    TwoStepRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          description: The six digits the authenticator app shows.
+
+    TwoStepSetup:
+      type: object
+      required: [secret, uri]
+      properties:
+        secret:
+          type: string
+          description: The secret in base32, for typing it by hand.
+        uri:
+          type: string
+          description: The otpauth link an authenticator app reads from a QR code.
+
+    Role:
+      type: string
+      enum: [owner, editor, reviewer, support]
+
+    Permission:
+      type: string
+      enum: [write_questions, approve_questions, publish_levels, messaging, player_support, team_settings]
+
+    Member:
+      type: object
+      required: [id, email, name, note, role, two_step, joined, last_seen_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        name:
+          type: string
+        note:
+          type: string
+          description: What the member does on the team, such as "Writes questions".
+        role:
+          $ref: "#/components/schemas/Role"
+        two_step:
+          type: boolean
+          description: True once the member set up two-step verification.
+        joined:
+          type: boolean
+          description: False while the invitation has not been used.
+        last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    MemberList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Member"
+
+    InviteRequest:
+      type: object
+      required: [email, name, role]
+      properties:
+        email:
+          type: string
+        name:
+          type: string
+        note:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+
+    MemberUpdate:
+      type: object
+      required: [reason]
+      properties:
+        name:
+          type: string
+        note:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+        reason:
+          type: string
+
+    Session:
+      type: object
+      required: [member, step, permissions]
+      properties:
+        member:
+          $ref: "#/components/schemas/Member"
+        step:
+          type: string
+          enum: [set_up, verify, done]
+          description: >
+            set_up: the member must add the secret to an authenticator app first.
+            verify: a code is needed. done: the session is fully signed in.
+        permissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Permission"
+
+    Counts:
+      type: object
+      required: [review_queue, open_reports]
+      properties:
+        review_queue:
+          type: integer
+        open_reports:
+          type: integer
+
+    Trend:
+      type: object
+      required: [value, change_percent]
+      properties:
+        value:
+          type: integer
+        change_percent:
+          type: integer
+          nullable: true
+          description: Against the same day a week earlier. Null when that day has nothing to compare with.
+
+    DayCount:
+      type: object
+      required: [day, players]
+      properties:
+        day:
+          type: string
+          format: date
+        players:
+          type: integer
+
+    OverviewLevel:
+      type: object
+      required: [number, title_bn, players, pass_percent, status, missing]
+      properties:
+        number:
+          type: integer
+        title_bn:
+          type: string
+        players:
+          type: integer
+          description: Players whose current level this is.
+        pass_percent:
+          type: integer
+          nullable: true
+          description: Share of finished rounds that were passed. Null before anyone played.
+        status:
+          $ref: "#/components/schemas/LevelStatus"
+        missing:
+          type: integer
+          description: Approved questions still needed before the level can be published.
+
+    LevelStatus:
+      type: string
+      enum: [live, needs_questions, draft]
+
+    AuditEntry:
+      type: object
+      required: [id, at, member_name, role, summary, reason]
+      properties:
+        id:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        member_name:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+        summary:
+          type: string
+          description: What was done, such as "Published level 20".
+        reason:
+          type: string
+
+    AuditPage:
+      type: object
+      required: [items, next_before]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEntry"
+        next_before:
+          type: string
+          format: uuid
+          nullable: true
+
+    Overview:
+      type: object
+      required: [day, daily_active, rounds_today, goal_met_percent, goal_met_change, open_reports, new_reports_today, players_per_day, funnel, levels, activity]
+      properties:
+        day:
+          type: string
+          format: date
+          description: Today on the Dhaka calendar.
+        daily_active:
+          $ref: "#/components/schemas/Trend"
+        rounds_today:
+          $ref: "#/components/schemas/Trend"
+        goal_met_percent:
+          type: integer
+          description: Share of today's players who finished at least one round.
+        goal_met_change:
+          type: integer
+          nullable: true
+          description: Difference in percentage points against the same day a week earlier.
+        open_reports:
+          type: integer
+        new_reports_today:
+          type: integer
+        players_per_day:
+          type: array
+          description: The last 14 days, oldest first.
+          items:
+            $ref: "#/components/schemas/DayCount"
+        funnel:
+          $ref: "#/components/schemas/Funnel"
+        levels:
+          type: array
+          items:
+            $ref: "#/components/schemas/OverviewLevel"
+        activity:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEntry"
+
+    Funnel:
+      type: object
+      description: Players who installed the app in the last seven days.
+      required: [opened, finished_round, signed_in, played_day_two]
+      properties:
+        opened:
+          type: integer
+        finished_round:
+          type: integer
+        signed_in:
+          type: integer
+        played_day_two:
+          type: integer
+
+    AppSettings:
+      type: object
+      required: [versions, maintenance, game, features, links]
+      properties:
+        versions:
+          $ref: "#/components/schemas/VersionSettings"
+        maintenance:
+          $ref: "#/components/schemas/MaintenanceSettings"
+        game:
+          $ref: "#/components/schemas/GameSettings"
+        features:
+          $ref: "#/components/schemas/FeatureSettings"
+        links:
+          $ref: "#/components/schemas/LinkSettings"
+        reason:
+          type: string
+          description: Why the settings change. Needed when saving.
+
+    VersionSettings:
+      type: object
+      required: [latest_name, latest_code, min_code, suggest_code]
+      properties:
+        latest_name:
+          type: string
+          description: The newest release as players know it, such as "1.0.4".
+        latest_code:
+          type: integer
+          minimum: 1
+        min_code:
+          type: integer
+          minimum: 1
+          description: Players on an older version code see the "update required" screen.
+        suggest_code:
+          type: integer
+          minimum: 1
+          description: Players on an older version code are asked to update.
+
+    MaintenanceSettings:
+      type: object
+      required: [enabled, message_bn, message_en]
+      properties:
+        enabled:
+          type: boolean
+        message_bn:
+          type: string
+          maxLength: 300
+        message_en:
+          type: string
+          maxLength: 300
+
+    GameSettings:
+      type: object
+      required: [reminder_hour, streak_warning_hour, free_shields_per_week, report_reward_coins]
+      properties:
+        reminder_hour:
+          type: integer
+          minimum: 0
+          maximum: 23
+          description: The hour of the daily reminder for players who did not choose one, on the Dhaka clock.
+        streak_warning_hour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        free_shields_per_week:
+          type: integer
+          minimum: 0
+          maximum: 7
+        report_reward_coins:
+          type: integer
+          minimum: 0
+          maximum: 1000
+
+    FeatureSettings:
+      type: object
+      required: [duels, classroom, district_board, daily_percent, review_prompt, english]
+      properties:
+        duels:
+          type: boolean
+        classroom:
+          type: boolean
+        district_board:
+          type: boolean
+        daily_percent:
+          type: boolean
+          description: Show "X% got this right" in the daily challenge.
+        review_prompt:
+          type: boolean
+          description: Ask for a store review after a level-up.
+        english:
+          type: boolean
+
+    LinkSettings:
+      type: object
+      required: [privacy_url, delete_url, support_email]
+      properties:
+        privacy_url:
+          type: string
+        delete_url:
+          type: string
+        support_email:
+          type: string

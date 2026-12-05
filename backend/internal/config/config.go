@@ -17,6 +17,15 @@ type Config struct {
 	// GoogleClientID is the OAuth "Web application" client ID that Google ID tokens
 	// must be issued for. Empty turns Google sign-in off.
 	GoogleClientID string
+	// AdminOwnerEmail is the Google address of the person who runs the project. They are
+	// added to the admin team as an owner when the team does not have them yet.
+	AdminOwnerEmail string
+	// AdminInsecureCookie lets the admin session cookie travel over plain HTTP.
+	// Only for local development, where there is no HTTPS.
+	AdminInsecureCookie bool
+	// AdminDevLogin lets a team member sign in to the admin panel by e-mail alone,
+	// without Google. Only for local development.
+	AdminDevLogin bool
 }
 
 func Load() (Config, error) {
@@ -25,6 +34,10 @@ func Load() (Config, error) {
 		DatabaseURL:    os.Getenv("DATABASE_URL"),
 		JWTSigningKey:  os.Getenv("JWT_SIGNING_KEY"),
 		GoogleClientID: os.Getenv("GOOGLE_CLIENT_ID"),
+
+		AdminOwnerEmail:     os.Getenv("ADMIN_OWNER_EMAIL"),
+		AdminInsecureCookie: os.Getenv("ADMIN_INSECURE_COOKIE") == "true",
+		AdminDevLogin:       os.Getenv("ADMIN_DEV_LOGIN") == "true",
 	}
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL is required")
