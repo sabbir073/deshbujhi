@@ -14,6 +14,7 @@ import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInSessionDto
 import com.smartlab.deshbujhi.core.network.dto.DistrictDto
 import com.smartlab.deshbujhi.core.network.dto.LeaderboardDto
+import com.smartlab.deshbujhi.core.network.dto.LeagueResultDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
 import com.smartlab.deshbujhi.core.network.dto.MistakeListDto
@@ -36,6 +37,7 @@ import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
 import com.smartlab.deshbujhi.core.network.dto.UsernameAvailabilityDto
 import com.smartlab.deshbujhi.core.network.dto.WearFrameRequest
 import com.smartlab.deshbujhi.core.network.dto.WonCommentDto
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -99,6 +101,13 @@ interface PlayApi {
 
     @GET("v1/leaderboards/{scope}")
     suspend fun leaderboard(@Path("scope") scope: String, @Query("district_id") districtId: Int?): LeaderboardDto
+
+    /** Answers 204 without a body when there is nothing new to show. */
+    @GET("v1/league/result")
+    suspend fun leagueResult(): Response<LeagueResultDto>
+
+    @POST("v1/league/result/seen")
+    suspend fun markLeagueResultSeen()
 
     @GET("v1/players/{id}")
     suspend fun player(@Path("id") userId: String): PlayerCardDto

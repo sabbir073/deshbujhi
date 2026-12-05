@@ -1,0 +1,23 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="League emblem" clip-path="url(#clip0_0_4)">
+<circle id="Ellipse" cx="90" cy="90" r="90" fill="url(#paint0_radial_0_4)"/>
+<g id="Gold shield">
+<path id="Vector" d="M90 26L142 44V86C142 120 118 144 90 154C62 144 38 120 38 86V44L90 26Z" fill="url(#paint1_linear_0_4)"/>
+<path id="Vector_2" opacity="0.25" d="M90 38L130 52V86C130 112 112 132 90 140C68 132 50 112 50 86V52L90 38Z" fill="white"/>
+<path id="Vector_3" d="M90 62L99 81L120 84L105 98L109 119L90 109L71 119L75 98L60 84L81 81L90 62Z" fill="white"/>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_4" cx="90" cy="90" r="90" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFCC33" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#FFCC33" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="paint1_linear_0_4" x1="38" y1="26" x2="163.289" y2="127.798" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFE08A"/>
+<stop offset="1" stop-color="#DE9A00"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<rect width="180" height="180" fill="white"/>
+</clipPath>
+</defs>
+</svg>

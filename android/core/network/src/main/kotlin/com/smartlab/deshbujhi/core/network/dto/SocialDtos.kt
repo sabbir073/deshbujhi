@@ -34,11 +34,29 @@ data class DistrictAverageDto(
 )
 
 @Serializable
+data class LeagueDto(
+    val tier: Int,
+    @SerialName("promote_places") val promotePlaces: Int,
+    @SerialName("demote_from") val demoteFrom: Int,
+)
+
+@Serializable
+data class LeagueResultDto(
+    @SerialName("tier_before") val tierBefore: Int,
+    @SerialName("tier_after") val tierAfter: Int,
+    val outcome: String,
+    val rank: Int,
+    val xp: Int,
+    val coins: Int,
+)
+
+@Serializable
 data class LeaderboardDto(
     val entries: List<LeaderDto>,
     val me: LeaderDto? = null,
     @SerialName("xp_to_next_rank") val xpToNextRank: Int,
     @SerialName("week_ends_at") val weekEndsAt: String? = null,
+    val league: LeagueDto? = null,
     val district: DistrictSummaryDto? = null,
     val districts: List<DistrictAverageDto>,
 )

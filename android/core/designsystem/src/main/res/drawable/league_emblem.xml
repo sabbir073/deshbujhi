@@ -1,0 +1,51 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+    <group>
+        <path
+            android:pathData="M90 0a90 90 0 1 0 0 180A90 90 0 1 0 90 0z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="90"
+                    android:centerY="90"
+                    android:gradientRadius="90">
+                    <item
+                        android:color="#80FFCC33"
+                        android:offset="0"/>
+                    <item
+                        android:color="#00FFCC33"
+                        android:offset="1"/>
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M90 26l52 18v42c0 34-24 58-52 68-28-10-52-34-52-68V44l52-18Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="38"
+                    android:startY="26"
+                    android:endX="163.29"
+                    android:endY="127.8">
+                    <item
+                        android:color="#FFFFE08A"
+                        android:offset="0"/>
+                    <item
+                        android:color="#FFDE9A00"
+                        android:offset="1"/>
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillAlpha="0.25"
+            android:pathData="M90 38l40 14v34c0 26-18 46-40 54-22-8-40-28-40-54V52l40-14Z"/>
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M90 62l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3 9-19Z"/>
+    </group>
+</vector>

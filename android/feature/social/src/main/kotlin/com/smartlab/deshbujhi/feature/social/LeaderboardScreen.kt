@@ -60,6 +60,7 @@ import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.model.Leader
 import com.smartlab.deshbujhi.core.model.Leaderboard
+import com.smartlab.deshbujhi.core.model.League
 import com.smartlab.deshbujhi.core.model.LeaderboardScope
 
 private const val PODIUM_PLACES = 3
@@ -181,7 +182,16 @@ private fun ColumnScope.Board(board: Leaderboard, onOpenPlayer: (String) -> Unit
     ) {
         when (board.scope) {
             LeaderboardScope.WEEKLY -> item(key = "strip") {
-                InfoStrip(stringResource(R.string.lb_week_title), weekLine(board.weekEndsAtEpochMillis))
+                val league = board.league
+                if (league == null) {
+                    InfoStrip(stringResource(R.string.lb_week_title), weekLine(board.weekEndsAtEpochMillis))
+                } else {
+                    InfoStrip(
+                        title = stringResource(R.string.league_title, leagueName(league.tier)),
+                        body = leagueLine(league, board.weekEndsAtEpochMillis),
+                        disc = leagueBrush(league.tier),
+                    )
+                }
             }
             LeaderboardScope.ALL_TIME -> item(key = "strip") {
                 InfoStrip(stringResource(R.string.lb_all_time_title), stringResource(R.string.lb_all_time_body))
@@ -197,7 +207,10 @@ private fun ColumnScope.Board(board: Leaderboard, onOpenPlayer: (String) -> Unit
         if (onPodium.isNotEmpty()) {
             item(key = "podium") { Podium(onPodium, board.scope, onOpenPlayer) }
         }
-        items(inRows, key = { it.userId }) { leader -> RankRow(leader, board.scope, onOpenPlayer) }
+        val promotePlaces = board.league?.promotePlaces ?: 0
+        items(inRows, key = { it.userId }) { leader ->
+            RankRow(leader, board.scope, onOpenPlayer, movesUp = leader.rank <= promotePlaces)
+        }
         if (board.entries.isEmpty() && (!district || board.district != null)) {
             item(key = "empty") {
                 EmptyBoard(
@@ -207,6 +220,24 @@ private fun ColumnScope.Board(board: Leaderboard, onOpenPlayer: (String) -> Unit
         }
     }
     board.me?.let { MyRow(it, board) }
+}
+
+/** "The best 7 move up to Meghna · 2 days left": what is at stake in the league, and for how long. */
+@Composable
+private fun leagueLine(league: League, weekEndsAtEpochMillis: Long?): String {
+    val left = (weekEndsAtEpochMillis ?: 0L) - System.currentTimeMillis()
+    val days = ((left + MILLIS_PER_DAY - 1) / MILLIS_PER_DAY).toInt()
+    val time = if (days > 1) {
+        stringResource(R.string.league_days_left, localDigits(days))
+    } else {
+        stringResource(R.string.league_last_day)
+    }
+    val stake = if (league.promotePlaces > 0) {
+        stringResource(R.string.league_promote_line, localDigits(league.promotePlaces), leagueName(league.tier + 1))
+    } else {
+        stringResource(R.string.league_top_line)
+    }
+    return "$stake · $time"
 }
 
 /** How long the week still runs, in whole days. */
@@ -222,7 +253,7 @@ private fun weekLine(weekEndsAtEpochMillis: Long?): String {
 }
 
 @Composable
-private fun InfoStrip(title: String, body: String) {
+private fun InfoStrip(title: String, body: String, disc: Brush? = null) {
     val colors = DeshTheme.colors
     Row(
         modifier = Modifier
@@ -237,7 +268,7 @@ private fun InfoStrip(title: String, body: String) {
         Box(
             Modifier
                 .size(36.dp)
-                .background(Brush.linearGradient(listOf(colors.surfaceMuted, colors.borderStrong)), Radius.full),
+                .background(disc ?: Brush.linearGradient(listOf(colors.surfaceMuted, colors.borderStrong)), Radius.full),
         )
         Column(Modifier.weight(1f)) {
             Text(title, style = DeshTheme.typography.titleSmall, color = colors.textPrimary)
@@ -340,7 +371,7 @@ private fun Leader.rowValue(scope: LeaderboardScope): String =
     }
 
 @Composable
-private fun RankRow(leader: Leader, scope: LeaderboardScope, onOpenPlayer: (String) -> Unit) {
+private fun RankRow(leader: Leader, scope: LeaderboardScope, onOpenPlayer: (String) -> Unit, movesUp: Boolean = false) {
     val colors = DeshTheme.colors
     val value = leader.rowValue(scope)
     val label = stringResource(R.string.lb_rank_label, localDigits(leader.rank), "${leader.displayName}, $value")
@@ -370,6 +401,9 @@ private fun RankRow(leader: Leader, scope: LeaderboardScope, onOpenPlayer: (Stri
             if (scope != LeaderboardScope.DISTRICT && place != null) {
                 Text(place, style = DeshTheme.typography.caption, color = colors.textTertiary, maxLines = 1)
             }
+        }
+        if (movesUp) {
+            Icon(painterResource(DeshIcons.ArrowUpward), null, tint = colors.success, modifier = Modifier.size(18.dp))
         }
         Text(value, style = DeshTheme.typography.labelLarge, color = colors.textBrand)
     }
