@@ -66,6 +66,8 @@ const messages: Record<string, string> = {
   event_exists: "This national day already has an event in that year. Open it from the list instead.",
   event_day_taken: "Another event ends on the same day. The app shows one event at a time.",
   invalid_event: "Fill in every text, pick a limited badge, and make sure the event does not end before it starts.",
+  daily_day_locked: "Players already have the challenge of this day, so it can no longer be changed.",
+  invalid_daily_plan: "A day takes up to five different approved questions, and only a day from today on can be planned.",
   class_not_found: "This class is no longer there.",
   class_not_reported: "This class has no open reports. Someone else may have closed them.",
   invalid_message: "Write a title of up to 80 letters and a message of up to 1,000.",

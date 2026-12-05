@@ -1373,6 +1373,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/daily-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The daily challenge of today and the six days after it */
+        get: operations["adminGetDailyPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/daily-plan/auto-fill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fill every open day of the week up with a mix of levels
+         * @description Questions the team already picked stay. A day players already got is left alone.
+         */
+        post: operations["adminAutoFillDailyPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/daily-plan/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the questions of one coming day */
+        put: operations["adminSetDailyPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/daily-plan/{day}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Approved questions that can still go into a day
+         * @description Questions used on another day in the last sixty days, played or planned, are left out. Twenty at most.
+         */
+        get: operations["adminListDailyCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2359,6 +2433,34 @@ export interface components {
             quiz_questions: number;
             quiz_minutes: number;
         };
+        DailyQuestion: {
+            /** Format: uuid */
+            id: string;
+            prompt_bn: string;
+            level: number;
+            /** @description How often the question is answered rightly in rounds. Left out for a question nobody answered yet. */
+            correct_percent?: number;
+        };
+        DailyDay: {
+            /** Format: date */
+            day: string;
+            /** @description True once players got the challenge of the day. It can no longer be changed. */
+            locked: boolean;
+            questions: components["schemas"]["DailyQuestion"][];
+        };
+        DailyWeek: {
+            /** @description How many questions a daily challenge asks. */
+            size: number;
+            /** @description A question comes back to the daily challenge only after this many days. */
+            repeat_after_days: number;
+            days: components["schemas"]["DailyDay"][];
+        };
+        DailyPlanInput: {
+            question_ids: string[];
+        };
+        DailyCandidates: {
+            items: components["schemas"]["DailyQuestion"][];
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -2482,6 +2584,8 @@ export interface components {
         ClassId: string;
         AnnouncementId: string;
         EventKey: string;
+        /** @description A day on the Dhaka calendar. */
+        PlanDay: string;
     };
     requestBodies: never;
     headers: never;
@@ -4331,6 +4435,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetDailyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The week. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyWeek"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminAutoFillDailyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The week as it is now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyWeek"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminSetDailyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A day on the Dhaka calendar. */
+                day: components["parameters"]["PlanDay"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DailyPlanInput"];
+            };
+        };
+        responses: {
+            /** @description The day as it is saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyDay"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListDailyCandidates: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header?: never;
+            path: {
+                /** @description A day on the Dhaka calendar. */
+                day: components["parameters"]["PlanDay"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The questions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyCandidates"];
                 };
             };
             default: components["responses"]["Problem"];
