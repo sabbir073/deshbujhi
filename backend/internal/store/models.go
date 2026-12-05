@@ -1097,6 +1097,12 @@ type PlayerBlock struct {
 	CreatedAt time.Time
 }
 
+type PlayerFlag struct {
+	UserID    uuid.UUID
+	Signal    string
+	FlaggedAt time.Time
+}
+
 type PlayerReport struct {
 	ID         uuid.UUID
 	ReporterID uuid.UUID

@@ -182,6 +182,96 @@ func (e Permission) Valid() bool {
 	}
 }
 
+// Defines values for PlayerAccount.
+const (
+	PlayerAccountGoogle PlayerAccount = "google"
+	PlayerAccountGuest  PlayerAccount = "guest"
+)
+
+// Valid indicates whether the value is a known member of the PlayerAccount enum.
+func (e PlayerAccount) Valid() bool {
+	switch e {
+	case PlayerAccountGoogle:
+		return true
+	case PlayerAccountGuest:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PlayerFilter.
+const (
+	PlayerFilterEveryone PlayerFilter = "everyone"
+	PlayerFilterFlagged  PlayerFilter = "flagged"
+	PlayerFilterGoogle   PlayerFilter = "google"
+	PlayerFilterGuests   PlayerFilter = "guests"
+	PlayerFilterTeachers PlayerFilter = "teachers"
+)
+
+// Valid indicates whether the value is a known member of the PlayerFilter enum.
+func (e PlayerFilter) Valid() bool {
+	switch e {
+	case PlayerFilterEveryone:
+		return true
+	case PlayerFilterFlagged:
+		return true
+	case PlayerFilterGoogle:
+		return true
+	case PlayerFilterGuests:
+		return true
+	case PlayerFilterTeachers:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PlayerRoundKind.
+const (
+	PlayerRoundKindDaily PlayerRoundKind = "daily"
+	PlayerRoundKindLevel PlayerRoundKind = "level"
+)
+
+// Valid indicates whether the value is a known member of the PlayerRoundKind enum.
+func (e PlayerRoundKind) Valid() bool {
+	switch e {
+	case PlayerRoundKindDaily:
+		return true
+	case PlayerRoundKindLevel:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PlayerSort.
+const (
+	PlayerSortJoined     PlayerSort = "joined"
+	PlayerSortLastActive PlayerSort = "last_active"
+	PlayerSortLevel      PlayerSort = "level"
+	PlayerSortStreak     PlayerSort = "streak"
+	PlayerSortWeeklyXp   PlayerSort = "weekly_xp"
+)
+
+// Valid indicates whether the value is a known member of the PlayerSort enum.
+func (e PlayerSort) Valid() bool {
+	switch e {
+	case PlayerSortJoined:
+		return true
+	case PlayerSortLastActive:
+		return true
+	case PlayerSortLevel:
+		return true
+	case PlayerSortStreak:
+		return true
+	case PlayerSortWeeklyXp:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for QuestionOrigin.
 const (
 	QuestionOriginAi     QuestionOrigin = "ai"
@@ -872,6 +962,124 @@ type OverviewLevel struct {
 // Permission defines model for Permission.
 type Permission string
 
+// Player defines model for Player.
+type Player struct {
+	Account PlayerAccount `json:"account"`
+
+	// AreaType city_corporation, pourashava or union_parishad. Empty when not given.
+	AreaType string `json:"area_type"`
+
+	// Avatar The key of the avatar the player picked. Empty when they picked none.
+	Avatar string `json:"avatar"`
+	Badges int    `json:"badges"`
+
+	// ClassName The class the player joined. Empty when they are in none.
+	ClassName  string        `json:"class_name"`
+	Coins      int           `json:"coins"`
+	Device     *PlayerDevice `json:"device"`
+	DistrictBn string        `json:"district_bn"`
+
+	// Email The Google address. Empty for a guest and for a member without the player support permission.
+	Email string `json:"email"`
+
+	// FlagSignal What the fair-play checks noticed. Empty when the player is not flagged.
+	FlagSignal string             `json:"flag_signal"`
+	Id         openapi_types.UUID `json:"id"`
+	JoinedAt   time.Time          `json:"joined_at"`
+
+	// Language bn or en.
+	Language     string    `json:"language"`
+	LastActiveAt time.Time `json:"last_active_at"`
+
+	// LeagueTier 1 Shapla, 2 Padma, 3 Meghna, 4 Jamuna, 5 Surma.
+	LeagueTier      int           `json:"league_tier"`
+	Level           int           `json:"level"`
+	Name            string        `json:"name"`
+	RecentRounds    []PlayerRound `json:"recent_rounds"`
+	ReportsAccepted int           `json:"reports_accepted"`
+	ReportsSent     int           `json:"reports_sent"`
+	Shields         int           `json:"shields"`
+	Stars           int           `json:"stars"`
+	Streak          int           `json:"streak"`
+	StreakBest      int           `json:"streak_best"`
+	Suspended       bool          `json:"suspended"`
+	Teacher         bool          `json:"teacher"`
+	Username        string        `json:"username"`
+	WeeklyXp        int           `json:"weekly_xp"`
+}
+
+// PlayerAccount defines model for PlayerAccount.
+type PlayerAccount string
+
+// PlayerDevice defines model for PlayerDevice.
+type PlayerDevice struct {
+	// AppVersion The version code of the app.
+	AppVersion int    `json:"app_version"`
+	Model      string `json:"model"`
+
+	// OsVersion The Android version, such as 13.
+	OsVersion string `json:"os_version"`
+}
+
+// PlayerFilter defines model for PlayerFilter.
+type PlayerFilter string
+
+// PlayerList defines model for PlayerList.
+type PlayerList struct {
+	Items []PlayerRow `json:"items"`
+
+	// Players All players, whatever the search and the filter.
+	Players int `json:"players"`
+
+	// Total How many players match the search and the filter.
+	Total int `json:"total"`
+
+	// WithGoogle How many of all players signed in with Google.
+	WithGoogle int `json:"with_google"`
+}
+
+// PlayerRound defines model for PlayerRound.
+type PlayerRound struct {
+	Correct    int             `json:"correct"`
+	FinishedAt time.Time       `json:"finished_at"`
+	Kind       PlayerRoundKind `json:"kind"`
+
+	// LevelNumber 0 for the daily challenge.
+	LevelNumber int `json:"level_number"`
+
+	// RoundNumber 0 for the daily challenge.
+	RoundNumber int `json:"round_number"`
+
+	// Seconds How long the player took.
+	Seconds int `json:"seconds"`
+	Stars   int `json:"stars"`
+	Total   int `json:"total"`
+}
+
+// PlayerRoundKind defines model for PlayerRoundKind.
+type PlayerRoundKind string
+
+// PlayerRow defines model for PlayerRow.
+type PlayerRow struct {
+	Account PlayerAccount `json:"account"`
+
+	// DistrictBn Empty when the player named no district.
+	DistrictBn   string             `json:"district_bn"`
+	Flagged      bool               `json:"flagged"`
+	Id           openapi_types.UUID `json:"id"`
+	LastActiveAt time.Time          `json:"last_active_at"`
+	Level        int                `json:"level"`
+	Name         string             `json:"name"`
+	Streak       int                `json:"streak"`
+	Suspended    bool               `json:"suspended"`
+	Teacher      bool               `json:"teacher"`
+	Username     string             `json:"username"`
+	WeeklyXp     int                `json:"weekly_xp"`
+}
+
+// PlayerSort defines model for PlayerSort.
+type PlayerSort string
+
 // Problem defines model for Problem.
 type Problem struct {
 	// Code Stable machine-readable code that the panel maps to a message.
@@ -1221,6 +1429,18 @@ type MemberId = openapi_types.UUID
 // OfficeKey defines model for OfficeKey.
 type OfficeKey = string
 
+// PlayerFilterParam defines model for PlayerFilterParam.
+type PlayerFilterParam = PlayerFilter
+
+// PlayerId defines model for PlayerId.
+type PlayerId = openapi_types.UUID
+
+// PlayerSearch defines model for PlayerSearch.
+type PlayerSearch = string
+
+// PlayerSortParam defines model for PlayerSortParam.
+type PlayerSortParam = PlayerSort
+
 // QuestionId defines model for QuestionId.
 type QuestionId = openapi_types.UUID
 
@@ -1235,6 +1455,24 @@ type AdminListAuditParams struct {
 	// Before The id of the last entry of the previous page.
 	Before *openapi_types.UUID `form:"before,omitempty" json:"before,omitempty"`
 	Limit  *int                `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// AdminListPlayersParams defines parameters for AdminListPlayers.
+type AdminListPlayersParams struct {
+	// Search Part of a name, a username or an e-mail address.
+	Search *PlayerSearch      `form:"search,omitempty" json:"search,omitempty"`
+	Filter *PlayerFilterParam `form:"filter,omitempty" json:"filter,omitempty"`
+	Sort   *PlayerSortParam   `form:"sort,omitempty" json:"sort,omitempty"`
+	Offset *int               `form:"offset,omitempty" json:"offset,omitempty"`
+	Limit  *int               `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// AdminExportPlayersParams defines parameters for AdminExportPlayers.
+type AdminExportPlayersParams struct {
+	// Search Part of a name, a username or an e-mail address.
+	Search *PlayerSearch      `form:"search,omitempty" json:"search,omitempty"`
+	Filter *PlayerFilterParam `form:"filter,omitempty" json:"filter,omitempty"`
+	Sort   *PlayerSortParam   `form:"sort,omitempty" json:"sort,omitempty"`
 }
 
 // AdminUploadQuestionImportMultipartBody defines body for AdminUploadQuestionImport for multipart/form-data ContentType.
@@ -1297,6 +1535,24 @@ type AdminCreateOfficeJSONRequestBody = OfficeInput
 
 // AdminUpdateOfficeJSONRequestBody defines body for AdminUpdateOffice for application/json ContentType.
 type AdminUpdateOfficeJSONRequestBody = OfficeInput
+
+// AdminDeletePlayerJSONRequestBody defines body for AdminDeletePlayer for application/json ContentType.
+type AdminDeletePlayerJSONRequestBody = ReasonRequest
+
+// AdminExportPlayerDataJSONRequestBody defines body for AdminExportPlayerData for application/json ContentType.
+type AdminExportPlayerDataJSONRequestBody = ReasonRequest
+
+// AdminResetPlayerProgressJSONRequestBody defines body for AdminResetPlayerProgress for application/json ContentType.
+type AdminResetPlayerProgressJSONRequestBody = ReasonRequest
+
+// AdminGivePlayerShieldJSONRequestBody defines body for AdminGivePlayerShield for application/json ContentType.
+type AdminGivePlayerShieldJSONRequestBody = ReasonRequest
+
+// AdminLiftPlayerSuspensionJSONRequestBody defines body for AdminLiftPlayerSuspension for application/json ContentType.
+type AdminLiftPlayerSuspensionJSONRequestBody = ReasonRequest
+
+// AdminSuspendPlayerJSONRequestBody defines body for AdminSuspendPlayer for application/json ContentType.
+type AdminSuspendPlayerJSONRequestBody = ReasonRequest
 
 // AdminUploadQuestionImportMultipartRequestBody defines body for AdminUploadQuestionImport for multipart/form-data ContentType.
 type AdminUploadQuestionImportMultipartRequestBody AdminUploadQuestionImportMultipartBody
@@ -1414,6 +1670,33 @@ type ServerInterface interface {
 	// AdminGetOverview Health of the game at a glance
 	// (GET /admin/v1/overview)
 	AdminGetOverview(w http.ResponseWriter, r *http.Request)
+	// AdminListPlayers The players, with search, a filter and a sort
+	// (GET /admin/v1/players)
+	AdminListPlayers(w http.ResponseWriter, r *http.Request, params AdminListPlayersParams)
+	// AdminExportPlayers The players that match the search and the filter, as a CSV file
+	// (GET /admin/v1/players/export)
+	AdminExportPlayers(w http.ResponseWriter, r *http.Request, params AdminExportPlayersParams)
+	// AdminDeletePlayer Delete the account of a player
+	// (DELETE /admin/v1/players/{playerId})
+	AdminDeletePlayer(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminGetPlayer One player with their progress, recent rounds and profile
+	// (GET /admin/v1/players/{playerId})
+	AdminGetPlayer(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminExportPlayerData Everything the game holds about a player, as a JSON file
+	// (POST /admin/v1/players/{playerId}/data-export)
+	AdminExportPlayerData(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminResetPlayerProgress Put a player back at level 1
+	// (POST /admin/v1/players/{playerId}/progress-reset)
+	AdminResetPlayerProgress(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminGivePlayerShield Give a player one streak shield
+	// (POST /admin/v1/players/{playerId}/shield)
+	AdminGivePlayerShield(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminLiftPlayerSuspension Let a suspended player in again
+	// (DELETE /admin/v1/players/{playerId}/suspension)
+	AdminLiftPlayerSuspension(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminSuspendPlayer Suspend a player, who is signed out and cannot sign in again
+	// (PUT /admin/v1/players/{playerId}/suspension)
+	AdminSuspendPlayer(w http.ResponseWriter, r *http.Request, playerId PlayerId)
 	// AdminUploadQuestionImport Read and check a spreadsheet of questions
 	// (POST /admin/v1/question-imports)
 	AdminUploadQuestionImport(w http.ResponseWriter, r *http.Request)
@@ -1662,6 +1945,60 @@ func (_ Unimplemented) AdminUpdateOffice(w http.ResponseWriter, r *http.Request,
 // AdminGetOverview Health of the game at a glance
 // (GET /admin/v1/overview)
 func (_ Unimplemented) AdminGetOverview(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminListPlayers The players, with search, a filter and a sort
+// (GET /admin/v1/players)
+func (_ Unimplemented) AdminListPlayers(w http.ResponseWriter, r *http.Request, params AdminListPlayersParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminExportPlayers The players that match the search and the filter, as a CSV file
+// (GET /admin/v1/players/export)
+func (_ Unimplemented) AdminExportPlayers(w http.ResponseWriter, r *http.Request, params AdminExportPlayersParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminDeletePlayer Delete the account of a player
+// (DELETE /admin/v1/players/{playerId})
+func (_ Unimplemented) AdminDeletePlayer(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetPlayer One player with their progress, recent rounds and profile
+// (GET /admin/v1/players/{playerId})
+func (_ Unimplemented) AdminGetPlayer(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminExportPlayerData Everything the game holds about a player, as a JSON file
+// (POST /admin/v1/players/{playerId}/data-export)
+func (_ Unimplemented) AdminExportPlayerData(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminResetPlayerProgress Put a player back at level 1
+// (POST /admin/v1/players/{playerId}/progress-reset)
+func (_ Unimplemented) AdminResetPlayerProgress(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGivePlayerShield Give a player one streak shield
+// (POST /admin/v1/players/{playerId}/shield)
+func (_ Unimplemented) AdminGivePlayerShield(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminLiftPlayerSuspension Let a suspended player in again
+// (DELETE /admin/v1/players/{playerId}/suspension)
+func (_ Unimplemented) AdminLiftPlayerSuspension(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminSuspendPlayer Suspend a player, who is signed out and cannot sign in again
+// (PUT /admin/v1/players/{playerId}/suspension)
+func (_ Unimplemented) AdminSuspendPlayer(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2367,6 +2704,332 @@ func (siw *ServerInterfaceWrapper) AdminGetOverview(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminGetOverview(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminListPlayers operation middleware
+func (siw *ServerInterfaceWrapper) AdminListPlayers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AdminListPlayersParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "filter" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "filter", r.URL.Query(), &params.Filter, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "filter"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "filter", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "sort", r.URL.Query(), &params.Sort, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "sort"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sort", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListPlayers(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminExportPlayers operation middleware
+func (siw *ServerInterfaceWrapper) AdminExportPlayers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AdminExportPlayersParams
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", r.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "search"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "search", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "filter" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "filter", r.URL.Query(), &params.Filter, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "filter"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "filter", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "sort", r.URL.Query(), &params.Sort, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "sort"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sort", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminExportPlayers(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminDeletePlayer operation middleware
+func (siw *ServerInterfaceWrapper) AdminDeletePlayer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminDeletePlayer(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetPlayer operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetPlayer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetPlayer(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminExportPlayerData operation middleware
+func (siw *ServerInterfaceWrapper) AdminExportPlayerData(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminExportPlayerData(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminResetPlayerProgress operation middleware
+func (siw *ServerInterfaceWrapper) AdminResetPlayerProgress(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminResetPlayerProgress(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGivePlayerShield operation middleware
+func (siw *ServerInterfaceWrapper) AdminGivePlayerShield(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGivePlayerShield(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminLiftPlayerSuspension operation middleware
+func (siw *ServerInterfaceWrapper) AdminLiftPlayerSuspension(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminLiftPlayerSuspension(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminSuspendPlayer operation middleware
+func (siw *ServerInterfaceWrapper) AdminSuspendPlayer(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminSuspendPlayer(w, r, playerId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3429,6 +4092,33 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/admin/v1/ai-drafts/{draftId}", wrapper.AdminUpdateAiDraft)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/players", wrapper.AdminListPlayers)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/players/export", wrapper.AdminExportPlayers)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/players/{playerId}", wrapper.AdminDeletePlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/players/{playerId}", wrapper.AdminGetPlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/players/{playerId}/suspension", wrapper.AdminLiftPlayerSuspension)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/players/{playerId}/suspension", wrapper.AdminSuspendPlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/players/{playerId}/shield", wrapper.AdminGivePlayerShield)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/players/{playerId}/progress-reset", wrapper.AdminResetPlayerProgress)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/players/{playerId}/data-export", wrapper.AdminExportPlayerData)
 	})
 
 	return r

@@ -167,5 +167,8 @@ func dateOnly(t time.Time) time.Time {
 // The admin panel counts its days the way the game does.
 func DhakaDay(t time.Time) time.Time { return dhakaDay(t) }
 
+// WeekStart returns the Sunday that opens the week of a Dhaka day. Weekly XP is kept by it.
+func WeekStart(day time.Time) time.Time { return weekStart(day) }
+
 // DhakaMidnight is the moment the Dhaka day of a time began.
 func DhakaMidnight(t time.Time) time.Time { return dhakaMidnight(t) }

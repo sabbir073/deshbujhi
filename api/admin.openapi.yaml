@@ -16,6 +16,7 @@ tags:
   - name: team
   - name: settings
   - name: content
+  - name: players
 
 paths:
   /admin/v1/auth/google:
@@ -982,6 +983,193 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/players:
+    get:
+      operationId: adminListPlayers
+      tags: [players]
+      summary: The players, with search, a filter and a sort
+      description: Deleted accounts are left out.
+      parameters:
+        - $ref: "#/components/parameters/PlayerSearch"
+        - $ref: "#/components/parameters/PlayerFilterParam"
+        - $ref: "#/components/parameters/PlayerSortParam"
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        "200":
+          description: One page of players and the totals.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerList"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/players/export:
+    get:
+      operationId: adminExportPlayers
+      tags: [players]
+      summary: The players that match the search and the filter, as a CSV file
+      description: The file has no e-mail addresses. The export is written to the audit log.
+      parameters:
+        - $ref: "#/components/parameters/PlayerSearch"
+        - $ref: "#/components/parameters/PlayerFilterParam"
+        - $ref: "#/components/parameters/PlayerSortParam"
+      responses:
+        "200":
+          description: The players.
+          content:
+            text/csv:
+              schema:
+                type: string
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/players/{playerId}:
+    get:
+      operationId: adminGetPlayer
+      tags: [players]
+      summary: One player with their progress, recent rounds and profile
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Player"
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: adminDeletePlayer
+      tags: [players]
+      summary: Delete the account of a player
+      description: >
+        A guest is removed at once. An account with Google sign-in is closed and removed after
+        the same week of grace as when the player deletes it in the app.
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "204":
+          description: Deleted.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/players/{playerId}/suspension:
+    put:
+      operationId: adminSuspendPlayer
+      tags: [players]
+      summary: Suspend a player, who is signed out and cannot sign in again
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Player"
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: adminLiftPlayerSuspension
+      tags: [players]
+      summary: Let a suspended player in again
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Player"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/players/{playerId}/shield:
+    post:
+      operationId: adminGivePlayerShield
+      tags: [players]
+      summary: Give a player one streak shield
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Player"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/players/{playerId}/progress-reset:
+    post:
+      operationId: adminResetPlayerProgress
+      tags: [players]
+      summary: Put a player back at level 1
+      description: >
+        Levels, rounds, stars, XP, mistakes, badges, office cards and the running streak start
+        again. Coins, shop items, friends and the class stay.
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Player"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/players/{playerId}/data-export:
+    post:
+      operationId: adminExportPlayerData
+      tags: [players]
+      summary: Everything the game holds about a player, as a JSON file
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "200":
+          description: The data of the player.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -1045,6 +1233,34 @@ components:
         type: string
         format: uuid
 
+    PlayerId:
+      name: playerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    PlayerSearch:
+      name: search
+      in: query
+      description: Part of a name, a username or an e-mail address.
+      schema:
+        type: string
+        maxLength: 100
+
+    PlayerFilterParam:
+      name: filter
+      in: query
+      schema:
+        $ref: "#/components/schemas/PlayerFilter"
+
+    PlayerSortParam:
+      name: sort
+      in: query
+      schema:
+        $ref: "#/components/schemas/PlayerSort"
+
   responses:
     Problem:
       description: Error (RFC 9457 problem details).
@@ -1099,6 +1315,12 @@ components:
           schema:
             $ref: "#/components/schemas/QuestionImport"
 
+    Player:
+      description: The player as they stand.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Player"
   schemas:
     Problem:
       type: object
@@ -2367,3 +2589,211 @@ components:
       properties:
         sent:
           type: integer
+
+    PlayerFilter:
+      type: string
+      enum: [everyone, guests, google, flagged, teachers]
+
+    PlayerSort:
+      type: string
+      enum: [last_active, level, weekly_xp, streak, joined]
+
+    PlayerAccount:
+      type: string
+      enum: [guest, google]
+
+    PlayerRow:
+      type: object
+      required:
+        [id, name, username, district_bn, level, streak, weekly_xp, account, last_active_at, suspended, flagged, teacher]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        username:
+          type: string
+        district_bn:
+          type: string
+          description: Empty when the player named no district.
+        level:
+          type: integer
+        streak:
+          type: integer
+        weekly_xp:
+          type: integer
+        account:
+          $ref: "#/components/schemas/PlayerAccount"
+        last_active_at:
+          type: string
+          format: date-time
+        suspended:
+          type: boolean
+        flagged:
+          type: boolean
+        teacher:
+          type: boolean
+
+    PlayerList:
+      type: object
+      required: [players, with_google, total, items]
+      properties:
+        players:
+          type: integer
+          description: All players, whatever the search and the filter.
+        with_google:
+          type: integer
+          description: How many of all players signed in with Google.
+        total:
+          type: integer
+          description: How many players match the search and the filter.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlayerRow"
+
+    PlayerRoundKind:
+      type: string
+      enum: [level, daily]
+
+    PlayerRound:
+      type: object
+      required: [kind, level_number, round_number, correct, total, stars, seconds, finished_at]
+      properties:
+        kind:
+          $ref: "#/components/schemas/PlayerRoundKind"
+        level_number:
+          type: integer
+          description: 0 for the daily challenge.
+        round_number:
+          type: integer
+          description: 0 for the daily challenge.
+        correct:
+          type: integer
+        total:
+          type: integer
+        stars:
+          type: integer
+        seconds:
+          type: integer
+          description: How long the player took.
+        finished_at:
+          type: string
+          format: date-time
+
+    PlayerDevice:
+      type: object
+      required: [os_version, model, app_version]
+      properties:
+        os_version:
+          type: string
+          description: The Android version, such as 13.
+        model:
+          type: string
+        app_version:
+          type: integer
+          description: The version code of the app.
+
+    Player:
+      type: object
+      required:
+        - id
+        - name
+        - username
+        - avatar
+        - joined_at
+        - account
+        - email
+        - suspended
+        - flag_signal
+        - teacher
+        - last_active_at
+        - level
+        - stars
+        - streak
+        - streak_best
+        - shields
+        - weekly_xp
+        - league_tier
+        - coins
+        - badges
+        - district_bn
+        - area_type
+        - language
+        - class_name
+        - reports_sent
+        - reports_accepted
+        - device
+        - recent_rounds
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        username:
+          type: string
+        avatar:
+          type: string
+          description: The key of the avatar the player picked. Empty when they picked none.
+        joined_at:
+          type: string
+          format: date-time
+        account:
+          $ref: "#/components/schemas/PlayerAccount"
+        email:
+          type: string
+          description: The Google address. Empty for a guest and for a member without the player support permission.
+        suspended:
+          type: boolean
+        flag_signal:
+          type: string
+          description: What the fair-play checks noticed. Empty when the player is not flagged.
+        teacher:
+          type: boolean
+        last_active_at:
+          type: string
+          format: date-time
+        level:
+          type: integer
+        stars:
+          type: integer
+        streak:
+          type: integer
+        streak_best:
+          type: integer
+        shields:
+          type: integer
+        weekly_xp:
+          type: integer
+        league_tier:
+          type: integer
+          description: 1 Shapla, 2 Padma, 3 Meghna, 4 Jamuna, 5 Surma.
+        coins:
+          type: integer
+        badges:
+          type: integer
+        district_bn:
+          type: string
+        area_type:
+          type: string
+          description: city_corporation, pourashava or union_parishad. Empty when not given.
+        language:
+          type: string
+          description: bn or en.
+        class_name:
+          type: string
+          description: The class the player joined. Empty when they are in none.
+        reports_sent:
+          type: integer
+        reports_accepted:
+          type: integer
+        device:
+          allOf:
+            - $ref: "#/components/schemas/PlayerDevice"
+          nullable: true
+        recent_rounds:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlayerRound"

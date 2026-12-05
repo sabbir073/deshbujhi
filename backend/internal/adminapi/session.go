@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -139,13 +140,16 @@ func sessionFrom(ctx context.Context) session {
 	return current
 }
 
+// may reports whether the member of a request has a permission.
+func may(r *http.Request, permission Permission) bool {
+	return slices.Contains(rolePermissions[sessionFrom(r.Context()).member.Role], permission)
+}
+
 // allow reports whether the member may make a kind of change, and answers 403 when not.
 func allow(w http.ResponseWriter, r *http.Request, permission Permission) (session, bool) {
 	current := sessionFrom(r.Context())
-	for _, granted := range rolePermissions[current.member.Role] {
-		if granted == permission {
-			return current, true
-		}
+	if may(r, permission) {
+		return current, true
 	}
 	httpx.WriteProblem(w, http.StatusForbidden, "not_allowed", "")
 	return current, false
