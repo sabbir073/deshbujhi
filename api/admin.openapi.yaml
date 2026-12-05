@@ -15,6 +15,7 @@ tags:
   - name: overview
   - name: team
   - name: settings
+  - name: content
 
 paths:
   /admin/v1/auth/google:
@@ -300,10 +301,253 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/sources:
+    get:
+      operationId: adminListSources
+      tags: [content]
+      summary: The official sources that questions cite
+      responses:
+        "200":
+          description: The sources.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourceList"
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: adminCreateSource
+      tags: [content]
+      summary: Add a source
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SourceInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/Source"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/sources/{sourceId}:
+    parameters:
+      - $ref: "#/components/parameters/SourceId"
+    get:
+      operationId: adminGetSource
+      tags: [content]
+      summary: One source with its text
+      responses:
+        "200":
+          $ref: "#/components/responses/Source"
+        default:
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: adminUpdateSource
+      tags: [content]
+      summary: Change a source
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SourceInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/Source"
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: adminDeleteSource
+      tags: [content]
+      summary: Remove a source that no question cites
+      responses:
+        "204":
+          description: Removed.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/sources/{sourceId}/checked:
+    parameters:
+      - $ref: "#/components/parameters/SourceId"
+    post:
+      operationId: adminMarkSourceChecked
+      tags: [content]
+      summary: Record that the source was read today and still says what the questions say
+      responses:
+        "200":
+          $ref: "#/components/responses/Source"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/sources/{sourceId}/changed:
+    parameters:
+      - $ref: "#/components/parameters/SourceId"
+    post:
+      operationId: adminMarkSourceChanged
+      tags: [content]
+      summary: Record that the source changed and flag every question that cites it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SourceChangedRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Source"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/levels:
+    get:
+      operationId: adminListLevels
+      tags: [content]
+      summary: Every level with its counts and status
+      responses:
+        "200":
+          description: The levels.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LevelList"
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: adminCreateLevel
+      tags: [content]
+      summary: Add a level after the last one, as a draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LevelInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/Level"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/levels/{levelId}:
+    parameters:
+      - $ref: "#/components/parameters/LevelId"
+    get:
+      operationId: adminGetLevel
+      tags: [content]
+      summary: One level with its rules and comments
+      responses:
+        "200":
+          $ref: "#/components/responses/Level"
+        default:
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: adminUpdateLevel
+      tags: [content]
+      summary: Change the details of a level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LevelInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/Level"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/levels/{levelId}/publish:
+    parameters:
+      - $ref: "#/components/parameters/LevelId"
+    post:
+      operationId: adminPublishLevel
+      tags: [content]
+      summary: Open the level to players
+      description: >
+        Refused while the level has too few approved questions (not_enough_questions),
+        too few comments (not_enough_comments) or an earlier level is not live (earlier_level_not_live).
+      responses:
+        "200":
+          $ref: "#/components/responses/Level"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/levels/{levelId}/comments:
+    parameters:
+      - $ref: "#/components/parameters/LevelId"
+    post:
+      operationId: adminAddLevelComment
+      tags: [content]
+      summary: Add a level-up comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LevelCommentInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/Level"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/levels/{levelId}/comments/{commentId}:
+    parameters:
+      - $ref: "#/components/parameters/LevelId"
+      - $ref: "#/components/parameters/CommentId"
+    put:
+      operationId: adminUpdateLevelComment
+      tags: [content]
+      summary: Change a level-up comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LevelCommentInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/Level"
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: adminRemoveLevelComment
+      tags: [content]
+      summary: Stop handing out a level-up comment
+      description: Players who already won the comment keep it.
+      responses:
+        "200":
+          $ref: "#/components/responses/Level"
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
       name: memberId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    SourceId:
+      name: sourceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LevelId:
+      name: levelId
+      in: path
+      required: true
+      schema:
+        type: integer
+    CommentId:
+      name: commentId
       in: path
       required: true
       schema:
@@ -329,6 +573,19 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/AppSettings"
+
+    Source:
+      description: The source as it stands.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Source"
+    Level:
+      description: The level as it stands.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Level"
 
   schemas:
     Problem:
@@ -719,3 +976,236 @@ components:
           type: string
         support_email:
           type: string
+
+    SourceKind:
+      type: string
+      enum: [act, rule, gazette, website, other]
+
+    SourceStatus:
+      type: string
+      enum: [up_to_date, check_due, changed]
+      description: >
+        check_due: nobody compared the source with its questions for 30 days.
+        changed: the source was found changed and its questions wait for a recheck.
+
+    Source:
+      type: object
+      required: [id, title_bn, url, kind, last_checked_on, status, questions, to_recheck, body_text]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title_bn:
+          type: string
+        url:
+          type: string
+          description: Empty when the source is not online.
+        kind:
+          $ref: "#/components/schemas/SourceKind"
+        last_checked_on:
+          type: string
+          format: date
+        status:
+          $ref: "#/components/schemas/SourceStatus"
+        questions:
+          type: integer
+          description: Questions that cite the source, retired ones left out.
+        to_recheck:
+          type: integer
+        body_text:
+          type: string
+          description: The text of the source, for the AI draft tool. Left empty in lists.
+
+    SourceList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+
+    SourceInput:
+      type: object
+      required: [title_bn, url, kind]
+      properties:
+        title_bn:
+          type: string
+          maxLength: 200
+        url:
+          type: string
+          description: An https link, or empty.
+        kind:
+          $ref: "#/components/schemas/SourceKind"
+        body_text:
+          type: string
+          maxLength: 400000
+
+    SourceChangedRequest:
+      type: object
+      required: [pull_questions]
+      properties:
+        pull_questions:
+          type: boolean
+          description: True takes the published questions of the source out of the rounds until they are approved again.
+
+    LevelTopic:
+      type: string
+      enum: [emergency, documents, utilities, local_government, rights, state, mixed]
+
+    LevelRow:
+      type: object
+      required: [id, number, title_bn, approved, min_to_publish, comments, pass_percent, players, status, missing]
+      properties:
+        id:
+          type: integer
+        number:
+          type: integer
+        title_bn:
+          type: string
+        approved:
+          type: integer
+        min_to_publish:
+          type: integer
+        comments:
+          type: integer
+        pass_percent:
+          type: integer
+          nullable: true
+        players:
+          type: integer
+        status:
+          $ref: "#/components/schemas/LevelStatus"
+        missing:
+          type: integer
+          description: Approved questions still needed before the level can be published.
+
+    LevelList:
+      type: object
+      required: [live, in_progress, min_comments, items]
+      properties:
+        live:
+          type: integer
+        in_progress:
+          type: integer
+        min_comments:
+          type: integer
+          description: Comments a level needs before it can be published.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LevelRow"
+
+    LevelComment:
+      type: object
+      required: [id, title_bn, text_bn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title_bn:
+          type: string
+          description: The name the comment gives the player, shown on the profile.
+        text_bn:
+          type: string
+
+    LevelCommentInput:
+      type: object
+      required: [title_bn, text_bn]
+      properties:
+        title_bn:
+          type: string
+          maxLength: 60
+        text_bn:
+          type: string
+          maxLength: 200
+
+    LevelInput:
+      type: object
+      required: [title_bn, title_en, subtitle_bn, subtitle_en, difficulty, topic]
+      properties:
+        title_bn:
+          type: string
+          maxLength: 60
+        title_en:
+          type: string
+          maxLength: 60
+        subtitle_bn:
+          type: string
+          maxLength: 120
+        subtitle_en:
+          type: string
+          maxLength: 120
+        difficulty:
+          type: integer
+          minimum: 1
+          maximum: 5
+        topic:
+          $ref: "#/components/schemas/LevelTopic"
+
+    Level:
+      type: object
+      required:
+        - id
+        - number
+        - title_bn
+        - title_en
+        - subtitle_bn
+        - subtitle_en
+        - difficulty
+        - topic
+        - rounds
+        - questions_per_round
+        - time_limit_seconds
+        - pass_percent
+        - status
+        - approved
+        - questions
+        - min_to_publish
+        - min_comments
+        - comments
+        - updated_at
+      properties:
+        id:
+          type: integer
+        number:
+          type: integer
+        title_bn:
+          type: string
+        title_en:
+          type: string
+        subtitle_bn:
+          type: string
+        subtitle_en:
+          type: string
+        difficulty:
+          type: integer
+        topic:
+          $ref: "#/components/schemas/LevelTopic"
+        rounds:
+          type: integer
+        questions_per_round:
+          type: integer
+        time_limit_seconds:
+          type: integer
+        pass_percent:
+          type: integer
+        status:
+          $ref: "#/components/schemas/LevelStatus"
+        approved:
+          type: integer
+          description: Approved questions of the level.
+        questions:
+          type: integer
+          description: All questions of the level that are not retired.
+        min_to_publish:
+          type: integer
+        min_comments:
+          type: integer
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/LevelComment"
+        updated_at:
+          type: string
+          format: date-time

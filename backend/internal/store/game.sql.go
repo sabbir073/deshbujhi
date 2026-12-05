@@ -363,7 +363,7 @@ func (q *Queries) GetLastRoundAttemptQuestions(ctx context.Context, arg GetLastR
 }
 
 const getLevelByID = `-- name: GetLevelByID :one
-SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en
+SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en, topic
 FROM levels
 WHERE id = $1
 `
@@ -389,12 +389,13 @@ func (q *Queries) GetLevelByID(ctx context.Context, id int32) (Level, error) {
 		&i.UpdatedAt,
 		&i.SubtitleBn,
 		&i.SubtitleEn,
+		&i.Topic,
 	)
 	return i, err
 }
 
 const getLevelByNumber = `-- name: GetLevelByNumber :one
-SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en
+SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en, topic
 FROM levels
 WHERE number = $1
 `
@@ -420,6 +421,7 @@ func (q *Queries) GetLevelByNumber(ctx context.Context, number int32) (Level, er
 		&i.UpdatedAt,
 		&i.SubtitleBn,
 		&i.SubtitleEn,
+		&i.Topic,
 	)
 	return i, err
 }

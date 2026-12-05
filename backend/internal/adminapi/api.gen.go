@@ -35,6 +35,39 @@ func (e LevelStatus) Valid() bool {
 	}
 }
 
+// Defines values for LevelTopic.
+const (
+	Documents       LevelTopic = "documents"
+	Emergency       LevelTopic = "emergency"
+	LocalGovernment LevelTopic = "local_government"
+	Mixed           LevelTopic = "mixed"
+	Rights          LevelTopic = "rights"
+	State           LevelTopic = "state"
+	Utilities       LevelTopic = "utilities"
+)
+
+// Valid indicates whether the value is a known member of the LevelTopic enum.
+func (e LevelTopic) Valid() bool {
+	switch e {
+	case Documents:
+		return true
+	case Emergency:
+		return true
+	case LocalGovernment:
+		return true
+	case Mixed:
+		return true
+	case Rights:
+		return true
+	case State:
+		return true
+	case Utilities:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Permission.
 const (
 	ApproveQuestions Permission = "approve_questions"
@@ -104,6 +137,54 @@ func (e SessionStep) Valid() bool {
 	case SetUp:
 		return true
 	case Verify:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SourceKind.
+const (
+	Act     SourceKind = "act"
+	Gazette SourceKind = "gazette"
+	Other   SourceKind = "other"
+	Rule    SourceKind = "rule"
+	Website SourceKind = "website"
+)
+
+// Valid indicates whether the value is a known member of the SourceKind enum.
+func (e SourceKind) Valid() bool {
+	switch e {
+	case Act:
+		return true
+	case Gazette:
+		return true
+	case Other:
+		return true
+	case Rule:
+		return true
+	case Website:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SourceStatus.
+const (
+	Changed  SourceStatus = "changed"
+	CheckDue SourceStatus = "check_due"
+	UpToDate SourceStatus = "up_to_date"
+)
+
+// Valid indicates whether the value is a known member of the SourceStatus enum.
+func (e SourceStatus) Valid() bool {
+	switch e {
+	case Changed:
+		return true
+	case CheckDue:
+		return true
+	case UpToDate:
 		return true
 	default:
 		return false
@@ -202,8 +283,88 @@ type InviteRequest struct {
 	Role  Role    `json:"role"`
 }
 
+// Level defines model for Level.
+type Level struct {
+	// Approved Approved questions of the level.
+	Approved     int            `json:"approved"`
+	Comments     []LevelComment `json:"comments"`
+	Difficulty   int            `json:"difficulty"`
+	Id           int            `json:"id"`
+	MinComments  int            `json:"min_comments"`
+	MinToPublish int            `json:"min_to_publish"`
+	Number       int            `json:"number"`
+	PassPercent  int            `json:"pass_percent"`
+
+	// Questions All questions of the level that are not retired.
+	Questions         int         `json:"questions"`
+	QuestionsPerRound int         `json:"questions_per_round"`
+	Rounds            int         `json:"rounds"`
+	Status            LevelStatus `json:"status"`
+	SubtitleBn        string      `json:"subtitle_bn"`
+	SubtitleEn        string      `json:"subtitle_en"`
+	TimeLimitSeconds  int         `json:"time_limit_seconds"`
+	TitleBn           string      `json:"title_bn"`
+	TitleEn           string      `json:"title_en"`
+	Topic             LevelTopic  `json:"topic"`
+	UpdatedAt         time.Time   `json:"updated_at"`
+}
+
+// LevelComment defines model for LevelComment.
+type LevelComment struct {
+	Id     openapi_types.UUID `json:"id"`
+	TextBn string             `json:"text_bn"`
+
+	// TitleBn The name the comment gives the player, shown on the profile.
+	TitleBn string `json:"title_bn"`
+}
+
+// LevelCommentInput defines model for LevelCommentInput.
+type LevelCommentInput struct {
+	TextBn  string `json:"text_bn"`
+	TitleBn string `json:"title_bn"`
+}
+
+// LevelInput defines model for LevelInput.
+type LevelInput struct {
+	Difficulty int        `json:"difficulty"`
+	SubtitleBn string     `json:"subtitle_bn"`
+	SubtitleEn string     `json:"subtitle_en"`
+	TitleBn    string     `json:"title_bn"`
+	TitleEn    string     `json:"title_en"`
+	Topic      LevelTopic `json:"topic"`
+}
+
+// LevelList defines model for LevelList.
+type LevelList struct {
+	InProgress int        `json:"in_progress"`
+	Items      []LevelRow `json:"items"`
+	Live       int        `json:"live"`
+
+	// MinComments Comments a level needs before it can be published.
+	MinComments int `json:"min_comments"`
+}
+
+// LevelRow defines model for LevelRow.
+type LevelRow struct {
+	Approved     int `json:"approved"`
+	Comments     int `json:"comments"`
+	Id           int `json:"id"`
+	MinToPublish int `json:"min_to_publish"`
+
+	// Missing Approved questions still needed before the level can be published.
+	Missing     int         `json:"missing"`
+	Number      int         `json:"number"`
+	PassPercent *int        `json:"pass_percent"`
+	Players     int         `json:"players"`
+	Status      LevelStatus `json:"status"`
+	TitleBn     string      `json:"title_bn"`
+}
+
 // LevelStatus defines model for LevelStatus.
 type LevelStatus string
+
+// LevelTopic defines model for LevelTopic.
+type LevelTopic string
 
 // LinkSettings defines model for LinkSettings.
 type LinkSettings struct {
@@ -324,6 +485,53 @@ type Session struct {
 // SessionStep set_up: the member must add the secret to an authenticator app first. verify: a code is needed. done: the session is fully signed in.
 type SessionStep string
 
+// Source defines model for Source.
+type Source struct {
+	// BodyText The text of the source, for the AI draft tool. Left empty in lists.
+	BodyText      string             `json:"body_text"`
+	Id            openapi_types.UUID `json:"id"`
+	Kind          SourceKind         `json:"kind"`
+	LastCheckedOn openapi_types.Date `json:"last_checked_on"`
+
+	// Questions Questions that cite the source, retired ones left out.
+	Questions int `json:"questions"`
+
+	// Status check_due: nobody compared the source with its questions for 30 days. changed: the source was found changed and its questions wait for a recheck.
+	Status    SourceStatus `json:"status"`
+	TitleBn   string       `json:"title_bn"`
+	ToRecheck int          `json:"to_recheck"`
+
+	// Url Empty when the source is not online.
+	Url string `json:"url"`
+}
+
+// SourceChangedRequest defines model for SourceChangedRequest.
+type SourceChangedRequest struct {
+	// PullQuestions True takes the published questions of the source out of the rounds until they are approved again.
+	PullQuestions bool `json:"pull_questions"`
+}
+
+// SourceInput defines model for SourceInput.
+type SourceInput struct {
+	BodyText *string    `json:"body_text,omitempty"`
+	Kind     SourceKind `json:"kind"`
+	TitleBn  string     `json:"title_bn"`
+
+	// Url An https link, or empty.
+	Url string `json:"url"`
+}
+
+// SourceKind defines model for SourceKind.
+type SourceKind string
+
+// SourceList defines model for SourceList.
+type SourceList struct {
+	Items []Source `json:"items"`
+}
+
+// SourceStatus check_due: nobody compared the source with its questions for 30 days. changed: the source was found changed and its questions wait for a recheck.
+type SourceStatus string
+
 // Trend defines model for Trend.
 type Trend struct {
 	// ChangePercent Against the same day a week earlier. Null when that day has nothing to compare with.
@@ -360,8 +568,17 @@ type VersionSettings struct {
 	SuggestCode int `json:"suggest_code"`
 }
 
+// CommentId defines model for CommentId.
+type CommentId = openapi_types.UUID
+
+// LevelId defines model for LevelId.
+type LevelId = int
+
 // MemberId defines model for MemberId.
 type MemberId = openapi_types.UUID
+
+// SourceId defines model for SourceId.
+type SourceId = openapi_types.UUID
 
 // Settings defines model for Settings.
 type Settings = AppSettings
@@ -382,8 +599,29 @@ type AdminGoogleSignInJSONRequestBody = GoogleSignInRequest
 // AdminVerifyTwoStepJSONRequestBody defines body for AdminVerifyTwoStep for application/json ContentType.
 type AdminVerifyTwoStepJSONRequestBody = TwoStepRequest
 
+// AdminCreateLevelJSONRequestBody defines body for AdminCreateLevel for application/json ContentType.
+type AdminCreateLevelJSONRequestBody = LevelInput
+
+// AdminUpdateLevelJSONRequestBody defines body for AdminUpdateLevel for application/json ContentType.
+type AdminUpdateLevelJSONRequestBody = LevelInput
+
+// AdminAddLevelCommentJSONRequestBody defines body for AdminAddLevelComment for application/json ContentType.
+type AdminAddLevelCommentJSONRequestBody = LevelCommentInput
+
+// AdminUpdateLevelCommentJSONRequestBody defines body for AdminUpdateLevelComment for application/json ContentType.
+type AdminUpdateLevelCommentJSONRequestBody = LevelCommentInput
+
 // AdminSaveSettingsJSONRequestBody defines body for AdminSaveSettings for application/json ContentType.
 type AdminSaveSettingsJSONRequestBody = AppSettings
+
+// AdminCreateSourceJSONRequestBody defines body for AdminCreateSource for application/json ContentType.
+type AdminCreateSourceJSONRequestBody = SourceInput
+
+// AdminUpdateSourceJSONRequestBody defines body for AdminUpdateSource for application/json ContentType.
+type AdminUpdateSourceJSONRequestBody = SourceInput
+
+// AdminMarkSourceChangedJSONRequestBody defines body for AdminMarkSourceChanged for application/json ContentType.
+type AdminMarkSourceChangedJSONRequestBody = SourceChangedRequest
 
 // AdminInviteMemberJSONRequestBody defines body for AdminInviteMember for application/json ContentType.
 type AdminInviteMemberJSONRequestBody = InviteRequest
@@ -426,6 +664,30 @@ type ServerInterface interface {
 	// AdminGetCounts The numbers shown next to the menu entries
 	// (GET /admin/v1/counts)
 	AdminGetCounts(w http.ResponseWriter, r *http.Request)
+	// AdminListLevels Every level with its counts and status
+	// (GET /admin/v1/levels)
+	AdminListLevels(w http.ResponseWriter, r *http.Request)
+	// AdminCreateLevel Add a level after the last one, as a draft
+	// (POST /admin/v1/levels)
+	AdminCreateLevel(w http.ResponseWriter, r *http.Request)
+	// AdminGetLevel One level with its rules and comments
+	// (GET /admin/v1/levels/{levelId})
+	AdminGetLevel(w http.ResponseWriter, r *http.Request, levelId LevelId)
+	// AdminUpdateLevel Change the details of a level
+	// (PUT /admin/v1/levels/{levelId})
+	AdminUpdateLevel(w http.ResponseWriter, r *http.Request, levelId LevelId)
+	// AdminAddLevelComment Add a level-up comment
+	// (POST /admin/v1/levels/{levelId}/comments)
+	AdminAddLevelComment(w http.ResponseWriter, r *http.Request, levelId LevelId)
+	// AdminRemoveLevelComment Stop handing out a level-up comment
+	// (DELETE /admin/v1/levels/{levelId}/comments/{commentId})
+	AdminRemoveLevelComment(w http.ResponseWriter, r *http.Request, levelId LevelId, commentId CommentId)
+	// AdminUpdateLevelComment Change a level-up comment
+	// (PUT /admin/v1/levels/{levelId}/comments/{commentId})
+	AdminUpdateLevelComment(w http.ResponseWriter, r *http.Request, levelId LevelId, commentId CommentId)
+	// AdminPublishLevel Open the level to players
+	// (POST /admin/v1/levels/{levelId}/publish)
+	AdminPublishLevel(w http.ResponseWriter, r *http.Request, levelId LevelId)
 	// AdminGetOverview Health of the game at a glance
 	// (GET /admin/v1/overview)
 	AdminGetOverview(w http.ResponseWriter, r *http.Request)
@@ -435,6 +697,27 @@ type ServerInterface interface {
 	// AdminSaveSettings Replace the app settings
 	// (PUT /admin/v1/settings)
 	AdminSaveSettings(w http.ResponseWriter, r *http.Request)
+	// AdminListSources The official sources that questions cite
+	// (GET /admin/v1/sources)
+	AdminListSources(w http.ResponseWriter, r *http.Request)
+	// AdminCreateSource Add a source
+	// (POST /admin/v1/sources)
+	AdminCreateSource(w http.ResponseWriter, r *http.Request)
+	// AdminDeleteSource Remove a source that no question cites
+	// (DELETE /admin/v1/sources/{sourceId})
+	AdminDeleteSource(w http.ResponseWriter, r *http.Request, sourceId SourceId)
+	// AdminGetSource One source with its text
+	// (GET /admin/v1/sources/{sourceId})
+	AdminGetSource(w http.ResponseWriter, r *http.Request, sourceId SourceId)
+	// AdminUpdateSource Change a source
+	// (PUT /admin/v1/sources/{sourceId})
+	AdminUpdateSource(w http.ResponseWriter, r *http.Request, sourceId SourceId)
+	// AdminMarkSourceChanged Record that the source changed and flag every question that cites it
+	// (POST /admin/v1/sources/{sourceId}/changed)
+	AdminMarkSourceChanged(w http.ResponseWriter, r *http.Request, sourceId SourceId)
+	// AdminMarkSourceChecked Record that the source was read today and still says what the questions say
+	// (POST /admin/v1/sources/{sourceId}/checked)
+	AdminMarkSourceChecked(w http.ResponseWriter, r *http.Request, sourceId SourceId)
 	// AdminListTeam Every team member and invitation
 	// (GET /admin/v1/team)
 	AdminListTeam(w http.ResponseWriter, r *http.Request)
@@ -509,6 +792,54 @@ func (_ Unimplemented) AdminGetCounts(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// AdminListLevels Every level with its counts and status
+// (GET /admin/v1/levels)
+func (_ Unimplemented) AdminListLevels(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCreateLevel Add a level after the last one, as a draft
+// (POST /admin/v1/levels)
+func (_ Unimplemented) AdminCreateLevel(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetLevel One level with its rules and comments
+// (GET /admin/v1/levels/{levelId})
+func (_ Unimplemented) AdminGetLevel(w http.ResponseWriter, r *http.Request, levelId LevelId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUpdateLevel Change the details of a level
+// (PUT /admin/v1/levels/{levelId})
+func (_ Unimplemented) AdminUpdateLevel(w http.ResponseWriter, r *http.Request, levelId LevelId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminAddLevelComment Add a level-up comment
+// (POST /admin/v1/levels/{levelId}/comments)
+func (_ Unimplemented) AdminAddLevelComment(w http.ResponseWriter, r *http.Request, levelId LevelId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminRemoveLevelComment Stop handing out a level-up comment
+// (DELETE /admin/v1/levels/{levelId}/comments/{commentId})
+func (_ Unimplemented) AdminRemoveLevelComment(w http.ResponseWriter, r *http.Request, levelId LevelId, commentId CommentId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUpdateLevelComment Change a level-up comment
+// (PUT /admin/v1/levels/{levelId}/comments/{commentId})
+func (_ Unimplemented) AdminUpdateLevelComment(w http.ResponseWriter, r *http.Request, levelId LevelId, commentId CommentId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminPublishLevel Open the level to players
+// (POST /admin/v1/levels/{levelId}/publish)
+func (_ Unimplemented) AdminPublishLevel(w http.ResponseWriter, r *http.Request, levelId LevelId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // AdminGetOverview Health of the game at a glance
 // (GET /admin/v1/overview)
 func (_ Unimplemented) AdminGetOverview(w http.ResponseWriter, r *http.Request) {
@@ -524,6 +855,48 @@ func (_ Unimplemented) AdminGetSettings(w http.ResponseWriter, r *http.Request) 
 // AdminSaveSettings Replace the app settings
 // (PUT /admin/v1/settings)
 func (_ Unimplemented) AdminSaveSettings(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminListSources The official sources that questions cite
+// (GET /admin/v1/sources)
+func (_ Unimplemented) AdminListSources(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCreateSource Add a source
+// (POST /admin/v1/sources)
+func (_ Unimplemented) AdminCreateSource(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminDeleteSource Remove a source that no question cites
+// (DELETE /admin/v1/sources/{sourceId})
+func (_ Unimplemented) AdminDeleteSource(w http.ResponseWriter, r *http.Request, sourceId SourceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetSource One source with its text
+// (GET /admin/v1/sources/{sourceId})
+func (_ Unimplemented) AdminGetSource(w http.ResponseWriter, r *http.Request, sourceId SourceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUpdateSource Change a source
+// (PUT /admin/v1/sources/{sourceId})
+func (_ Unimplemented) AdminUpdateSource(w http.ResponseWriter, r *http.Request, sourceId SourceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminMarkSourceChanged Record that the source changed and flag every question that cites it
+// (POST /admin/v1/sources/{sourceId}/changed)
+func (_ Unimplemented) AdminMarkSourceChanged(w http.ResponseWriter, r *http.Request, sourceId SourceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminMarkSourceChecked Record that the source was read today and still says what the questions say
+// (POST /admin/v1/sources/{sourceId}/checked)
+func (_ Unimplemented) AdminMarkSourceChecked(w http.ResponseWriter, r *http.Request, sourceId SourceId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -724,6 +1097,208 @@ func (siw *ServerInterfaceWrapper) AdminGetCounts(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// AdminListLevels operation middleware
+func (siw *ServerInterfaceWrapper) AdminListLevels(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListLevels(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCreateLevel operation middleware
+func (siw *ServerInterfaceWrapper) AdminCreateLevel(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCreateLevel(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetLevel operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetLevel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "levelId" -------------
+	var levelId LevelId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "levelId", chi.URLParam(r, "levelId"), &levelId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "levelId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetLevel(w, r, levelId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUpdateLevel operation middleware
+func (siw *ServerInterfaceWrapper) AdminUpdateLevel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "levelId" -------------
+	var levelId LevelId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "levelId", chi.URLParam(r, "levelId"), &levelId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "levelId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUpdateLevel(w, r, levelId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminAddLevelComment operation middleware
+func (siw *ServerInterfaceWrapper) AdminAddLevelComment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "levelId" -------------
+	var levelId LevelId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "levelId", chi.URLParam(r, "levelId"), &levelId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "levelId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminAddLevelComment(w, r, levelId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminRemoveLevelComment operation middleware
+func (siw *ServerInterfaceWrapper) AdminRemoveLevelComment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "levelId" -------------
+	var levelId LevelId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "levelId", chi.URLParam(r, "levelId"), &levelId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "levelId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "commentId" -------------
+	var commentId CommentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "commentId", chi.URLParam(r, "commentId"), &commentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "commentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminRemoveLevelComment(w, r, levelId, commentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUpdateLevelComment operation middleware
+func (siw *ServerInterfaceWrapper) AdminUpdateLevelComment(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "levelId" -------------
+	var levelId LevelId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "levelId", chi.URLParam(r, "levelId"), &levelId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "levelId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "commentId" -------------
+	var commentId CommentId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "commentId", chi.URLParam(r, "commentId"), &commentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "commentId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUpdateLevelComment(w, r, levelId, commentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminPublishLevel operation middleware
+func (siw *ServerInterfaceWrapper) AdminPublishLevel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "levelId" -------------
+	var levelId LevelId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "levelId", chi.URLParam(r, "levelId"), &levelId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "levelId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminPublishLevel(w, r, levelId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AdminGetOverview operation middleware
 func (siw *ServerInterfaceWrapper) AdminGetOverview(w http.ResponseWriter, r *http.Request) {
 
@@ -757,6 +1332,164 @@ func (siw *ServerInterfaceWrapper) AdminSaveSettings(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminSaveSettings(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminListSources operation middleware
+func (siw *ServerInterfaceWrapper) AdminListSources(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListSources(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCreateSource operation middleware
+func (siw *ServerInterfaceWrapper) AdminCreateSource(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCreateSource(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminDeleteSource operation middleware
+func (siw *ServerInterfaceWrapper) AdminDeleteSource(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "sourceId" -------------
+	var sourceId SourceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "sourceId", chi.URLParam(r, "sourceId"), &sourceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sourceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminDeleteSource(w, r, sourceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetSource operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetSource(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "sourceId" -------------
+	var sourceId SourceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "sourceId", chi.URLParam(r, "sourceId"), &sourceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sourceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetSource(w, r, sourceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUpdateSource operation middleware
+func (siw *ServerInterfaceWrapper) AdminUpdateSource(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "sourceId" -------------
+	var sourceId SourceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "sourceId", chi.URLParam(r, "sourceId"), &sourceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sourceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUpdateSource(w, r, sourceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminMarkSourceChanged operation middleware
+func (siw *ServerInterfaceWrapper) AdminMarkSourceChanged(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "sourceId" -------------
+	var sourceId SourceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "sourceId", chi.URLParam(r, "sourceId"), &sourceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sourceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminMarkSourceChanged(w, r, sourceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminMarkSourceChecked operation middleware
+func (siw *ServerInterfaceWrapper) AdminMarkSourceChecked(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "sourceId" -------------
+	var sourceId SourceId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "sourceId", chi.URLParam(r, "sourceId"), &sourceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sourceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminMarkSourceChecked(w, r, sourceId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1036,6 +1769,51 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/admin/v1/settings", wrapper.AdminSaveSettings)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/sources", wrapper.AdminListSources)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/sources", wrapper.AdminCreateSource)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/sources/{sourceId}", wrapper.AdminDeleteSource)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/sources/{sourceId}", wrapper.AdminGetSource)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/sources/{sourceId}", wrapper.AdminUpdateSource)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/sources/{sourceId}/checked", wrapper.AdminMarkSourceChecked)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/sources/{sourceId}/changed", wrapper.AdminMarkSourceChanged)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/levels", wrapper.AdminListLevels)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/levels", wrapper.AdminCreateLevel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/levels/{levelId}", wrapper.AdminGetLevel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/levels/{levelId}", wrapper.AdminUpdateLevel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/levels/{levelId}/publish", wrapper.AdminPublishLevel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/levels/{levelId}/comments", wrapper.AdminAddLevelComment)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/levels/{levelId}/comments/{commentId}", wrapper.AdminRemoveLevelComment)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/levels/{levelId}/comments/{commentId}", wrapper.AdminUpdateLevelComment)
 	})
 
 	return r

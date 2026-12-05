@@ -105,8 +105,9 @@ func (s *Server) AdminGetOverview(w http.ResponseWriter, r *http.Request) {
 	for _, d := range days {
 		overview.PlayersPerDay = append(overview.PlayersPerDay, DayCount{Day: openapi_types.Date{Time: d.Day}, Players: int(d.Players)})
 	}
+	next := nextLevelToOpen{}
 	for _, level := range levels {
-		overview.Levels = append(overview.Levels, toOverviewLevel(level))
+		overview.Levels = append(overview.Levels, toOverviewLevel(level, next.is(level.IsPublished)))
 	}
 	for _, entry := range activity {
 		overview.Activity = append(overview.Activity, toAuditEntry(entry))
@@ -114,13 +115,14 @@ func (s *Server) AdminGetOverview(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteJSON(w, http.StatusOK, overview)
 }
 
-func toOverviewLevel(level store.AdminLevelHealthRow) OverviewLevel {
+func toOverviewLevel(level store.AdminLevelHealthRow, nextToOpen bool) OverviewLevel {
+	missing := max(level.MinToPublish-level.Approved, 0)
 	out := OverviewLevel{
 		Number:  int(level.Number),
 		TitleBn: level.TitleBn,
 		Players: int(level.Players),
-		Status:  levelStatus(level.IsPublished, level.Approved),
-		Missing: int(max(level.MinToPublish-level.Approved, 0)),
+		Status:  levelStatus(level.IsPublished, nextToOpen, missing),
+		Missing: int(missing),
 	}
 	if level.Rounds > 0 {
 		rate := percent(level.Passed, level.Rounds)
@@ -129,16 +131,29 @@ func toOverviewLevel(level store.AdminLevelHealthRow) OverviewLevel {
 	return out
 }
 
-// levelStatus tells a live level from one that is being filled and one barely begun.
-func levelStatus(published bool, approved int32) LevelStatus {
+// levelStatus tells a live level from the one that opens next and still lacks questions.
+// Every other level is a draft: it comes later, or it only waits to be published.
+func levelStatus(published, nextToOpen bool, missing int32) LevelStatus {
 	switch {
 	case published:
 		return Live
-	case approved > 0:
+	case nextToOpen && missing > 0:
 		return NeedsQuestions
 	default:
 		return Draft
 	}
+}
+
+// nextLevelToOpen finds, in a list of levels in order, the first one that is not live.
+type nextLevelToOpen struct{ found bool }
+
+// is reports whether the level it is shown is the next one to open.
+func (n *nextLevelToOpen) is(published bool) bool {
+	if published || n.found {
+		return false
+	}
+	n.found = true
+	return true
 }
 
 // trend is a number with its change against an earlier one, in percent.

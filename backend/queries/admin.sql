@@ -215,3 +215,180 @@ SELECT l.number,
           AND a.started_at >= sqlc.arg(since))::int                                               AS passed
 FROM levels l
 ORDER BY l.number;
+
+-- name: AdminListSources :many
+-- Every source with the questions that cite it and how many of them wait for a recheck.
+SELECT sqlc.embed(s),
+       (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.status <> 'retired')::int AS questions,
+       (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.needs_recheck)::int       AS to_recheck
+FROM sources s
+ORDER BY s.title_bn, s.id;
+
+-- name: AdminGetSource :one
+SELECT sqlc.embed(s),
+       (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.status <> 'retired')::int AS questions,
+       (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.needs_recheck)::int       AS to_recheck
+FROM sources s
+WHERE s.id = $1;
+
+-- name: AdminInsertSource :one
+INSERT INTO sources (title_bn, url, kind, last_checked_on, body_text, created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, sqlc.arg(now), sqlc.arg(now))
+RETURNING id;
+
+-- name: AdminUpdateSource :execrows
+UPDATE sources
+SET title_bn   = $2,
+    url        = $3,
+    kind       = $4,
+    body_text  = $5,
+    updated_at = $6
+WHERE id = $1;
+
+-- name: AdminMarkSourceChecked :execrows
+-- The source reads as the questions say: the check date moves and the "changed" mark goes.
+UPDATE sources
+SET last_checked_on = $2,
+    changed_at      = NULL,
+    updated_at      = $3
+WHERE id = $1;
+
+-- name: AdminMarkSourceChanged :execrows
+UPDATE sources
+SET changed_at = $2,
+    updated_at = $2
+WHERE id = $1;
+
+-- name: AdminFlagQuestionsOfSource :execrows
+-- Every live or waiting question of a changed source must be looked at again.
+UPDATE questions
+SET needs_recheck = true
+WHERE source_id = $1
+  AND status <> 'retired';
+
+-- name: AdminPullQuestionsOfSource :execrows
+-- Takes the published questions of a changed source out of the rounds and into the review queue.
+UPDATE questions
+SET status       = 'in_review',
+    submitted_at = sqlc.arg(now)::timestamptz,
+    assigned_to  = NULL,
+    updated_at   = sqlc.arg(now)::timestamptz
+WHERE source_id = sqlc.arg(source_id)
+  AND status = 'published';
+
+-- name: AdminDeleteSource :execrows
+-- Only a source no question cites can go.
+DELETE
+FROM sources s
+WHERE s.id = $1
+  AND NOT EXISTS (SELECT 1 FROM questions q WHERE q.source_id = s.id);
+
+-- name: AdminListLevels :many
+-- Every level with its approved questions, active comments, the players standing on it
+-- and how often its rounds were passed since a moment.
+SELECT l.id,
+       l.number,
+       l.title_bn,
+       l.is_published,
+       l.min_to_publish,
+       (SELECT count(*) FROM questions q WHERE q.level_id = l.id AND q.status = 'published')::int AS approved,
+       (SELECT count(*) FROM level_comments c WHERE c.level_id = l.id AND c.is_active)::int      AS comments,
+       (SELECT count(*) FROM profiles p WHERE p.current_level = l.number)::int                    AS players,
+       (SELECT count(*)
+        FROM round_attempts a
+        WHERE a.level_id = l.id
+          AND a.submitted_at IS NOT NULL
+          AND a.started_at >= sqlc.arg(since))::int                                               AS rounds,
+       (SELECT count(*)
+        FROM round_attempts a
+        WHERE a.level_id = l.id
+          AND a.passed
+          AND a.started_at >= sqlc.arg(since))::int                                               AS passed
+FROM levels l
+ORDER BY l.number;
+
+-- name: AdminGetLevel :one
+SELECT sqlc.embed(l),
+       (SELECT count(*) FROM questions q WHERE q.level_id = l.id AND q.status = 'published')::int AS approved,
+       (SELECT count(*) FROM questions q WHERE q.level_id = l.id AND q.status <> 'retired')::int  AS questions
+FROM levels l
+WHERE l.id = $1;
+
+-- name: AdminGetLevelForUpdate :one
+SELECT *
+FROM levels
+WHERE id = $1
+FOR UPDATE;
+
+-- name: AdminNextLevelNumber :one
+SELECT (COALESCE(max(number), 0) + 1)::int
+FROM levels;
+
+-- name: AdminInsertLevel :one
+INSERT INTO levels (number, title_bn, title_en, subtitle_bn, subtitle_en, target_difficulty, topic, created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, sqlc.arg(now), sqlc.arg(now))
+RETURNING id;
+
+-- name: AdminUpdateLevel :exec
+UPDATE levels
+SET title_bn          = $2,
+    title_en          = $3,
+    subtitle_bn       = $4,
+    subtitle_en       = $5,
+    target_difficulty = $6,
+    topic             = $7,
+    updated_at        = $8
+WHERE id = $1;
+
+-- name: AdminTouchLevel :exec
+UPDATE levels
+SET updated_at = $2
+WHERE id = $1;
+
+-- name: AdminCountUnpublishedBelow :one
+-- Levels open in order, so every level before a new one must be live already.
+SELECT count(*)::int
+FROM levels
+WHERE number < $1
+  AND NOT is_published;
+
+-- name: AdminPublishLevel :exec
+UPDATE levels
+SET is_published = true,
+    published_at = $2,
+    updated_at   = $2
+WHERE id = $1;
+
+-- name: AdminListLevelComments :many
+SELECT id, title_bn, text_bn
+FROM level_comments
+WHERE level_id = $1
+  AND is_active
+ORDER BY created_at, id;
+
+-- name: AdminCountLevelComments :one
+SELECT count(*)::int
+FROM level_comments
+WHERE level_id = $1
+  AND is_active;
+
+-- name: AdminInsertLevelComment :one
+INSERT INTO level_comments (level_id, title_bn, text_bn, created_at)
+VALUES ($1, $2, $3, $4)
+RETURNING id;
+
+-- name: AdminUpdateLevelComment :execrows
+UPDATE level_comments
+SET title_bn = $3,
+    text_bn  = $4
+WHERE id = $1
+  AND level_id = $2
+  AND is_active;
+
+-- name: AdminRetireLevelComment :execrows
+-- The row stays, because players who won the comment keep it on their profile.
+UPDATE level_comments
+SET is_active = false
+WHERE id = $1
+  AND level_id = $2
+  AND is_active;

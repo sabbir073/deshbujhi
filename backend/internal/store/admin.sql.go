@@ -34,6 +34,35 @@ func (q *Queries) AcceptAdminCode(ctx context.Context, arg AcceptAdminCodeParams
 	return err
 }
 
+const adminCountLevelComments = `-- name: AdminCountLevelComments :one
+SELECT count(*)::int
+FROM level_comments
+WHERE level_id = $1
+  AND is_active
+`
+
+func (q *Queries) AdminCountLevelComments(ctx context.Context, levelID int32) (int32, error) {
+	row := q.db.QueryRow(ctx, adminCountLevelComments, levelID)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const adminCountUnpublishedBelow = `-- name: AdminCountUnpublishedBelow :one
+SELECT count(*)::int
+FROM levels
+WHERE number < $1
+  AND NOT is_published
+`
+
+// Levels open in order, so every level before a new one must be live already.
+func (q *Queries) AdminCountUnpublishedBelow(ctx context.Context, number int32) (int32, error) {
+	row := q.db.QueryRow(ctx, adminCountUnpublishedBelow, number)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const adminDailyStats = `-- name: AdminDailyStats :many
 SELECT d.day::date                                                               AS day,
        count(DISTINCT a.user_id)::int                                            AS players,
@@ -85,6 +114,233 @@ func (q *Queries) AdminDailyStats(ctx context.Context, arg AdminDailyStatsParams
 		return nil, err
 	}
 	return items, nil
+}
+
+const adminDeleteSource = `-- name: AdminDeleteSource :execrows
+DELETE
+FROM sources s
+WHERE s.id = $1
+  AND NOT EXISTS (SELECT 1 FROM questions q WHERE q.source_id = s.id)
+`
+
+// Only a source no question cites can go.
+func (q *Queries) AdminDeleteSource(ctx context.Context, id uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, adminDeleteSource, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const adminFlagQuestionsOfSource = `-- name: AdminFlagQuestionsOfSource :execrows
+UPDATE questions
+SET needs_recheck = true
+WHERE source_id = $1
+  AND status <> 'retired'
+`
+
+// Every live or waiting question of a changed source must be looked at again.
+func (q *Queries) AdminFlagQuestionsOfSource(ctx context.Context, sourceID *uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, adminFlagQuestionsOfSource, sourceID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const adminGetLevel = `-- name: AdminGetLevel :one
+SELECT l.id, l.number, l.title_bn, l.title_en, l.target_difficulty, l.bank_size_target, l.rounds, l.questions_per_round, l.time_limit_seconds, l.pass_percent, l.min_to_publish, l.is_published, l.published_at, l.created_at, l.updated_at, l.subtitle_bn, l.subtitle_en, l.topic,
+       (SELECT count(*) FROM questions q WHERE q.level_id = l.id AND q.status = 'published')::int AS approved,
+       (SELECT count(*) FROM questions q WHERE q.level_id = l.id AND q.status <> 'retired')::int  AS questions
+FROM levels l
+WHERE l.id = $1
+`
+
+type AdminGetLevelRow struct {
+	Level     Level
+	Approved  int32
+	Questions int32
+}
+
+func (q *Queries) AdminGetLevel(ctx context.Context, id int32) (AdminGetLevelRow, error) {
+	row := q.db.QueryRow(ctx, adminGetLevel, id)
+	var i AdminGetLevelRow
+	err := row.Scan(
+		&i.Level.ID,
+		&i.Level.Number,
+		&i.Level.TitleBn,
+		&i.Level.TitleEn,
+		&i.Level.TargetDifficulty,
+		&i.Level.BankSizeTarget,
+		&i.Level.Rounds,
+		&i.Level.QuestionsPerRound,
+		&i.Level.TimeLimitSeconds,
+		&i.Level.PassPercent,
+		&i.Level.MinToPublish,
+		&i.Level.IsPublished,
+		&i.Level.PublishedAt,
+		&i.Level.CreatedAt,
+		&i.Level.UpdatedAt,
+		&i.Level.SubtitleBn,
+		&i.Level.SubtitleEn,
+		&i.Level.Topic,
+		&i.Approved,
+		&i.Questions,
+	)
+	return i, err
+}
+
+const adminGetLevelForUpdate = `-- name: AdminGetLevelForUpdate :one
+SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en, topic
+FROM levels
+WHERE id = $1
+FOR UPDATE
+`
+
+func (q *Queries) AdminGetLevelForUpdate(ctx context.Context, id int32) (Level, error) {
+	row := q.db.QueryRow(ctx, adminGetLevelForUpdate, id)
+	var i Level
+	err := row.Scan(
+		&i.ID,
+		&i.Number,
+		&i.TitleBn,
+		&i.TitleEn,
+		&i.TargetDifficulty,
+		&i.BankSizeTarget,
+		&i.Rounds,
+		&i.QuestionsPerRound,
+		&i.TimeLimitSeconds,
+		&i.PassPercent,
+		&i.MinToPublish,
+		&i.IsPublished,
+		&i.PublishedAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.SubtitleBn,
+		&i.SubtitleEn,
+		&i.Topic,
+	)
+	return i, err
+}
+
+const adminGetSource = `-- name: AdminGetSource :one
+SELECT s.id, s.title_bn, s.url, s.kind, s.last_checked_on, s.changed_at, s.body_text, s.created_at, s.updated_at,
+       (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.status <> 'retired')::int AS questions,
+       (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.needs_recheck)::int       AS to_recheck
+FROM sources s
+WHERE s.id = $1
+`
+
+type AdminGetSourceRow struct {
+	Source    Source
+	Questions int32
+	ToRecheck int32
+}
+
+func (q *Queries) AdminGetSource(ctx context.Context, id uuid.UUID) (AdminGetSourceRow, error) {
+	row := q.db.QueryRow(ctx, adminGetSource, id)
+	var i AdminGetSourceRow
+	err := row.Scan(
+		&i.Source.ID,
+		&i.Source.TitleBn,
+		&i.Source.Url,
+		&i.Source.Kind,
+		&i.Source.LastCheckedOn,
+		&i.Source.ChangedAt,
+		&i.Source.BodyText,
+		&i.Source.CreatedAt,
+		&i.Source.UpdatedAt,
+		&i.Questions,
+		&i.ToRecheck,
+	)
+	return i, err
+}
+
+const adminInsertLevel = `-- name: AdminInsertLevel :one
+INSERT INTO levels (number, title_bn, title_en, subtitle_bn, subtitle_en, target_difficulty, topic, created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)
+RETURNING id
+`
+
+type AdminInsertLevelParams struct {
+	Number           int32
+	TitleBn          string
+	TitleEn          string
+	SubtitleBn       string
+	SubtitleEn       string
+	TargetDifficulty int16
+	Topic            string
+	Now              time.Time
+}
+
+func (q *Queries) AdminInsertLevel(ctx context.Context, arg AdminInsertLevelParams) (int32, error) {
+	row := q.db.QueryRow(ctx, adminInsertLevel,
+		arg.Number,
+		arg.TitleBn,
+		arg.TitleEn,
+		arg.SubtitleBn,
+		arg.SubtitleEn,
+		arg.TargetDifficulty,
+		arg.Topic,
+		arg.Now,
+	)
+	var id int32
+	err := row.Scan(&id)
+	return id, err
+}
+
+const adminInsertLevelComment = `-- name: AdminInsertLevelComment :one
+INSERT INTO level_comments (level_id, title_bn, text_bn, created_at)
+VALUES ($1, $2, $3, $4)
+RETURNING id
+`
+
+type AdminInsertLevelCommentParams struct {
+	LevelID   int32
+	TitleBn   string
+	TextBn    string
+	CreatedAt time.Time
+}
+
+func (q *Queries) AdminInsertLevelComment(ctx context.Context, arg AdminInsertLevelCommentParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, adminInsertLevelComment,
+		arg.LevelID,
+		arg.TitleBn,
+		arg.TextBn,
+		arg.CreatedAt,
+	)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
+}
+
+const adminInsertSource = `-- name: AdminInsertSource :one
+INSERT INTO sources (title_bn, url, kind, last_checked_on, body_text, created_at, updated_at)
+VALUES ($1, $2, $3, $4, $5, $6, $6)
+RETURNING id
+`
+
+type AdminInsertSourceParams struct {
+	TitleBn       string
+	Url           string
+	Kind          SourceKind
+	LastCheckedOn time.Time
+	BodyText      string
+	Now           time.Time
+}
+
+func (q *Queries) AdminInsertSource(ctx context.Context, arg AdminInsertSourceParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, adminInsertSource,
+		arg.TitleBn,
+		arg.Url,
+		arg.Kind,
+		arg.LastCheckedOn,
+		arg.BodyText,
+		arg.Now,
+	)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const adminLevelHealth = `-- name: AdminLevelHealth :many
@@ -150,6 +406,199 @@ func (q *Queries) AdminLevelHealth(ctx context.Context, since time.Time) ([]Admi
 	return items, nil
 }
 
+const adminListLevelComments = `-- name: AdminListLevelComments :many
+SELECT id, title_bn, text_bn
+FROM level_comments
+WHERE level_id = $1
+  AND is_active
+ORDER BY created_at, id
+`
+
+type AdminListLevelCommentsRow struct {
+	ID      uuid.UUID
+	TitleBn string
+	TextBn  string
+}
+
+func (q *Queries) AdminListLevelComments(ctx context.Context, levelID int32) ([]AdminListLevelCommentsRow, error) {
+	rows, err := q.db.Query(ctx, adminListLevelComments, levelID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminListLevelCommentsRow
+	for rows.Next() {
+		var i AdminListLevelCommentsRow
+		if err := rows.Scan(&i.ID, &i.TitleBn, &i.TextBn); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const adminListLevels = `-- name: AdminListLevels :many
+SELECT l.id,
+       l.number,
+       l.title_bn,
+       l.is_published,
+       l.min_to_publish,
+       (SELECT count(*) FROM questions q WHERE q.level_id = l.id AND q.status = 'published')::int AS approved,
+       (SELECT count(*) FROM level_comments c WHERE c.level_id = l.id AND c.is_active)::int      AS comments,
+       (SELECT count(*) FROM profiles p WHERE p.current_level = l.number)::int                    AS players,
+       (SELECT count(*)
+        FROM round_attempts a
+        WHERE a.level_id = l.id
+          AND a.submitted_at IS NOT NULL
+          AND a.started_at >= $1)::int                                               AS rounds,
+       (SELECT count(*)
+        FROM round_attempts a
+        WHERE a.level_id = l.id
+          AND a.passed
+          AND a.started_at >= $1)::int                                               AS passed
+FROM levels l
+ORDER BY l.number
+`
+
+type AdminListLevelsRow struct {
+	ID           int32
+	Number       int32
+	TitleBn      string
+	IsPublished  bool
+	MinToPublish int32
+	Approved     int32
+	Comments     int32
+	Players      int32
+	Rounds       int32
+	Passed       int32
+}
+
+// Every level with its approved questions, active comments, the players standing on it
+// and how often its rounds were passed since a moment.
+func (q *Queries) AdminListLevels(ctx context.Context, since time.Time) ([]AdminListLevelsRow, error) {
+	rows, err := q.db.Query(ctx, adminListLevels, since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminListLevelsRow
+	for rows.Next() {
+		var i AdminListLevelsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Number,
+			&i.TitleBn,
+			&i.IsPublished,
+			&i.MinToPublish,
+			&i.Approved,
+			&i.Comments,
+			&i.Players,
+			&i.Rounds,
+			&i.Passed,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const adminListSources = `-- name: AdminListSources :many
+SELECT s.id, s.title_bn, s.url, s.kind, s.last_checked_on, s.changed_at, s.body_text, s.created_at, s.updated_at,
+       (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.status <> 'retired')::int AS questions,
+       (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.needs_recheck)::int       AS to_recheck
+FROM sources s
+ORDER BY s.title_bn, s.id
+`
+
+type AdminListSourcesRow struct {
+	Source    Source
+	Questions int32
+	ToRecheck int32
+}
+
+// Every source with the questions that cite it and how many of them wait for a recheck.
+func (q *Queries) AdminListSources(ctx context.Context) ([]AdminListSourcesRow, error) {
+	rows, err := q.db.Query(ctx, adminListSources)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminListSourcesRow
+	for rows.Next() {
+		var i AdminListSourcesRow
+		if err := rows.Scan(
+			&i.Source.ID,
+			&i.Source.TitleBn,
+			&i.Source.Url,
+			&i.Source.Kind,
+			&i.Source.LastCheckedOn,
+			&i.Source.ChangedAt,
+			&i.Source.BodyText,
+			&i.Source.CreatedAt,
+			&i.Source.UpdatedAt,
+			&i.Questions,
+			&i.ToRecheck,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const adminMarkSourceChanged = `-- name: AdminMarkSourceChanged :execrows
+UPDATE sources
+SET changed_at = $2,
+    updated_at = $2
+WHERE id = $1
+`
+
+type AdminMarkSourceChangedParams struct {
+	ID        uuid.UUID
+	ChangedAt *time.Time
+}
+
+func (q *Queries) AdminMarkSourceChanged(ctx context.Context, arg AdminMarkSourceChangedParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminMarkSourceChanged, arg.ID, arg.ChangedAt)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const adminMarkSourceChecked = `-- name: AdminMarkSourceChecked :execrows
+UPDATE sources
+SET last_checked_on = $2,
+    changed_at      = NULL,
+    updated_at      = $3
+WHERE id = $1
+`
+
+type AdminMarkSourceCheckedParams struct {
+	ID            uuid.UUID
+	LastCheckedOn time.Time
+	UpdatedAt     time.Time
+}
+
+// The source reads as the questions say: the check date moves and the "changed" mark goes.
+func (q *Queries) AdminMarkSourceChecked(ctx context.Context, arg AdminMarkSourceCheckedParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminMarkSourceChecked, arg.ID, arg.LastCheckedOn, arg.UpdatedAt)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const adminNewPlayerFunnel = `-- name: AdminNewPlayerFunnel :one
 SELECT count(*)::int                                AS opened,
        count(*) FILTER (WHERE EXISTS (SELECT 1
@@ -185,6 +634,198 @@ func (q *Queries) AdminNewPlayerFunnel(ctx context.Context, since time.Time) (Ad
 		&i.PlayedDayTwo,
 	)
 	return i, err
+}
+
+const adminNextLevelNumber = `-- name: AdminNextLevelNumber :one
+SELECT (COALESCE(max(number), 0) + 1)::int
+FROM levels
+`
+
+func (q *Queries) AdminNextLevelNumber(ctx context.Context) (int32, error) {
+	row := q.db.QueryRow(ctx, adminNextLevelNumber)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const adminPublishLevel = `-- name: AdminPublishLevel :exec
+UPDATE levels
+SET is_published = true,
+    published_at = $2,
+    updated_at   = $2
+WHERE id = $1
+`
+
+type AdminPublishLevelParams struct {
+	ID          int32
+	PublishedAt *time.Time
+}
+
+func (q *Queries) AdminPublishLevel(ctx context.Context, arg AdminPublishLevelParams) error {
+	_, err := q.db.Exec(ctx, adminPublishLevel, arg.ID, arg.PublishedAt)
+	return err
+}
+
+const adminPullQuestionsOfSource = `-- name: AdminPullQuestionsOfSource :execrows
+UPDATE questions
+SET status       = 'in_review',
+    submitted_at = $1::timestamptz,
+    assigned_to  = NULL,
+    updated_at   = $1::timestamptz
+WHERE source_id = $2
+  AND status = 'published'
+`
+
+type AdminPullQuestionsOfSourceParams struct {
+	Now      time.Time
+	SourceID *uuid.UUID
+}
+
+// Takes the published questions of a changed source out of the rounds and into the review queue.
+func (q *Queries) AdminPullQuestionsOfSource(ctx context.Context, arg AdminPullQuestionsOfSourceParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminPullQuestionsOfSource, arg.Now, arg.SourceID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const adminRetireLevelComment = `-- name: AdminRetireLevelComment :execrows
+UPDATE level_comments
+SET is_active = false
+WHERE id = $1
+  AND level_id = $2
+  AND is_active
+`
+
+type AdminRetireLevelCommentParams struct {
+	ID      uuid.UUID
+	LevelID int32
+}
+
+// The row stays, because players who won the comment keep it on their profile.
+func (q *Queries) AdminRetireLevelComment(ctx context.Context, arg AdminRetireLevelCommentParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminRetireLevelComment, arg.ID, arg.LevelID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const adminTouchLevel = `-- name: AdminTouchLevel :exec
+UPDATE levels
+SET updated_at = $2
+WHERE id = $1
+`
+
+type AdminTouchLevelParams struct {
+	ID        int32
+	UpdatedAt time.Time
+}
+
+func (q *Queries) AdminTouchLevel(ctx context.Context, arg AdminTouchLevelParams) error {
+	_, err := q.db.Exec(ctx, adminTouchLevel, arg.ID, arg.UpdatedAt)
+	return err
+}
+
+const adminUpdateLevel = `-- name: AdminUpdateLevel :exec
+UPDATE levels
+SET title_bn          = $2,
+    title_en          = $3,
+    subtitle_bn       = $4,
+    subtitle_en       = $5,
+    target_difficulty = $6,
+    topic             = $7,
+    updated_at        = $8
+WHERE id = $1
+`
+
+type AdminUpdateLevelParams struct {
+	ID               int32
+	TitleBn          string
+	TitleEn          string
+	SubtitleBn       string
+	SubtitleEn       string
+	TargetDifficulty int16
+	Topic            string
+	UpdatedAt        time.Time
+}
+
+func (q *Queries) AdminUpdateLevel(ctx context.Context, arg AdminUpdateLevelParams) error {
+	_, err := q.db.Exec(ctx, adminUpdateLevel,
+		arg.ID,
+		arg.TitleBn,
+		arg.TitleEn,
+		arg.SubtitleBn,
+		arg.SubtitleEn,
+		arg.TargetDifficulty,
+		arg.Topic,
+		arg.UpdatedAt,
+	)
+	return err
+}
+
+const adminUpdateLevelComment = `-- name: AdminUpdateLevelComment :execrows
+UPDATE level_comments
+SET title_bn = $3,
+    text_bn  = $4
+WHERE id = $1
+  AND level_id = $2
+  AND is_active
+`
+
+type AdminUpdateLevelCommentParams struct {
+	ID      uuid.UUID
+	LevelID int32
+	TitleBn string
+	TextBn  string
+}
+
+func (q *Queries) AdminUpdateLevelComment(ctx context.Context, arg AdminUpdateLevelCommentParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminUpdateLevelComment,
+		arg.ID,
+		arg.LevelID,
+		arg.TitleBn,
+		arg.TextBn,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const adminUpdateSource = `-- name: AdminUpdateSource :execrows
+UPDATE sources
+SET title_bn   = $2,
+    url        = $3,
+    kind       = $4,
+    body_text  = $5,
+    updated_at = $6
+WHERE id = $1
+`
+
+type AdminUpdateSourceParams struct {
+	ID        uuid.UUID
+	TitleBn   string
+	Url       string
+	Kind      SourceKind
+	BodyText  string
+	UpdatedAt time.Time
+}
+
+func (q *Queries) AdminUpdateSource(ctx context.Context, arg AdminUpdateSourceParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminUpdateSource,
+		arg.ID,
+		arg.TitleBn,
+		arg.Url,
+		arg.Kind,
+		arg.BodyText,
+		arg.UpdatedAt,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const countAdminOwners = `-- name: CountAdminOwners :one

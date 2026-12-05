@@ -359,6 +359,49 @@ func (ns NullPlayerReportReason) Value() (driver.Value, error) {
 	return string(ns.PlayerReportReason), nil
 }
 
+type QuestionOrigin string
+
+const (
+	QuestionOriginEditor QuestionOrigin = "editor"
+	QuestionOriginImport QuestionOrigin = "import"
+	QuestionOriginAi     QuestionOrigin = "ai"
+)
+
+func (e *QuestionOrigin) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = QuestionOrigin(s)
+	case string:
+		*e = QuestionOrigin(s)
+	default:
+		return fmt.Errorf("unsupported scan type for QuestionOrigin: %T", src)
+	}
+	return nil
+}
+
+type NullQuestionOrigin struct {
+	QuestionOrigin QuestionOrigin
+	Valid          bool // Valid is true if QuestionOrigin is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullQuestionOrigin) Scan(value interface{}) error {
+	if value == nil {
+		ns.QuestionOrigin, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.QuestionOrigin.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullQuestionOrigin) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.QuestionOrigin), nil
+}
+
 type QuestionStatus string
 
 const (
@@ -622,6 +665,51 @@ func (ns NullShopItemKind) Value() (driver.Value, error) {
 	return string(ns.ShopItemKind), nil
 }
 
+type SourceKind string
+
+const (
+	SourceKindAct     SourceKind = "act"
+	SourceKindRule    SourceKind = "rule"
+	SourceKindGazette SourceKind = "gazette"
+	SourceKindWebsite SourceKind = "website"
+	SourceKindOther   SourceKind = "other"
+)
+
+func (e *SourceKind) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = SourceKind(s)
+	case string:
+		*e = SourceKind(s)
+	default:
+		return fmt.Errorf("unsupported scan type for SourceKind: %T", src)
+	}
+	return nil
+}
+
+type NullSourceKind struct {
+	SourceKind SourceKind
+	Valid      bool // Valid is true if SourceKind is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullSourceKind) Scan(value interface{}) error {
+	if value == nil {
+		ns.SourceKind, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.SourceKind.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullSourceKind) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.SourceKind), nil
+}
+
 type UserStatus string
 
 const (
@@ -690,6 +778,16 @@ type AdminSession struct {
 	CreatedAt  time.Time
 	LastUsedAt time.Time
 	ExpiresAt  time.Time
+}
+
+type AiDraft struct {
+	ID        uuid.UUID
+	MemberID  uuid.UUID
+	SourceID  uuid.UUID
+	LevelID   int32
+	Draft     []byte
+	Decision  string
+	CreatedAt time.Time
 }
 
 type Announcement struct {
@@ -938,6 +1036,7 @@ type Level struct {
 	UpdatedAt         time.Time
 	SubtitleBn        string
 	SubtitleEn        string
+	Topic             string
 }
 
 type LevelComment struct {
@@ -950,28 +1049,33 @@ type LevelComment struct {
 }
 
 type Office struct {
-	Key           string
-	LevelNumber   int32
-	NameBn        string
-	NameEn        string
-	SummaryBn     string
-	SummaryEn     string
-	ReachBn       string
-	ReachEn       string
-	ServesCity    bool
-	ServesUnion   bool
-	Rarity        OfficeRarity
-	DoesBn        []string
-	DoesEn        []string
-	WhenTitleBn   string
-	WhenTitleEn   string
-	WhenBn        []string
-	WhenEn        []string
-	SourceTitleBn string
-	SourceTitleEn string
-	SourceUrl     string
-	IsActive      bool
-	SortOrder     int32
+	Key            string
+	LevelNumber    int32
+	NameBn         string
+	NameEn         string
+	SummaryBn      string
+	SummaryEn      string
+	ReachBn        string
+	ReachEn        string
+	ServesCity     bool
+	ServesUnion    bool
+	Rarity         OfficeRarity
+	DoesBn         []string
+	DoesEn         []string
+	WhenTitleBn    string
+	WhenTitleEn    string
+	WhenBn         []string
+	WhenEn         []string
+	SourceTitleBn  string
+	SourceTitleEn  string
+	SourceUrl      string
+	IsActive       bool
+	SortOrder      int32
+	Hotline        string
+	DoesNotBn      []string
+	DoesNotEn      []string
+	ConfusedWithBn []string
+	ConfusedWithEn []string
 }
 
 type PlayerBlock struct {
@@ -1029,6 +1133,42 @@ type Question struct {
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 	EventKey      *string
+	SourceID      *uuid.UUID
+	SourceRef     string
+	SourceQuote   string
+	OfficeKey     *string
+	AreaNote      string
+	CheckedOn     *time.Time
+	Origin        QuestionOrigin
+	NeedsRecheck  bool
+	ReviewNote    string
+	AssignedTo    *uuid.UUID
+	SubmittedAt   *time.Time
+	WrittenBy     *uuid.UUID
+	FirstApproval *uuid.UUID
+}
+
+type QuestionHistory struct {
+	ID         uuid.UUID
+	QuestionID uuid.UUID
+	Version    int32
+	Action     string
+	MemberID   *uuid.UUID
+	MemberName string
+	MemberRole AdminRole
+	Note       string
+	CreatedAt  time.Time
+}
+
+type QuestionImport struct {
+	ID         uuid.UUID
+	MemberID   uuid.UUID
+	FileName   string
+	RowCount   int32
+	GoodRows   []byte
+	Problems   []byte
+	CreatedAt  time.Time
+	ImportedAt *time.Time
 }
 
 type QuestionItem struct {
@@ -1095,6 +1235,18 @@ type ShopItem struct {
 	BestValue bool
 	IsActive  bool
 	SortOrder int32
+}
+
+type Source struct {
+	ID            uuid.UUID
+	TitleBn       string
+	Url           string
+	Kind          SourceKind
+	LastCheckedOn time.Time
+	ChangedAt     *time.Time
+	BodyText      string
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }
 
 type User struct {
