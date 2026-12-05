@@ -449,6 +449,48 @@ func (ns NullRoundStatus) Value() (driver.Value, error) {
 	return string(ns.RoundStatus), nil
 }
 
+type ShopItemKind string
+
+const (
+	ShopItemKindShield ShopItemKind = "shield"
+	ShopItemKindFrame  ShopItemKind = "frame"
+)
+
+func (e *ShopItemKind) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = ShopItemKind(s)
+	case string:
+		*e = ShopItemKind(s)
+	default:
+		return fmt.Errorf("unsupported scan type for ShopItemKind: %T", src)
+	}
+	return nil
+}
+
+type NullShopItemKind struct {
+	ShopItemKind ShopItemKind
+	Valid        bool // Valid is true if ShopItemKind is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullShopItemKind) Scan(value interface{}) error {
+	if value == nil {
+		ns.ShopItemKind, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.ShopItemKind.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullShopItemKind) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.ShopItemKind), nil
+}
+
 type UserStatus string
 
 const (
@@ -622,6 +664,7 @@ type Profile struct {
 	Avatar             *string
 	ProfileCompletedAt *time.Time
 	StarsTotal         int32
+	Frame              *string
 }
 
 type Question struct {
@@ -695,6 +738,17 @@ type RoundAttempt struct {
 	CoinsAwarded  int32
 }
 
+type ShopItem struct {
+	Key       string
+	Kind      ShopItemKind
+	Price     int32
+	Quantity  int32
+	Color     string
+	BestValue bool
+	IsActive  bool
+	SortOrder int32
+}
+
 type User struct {
 	ID        uuid.UUID
 	Status    UserStatus
@@ -707,6 +761,12 @@ type UserBadge struct {
 	UserID   uuid.UUID
 	BadgeKey string
 	EarnedAt time.Time
+}
+
+type UserFrame struct {
+	UserID   uuid.UUID
+	FrameKey string
+	BoughtAt time.Time
 }
 
 type UserIdentity struct {

@@ -134,20 +134,22 @@ func rewardsFor(passed bool, score, stars, bestScore, bestStars int, passedBefor
 	return xp, coins
 }
 
-// nextStreak returns the streak after finishing a round on the given Dhaka day.
-func nextStreak(current int, lastPlayed *time.Time, today time.Time) int {
+// nextStreak returns the streak after finishing a round on the given Dhaka day,
+// and how many shields it took to keep it. A shield covers one missed day; a gap
+// the player's shields cannot cover in full breaks the streak and costs none.
+func nextStreak(current int, lastPlayed *time.Time, today time.Time, shields int) (streak, shieldsUsed int) {
 	if lastPlayed == nil {
-		return 1
+		return 1, 0
 	}
 	last := dateOnly(*lastPlayed)
-	switch {
-	case last.Equal(today):
-		return max(current, 1)
-	case last.Equal(today.AddDate(0, 0, -1)):
-		return current + 1
-	default:
-		return 1
+	if !last.Before(today) {
+		return max(current, 1), 0
 	}
+	missed := int(today.Sub(last).Hours()/24) - 1
+	if missed > shields {
+		return 1, 0
+	}
+	return current + 1, missed
 }
 
 // dhakaDay returns the Dhaka calendar day of an instant as a UTC midnight date.

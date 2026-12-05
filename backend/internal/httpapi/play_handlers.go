@@ -34,6 +34,11 @@ var playProblems = []struct {
 	{game.ErrInvalidReport, http.StatusUnprocessableEntity, "invalid_report"},
 	{game.ErrDistrictNotFound, http.StatusNotFound, "district_not_found"},
 	{game.ErrPlayerHidden, http.StatusNotFound, "player_not_found"},
+	{game.ErrItemNotFound, http.StatusNotFound, "item_not_found"},
+	{game.ErrNotEnoughCoins, http.StatusConflict, "not_enough_coins"},
+	{game.ErrAlreadyOwned, http.StatusConflict, "already_owned"},
+	{game.ErrShieldLimit, http.StatusConflict, "shield_limit"},
+	{game.ErrFrameNotOwned, http.StatusConflict, "frame_not_owned"},
 }
 
 func (s *Server) playError(w http.ResponseWriter, r *http.Request, what string, err error) {
@@ -130,6 +135,7 @@ func (s *Server) SubmitAttempt(w http.ResponseWriter, r *http.Request, attemptId
 		LevelCommentBn:      outcome.LevelCommentBn,
 		LevelCommentTitleBn: outcome.LevelCommentTitleBn,
 		StreakCurrent:       outcome.StreakCurrent,
+		ShieldsUsed:         outcome.ShieldsUsed,
 		NewBadges:           toBadges(outcome.NewBadges),
 		NewOffices:          toOffices(outcome.NewOffices),
 	})

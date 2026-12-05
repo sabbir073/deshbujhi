@@ -57,7 +57,8 @@ SELECT u.id,
        p.current_level,
        p.streak_current,
        p.streak_best,
-       p.shields
+       p.shields,
+       p.frame
 FROM users u
          JOIN profiles p ON p.user_id = u.id
 WHERE u.id = $1
@@ -81,6 +82,7 @@ type GetMeRow struct {
 	StreakCurrent      int32
 	StreakBest         int32
 	Shields            int32
+	Frame              *string
 }
 
 func (q *Queries) GetMe(ctx context.Context, id uuid.UUID) (GetMeRow, error) {
@@ -103,6 +105,7 @@ func (q *Queries) GetMe(ctx context.Context, id uuid.UUID) (GetMeRow, error) {
 		&i.StreakCurrent,
 		&i.StreakBest,
 		&i.Shields,
+		&i.Frame,
 	)
 	return i, err
 }

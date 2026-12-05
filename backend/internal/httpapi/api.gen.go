@@ -248,6 +248,24 @@ func (e RoundStatus) Valid() bool {
 	}
 }
 
+// Defines values for ShopItemKind.
+const (
+	Frame  ShopItemKind = "frame"
+	Shield ShopItemKind = "shield"
+)
+
+// Valid indicates whether the value is a known member of the ShopItemKind enum.
+func (e ShopItemKind) Valid() bool {
+	switch e {
+	case Frame:
+		return true
+	case Shield:
+		return true
+	default:
+		return false
+	}
+}
+
 // AnswerSheet defines model for AnswerSheet.
 type AnswerSheet struct {
 	// Answers Question id to the chosen item ids. One id for a single choice, the ids in the chosen order for an ordering question, and left, right, left, right for match pairs.
@@ -296,7 +314,10 @@ type AttemptOutcome struct {
 	NewOffices        []Office      `json:"new_offices"`
 	NextRoundUnlocked *int          `json:"next_round_unlocked"`
 	Result            AttemptResult `json:"result"`
-	StreakCurrent     int           `json:"streak_current"`
+
+	// ShieldsUsed Streak shields this round spent to cover missed days.
+	ShieldsUsed   int `json:"shields_used"`
+	StreakCurrent int `json:"streak_current"`
 }
 
 // AttemptResult defines model for AttemptResult.
@@ -509,15 +530,18 @@ type Me struct {
 	AreaType *AreaType `json:"area_type"`
 
 	// Avatar Key of one of the avatar pictures drawn into the app.
-	Avatar       *string            `json:"avatar"`
-	AvatarUrl    *string            `json:"avatar_url"`
-	Coins        int                `json:"coins"`
-	CurrentLevel int                `json:"current_level"`
-	DisplayName  string             `json:"display_name"`
-	DistrictId   *int               `json:"district_id"`
-	Id           openapi_types.UUID `json:"id"`
-	IsGuest      bool               `json:"is_guest"`
-	Language     Language           `json:"language"`
+	Avatar       *string `json:"avatar"`
+	AvatarUrl    *string `json:"avatar_url"`
+	Coins        int     `json:"coins"`
+	CurrentLevel int     `json:"current_level"`
+	DisplayName  string  `json:"display_name"`
+	DistrictId   *int    `json:"district_id"`
+
+	// Frame Colour key of the frame the player wears around the avatar.
+	Frame    *string            `json:"frame"`
+	Id       openapi_types.UUID `json:"id"`
+	IsGuest  bool               `json:"is_guest"`
+	Language Language           `json:"language"`
 
 	// PlayedToday True when the player has finished a round today, Dhaka time.
 	PlayedToday bool `json:"played_today"`
@@ -629,6 +653,7 @@ type PlayerCard struct {
 	DisplayName   string       `json:"display_name"`
 	DistrictBn    *string      `json:"district_bn"`
 	DistrictEn    *string      `json:"district_en"`
+	Frame         *string      `json:"frame"`
 	LatestComment *CommentCard `json:"latest_comment"`
 	Level         int          `json:"level"`
 
@@ -756,6 +781,41 @@ type Round struct {
 // RoundStatus defines model for RoundStatus.
 type RoundStatus string
 
+// Shop defines model for Shop.
+type Shop struct {
+	Coins int        `json:"coins"`
+	Items []ShopItem `json:"items"`
+
+	// ShieldLimit The most streak shields a player can hold.
+	ShieldLimit int `json:"shield_limit"`
+	Shields     int `json:"shields"`
+}
+
+// ShopItem defines model for ShopItem.
+type ShopItem struct {
+	BestValue bool `json:"best_value"`
+
+	// Color Colour key of the ring a frame draws. Empty for a shield pack.
+	Color string `json:"color"`
+
+	// Equipped True for the frame the player wears.
+	Equipped bool         `json:"equipped"`
+	Key      string       `json:"key"`
+	Kind     ShopItemKind `json:"kind"`
+
+	// Owned True for a frame the player has bought.
+	Owned bool `json:"owned"`
+
+	// Price In coins.
+	Price int `json:"price"`
+
+	// Quantity Streak shields in a pack. 1 for a frame.
+	Quantity int `json:"quantity"`
+}
+
+// ShopItemKind defines model for ShopItemKind.
+type ShopItemKind string
+
 // UpdateProfileRequest defines model for UpdateProfileRequest.
 type UpdateProfileRequest struct {
 	AreaType *AreaType `json:"area_type,omitempty"`
@@ -779,6 +839,12 @@ type UsernameAvailability struct {
 	Username string `json:"username"`
 }
 
+// WearFrameRequest defines model for WearFrameRequest.
+type WearFrameRequest struct {
+	// ItemKey The key of an owned frame, or null to wear none.
+	ItemKey *string `json:"item_key"`
+}
+
 // WonComment defines model for WonComment.
 type WonComment struct {
 	LevelNumber  int       `json:"level_number"`
@@ -794,6 +860,9 @@ type AttemptId = openapi_types.UUID
 
 // LevelNumber defines model for LevelNumber.
 type LevelNumber = int
+
+// ShopItemKey defines model for ShopItemKey.
+type ShopItemKey = string
 
 // GetLeaderboardParams defines parameters for GetLeaderboard.
 type GetLeaderboardParams struct {
@@ -830,6 +899,9 @@ type CheckMistakesPracticeJSONRequestBody = PracticeAnswers
 
 // ReportQuestionJSONRequestBody defines body for ReportQuestion for application/json ContentType.
 type ReportQuestionJSONRequestBody = QuestionReportRequest
+
+// WearFrameJSONRequestBody defines body for WearFrame for application/json ContentType.
+type WearFrameJSONRequestBody = WearFrameRequest
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -905,6 +977,15 @@ type ServerInterface interface {
 	// ReportQuestion Tell the reviewers that something is wrong with a question
 	// (POST /v1/questions/{questionId}/reports)
 	ReportQuestion(w http.ResponseWriter, r *http.Request, questionId openapi_types.UUID)
+	// GetShop What the coin shop sells, with the player's coins and shields
+	// (GET /v1/shop)
+	GetShop(w http.ResponseWriter, r *http.Request)
+	// WearFrame Wear a frame the player owns, or take the frame off
+	// (PUT /v1/shop/frame)
+	WearFrame(w http.ResponseWriter, r *http.Request)
+	// BuyShopItem Buy an item with coins
+	// (POST /v1/shop/items/{itemKey}/buy)
+	BuyShopItem(w http.ResponseWriter, r *http.Request, itemKey ShopItemKey)
 	// CheckUsername Whether a username is free for the signed-in player
 	// (GET /v1/usernames/{username})
 	CheckUsername(w http.ResponseWriter, r *http.Request, username string)
@@ -1054,6 +1135,24 @@ func (_ Unimplemented) CheckMistakesPractice(w http.ResponseWriter, r *http.Requ
 // ReportQuestion Tell the reviewers that something is wrong with a question
 // (POST /v1/questions/{questionId}/reports)
 func (_ Unimplemented) ReportQuestion(w http.ResponseWriter, r *http.Request, questionId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetShop What the coin shop sells, with the player's coins and shields
+// (GET /v1/shop)
+func (_ Unimplemented) GetShop(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// WearFrame Wear a frame the player owns, or take the frame off
+// (PUT /v1/shop/frame)
+func (_ Unimplemented) WearFrame(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// BuyShopItem Buy an item with coins
+// (POST /v1/shop/items/{itemKey}/buy)
+func (_ Unimplemented) BuyShopItem(w http.ResponseWriter, r *http.Request, itemKey ShopItemKey) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1541,6 +1640,60 @@ func (siw *ServerInterfaceWrapper) ReportQuestion(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// GetShop operation middleware
+func (siw *ServerInterfaceWrapper) GetShop(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetShop(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// WearFrame operation middleware
+func (siw *ServerInterfaceWrapper) WearFrame(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.WearFrame(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BuyShopItem operation middleware
+func (siw *ServerInterfaceWrapper) BuyShopItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "itemKey" -------------
+	var itemKey ShopItemKey
+
+	err = runtime.BindStyledParameterWithOptions("simple", "itemKey", chi.URLParam(r, "itemKey"), &itemKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "itemKey", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BuyShopItem(w, r, itemKey)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CheckUsername operation middleware
 func (siw *ServerInterfaceWrapper) CheckUsername(w http.ResponseWriter, r *http.Request) {
 
@@ -1752,6 +1905,15 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/offices", wrapper.ListOffices)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/shop", wrapper.GetShop)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/shop/items/{itemKey}/buy", wrapper.BuyShopItem)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/v1/shop/frame", wrapper.WearFrame)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/comment-cards", wrapper.ListCommentCards)

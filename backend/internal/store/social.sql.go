@@ -124,6 +124,7 @@ SELECT p.user_id,
        p.username,
        p.display_name,
        p.avatar,
+       p.frame,
        p.district_id,
        d.name_bn AS district_bn,
        d.name_en AS district_en,
@@ -143,6 +144,7 @@ type GetPlayerCardRow struct {
 	Username      string
 	DisplayName   string
 	Avatar        *string
+	Frame         *string
 	DistrictID    *int16
 	DistrictBn    *string
 	DistrictEn    *string
@@ -161,6 +163,7 @@ func (q *Queries) GetPlayerCard(ctx context.Context, userID uuid.UUID) (GetPlaye
 		&i.Username,
 		&i.DisplayName,
 		&i.Avatar,
+		&i.Frame,
 		&i.DistrictID,
 		&i.DistrictBn,
 		&i.DistrictEn,

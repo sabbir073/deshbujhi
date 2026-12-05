@@ -181,6 +181,7 @@ func (s *Server) loadMe(ctx context.Context, userID uuid.UUID) (Me, error) {
 		StreakCurrent:   int(row.StreakCurrent),
 		StreakBest:      int(row.StreakBest),
 		Shields:         int(row.Shields),
+		Frame:           row.Frame,
 	}
 	if row.DistrictID != nil {
 		id := int(*row.DistrictID)

@@ -702,7 +702,7 @@ func (q *Queries) ListRounds(ctx context.Context, arg ListRoundsParams) ([]ListR
 }
 
 const lockProfile = `-- name: LockProfile :one
-SELECT current_level, streak_current, last_played_date
+SELECT current_level, streak_current, last_played_date, shields
 FROM profiles
 WHERE user_id = $1
     FOR UPDATE
@@ -712,13 +712,19 @@ type LockProfileRow struct {
 	CurrentLevel   int32
 	StreakCurrent  int32
 	LastPlayedDate *time.Time
+	Shields        int32
 }
 
 // Taken first by every game write, so one player's requests run one at a time.
 func (q *Queries) LockProfile(ctx context.Context, userID uuid.UUID) (LockProfileRow, error) {
 	row := q.db.QueryRow(ctx, lockProfile, userID)
 	var i LockProfileRow
-	err := row.Scan(&i.CurrentLevel, &i.StreakCurrent, &i.LastPlayedDate)
+	err := row.Scan(
+		&i.CurrentLevel,
+		&i.StreakCurrent,
+		&i.LastPlayedDate,
+		&i.Shields,
+	)
 	return i, err
 }
 
@@ -923,18 +929,25 @@ const updateStreak = `-- name: UpdateStreak :exec
 UPDATE profiles
 SET streak_current   = $1::int,
     streak_best      = GREATEST(streak_best, $1::int),
-    last_played_date = $2
-WHERE user_id = $3
+    shields          = shields - $2::int,
+    last_played_date = $3
+WHERE user_id = $4
 `
 
 type UpdateStreakParams struct {
-	Streak int32
-	Day    *time.Time
-	UserID uuid.UUID
+	Streak      int32
+	ShieldsUsed int32
+	Day         *time.Time
+	UserID      uuid.UUID
 }
 
 func (q *Queries) UpdateStreak(ctx context.Context, arg UpdateStreakParams) error {
-	_, err := q.db.Exec(ctx, updateStreak, arg.Streak, arg.Day, arg.UserID)
+	_, err := q.db.Exec(ctx, updateStreak,
+		arg.Streak,
+		arg.ShieldsUsed,
+		arg.Day,
+		arg.UserID,
+	)
 	return err
 }
 

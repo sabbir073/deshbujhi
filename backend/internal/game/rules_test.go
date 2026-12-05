@@ -176,16 +176,22 @@ func TestNextStreak(t *testing.T) {
 		name    string
 		current int
 		last    *time.Time
+		shields int
 		want    int
+		used    int
 	}{
-		{"never played", 0, nil, 1},
-		{"played yesterday", 4, day(-1), 5},
-		{"second round today", 4, day(0), 4},
-		{"missed a day", 4, day(-2), 1},
+		{"never played", 0, nil, 0, 1, 0},
+		{"played yesterday", 4, day(-1), 2, 5, 0},
+		{"second round today", 4, day(0), 2, 4, 0},
+		{"missed a day", 4, day(-2), 0, 1, 0},
+		{"a shield covers the missed day", 4, day(-2), 1, 5, 1},
+		{"two shields cover two missed days", 4, day(-3), 3, 5, 2},
+		{"too few shields break the streak and stay", 4, day(-4), 2, 1, 0},
 	}
 	for _, tt := range tests {
-		if got := nextStreak(tt.current, tt.last, today); got != tt.want {
-			t.Errorf("%s: got %d, want %d", tt.name, got, tt.want)
+		got, used := nextStreak(tt.current, tt.last, today, tt.shields)
+		if got != tt.want || used != tt.used {
+			t.Errorf("%s: got streak %d with %d shields used, want %d with %d", tt.name, got, used, tt.want, tt.used)
 		}
 	}
 }

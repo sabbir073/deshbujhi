@@ -621,6 +621,76 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/shop:
+    get:
+      operationId: getShop
+      tags: [shop]
+      summary: What the coin shop sells, with the player's coins and shields
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The shop as the player sees it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shop"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/shop/items/{itemKey}/buy:
+    post:
+      operationId: buyShopItem
+      tags: [shop]
+      summary: Buy an item with coins
+      description: >
+        Refused with not_enough_coins, already_owned for a frame the player has,
+        or shield_limit when the pack would take the player past the most shields one can hold.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ShopItemKey"
+      responses:
+        "200":
+          description: The shop after the purchase.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shop"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/shop/frame:
+    put:
+      operationId: wearFrame
+      tags: [shop]
+      summary: Wear a frame the player owns, or take the frame off
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WearFrameRequest"
+      responses:
+        "200":
+          description: The shop after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shop"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
   /v1/comment-cards:
     get:
       operationId: listCommentCards
@@ -642,6 +712,13 @@ paths:
 
 components:
   parameters:
+    ShopItemKey:
+      name: itemKey
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^[a-z0-9_]{1,32}$"
     LevelNumber:
       name: number
       in: path
@@ -852,6 +929,7 @@ components:
         - display_name
         - avatar
         - avatar_url
+        - frame
         - profile_complete
         - played_today
         - district_id
@@ -908,6 +986,10 @@ components:
           type: integer
         shields:
           type: integer
+        frame:
+          type: string
+          nullable: true
+          description: Colour key of the frame the player wears around the avatar.
 
     RoundStatus:
       type: string
@@ -1115,7 +1197,7 @@ components:
 
     AttemptOutcome:
       type: object
-      required: [result, next_round_unlocked, level_passed, level_comment_bn, level_comment_title_bn, streak_current, new_badges, new_offices]
+      required: [result, next_round_unlocked, level_passed, level_comment_bn, level_comment_title_bn, streak_current, shields_used, new_badges, new_offices]
       properties:
         result:
           $ref: "#/components/schemas/AttemptResult"
@@ -1134,6 +1216,9 @@ components:
           description: The name the comment gives the player, such as an expert of the level's topic.
         streak_current:
           type: integer
+        shields_used:
+          type: integer
+          description: Streak shields this round spent to cover missed days.
         new_badges:
           type: array
           description: Badges this round earned.
@@ -1433,6 +1518,7 @@ components:
         - username
         - display_name
         - avatar
+        - frame
         - district_bn
         - district_en
         - level
@@ -1452,6 +1538,9 @@ components:
         display_name:
           type: string
         avatar:
+          type: string
+          nullable: true
+        frame:
           type: string
           nullable: true
         district_bn:
@@ -1646,6 +1735,62 @@ components:
           format: date-time
           nullable: true
           description: Null until the player wins the card.
+
+    ShopItemKind:
+      type: string
+      enum: [shield, frame]
+
+    ShopItem:
+      type: object
+      required: [key, kind, price, quantity, color, best_value, owned, equipped]
+      properties:
+        key:
+          type: string
+        kind:
+          $ref: "#/components/schemas/ShopItemKind"
+        price:
+          type: integer
+          description: In coins.
+        quantity:
+          type: integer
+          description: Streak shields in a pack. 1 for a frame.
+        color:
+          type: string
+          description: Colour key of the ring a frame draws. Empty for a shield pack.
+        best_value:
+          type: boolean
+        owned:
+          type: boolean
+          description: True for a frame the player has bought.
+        equipped:
+          type: boolean
+          description: True for the frame the player wears.
+
+    Shop:
+      type: object
+      required: [coins, shields, shield_limit, items]
+      properties:
+        coins:
+          type: integer
+        shields:
+          type: integer
+        shield_limit:
+          type: integer
+          description: The most streak shields a player can hold.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopItem"
+
+    WearFrameRequest:
+      type: object
+      required: [item_key]
+      properties:
+        item_key:
+          type: string
+          nullable: true
+          maxLength: 32
+          description: The key of an owned frame, or null to wear none.
 
     OfficeList:
       type: object

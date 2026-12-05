@@ -76,7 +76,8 @@ SELECT u.id,
        p.current_level,
        p.streak_current,
        p.streak_best,
-       p.shields
+       p.shields,
+       p.frame
 FROM users u
          JOIN profiles p ON p.user_id = u.id
 WHERE u.id = $1

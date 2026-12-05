@@ -67,10 +67,12 @@ type Leaderboard struct {
 
 // PlayerCard is what one player's profile shows to themselves and to others.
 type PlayerCard struct {
-	UserID        uuid.UUID
-	Username      string
-	DisplayName   string
-	Avatar        *string
+	UserID      uuid.UUID
+	Username    string
+	DisplayName string
+	Avatar      *string
+	// Frame is the colour key of the ring the player wears around the avatar.
+	Frame         *string
 	DistrictBn    *string
 	DistrictEn    *string
 	Level         int
@@ -316,6 +318,7 @@ func playerCard(ctx context.Context, q *store.Queries, userID uuid.UUID) (cardRo
 			Username:      row.Username,
 			DisplayName:   row.DisplayName,
 			Avatar:        row.Avatar,
+			Frame:         row.Frame,
 			DistrictBn:    row.DistrictBn,
 			DistrictEn:    row.DistrictEn,
 			Level:         int(row.CurrentLevel),

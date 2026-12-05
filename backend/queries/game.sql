@@ -1,6 +1,6 @@
 -- name: LockProfile :one
 -- Taken first by every game write, so one player's requests run one at a time.
-SELECT current_level, streak_current, last_played_date
+SELECT current_level, streak_current, last_played_date, shields
 FROM profiles
 WHERE user_id = $1
     FOR UPDATE;
@@ -227,6 +227,7 @@ WHERE user_id = sqlc.arg(user_id)
 UPDATE profiles
 SET streak_current   = sqlc.arg(streak)::int,
     streak_best      = GREATEST(streak_best, sqlc.arg(streak)::int),
+    shields          = shields - sqlc.arg(shields_used)::int,
     last_played_date = sqlc.arg(day)
 WHERE user_id = sqlc.arg(user_id);
 

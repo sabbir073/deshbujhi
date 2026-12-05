@@ -75,6 +75,7 @@ func (s *Server) GetPlayer(w http.ResponseWriter, r *http.Request, userId uuid.U
 		Username:      card.Username,
 		DisplayName:   card.DisplayName,
 		Avatar:        card.Avatar,
+		Frame:         card.Frame,
 		DistrictBn:    card.DistrictBn,
 		DistrictEn:    card.DistrictEn,
 		Level:         card.Level,

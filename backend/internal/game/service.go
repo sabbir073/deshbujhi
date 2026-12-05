@@ -109,6 +109,8 @@ type Outcome struct {
 	// LevelCommentTitleBn is the name the comment gives the player.
 	LevelCommentTitleBn *string
 	StreakCurrent       int
+	// ShieldsUsed is how many streak shields this round spent to cover missed days.
+	ShieldsUsed int
 	// NewBadges are the badges this round earned.
 	NewBadges []Badge
 	// NewOffices are the office cards this round won.
@@ -635,8 +637,10 @@ func (s *Service) finish(
 	// A round the player never touched does not count as playing today.
 	if len(answers) > 0 {
 		today := dhakaDay(now)
-		streak := nextStreak(int(profile.StreakCurrent), profile.LastPlayedDate, today)
-		err = q.UpdateStreak(ctx, store.UpdateStreakParams{UserID: userID, Streak: int32(streak), Day: &today})
+		streak, shieldsUsed := nextStreak(int(profile.StreakCurrent), profile.LastPlayedDate, today, int(profile.Shields))
+		err = q.UpdateStreak(ctx, store.UpdateStreakParams{
+			UserID: userID, Streak: int32(streak), ShieldsUsed: int32(shieldsUsed), Day: &today,
+		})
 		if err != nil {
 			return Outcome{}, fmt.Errorf("update streak: %w", err)
 		}
@@ -644,6 +648,7 @@ func (s *Service) finish(
 			return Outcome{}, fmt.Errorf("save daily activity: %w", err)
 		}
 		outcome.StreakCurrent = streak
+		outcome.ShieldsUsed = shieldsUsed
 	}
 
 	facts := roundFacts{passed: passed, perfect: total > 0 && correct == total, streak: outcome.StreakCurrent}
