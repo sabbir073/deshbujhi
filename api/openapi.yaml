@@ -192,6 +192,33 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/events:
+    post:
+      operationId: recordEvents
+      tags: [account]
+      summary: Tell the server what happened in the app
+      description: >
+        The app collects plain events, such as a screen that was opened, and sends them
+        in batches. Events the server does not know are dropped without an error.
+        422 invalid_events: no events, more than 50, or no app version.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventBatch"
+      responses:
+        "204":
+          description: The events were taken.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
   /v1/account-deletions:
     post:
       operationId: requestAccountDeletion
@@ -2603,6 +2630,37 @@ components:
     ReportReason:
       type: string
       enum: [wrong_answer, outdated, typo, unclear, broken_source, other]
+
+    EventBatch:
+      type: object
+      required: [app_version, events]
+      properties:
+        app_version:
+          type: integer
+          minimum: 1
+          description: The version code of the app that saw the events.
+        events:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/AppEvent"
+
+    AppEvent:
+      type: object
+      required: [name, occurred_at]
+      properties:
+        name:
+          type: string
+          maxLength: 40
+          description: Such as screen_view. Lower-case letters, digits and underscores.
+        occurred_at:
+          type: string
+          format: date-time
+        props:
+          type: object
+          description: A few short facts, such as the name of the screen. Texts, numbers and booleans only.
+          additionalProperties: true
 
     QuestionReportRequest:
       type: object

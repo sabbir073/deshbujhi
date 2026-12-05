@@ -26,6 +26,9 @@ const autoSubmitInterval = 5 * time.Second
 // How often accounts whose week of grace has run out are looked for.
 const purgeInterval = time.Hour
 
+// The monthly tables of the analytics events are made and dropped at this pace.
+const usageTablesInterval = 6 * time.Hour
+
 // How often admin sessions that ended are cleared away.
 const adminSweepInterval = time.Hour
 
@@ -100,6 +103,7 @@ func run(logger *slog.Logger) error {
 	go gameService.RunAutoSubmit(ctx, autoSubmitInterval)
 	// Accounts deleted more than a week ago are removed for good here.
 	go authService.RunPurge(ctx, purgeInterval, logger)
+	go gameService.RunUsageTables(ctx, usageTablesInterval)
 	go adminServer.RunSessionSweep(ctx, adminSweepInterval)
 
 	srv := &http.Server{

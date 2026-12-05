@@ -803,6 +803,26 @@ type AiDraftRun struct {
 	FinishedAt *time.Time
 }
 
+type AnalyticsEvent struct {
+	ID         int64
+	UserID     *uuid.UUID
+	Name       string
+	Props      []byte
+	AppVersion int32
+	OccurredAt time.Time
+	ReceivedAt time.Time
+}
+
+type AnalyticsEventsDefault struct {
+	ID         int64
+	UserID     *uuid.UUID
+	Name       string
+	Props      []byte
+	AppVersion int32
+	OccurredAt time.Time
+	ReceivedAt time.Time
+}
+
 type Announcement struct {
 	ID         uuid.UUID
 	UserID     *uuid.UUID

@@ -364,6 +364,16 @@ type AnswerSheet struct {
 // Answers Question id to the chosen item ids. One id for a single choice, the ids in the chosen order for an ordering question, and left, right, left, right for match pairs.
 type Answers map[string][]openapi_types.UUID
 
+// AppEvent defines model for AppEvent.
+type AppEvent struct {
+	// Name Such as screen_view. Lower-case letters, digits and underscores.
+	Name       string    `json:"name"`
+	OccurredAt time.Time `json:"occurred_at"`
+
+	// Props A few short facts, such as the name of the screen. Texts, numbers and booleans only.
+	Props *map[string]any `json:"props,omitempty"`
+}
+
 // AppStatus defines model for AppStatus.
 type AppStatus struct {
 	// Maintenance True while the service is closed for planned work.
@@ -791,6 +801,13 @@ type EventAttempt struct {
 	Id               openapi_types.UUID `json:"id"`
 	Questions        []Question         `json:"questions"`
 	TimeLimitSeconds int                `json:"time_limit_seconds"`
+}
+
+// EventBatch defines model for EventBatch.
+type EventBatch struct {
+	// AppVersion The version code of the app that saw the events.
+	AppVersion int        `json:"app_version"`
+	Events     []AppEvent `json:"events"`
 }
 
 // EventLeader defines model for EventLeader.
@@ -1483,6 +1500,9 @@ type AnswerDuelJSONRequestBody = DuelAnswer
 // SubmitEventJSONRequestBody defines body for SubmitEvent for application/json ContentType.
 type SubmitEventJSONRequestBody = PracticeAnswers
 
+// RecordEventsJSONRequestBody defines body for RecordEvents for application/json ContentType.
+type RecordEventsJSONRequestBody = EventBatch
+
 // AddFriendJSONRequestBody defines body for AddFriend for application/json ContentType.
 type AddFriendJSONRequestBody = AddFriendRequest
 
@@ -1629,6 +1649,9 @@ type ServerInterface interface {
 	// SubmitEvent Hand in the answers of the event quiz
 	// (POST /v1/event/submit)
 	SubmitEvent(w http.ResponseWriter, r *http.Request)
+	// RecordEvents Tell the server what happened in the app
+	// (POST /v1/events)
+	RecordEvents(w http.ResponseWriter, r *http.Request)
 	// ListFriends The player's friends, the requests that wait and their own friend code
 	// (GET /v1/friends)
 	ListFriends(w http.ResponseWriter, r *http.Request)
@@ -1961,6 +1984,12 @@ func (_ Unimplemented) StartEvent(w http.ResponseWriter, r *http.Request) {
 // SubmitEvent Hand in the answers of the event quiz
 // (POST /v1/event/submit)
 func (_ Unimplemented) SubmitEvent(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// RecordEvents Tell the server what happened in the app
+// (POST /v1/events)
+func (_ Unimplemented) RecordEvents(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2930,6 +2959,20 @@ func (siw *ServerInterfaceWrapper) SubmitEvent(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// RecordEvents operation middleware
+func (siw *ServerInterfaceWrapper) RecordEvents(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RecordEvents(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListFriends operation middleware
 func (siw *ServerInterfaceWrapper) ListFriends(w http.ResponseWriter, r *http.Request) {
 
@@ -3678,6 +3721,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/v1/me", wrapper.UpdateMe)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/events", wrapper.RecordEvents)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/account-deletions", wrapper.RequestAccountDeletion)
