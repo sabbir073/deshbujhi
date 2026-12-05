@@ -25,4 +25,6 @@ object ErrorCodes {
     const val SHIELD_LIMIT = "shield_limit"
     const val DAILY_NOT_READY = "daily_not_ready"
     const val DAILY_DONE = "daily_done"
+    const val NO_EVENT = "no_event"
+    const val EVENT_NOT_STARTED = "event_not_started"
 }

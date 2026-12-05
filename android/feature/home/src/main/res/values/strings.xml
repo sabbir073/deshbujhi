@@ -104,4 +104,9 @@
     <string name="home_daily_ready">%1$sটি প্রশ্ন · %2$s মিনিট · আজ একবারই</string>
     <string name="home_daily_running">চ্যালেঞ্জ চলছে, সময় যাচ্ছে!</string>
     <string name="home_daily_done">আজ খেলা হয়েছে। ফলাফল দেখুন</string>
+    <string name="home_event_last_day">আজ শেষ দিন</string>
+    <string name="home_event_days_left">আর %1$s দিন</string>
+    <string name="home_event_badge">সীমিত ব্যাজ জিতুন</string>
+    <string name="home_event_play">খেলুন</string>
+    <string name="home_level_round">লেভেল %1$s · রাউন্ড %2$s</string>
 </resources>

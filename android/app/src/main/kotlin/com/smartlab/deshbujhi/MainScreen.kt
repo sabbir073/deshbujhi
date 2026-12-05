@@ -43,6 +43,7 @@ fun MainScreen(
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
     onOpenDaily: () -> Unit,
+    onOpenEvent: () -> Unit,
     onEditProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -56,12 +57,12 @@ fun MainScreen(
     )
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
-        // The profile draws its own top under the status bar; the other tabs start below it.
-        val sides = if (selected == TAB_PROFILE) WindowInsetsSides.Horizontal else WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+        // Home and the profile draw their own tops under the status bar; the other tabs start below it.
+        val sides = if (selected == TAB_PROFILE || selected == TAB_HOME) WindowInsetsSides.Horizontal else WindowInsetsSides.Top + WindowInsetsSides.Horizontal
         Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(sides))) {
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {
-                    TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn, onOpenShop = onOpenShop, onOpenStreak = onOpenStreak, onOpenDaily = onOpenDaily)
+                    TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn, onOpenShop = onOpenShop, onOpenStreak = onOpenStreak, onOpenDaily = onOpenDaily, onOpenEvent = onOpenEvent)
                     TAB_COLLECTION -> CollectionRoute(
                         onBack = { selected = TAB_HOME },
                         onOpenMistakes = onOpenMistakes,

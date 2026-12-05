@@ -58,7 +58,24 @@ import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.Daily
 import com.smartlab.deshbujhi.core.model.DailyState
 import com.smartlab.deshbujhi.core.model.Player
+import com.smartlab.deshbujhi.core.designsystem.component.Alpona
+import com.smartlab.deshbujhi.core.designsystem.component.cssGradient
+import com.smartlab.deshbujhi.core.designsystem.component.EventArt
+import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
+import com.smartlab.deshbujhi.core.model.Event
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 private val HeroShape = RoundedCornerShape(28.dp)
 @Composable
@@ -68,6 +85,7 @@ fun HomeRoute(
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
     onOpenDaily: () -> Unit,
+    onOpenEvent: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -76,7 +94,10 @@ fun HomeRoute(
     // Runs again when the player comes back from a round, so XP and rounds are fresh.
     LaunchedEffect(Unit) { viewModel.load() }
 
-    Box(modifier.fillMaxSize()) {
+    // An event paints the top of the screen under the status bar, so only the other states keep clear of it.
+    val themed = (state as? HomeUiState.Ready)?.event != null
+    val clear = if (themed) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars)
+    Box(modifier.fillMaxSize().then(clear)) {
         when (val s = state) {
             HomeUiState.Loading -> LoadingScreen()
 
@@ -101,6 +122,7 @@ fun HomeRoute(
                 onOpenShop = onOpenShop,
                 onOpenStreak = onOpenStreak,
                 onOpenDaily = onOpenDaily,
+                onOpenEvent = onOpenEvent,
             )
         }
     }
@@ -114,21 +136,30 @@ private fun HomeContent(
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
     onOpenDaily: () -> Unit,
+    onOpenEvent: () -> Unit,
 ) {
-    Box(Modifier.fillMaxSize()) {
+    val event = state.event
+    val art = event?.let { EventArt.of(it.theme.key) }
+    if (art != null) LightStatusBarIcons()
+    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        if (art != null) EventBackdrop(art)
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .fillMaxWidth()
+                .then(if (art != null) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
                 .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            PlayerHeader(state.player)
+            PlayerHeader(state.player, event)
             StatRow(state.player, onOpenShop, onOpenStreak)
 
+            if (event != null && art != null) EventCard(event, art, onOpenEvent)
             if (state.allLevelsPassed) {
                 NewLevelsComing(onReplay = onOpenLevel)
+            } else if (event != null) {
+                CompactContinueCard(state.level, onContinue = onOpenLevel)
+                DailyGoalCard(state.player)
             } else {
                 ContinueCard(state.level, state.player.playedToday, onContinue = onOpenLevel)
                 DailyGoalCard(state.player)
@@ -143,7 +174,8 @@ private fun HomeContent(
 }
 
 @Composable
-private fun PlayerHeader(player: Player) {
+private fun PlayerHeader(player: Player, event: Event?) {
+    val themed = event != null
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -151,11 +183,15 @@ private fun PlayerHeader(player: Player) {
     ) {
         PlayerAvatar(AvatarArt.of(player.avatar, seed = player.id), 48.dp, player.frame)
         Column(Modifier.weight(1f)) {
-            Text(greeting(), style = DeshTheme.typography.bodySmall, color = DeshTheme.colors.textSecondary)
+            Text(
+                text = event?.let { local(it.greetingBn, it.greetingEn) } ?: greeting(),
+                style = DeshTheme.typography.bodySmall,
+                color = if (themed) Color.White.copy(alpha = GREETING_ALPHA) else DeshTheme.colors.textSecondary,
+            )
             Text(
                 player.displayName,
                 style = DeshTheme.typography.titleMedium,
-                color = DeshTheme.colors.textPrimary,
+                color = if (themed) Color.White else DeshTheme.colors.textPrimary,
                 maxLines = 1,
             )
         }
@@ -418,3 +454,118 @@ private fun NewLevelsComing(onReplay: () -> Unit) {
         )
     }
 }
+
+// ---- National-day events ----------------------------------------------------
+
+@Composable
+private fun local(bn: String, en: String): String =
+    if (LocalConfiguration.current.locales[0].language == "en" && en.isNotBlank()) en else bn
+
+/** The coloured top an event gives the home screen, drawn up under the status bar. */
+@Composable
+private fun EventBackdrop(art: EventArt) {
+    // The design measures from the top of a frame whose status bar is 36dp tall.
+    val statusBar = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
+    val shift = statusBar - DESIGN_STATUS_BAR
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(BACKDROP_HEIGHT + shift)
+            .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
+            .drawBehind { drawRect(art.brush(size, BACKDROP_DEGREES)) },
+    ) {
+        Box(Modifier.align(Alignment.TopEnd).offset(x = BACKDROP_DISC_OVERHANG, y = BACKDROP_DISC_TOP + shift)) {
+            Box(Modifier.size(BACKDROP_DISC).background(art.disc, Radius.full))
+            if (art.alpona) Alpona(BACKDROP_DISC, small = true)
+        }
+    }
+}
+
+/** The way into the event that runs today. */
+@Composable
+private fun EventCard(event: Event, art: EventArt, onOpen: () -> Unit) {
+    val colors = DeshTheme.colors
+    val daysLeft = remember(event.date) { ChronoUnit.DAYS.between(LocalDate.now(Dhaka), event.date).coerceAtLeast(0) }
+    SurfaceCard(Modifier.fillMaxWidth(), shape = HeroShape, contentPadding = PaddingValues(18.dp), onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = if (daysLeft == 0L) {
+                        stringResource(R.string.home_event_last_day)
+                    } else {
+                        stringResource(R.string.home_event_days_left, localDigits(daysLeft.toInt()))
+                    },
+                    style = DeshTheme.typography.labelSmall,
+                    color = art.chipContent,
+                    modifier = Modifier.background(art.chipContainer, Radius.full).padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+                Text(local(event.titleBn, event.titleEn), style = DeshTheme.typography.titleLarge, color = colors.textPrimary)
+                Text(
+                    stringResource(R.string.home_event_badge),
+                    style = DeshTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+                DeshButton(
+                    text = stringResource(R.string.home_event_play),
+                    onClick = onOpen,
+                    modifier = Modifier.width(120.dp),
+                    style = DeshButtonStyle.Success,
+                    size = DeshButtonSize.Medium,
+                )
+            }
+            Mascot(art.mascot, 120.dp)
+        }
+    }
+}
+
+/** The small way back to the level, used while an event holds the place of the big card. */
+@Composable
+private fun CompactContinueCard(level: Level, onContinue: () -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    val round = level.nextRound?.number
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .softShadow(shape, raised = true)
+            .clip(shape)
+            .drawBehind { drawRect(cssGradient(size, CONTINUE_DEGREES, ContinueFrom, ContinueTo)) }
+            .clickable(role = Role.Button, onClick = onContinue)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = if (round == null) {
+                    stringResource(R.string.home_level_chip, localDigits(level.number), level.titleBn)
+                } else {
+                    stringResource(R.string.home_level_round, localDigits(level.number), localDigits(round))
+                },
+                style = DeshTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = GREETING_ALPHA),
+                maxLines = 1,
+            )
+            Text(
+                stringResource(if (round == null) R.string.home_continue_replay else R.string.home_continue),
+                style = DeshTheme.typography.titleMedium,
+                color = Color.White,
+            )
+        }
+        Box(Modifier.size(48.dp).background(DeshTheme.colors.gold, Radius.full), contentAlignment = Alignment.Center) {
+            Icon(painterResource(DeshIcons.PlayArrowFilled), contentDescription = null, tint = ContinueInk, modifier = Modifier.size(28.dp))
+        }
+    }
+}
+
+private val Dhaka = ZoneId.of("Asia/Dhaka")
+private val DESIGN_STATUS_BAR = 36.dp
+private val BACKDROP_HEIGHT = 300.dp
+private const val BACKDROP_DEGREES = 143.94
+private val BACKDROP_DISC = 150.dp
+private val BACKDROP_DISC_TOP = 40.dp
+private val BACKDROP_DISC_OVERHANG = 8.dp
+private const val CONTINUE_DEGREES = 167.3
+private val ContinueFrom = Color(0xFF6A4BFF)
+private val ContinueTo = Color(0xFF2A1B7A)
+private val ContinueInk = Color(0xFF1B1640)
+private const val GREETING_ALPHA = 0.85f

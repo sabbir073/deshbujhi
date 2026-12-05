@@ -104,4 +104,9 @@
     <string name="home_daily_ready">%1$s questions · %2$s minutes · one try today</string>
     <string name="home_daily_running">Your challenge is running, the clock is ticking!</string>
     <string name="home_daily_done">Played today. See the result</string>
+    <string name="home_event_last_day">Last day today</string>
+    <string name="home_event_days_left">%1$s days left</string>
+    <string name="home_event_badge">Win a limited badge</string>
+    <string name="home_event_play">Play</string>
+    <string name="home_level_round">Level %1$s · Round %2$s</string>
 </resources>

@@ -56,6 +56,12 @@ private fun medalPicture(key: String): Int = when (key) {
  */
 @Composable
 fun Medal(icon: String, color: String, size: Dp, modifier: Modifier = Modifier, locked: Boolean = false) {
+    // An event badge is a picture of its own; locked, it is the grey medal like any other.
+    val event = EventArt.ofBadge(icon)
+    if (event != null && !locked) {
+        EventBadge(event, size, modifier)
+        return
+    }
     val colors = DeshTheme.colors
     val medal = MedalColor.entries.firstOrNull { it.key == color } ?: MedalColor.Purple
     val lockedDisc = colors.surfaceMuted

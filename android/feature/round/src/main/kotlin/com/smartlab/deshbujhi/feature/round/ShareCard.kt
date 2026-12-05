@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -27,9 +29,11 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.Avatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.EventArt
 import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.alponaPainter
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 
 internal val ShareCardShape = RoundedCornerShape(28.dp)
@@ -49,6 +53,8 @@ internal data class ShareCardContent(
     val headline: String? = null,
     /** The words sent along with the picture; the level pass words when left out. */
     val shareText: String? = null,
+    /** The look of a national-day event; the purple card of the levels when left out. */
+    val event: EventArt? = null,
 )
 
 /**
@@ -57,15 +63,23 @@ internal data class ShareCardContent(
  */
 @Composable
 internal fun ShareCard(content: ShareCardContent, modifier: Modifier = Modifier, tall: Boolean = false) {
+    val alpona = if (content.event?.alpona == true) alponaPainter() else null
     Column(
         modifier = modifier
             .clip(ShareCardShape)
-            .background(HeroBrush)
             .drawBehind {
+                val event = content.event
+                drawRect(event?.brush(size, EVENT_GRADIENT_DEGREES) ?: HeroBrush)
                 // The two soft circles in the corners of the card.
                 val tint = Color.White.copy(alpha = CIRCLE_ALPHA)
                 drawCircle(tint, 90.dp.toPx(), Offset(size.width - 20.dp.toPx(), 40.dp.toPx()))
                 drawCircle(tint, 80.dp.toPx(), Offset(20.dp.toPx(), size.height - 40.dp.toPx()))
+                // The folk pattern of Pohela Boishakh, half out of the top right corner.
+                if (alpona != null) {
+                    translate(left = size.width - 150.dp.toPx(), top = -60.dp.toPx()) {
+                        with(alpona) { draw(Size(220.dp.toPx(), 220.dp.toPx())) }
+                    }
+                }
             }
             .padding(22.dp)
             .semantics(mergeDescendants = true) {},
@@ -96,7 +110,7 @@ internal fun ShareCard(content: ShareCardContent, modifier: Modifier = Modifier,
                 .background(Color.White.copy(alpha = COMMENT_ALPHA), RoundedCornerShape(18.dp))
                 .padding(14.dp),
         )
-        if (tall) Mascot(MascotPose.Cheer, size = 150.dp)
+        if (tall) Mascot(content.event?.mascot ?: MascotPose.Cheer, size = 150.dp)
         Text(
             stringResource(R.string.share_call),
             style = DeshTheme.typography.labelMedium,
@@ -107,4 +121,5 @@ internal fun ShareCard(content: ShareCardContent, modifier: Modifier = Modifier,
 }
 
 private const val CIRCLE_ALPHA = 0.08f
+private const val EVENT_GRADIENT_DEGREES = 119.4
 private const val COMMENT_ALPHA = 0.12f

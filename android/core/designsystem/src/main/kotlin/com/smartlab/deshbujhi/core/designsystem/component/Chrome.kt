@@ -258,11 +258,20 @@ fun LightStatusBarIcons() {
     DisposableEffect(view) {
         val window = view.context.findActivity()?.window
         val bars = window?.let { WindowCompat.getInsetsController(it, view) }
-        val before = bars?.isAppearanceLightStatusBars
+        // Screens that ask for light icons overlap while one replaces another, so the last to leave restores them.
+        if (lightIconScreens == 0) iconsBefore = bars?.isAppearanceLightStatusBars
+        lightIconScreens++
         bars?.isAppearanceLightStatusBars = false
-        onDispose { if (before != null) bars.isAppearanceLightStatusBars = before }
+        onDispose {
+            lightIconScreens--
+            val before = iconsBefore
+            if (lightIconScreens == 0 && before != null) bars?.isAppearanceLightStatusBars = before
+        }
     }
 }
+
+private var lightIconScreens = 0
+private var iconsBefore: Boolean? = null
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this

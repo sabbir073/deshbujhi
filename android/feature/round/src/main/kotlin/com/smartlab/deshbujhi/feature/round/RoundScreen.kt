@@ -263,7 +263,9 @@ private fun RoundTopBar(state: RoundUiState.Playing, onClose: () -> Unit) {
         DeshIconButton(DeshIcons.Close, stringResource(R.string.round_close), onClose)
         Column(Modifier.weight(1f)) {
             Text(
-                if (state.timed) {
+                if (state.heading != null) {
+                    state.heading
+                } else if (state.timed) {
                     stringResource(
                         R.string.round_header,
                         localDigits(state.attempt.levelNumber),

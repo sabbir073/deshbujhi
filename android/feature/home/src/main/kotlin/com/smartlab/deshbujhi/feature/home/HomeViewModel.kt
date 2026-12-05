@@ -3,11 +3,13 @@ package com.smartlab.deshbujhi.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.DailyRepository
+import com.smartlab.deshbujhi.core.data.EventRepository
 import com.smartlab.deshbujhi.core.data.PlayRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Daily
 import com.smartlab.deshbujhi.core.model.ErrorCodes
+import com.smartlab.deshbujhi.core.model.Event
 import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,6 +33,8 @@ sealed interface HomeUiState {
         val googleClientId: String = "",
         /** Today's challenge, or null while it is unknown or not ready. */
         val daily: Daily? = null,
+        /** The national-day event that runs today. It dresses the whole screen in its colours. */
+        val event: Event? = null,
     ) : HomeUiState {
         val canSignIn: Boolean get() = player.isGuest && googleClientId.isNotBlank()
     }
@@ -46,6 +50,7 @@ class HomeViewModel @Inject constructor(
     private val session: SessionRepository,
     private val play: PlayRepository,
     private val dailyChallenge: DailyRepository,
+    private val events: EventRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -60,16 +65,19 @@ class HomeViewModel @Inject constructor(
             // Keep showing the level while it refreshes after a round.
             if (_state.value !is HomeUiState.Ready) _state.value = HomeUiState.Loading
             // The challenge card stays as it was until its fresh state arrives.
-            val knownDaily = (_state.value as? HomeUiState.Ready)?.daily
+            val known = _state.value as? HomeUiState.Ready
             _state.value = try {
                 when (val loaded = loadLevel(session.ensureSignedIn())) {
-                    is HomeUiState.Ready -> loaded.copy(daily = knownDaily)
+                    is HomeUiState.Ready -> loaded.copy(daily = known?.daily, event = known?.event)
                     else -> loaded
                 }
             } catch (e: AppError) {
                 HomeUiState.Failed(offline = e is AppError.Offline)
             }
-            if (_state.value is HomeUiState.Ready) loadDaily()
+            if (_state.value is HomeUiState.Ready) {
+                loadEvent()
+                loadDaily()
+            }
         }
     }
 
@@ -81,6 +89,16 @@ class HomeViewModel @Inject constructor(
             null
         }
         _state.update { if (it is HomeUiState.Ready) it.copy(daily = today) else it }
+    }
+
+    // An event is an extra: without it the screen keeps its everyday look.
+    private suspend fun loadEvent() {
+        val current = try {
+            events.current()
+        } catch (_: AppError) {
+            null
+        }
+        _state.update { if (it is HomeUiState.Ready) it.copy(event = current) else it }
     }
 
     private suspend fun loadLevel(player: Player): HomeUiState =

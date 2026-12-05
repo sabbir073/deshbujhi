@@ -56,6 +56,8 @@ async function main() {
     else if (base.startsWith("avatar_")) g = group(svg, "Person=[^\"]+");
     else if (base.startsWith("topic_")) { g = group(svg, "Topic=[^\"]+"); name = "art_" + base; }
     else if (base === "google_logo") { g = group(svg, "Google logo"); name = "ic_google"; }
+    // Event badges and backdrops were exported one picture per file.
+    else if (base.startsWith("event_")) { await write(base, svg); count++; continue; }
     else continue;
     if (!g) throw new Error("no group in " + file);
     await write(name, standalone(g.body, defsFor(svg, g.body), 0, 0, size[1], size[2]));

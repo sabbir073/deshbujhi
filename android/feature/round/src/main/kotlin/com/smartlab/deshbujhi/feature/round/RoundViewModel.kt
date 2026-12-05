@@ -43,6 +43,8 @@ sealed interface RoundUiState {
         val timeUp: Boolean = false,
         /** False for a practice, which has no timer and nothing to lose by leaving. */
         val timed: Boolean = true,
+        /** The line above the question count; the level and round when left out. */
+        val heading: String? = null,
     ) : RoundUiState {
         val question: Question get() = attempt.questions[index]
         val isLastQuestion: Boolean get() = index == attempt.questions.lastIndex
