@@ -621,6 +621,35 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/streak:
+    get:
+      operationId: getStreak
+      tags: [play]
+      summary: The player's streak with the marked days of a month
+      description: >
+        The days also cover the week of today, which starts on Saturday,
+        so the week strip and the month come from one request.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: month
+          in: query
+          description: The month to show, as YYYY-MM. This month when left out.
+          schema:
+            type: string
+            pattern: "^[0-9]{4}-[0-9]{2}$"
+      responses:
+        "200":
+          description: The streak and its calendar.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakCalendar"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+
   /v1/shop:
     get:
       operationId: getShop
@@ -1735,6 +1764,43 @@ components:
           format: date-time
           nullable: true
           description: Null until the player wins the card.
+
+    StreakDayKind:
+      type: string
+      enum: [played, shielded]
+      description: A day with a finished round, or a missed day that a streak shield covered.
+
+    StreakDay:
+      type: object
+      required: [date, kind]
+      properties:
+        date:
+          type: string
+          description: A Dhaka calendar day, as YYYY-MM-DD.
+        kind:
+          $ref: "#/components/schemas/StreakDayKind"
+
+    StreakCalendar:
+      type: object
+      required: [streak_current, streak_best, shields, today, month, days]
+      properties:
+        streak_current:
+          type: integer
+        streak_best:
+          type: integer
+        shields:
+          type: integer
+        today:
+          type: string
+          description: Today by the Dhaka calendar, as YYYY-MM-DD.
+        month:
+          type: string
+          description: The month the calendar shows, as YYYY-MM.
+        days:
+          type: array
+          description: The marked days, oldest first. A day with nothing to show is left out.
+          items:
+            $ref: "#/components/schemas/StreakDay"
 
     ShopItemKind:
       type: string

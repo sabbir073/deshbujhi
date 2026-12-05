@@ -244,3 +244,22 @@ WHERE submitted_at IS NULL
   AND deadline_at < sqlc.arg(due_before)
 ORDER BY deadline_at
 LIMIT 200;
+
+-- name: MarkShieldedDays :exec
+-- Records the missed days that streak shields covered, so the calendar can show them.
+INSERT INTO daily_activity (user_id, day, rounds_finished, shielded)
+SELECT sqlc.arg(user_id), d::date, 0, true
+FROM generate_series(sqlc.arg(first_day)::date, sqlc.arg(last_day)::date, interval '1 day') AS d
+ON CONFLICT (user_id, day) DO NOTHING;
+
+-- name: ListDailyActivity :many
+SELECT day, rounds_finished, shielded
+FROM daily_activity
+WHERE user_id = sqlc.arg(user_id)
+  AND day BETWEEN sqlc.arg(first_day)::date AND sqlc.arg(last_day)::date
+ORDER BY day;
+
+-- name: GetStreak :one
+SELECT streak_current, streak_best, shields
+FROM profiles
+WHERE user_id = $1;

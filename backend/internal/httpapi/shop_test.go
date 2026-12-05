@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -184,6 +185,49 @@ func TestStreakShield(t *testing.T) {
 		}
 		if me := env.me(t, token); me.Shields != 1 {
 			t.Errorf("shields left = %d", me.Shields)
+		}
+	})
+
+	t.Run("the calendar marks today as played and the two covered days", func(t *testing.T) {
+		res := env.do(t, http.MethodGet, "/v1/streak", nil, bearer(token))
+		if res.status != http.StatusOK {
+			t.Fatalf("status = %d, body = %s", res.status, res.body)
+		}
+		var calendar StreakCalendar
+		res.decode(t, &calendar)
+		kinds := map[string]StreakDayKind{}
+		for _, day := range calendar.Days {
+			kinds[day.Date] = day.Kind
+		}
+		today, err := time.Parse("2006-01-02", calendar.Today)
+		if err != nil {
+			t.Fatalf("today = %q", calendar.Today)
+		}
+		before := func(days int) string { return today.AddDate(0, 0, -days).Format("2006-01-02") }
+		if calendar.StreakCurrent != 7 || calendar.Shields != 1 || calendar.Month != calendar.Today[:7] {
+			t.Errorf("calendar = %+v", calendar)
+		}
+		// The two days before today fall in this response when they are in this month or this week.
+		if kinds[calendar.Today] != Played {
+			t.Errorf("today = %q", kinds[calendar.Today])
+		}
+		for _, days := range []int{1, 2} {
+			if kind, listed := kinds[before(days)]; listed && kind != Shielded {
+				t.Errorf("%d days ago = %q", days, kind)
+			}
+		}
+		var shielded int
+		err = env.db.QueryRow(context.Background(),
+			`SELECT count(*) FROM daily_activity WHERE user_id = $1 AND shielded`, userID).Scan(&shielded)
+		if err != nil || shielded != 2 {
+			t.Errorf("shielded days = %d, err = %v", shielded, err)
+		}
+	})
+
+	t.Run("a month that is not a month is refused", func(t *testing.T) {
+		res := env.do(t, http.MethodGet, "/v1/streak?month=2026-13", nil, bearer(token))
+		if res.status != http.StatusBadRequest {
+			t.Fatalf("status = %d", res.status)
 		}
 	})
 

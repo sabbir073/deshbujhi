@@ -266,6 +266,24 @@ func (e ShopItemKind) Valid() bool {
 	}
 }
 
+// Defines values for StreakDayKind.
+const (
+	Played   StreakDayKind = "played"
+	Shielded StreakDayKind = "shielded"
+)
+
+// Valid indicates whether the value is a known member of the StreakDayKind enum.
+func (e StreakDayKind) Valid() bool {
+	switch e {
+	case Played:
+		return true
+	case Shielded:
+		return true
+	default:
+		return false
+	}
+}
+
 // AnswerSheet defines model for AnswerSheet.
 type AnswerSheet struct {
 	// Answers Question id to the chosen item ids. One id for a single choice, the ids in the chosen order for an ordering question, and left, right, left, right for match pairs.
@@ -816,6 +834,33 @@ type ShopItem struct {
 // ShopItemKind defines model for ShopItemKind.
 type ShopItemKind string
 
+// StreakCalendar defines model for StreakCalendar.
+type StreakCalendar struct {
+	// Days The marked days, oldest first. A day with nothing to show is left out.
+	Days []StreakDay `json:"days"`
+
+	// Month The month the calendar shows, as YYYY-MM.
+	Month         string `json:"month"`
+	Shields       int    `json:"shields"`
+	StreakBest    int    `json:"streak_best"`
+	StreakCurrent int    `json:"streak_current"`
+
+	// Today Today by the Dhaka calendar, as YYYY-MM-DD.
+	Today string `json:"today"`
+}
+
+// StreakDay defines model for StreakDay.
+type StreakDay struct {
+	// Date A Dhaka calendar day, as YYYY-MM-DD.
+	Date string `json:"date"`
+
+	// Kind A day with a finished round, or a missed day that a streak shield covered.
+	Kind StreakDayKind `json:"kind"`
+}
+
+// StreakDayKind A day with a finished round, or a missed day that a streak shield covered.
+type StreakDayKind string
+
 // UpdateProfileRequest defines model for UpdateProfileRequest.
 type UpdateProfileRequest struct {
 	AreaType *AreaType `json:"area_type,omitempty"`
@@ -868,6 +913,12 @@ type ShopItemKey = string
 type GetLeaderboardParams struct {
 	// DistrictId District board only. The player's own district when left out.
 	DistrictId *int `form:"district_id,omitempty" json:"district_id,omitempty"`
+}
+
+// GetStreakParams defines parameters for GetStreak.
+type GetStreakParams struct {
+	// Month The month to show, as YYYY-MM. This month when left out.
+	Month *string `form:"month,omitempty" json:"month,omitempty"`
 }
 
 // SaveAnswersJSONRequestBody defines body for SaveAnswers for application/json ContentType.
@@ -986,6 +1037,9 @@ type ServerInterface interface {
 	// BuyShopItem Buy an item with coins
 	// (POST /v1/shop/items/{itemKey}/buy)
 	BuyShopItem(w http.ResponseWriter, r *http.Request, itemKey ShopItemKey)
+	// GetStreak The player's streak with the marked days of a month
+	// (GET /v1/streak)
+	GetStreak(w http.ResponseWriter, r *http.Request, params GetStreakParams)
 	// CheckUsername Whether a username is free for the signed-in player
 	// (GET /v1/usernames/{username})
 	CheckUsername(w http.ResponseWriter, r *http.Request, username string)
@@ -1153,6 +1207,12 @@ func (_ Unimplemented) WearFrame(w http.ResponseWriter, r *http.Request) {
 // BuyShopItem Buy an item with coins
 // (POST /v1/shop/items/{itemKey}/buy)
 func (_ Unimplemented) BuyShopItem(w http.ResponseWriter, r *http.Request, itemKey ShopItemKey) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetStreak The player's streak with the marked days of a month
+// (GET /v1/streak)
+func (_ Unimplemented) GetStreak(w http.ResponseWriter, r *http.Request, params GetStreakParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1694,6 +1754,39 @@ func (siw *ServerInterfaceWrapper) BuyShopItem(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetStreak operation middleware
+func (siw *ServerInterfaceWrapper) GetStreak(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetStreakParams
+
+	// ------------- Optional query parameter "month" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "month", r.URL.Query(), &params.Month, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "month"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "month", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetStreak(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // CheckUsername operation middleware
 func (siw *ServerInterfaceWrapper) CheckUsername(w http.ResponseWriter, r *http.Request) {
 
@@ -1905,6 +1998,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/offices", wrapper.ListOffices)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/streak", wrapper.GetStreak)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/shop", wrapper.GetShop)

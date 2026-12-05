@@ -647,6 +647,14 @@ func (s *Service) finish(
 		if err := q.BumpDailyActivity(ctx, store.BumpDailyActivityParams{UserID: userID, Day: today}); err != nil {
 			return Outcome{}, fmt.Errorf("save daily activity: %w", err)
 		}
+		if shieldsUsed > 0 {
+			err = q.MarkShieldedDays(ctx, store.MarkShieldedDaysParams{
+				UserID: userID, FirstDay: today.AddDate(0, 0, -shieldsUsed), LastDay: today.AddDate(0, 0, -1),
+			})
+			if err != nil {
+				return Outcome{}, fmt.Errorf("mark shielded days: %w", err)
+			}
+		}
 		outcome.StreakCurrent = streak
 		outcome.ShieldsUsed = shieldsUsed
 	}

@@ -569,6 +569,7 @@ type DailyActivity struct {
 	UserID         uuid.UUID
 	Day            time.Time
 	RoundsFinished int32
+	Shielded       bool
 }
 
 type Device struct {

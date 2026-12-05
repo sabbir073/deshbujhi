@@ -502,6 +502,25 @@ func (q *Queries) GetRoundStatus(ctx context.Context, arg GetRoundStatusParams) 
 	return status, err
 }
 
+const getStreak = `-- name: GetStreak :one
+SELECT streak_current, streak_best, shields
+FROM profiles
+WHERE user_id = $1
+`
+
+type GetStreakRow struct {
+	StreakCurrent int32
+	StreakBest    int32
+	Shields       int32
+}
+
+func (q *Queries) GetStreak(ctx context.Context, userID uuid.UUID) (GetStreakRow, error) {
+	row := q.db.QueryRow(ctx, getStreak, userID)
+	var i GetStreakRow
+	err := row.Scan(&i.StreakCurrent, &i.StreakBest, &i.Shields)
+	return i, err
+}
+
 const incrementResetCount = `-- name: IncrementResetCount :exec
 INSERT INTO user_level_progress (user_id, level_id, reset_count)
 VALUES ($1, $2, 1)
@@ -539,6 +558,46 @@ func (q *Queries) InsertCoinTransaction(ctx context.Context, arg InsertCoinTrans
 		arg.RefID,
 	)
 	return err
+}
+
+const listDailyActivity = `-- name: ListDailyActivity :many
+SELECT day, rounds_finished, shielded
+FROM daily_activity
+WHERE user_id = $1
+  AND day BETWEEN $2::date AND $3::date
+ORDER BY day
+`
+
+type ListDailyActivityParams struct {
+	UserID   uuid.UUID
+	FirstDay time.Time
+	LastDay  time.Time
+}
+
+type ListDailyActivityRow struct {
+	Day            time.Time
+	RoundsFinished int32
+	Shielded       bool
+}
+
+func (q *Queries) ListDailyActivity(ctx context.Context, arg ListDailyActivityParams) ([]ListDailyActivityRow, error) {
+	rows, err := q.db.Query(ctx, listDailyActivity, arg.UserID, arg.FirstDay, arg.LastDay)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListDailyActivityRow
+	for rows.Next() {
+		var i ListDailyActivityRow
+		if err := rows.Scan(&i.Day, &i.RoundsFinished, &i.Shielded); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listDueAttempts = `-- name: ListDueAttempts :many
@@ -787,6 +846,25 @@ type MarkRoundPassedParams struct {
 
 func (q *Queries) MarkRoundPassed(ctx context.Context, arg MarkRoundPassedParams) error {
 	_, err := q.db.Exec(ctx, markRoundPassed, arg.SetID, arg.RoundNo)
+	return err
+}
+
+const markShieldedDays = `-- name: MarkShieldedDays :exec
+INSERT INTO daily_activity (user_id, day, rounds_finished, shielded)
+SELECT $1, d::date, 0, true
+FROM generate_series($2::date, $3::date, interval '1 day') AS d
+ON CONFLICT (user_id, day) DO NOTHING
+`
+
+type MarkShieldedDaysParams struct {
+	UserID   uuid.UUID
+	FirstDay time.Time
+	LastDay  time.Time
+}
+
+// Records the missed days that streak shields covered, so the calendar can show them.
+func (q *Queries) MarkShieldedDays(ctx context.Context, arg MarkShieldedDaysParams) error {
+	_, err := q.db.Exec(ctx, markShieldedDays, arg.UserID, arg.FirstDay, arg.LastDay)
 	return err
 }
 
