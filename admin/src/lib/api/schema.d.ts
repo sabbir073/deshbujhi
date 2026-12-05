@@ -995,6 +995,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The questions players reported, by the state of the reports */
+        get: operations["adminListReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/reports/{reportedQuestionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One reported question with what the players wrote */
+        get: operations["adminGetReportedQuestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/reports/{reportedQuestionId}/pull": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep a reported question out of new rounds, or let it in again
+         * @description The question stays published. Rounds that already hold it are not changed.
+         */
+        put: operations["adminPullReportedQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/reports/{reportedQuestionId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close the open reports of a question as not a real mistake
+         * @description Nobody is paid. The question goes back into rounds if it was pulled.
+         */
+        post: operations["adminDismissReports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/reports/{reportedQuestionId}/fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close the open reports of a question as fixed
+         * @description Every player who reported it gets the report reward in coins and a thank-you notice. The question goes back into rounds if it was pulled.
+         */
+        post: operations["adminFixReports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1660,6 +1754,70 @@ export interface components {
             device: components["schemas"]["PlayerDevice"] | null;
             recent_rounds: components["schemas"]["PlayerRound"][];
         };
+        /** @enum {string} */
+        ReportState: "open" | "fixed" | "dismissed";
+        /** @enum {string} */
+        ReportReason: "wrong_answer" | "outdated" | "typo" | "unclear" | "broken_source" | "other";
+        ReportQueue: {
+            /** @description Questions with open reports. */
+            open: number;
+            fixed: number;
+            dismissed: number;
+            /** @description What a player gets when a report of theirs leads to a fix. */
+            reward_coins: number;
+            items: components["schemas"]["ReportedQuestionRow"][];
+        };
+        ReportedQuestionRow: {
+            /** Format: uuid */
+            question_id: string;
+            prompt_bn: string;
+            reason: components["schemas"]["ReportReason"];
+            reports: number;
+            pulled: boolean;
+        };
+        ReportedQuestion: {
+            /** Format: uuid */
+            question_id: string;
+            /** @description The short number of the question, shown as Q-1182. */
+            number: number;
+            prompt_bn: string;
+            /** @description 0 for a question of a special-day event. */
+            level_number: number;
+            /** @description Reports of the asked state. */
+            reports: number;
+            /** @description Whether the question is kept out of new rounds. */
+            pulled: boolean;
+            reward_coins: number;
+            source_change?: components["schemas"]["ReportSourceChange"];
+            /** @description The reports that came with a note, the latest first. Fifty at most. */
+            comments: components["schemas"]["ReportComment"][];
+        };
+        /** @description Set when the source of the question changed and the question was not checked since. */
+        ReportSourceChange: {
+            title_bn: string;
+            /** Format: date-time */
+            changed_at?: string;
+            /** @description Questions of this source that wait for a check. */
+            flagged: number;
+        };
+        ReportComment: {
+            /** Format: uuid */
+            id: string;
+            player_name: string;
+            reason: components["schemas"]["ReportReason"];
+            detail: string;
+            /** Format: date-time */
+            at: string;
+        };
+        PullRequest: {
+            pulled: boolean;
+        };
+        ReportsClosed: {
+            /** @description How many reports were closed, which is also how many players sent them. */
+            reports: number;
+            /** @description What each of those players got. 0 when the reports were dismissed. */
+            coins_each: number;
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -1743,6 +1901,24 @@ export interface components {
                 "application/json": components["schemas"]["Player"];
             };
         };
+        /** @description The reported question as it stands. */
+        ReportedQuestion: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ReportedQuestion"];
+            };
+        };
+        /** @description How many reports were closed and what the players got. */
+        ReportsClosed: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ReportsClosed"];
+            };
+        };
     };
     parameters: {
         MemberId: string;
@@ -1758,6 +1934,10 @@ export interface components {
         PlayerSearch: string;
         PlayerFilterParam: components["schemas"]["PlayerFilter"];
         PlayerSortParam: components["schemas"]["PlayerSort"];
+        /** @description The id of the question the reports are about. */
+        ReportedQuestionId: string;
+        /** @description Which tab of the queue. Open if left out. */
+        ReportStateParam: components["schemas"]["ReportState"];
     };
     requestBodies: never;
     headers: never;
@@ -3057,6 +3237,101 @@ export interface operations {
                     };
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListReports: {
+        parameters: {
+            query?: {
+                /** @description Which tab of the queue. Open if left out. */
+                state?: components["parameters"]["ReportStateParam"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The questions of one tab and the size of each tab. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportQueue"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetReportedQuestion: {
+        parameters: {
+            query?: {
+                /** @description Which tab of the queue. Open if left out. */
+                state?: components["parameters"]["ReportStateParam"];
+            };
+            header?: never;
+            path: {
+                /** @description The id of the question the reports are about. */
+                reportedQuestionId: components["parameters"]["ReportedQuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["ReportedQuestion"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminPullReportedQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id of the question the reports are about. */
+                reportedQuestionId: components["parameters"]["ReportedQuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PullRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["ReportedQuestion"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminDismissReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id of the question the reports are about. */
+                reportedQuestionId: components["parameters"]["ReportedQuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["ReportsClosed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminFixReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id of the question the reports are about. */
+                reportedQuestionId: components["parameters"]["ReportedQuestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["ReportsClosed"];
             default: components["responses"]["Problem"];
         };
     };

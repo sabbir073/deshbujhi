@@ -55,6 +55,7 @@ const messages: Record<string, string> = {
   draft_not_found: "This draft is no longer there.",
   nothing_kept: "Keep at least one draft first.",
   draft_incomplete: "A kept draft is not finished yet. Edit it or discard it.",
+  no_open_reports: "This question has no open reports left. Someone else may have closed them.",
   player_not_found: "This player is no longer there.",
   player_already_suspended: "This player is already suspended.",
   player_not_suspended: "This player is not suspended.",
