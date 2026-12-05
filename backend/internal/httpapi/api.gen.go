@@ -475,6 +475,93 @@ type BadgeList struct {
 	Items  []Badge `json:"items"`
 }
 
+// ClassCard defines model for ClassCard.
+type ClassCard struct {
+	// Code The code students join with. Only the teacher gets it.
+	Code          *string            `json:"code"`
+	Id            openapi_types.UUID `json:"id"`
+	Name          string             `json:"name"`
+	School        string             `json:"school"`
+	Students      int                `json:"students"`
+	TeacherAvatar *string            `json:"teacher_avatar"`
+	TeacherName   string             `json:"teacher_name"`
+}
+
+// ClassChange defines model for ClassChange.
+type ClassChange struct {
+	JoiningOpen *bool   `json:"joining_open,omitempty"`
+	Note        *string `json:"note,omitempty"`
+
+	// ResetCode Give the class a new code, so the old one stops working.
+	ResetCode *bool `json:"reset_code,omitempty"`
+	ShowBoard *bool `json:"show_board,omitempty"`
+}
+
+// ClassLevels defines model for ClassLevels.
+type ClassLevels struct {
+	Levels []DuelLevel `json:"levels"`
+}
+
+// ClassReport defines model for ClassReport.
+type ClassReport struct {
+	// AverageScore The average number of right answers in the rounds of this week.
+	AverageScore   float32          `json:"average_score"`
+	Class          ClassCard        `json:"class"`
+	JoiningOpen    bool             `json:"joining_open"`
+	MostMissed     []MissedQuestion `json:"most_missed"`
+	Note           string           `json:"note"`
+	PlayedThisWeek int              `json:"played_this_week"`
+	ShowBoard      bool             `json:"show_board"`
+	Students       []ClassStudent   `json:"students"`
+	Work           *ClassWork       `json:"work"`
+}
+
+// ClassRoom defines model for ClassRoom.
+type ClassRoom struct {
+	Board []ClassStudent `json:"board"`
+
+	// BoardShown False when the teacher keeps the ranking hidden; the board then holds the player's own row only.
+	BoardShown bool       `json:"board_shown"`
+	Class      ClassCard  `json:"class"`
+	Note       string     `json:"note"`
+	Work       *ClassWork `json:"work"`
+}
+
+// ClassStudent defines model for ClassStudent.
+type ClassStudent struct {
+	Avatar      *string `json:"avatar"`
+	DisplayName string  `json:"display_name"`
+	Rank        int     `json:"rank"`
+
+	// RoundsPassed Rounds of the class's level the student has passed. Teacher only, else 0.
+	RoundsPassed int                `json:"rounds_passed"`
+	UserId       openapi_types.UUID `json:"user_id"`
+	WeekXp       int                `json:"week_xp"`
+}
+
+// ClassWork defines model for ClassWork.
+type ClassWork struct {
+	// DueOn The last day, as a Dhaka date (YYYY-MM-DD).
+	DueOn       string `json:"due_on"`
+	LevelNumber int    `json:"level_number"`
+	Rounds      int    `json:"rounds"`
+
+	// RoundsPassed Rounds of the level the player who asks has passed. 0 for the teacher.
+	RoundsPassed int `json:"rounds_passed"`
+
+	// StudentsPassed Students who have passed the level. 0 for a student.
+	StudentsPassed int    `json:"students_passed"`
+	TitleBn        string `json:"title_bn"`
+	TitleEn        string `json:"title_en"`
+}
+
+// ClassWorkRequest defines model for ClassWorkRequest.
+type ClassWorkRequest struct {
+	// DueOn The last day, as a Dhaka date. A week from today when left out.
+	DueOn       *string `json:"due_on,omitempty"`
+	LevelNumber int     `json:"level_number"`
+}
+
 // CommentCard defines model for CommentCard.
 type CommentCard struct {
 	LevelNumber int    `json:"level_number"`
@@ -807,6 +894,11 @@ type HealthDatabase string
 // HealthStatus defines model for Health.Status.
 type HealthStatus string
 
+// JoinClassRequest defines model for JoinClassRequest.
+type JoinClassRequest struct {
+	Code string `json:"code"`
+}
+
 // Language defines model for Language.
 type Language string
 
@@ -930,6 +1022,13 @@ type Me struct {
 	XpTotal         int64  `json:"xp_total"`
 }
 
+// MissedQuestion defines model for MissedQuestion.
+type MissedQuestion struct {
+	PromptBn     string  `json:"prompt_bn"`
+	PromptEn     *string `json:"prompt_en"`
+	WrongPercent int     `json:"wrong_percent"`
+}
+
 // Mistake defines model for Mistake.
 type Mistake struct {
 	// LearnedCount Right answers in a row since the last mistake.
@@ -957,6 +1056,24 @@ type MistakeTopic struct {
 	LevelNumber int    `json:"level_number"`
 	TitleBn     string `json:"title_bn"`
 	TitleEn     string `json:"title_en"`
+}
+
+// MyClasses defines model for MyClasses.
+type MyClasses struct {
+	Joined      *ClassCard  `json:"joined"`
+	MaxTeaching int         `json:"max_teaching"`
+	Teaching    []ClassCard `json:"teaching"`
+}
+
+// NewClass defines model for NewClass.
+type NewClass struct {
+	// Levels The levels the class starts with, one a week.
+	Levels *[]int  `json:"levels,omitempty"`
+	Name   string  `json:"name"`
+	School *string `json:"school,omitempty"`
+
+	// ShowBoard Whether students see how their classmates rank. True when left out.
+	ShowBoard *bool `json:"show_board,omitempty"`
 }
 
 // Office defines model for Office.
@@ -1285,6 +1402,11 @@ type LevelNumber = int
 // ShopItemKey defines model for ShopItemKey.
 type ShopItemKey = string
 
+// PreviewClassParams defines parameters for PreviewClass.
+type PreviewClassParams struct {
+	Code string `form:"code" json:"code"`
+}
+
 // GetDuelTopicsParams defines parameters for GetDuelTopics.
 type GetDuelTopicsParams struct {
 	OpponentId openapi_types.UUID `form:"opponent_id" json:"opponent_id"`
@@ -1324,6 +1446,18 @@ type LogoutJSONRequestBody = RefreshRequest
 
 // RefreshTokensJSONRequestBody defines body for RefreshTokens for application/json ContentType.
 type RefreshTokensJSONRequestBody = RefreshRequest
+
+// CreateClassJSONRequestBody defines body for CreateClass for application/json ContentType.
+type CreateClassJSONRequestBody = NewClass
+
+// JoinClassJSONRequestBody defines body for JoinClass for application/json ContentType.
+type JoinClassJSONRequestBody = JoinClassRequest
+
+// UpdateClassJSONRequestBody defines body for UpdateClass for application/json ContentType.
+type UpdateClassJSONRequestBody = ClassChange
+
+// SetClassWorkJSONRequestBody defines body for SetClassWork for application/json ContentType.
+type SetClassWorkJSONRequestBody = ClassWorkRequest
 
 // SubmitDailyJSONRequestBody defines body for SubmitDaily for application/json ContentType.
 type SubmitDailyJSONRequestBody = PracticeAnswers
@@ -1399,6 +1533,42 @@ type ServerInterface interface {
 	// ListBadges Every badge, with the ones the player has earned
 	// (GET /v1/badges)
 	ListBadges(w http.ResponseWriter, r *http.Request)
+	// ListClasses The classes the player teaches and the one they study in
+	// (GET /v1/classes)
+	ListClasses(w http.ResponseWriter, r *http.Request)
+	// CreateClass Open a class as its teacher
+	// (POST /v1/classes)
+	CreateClass(w http.ResponseWriter, r *http.Request)
+	// JoinClass Become a student of the class behind a code
+	// (POST /v1/classes/join)
+	JoinClass(w http.ResponseWriter, r *http.Request)
+	// ListClassLevels The levels a teacher can give a class to work on
+	// (GET /v1/classes/levels)
+	ListClassLevels(w http.ResponseWriter, r *http.Request)
+	// PreviewClass The class behind a code, to check before joining
+	// (GET /v1/classes/preview)
+	PreviewClass(w http.ResponseWriter, r *http.Request, params PreviewClassParams)
+	// DeleteClass Close a class for good, as its teacher
+	// (DELETE /v1/classes/{classId})
+	DeleteClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID)
+	// GetClass A class as one of its students sees it
+	// (GET /v1/classes/{classId})
+	GetClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID)
+	// UpdateClass Change the settings of a class, as its teacher
+	// (PATCH /v1/classes/{classId})
+	UpdateClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID)
+	// SetClassWork Give the class a level to work on until a day
+	// (POST /v1/classes/{classId}/assignments)
+	SetClassWork(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID)
+	// LeaveClass Leave a class the player studies in
+	// (DELETE /v1/classes/{classId}/members/me)
+	LeaveClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID)
+	// RemoveClassStudent Take a student out of the class, as its teacher
+	// (DELETE /v1/classes/{classId}/members/{userId})
+	RemoveClassStudent(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID, userId openapi_types.UUID)
+	// GetClassProgress A class as its teacher sees it
+	// (GET /v1/classes/{classId}/progress)
+	GetClassProgress(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID)
 	// ListCommentCards The comment cards the player has won
 	// (GET /v1/comment-cards)
 	ListCommentCards(w http.ResponseWriter, r *http.Request)
@@ -1608,6 +1778,78 @@ func (_ Unimplemented) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 // ListBadges Every badge, with the ones the player has earned
 // (GET /v1/badges)
 func (_ Unimplemented) ListBadges(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListClasses The classes the player teaches and the one they study in
+// (GET /v1/classes)
+func (_ Unimplemented) ListClasses(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateClass Open a class as its teacher
+// (POST /v1/classes)
+func (_ Unimplemented) CreateClass(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// JoinClass Become a student of the class behind a code
+// (POST /v1/classes/join)
+func (_ Unimplemented) JoinClass(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListClassLevels The levels a teacher can give a class to work on
+// (GET /v1/classes/levels)
+func (_ Unimplemented) ListClassLevels(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// PreviewClass The class behind a code, to check before joining
+// (GET /v1/classes/preview)
+func (_ Unimplemented) PreviewClass(w http.ResponseWriter, r *http.Request, params PreviewClassParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeleteClass Close a class for good, as its teacher
+// (DELETE /v1/classes/{classId})
+func (_ Unimplemented) DeleteClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetClass A class as one of its students sees it
+// (GET /v1/classes/{classId})
+func (_ Unimplemented) GetClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// UpdateClass Change the settings of a class, as its teacher
+// (PATCH /v1/classes/{classId})
+func (_ Unimplemented) UpdateClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SetClassWork Give the class a level to work on until a day
+// (POST /v1/classes/{classId}/assignments)
+func (_ Unimplemented) SetClassWork(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// LeaveClass Leave a class the player studies in
+// (DELETE /v1/classes/{classId}/members/me)
+func (_ Unimplemented) LeaveClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// RemoveClassStudent Take a student out of the class, as its teacher
+// (DELETE /v1/classes/{classId}/members/{userId})
+func (_ Unimplemented) RemoveClassStudent(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID, userId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetClassProgress A class as its teacher sees it
+// (GET /v1/classes/{classId}/progress)
+func (_ Unimplemented) GetClassProgress(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2099,6 +2341,286 @@ func (siw *ServerInterfaceWrapper) ListBadges(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListBadges(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClasses operation middleware
+func (siw *ServerInterfaceWrapper) ListClasses(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClasses(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateClass operation middleware
+func (siw *ServerInterfaceWrapper) CreateClass(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateClass(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// JoinClass operation middleware
+func (siw *ServerInterfaceWrapper) JoinClass(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.JoinClass(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClassLevels operation middleware
+func (siw *ServerInterfaceWrapper) ListClassLevels(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClassLevels(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PreviewClass operation middleware
+func (siw *ServerInterfaceWrapper) PreviewClass(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PreviewClassParams
+
+	// ------------- Required query parameter "code" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "code", r.URL.Query(), &params.Code, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "code"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PreviewClass(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteClass operation middleware
+func (siw *ServerInterfaceWrapper) DeleteClass(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteClass(w, r, classId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClass operation middleware
+func (siw *ServerInterfaceWrapper) GetClass(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClass(w, r, classId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateClass operation middleware
+func (siw *ServerInterfaceWrapper) UpdateClass(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateClass(w, r, classId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetClassWork operation middleware
+func (siw *ServerInterfaceWrapper) SetClassWork(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetClassWork(w, r, classId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// LeaveClass operation middleware
+func (siw *ServerInterfaceWrapper) LeaveClass(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.LeaveClass(w, r, classId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RemoveClassStudent operation middleware
+func (siw *ServerInterfaceWrapper) RemoveClassStudent(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "userId" -------------
+	var userId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", chi.URLParam(r, "userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "userId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RemoveClassStudent(w, r, classId, userId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetClassProgress operation middleware
+func (siw *ServerInterfaceWrapper) GetClassProgress(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetClassProgress(w, r, classId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3265,6 +3787,42 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/comment-cards", wrapper.ListCommentCards)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/classes", wrapper.ListClasses)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/classes", wrapper.CreateClass)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/classes/levels", wrapper.ListClassLevels)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/classes/preview", wrapper.PreviewClass)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/classes/join", wrapper.JoinClass)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/v1/classes/{classId}", wrapper.DeleteClass)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/classes/{classId}", wrapper.GetClass)
+	})
+	r.Group(func(r chi.Router) {
+		r.Patch(options.BaseURL+"/v1/classes/{classId}", wrapper.UpdateClass)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/classes/{classId}/progress", wrapper.GetClassProgress)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/classes/{classId}/assignments", wrapper.SetClassWork)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/v1/classes/{classId}/members/me", wrapper.LeaveClass)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/v1/classes/{classId}/members/{userId}", wrapper.RemoveClassStudent)
 	})
 
 	return r

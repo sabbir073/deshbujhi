@@ -667,6 +667,32 @@ type Badge struct {
 	SortOrder     int32
 }
 
+type Class struct {
+	ID          uuid.UUID
+	Code        string
+	TeacherID   uuid.UUID
+	Name        string
+	School      string
+	ShowBoard   bool
+	JoiningOpen bool
+	Note        string
+	CreatedAt   time.Time
+}
+
+type ClassAssignment struct {
+	ID          uuid.UUID
+	ClassID     uuid.UUID
+	LevelNumber int32
+	DueOn       time.Time
+	CreatedAt   time.Time
+}
+
+type ClassMember struct {
+	ClassID  uuid.UUID
+	UserID   uuid.UUID
+	JoinedAt time.Time
+}
+
 type CoinTransaction struct {
 	ID        uuid.UUID
 	UserID    uuid.UUID

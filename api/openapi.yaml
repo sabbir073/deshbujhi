@@ -1365,6 +1365,325 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/classes:
+    get:
+      operationId: listClasses
+      tags: [social]
+      summary: The classes the player teaches and the one they study in
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The player's classes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyClasses"
+        "401":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createClass
+      tags: [social]
+      summary: Open a class as its teacher
+      description: Only a signed-in player can open a class; a guest gets 403 sign_in_required.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewClass"
+      responses:
+        "201":
+          description: The class with the code its students join with.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassCard"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/classes/levels:
+    get:
+      operationId: listClassLevels
+      tags: [social]
+      summary: The levels a teacher can give a class to work on
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Every level that is open, in order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassLevels"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/classes/preview:
+    get:
+      operationId: previewClass
+      tags: [social]
+      summary: The class behind a code, to check before joining
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 16
+      responses:
+        "200":
+          description: The class.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassCard"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/classes/join:
+    post:
+      operationId: joinClass
+      tags: [social]
+      summary: Become a student of the class behind a code
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinClassRequest"
+      responses:
+        "200":
+          description: The class the player is now a student of.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassCard"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/classes/{classId}:
+    get:
+      operationId: getClass
+      tags: [social]
+      summary: A class as one of its students sees it
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The class, its work and its board.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassRoom"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+    patch:
+      operationId: updateClass
+      tags: [social]
+      summary: Change the settings of a class, as its teacher
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassChange"
+      responses:
+        "204":
+          description: Changed.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: deleteClass
+      tags: [social]
+      summary: Close a class for good, as its teacher
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Closed.
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/classes/{classId}/progress:
+    get:
+      operationId: getClassProgress
+      tags: [social]
+      summary: A class as its teacher sees it
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: How the class is doing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassReport"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/classes/{classId}/assignments:
+    post:
+      operationId: setClassWork
+      tags: [social]
+      summary: Give the class a level to work on until a day
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassWorkRequest"
+      responses:
+        "204":
+          description: Set.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/classes/{classId}/members/me:
+    delete:
+      operationId: leaveClass
+      tags: [social]
+      summary: Leave a class the player studies in
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Left.
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/classes/{classId}/members/{userId}:
+    delete:
+      operationId: removeClassStudent
+      tags: [social]
+      summary: Take a student out of the class, as its teacher
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Removed.
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     ShopItemKey:
@@ -1674,6 +1993,211 @@ components:
         maintenance_message_en:
           type: string
           nullable: true
+
+    ClassCard:
+      type: object
+      required: [id, name, school, teacher_name, teacher_avatar, students, code]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        school:
+          type: string
+        teacher_name:
+          type: string
+        teacher_avatar:
+          type: string
+          nullable: true
+        students:
+          type: integer
+        code:
+          type: string
+          nullable: true
+          description: The code students join with. Only the teacher gets it.
+
+    ClassLevels:
+      type: object
+      required: [levels]
+      properties:
+        levels:
+          type: array
+          items:
+            $ref: "#/components/schemas/DuelLevel"
+
+    MyClasses:
+      type: object
+      required: [teaching, joined, max_teaching]
+      properties:
+        teaching:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassCard"
+        joined:
+          allOf:
+            - $ref: "#/components/schemas/ClassCard"
+          nullable: true
+        max_teaching:
+          type: integer
+
+    NewClass:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 40
+        school:
+          type: string
+          maxLength: 60
+        show_board:
+          type: boolean
+          description: Whether students see how their classmates rank. True when left out.
+        levels:
+          type: array
+          maxItems: 4
+          description: The levels the class starts with, one a week.
+          items:
+            type: integer
+
+    JoinClassRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          maxLength: 16
+
+    ClassChange:
+      type: object
+      properties:
+        show_board:
+          type: boolean
+        joining_open:
+          type: boolean
+        note:
+          type: string
+          maxLength: 200
+        reset_code:
+          type: boolean
+          description: Give the class a new code, so the old one stops working.
+
+    ClassWorkRequest:
+      type: object
+      required: [level_number]
+      properties:
+        level_number:
+          type: integer
+        due_on:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+          description: The last day, as a Dhaka date. A week from today when left out.
+
+    ClassWork:
+      type: object
+      required: [level_number, title_bn, title_en, due_on, rounds, rounds_passed, students_passed]
+      properties:
+        level_number:
+          type: integer
+        title_bn:
+          type: string
+        title_en:
+          type: string
+        due_on:
+          type: string
+          description: The last day, as a Dhaka date (YYYY-MM-DD).
+        rounds:
+          type: integer
+        rounds_passed:
+          type: integer
+          description: Rounds of the level the player who asks has passed. 0 for the teacher.
+        students_passed:
+          type: integer
+          description: Students who have passed the level. 0 for a student.
+
+    ClassStudent:
+      type: object
+      required: [rank, user_id, display_name, avatar, week_xp, rounds_passed]
+      properties:
+        rank:
+          type: integer
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        week_xp:
+          type: integer
+        rounds_passed:
+          type: integer
+          description: Rounds of the class's level the student has passed. Teacher only, else 0.
+
+    MissedQuestion:
+      type: object
+      required: [prompt_bn, prompt_en, wrong_percent]
+      properties:
+        prompt_bn:
+          type: string
+        prompt_en:
+          type: string
+          nullable: true
+        wrong_percent:
+          type: integer
+
+    ClassRoom:
+      type: object
+      required: [class, note, work, board_shown, board]
+      properties:
+        class:
+          $ref: "#/components/schemas/ClassCard"
+        note:
+          type: string
+        work:
+          allOf:
+            - $ref: "#/components/schemas/ClassWork"
+          nullable: true
+        board_shown:
+          type: boolean
+          description: False when the teacher keeps the ranking hidden; the board then holds the player's own row only.
+        board:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassStudent"
+
+    ClassReport:
+      type: object
+      required: [class, note, show_board, joining_open, played_this_week, average_score, work, most_missed, students]
+      properties:
+        class:
+          $ref: "#/components/schemas/ClassCard"
+        note:
+          type: string
+        show_board:
+          type: boolean
+        joining_open:
+          type: boolean
+        played_this_week:
+          type: integer
+        average_score:
+          type: number
+          description: The average number of right answers in the rounds of this week.
+        work:
+          allOf:
+            - $ref: "#/components/schemas/ClassWork"
+          nullable: true
+        most_missed:
+          type: array
+          items:
+            $ref: "#/components/schemas/MissedQuestion"
+        students:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassStudent"
 
     Announcement:
       type: object

@@ -56,6 +56,15 @@ var playProblems = []struct {
 	{game.ErrDailyDone, http.StatusConflict, "daily_done"},
 	{game.ErrDailyNotStarted, http.StatusNotFound, "daily_not_started"},
 	{game.ErrNoEvent, http.StatusNotFound, "no_event"},
+	{game.ErrClassNotFound, http.StatusNotFound, "class_not_found"},
+	{game.ErrClassClosed, http.StatusConflict, "class_closed"},
+	{game.ErrClassFull, http.StatusConflict, "class_full"},
+	{game.ErrClassOwn, http.StatusUnprocessableEntity, "class_own"},
+	{game.ErrAlreadyInClass, http.StatusConflict, "already_in_class"},
+	{game.ErrClassLimit, http.StatusConflict, "class_limit"},
+	{game.ErrInvalidClass, http.StatusUnprocessableEntity, "invalid_class"},
+	{game.ErrNotClassOwner, http.StatusForbidden, "not_class_teacher"},
+	{game.ErrNotInClass, http.StatusForbidden, "not_in_class"},
 	{game.ErrEventNotStarted, http.StatusNotFound, "event_not_started"},
 }
 
