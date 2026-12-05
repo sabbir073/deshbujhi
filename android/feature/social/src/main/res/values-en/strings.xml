@@ -140,6 +140,9 @@
     <string name="add_friend_searching">Searching…</string>
     <string name="add_friend_none">No one found by that name.</string>
     <string name="add_friend_add">Add</string>
+    <string name="add_friend_link_title">Add as a friend?</string>
+    <string name="add_friend_link_body">The player with the code %1$s joins your friends.</string>
+    <string name="add_friend_link_confirm">Add friend</string>
     <string name="add_friend_my_code">My code</string>
     <string name="add_friend_qr">QR of my friend code</string>
     <string name="add_friend_copy">Copy the code</string>

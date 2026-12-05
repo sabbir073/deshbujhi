@@ -140,6 +140,9 @@
     <string name="add_friend_searching">খোঁজা হচ্ছে…</string>
     <string name="add_friend_none">এই নামে কাউকে পাওয়া যায়নি।</string>
     <string name="add_friend_add">যোগ</string>
+    <string name="add_friend_link_title">বন্ধু হিসেবে যোগ করবেন?</string>
+    <string name="add_friend_link_body">%1$s কোডের খেলোয়াড় আপনার বন্ধু তালিকায় যোগ হবেন।</string>
+    <string name="add_friend_link_confirm">বন্ধু যোগ করুন</string>
     <string name="add_friend_my_code">আমার কোড</string>
     <string name="add_friend_qr">আমার বন্ধু কোডের QR</string>
     <string name="add_friend_copy">কোড কপি করুন</string>

@@ -29,6 +29,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,6 +78,7 @@ private val QrPaper = Color(0xFFEFEBFF)
 /** Add a friend: search by username, scan a friend's code, or send one's own code as a link. */
 @Composable
 fun AddFriendRoute(
+    linkCode: String?,
     onBack: () -> Unit,
     onOpenPlayer: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -85,6 +89,34 @@ fun AddFriendRoute(
     val shareTitle = stringResource(R.string.add_friend_share_link)
     val shareText = state.code?.let { stringResource(R.string.add_friend_share_text, FriendCode.link(it)) }
     val codeLabel = stringResource(R.string.add_friend_my_code)
+    // A friend link asks first: opening a link must not make a friend by itself.
+    var linkAnswered by rememberSaveable { mutableStateOf(false) }
+    if (linkCode != null && !linkAnswered) {
+        DeshDialog(onDismiss = { linkAnswered = true }) {
+            Text(
+                stringResource(R.string.add_friend_link_title),
+                style = DeshTheme.typography.titleLarge,
+                color = DeshTheme.colors.textPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(R.string.add_friend_link_body, FriendCode.display(linkCode)),
+                style = DeshTheme.typography.bodyLarge,
+                color = DeshTheme.colors.textSecondary,
+                textAlign = TextAlign.Center,
+            )
+            DeshButton(
+                stringResource(R.string.add_friend_link_confirm),
+                onClick = {
+                    linkAnswered = true
+                    viewModel.addScanned(linkCode)
+                },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            )
+            DeshButton(stringResource(R.string.social_cancel), { linkAnswered = true }, Modifier.fillMaxWidth(), style = DeshButtonStyle.Ghost)
+        }
+    }
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas).statusBarsPadding().navigationBarsPadding()) {
         DeshTopBar(

@@ -1,6 +1,7 @@
 package com.smartlab.deshbujhi
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -9,6 +10,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.smartlab.deshbujhi.core.model.AnnouncementAction
+import com.smartlab.deshbujhi.core.model.AppLink
 import com.smartlab.deshbujhi.feature.classroom.ClassCodeRoute
 import com.smartlab.deshbujhi.feature.classroom.ClassesRoute
 import com.smartlab.deshbujhi.feature.classroom.CreateClassRoute
@@ -103,8 +105,9 @@ private data object NationalEvent : NavKey
 @Serializable
 private data class Player(val userId: String) : NavKey
 
+/** [code] is the friend code of the link the app was opened with. */
 @Serializable
-private data object AddFriend : NavKey
+private data class AddFriend(val code: String? = null) : NavKey
 
 /** Choosing whom to challenge; [rivalId] is the player the screen was opened for. */
 @Serializable
@@ -139,8 +142,9 @@ private data object Classes : NavKey
 @Serializable
 private data object CreateClass : NavKey
 
+/** [code] is the class code of the link the app was opened with. */
 @Serializable
-private data object JoinClass : NavKey
+private data class JoinClass(val code: String? = null) : NavKey
 
 /** [created]: the class was opened a moment ago. */
 @Serializable
@@ -155,10 +159,28 @@ private data class StudentClass(val classId: String) : NavKey
 @Serializable
 private data class InboxMessage(val id: String) : NavKey
 
-/** [onChangeLanguage] shows the whole app again in the language the player picked. */
+/**
+ * [link] is the shared link the app was opened with; [onLinkOpened] tells that its screen is shown.
+ * [onChangeLanguage] shows the whole app again in the language the player picked.
+ */
 @Composable
-fun DeshBujhiNavigation(onChangeLanguage: (language: String) -> Unit) {
+fun DeshBujhiNavigation(link: AppLink?, onLinkOpened: () -> Unit, onChangeLanguage: (language: String) -> Unit) {
     val backStack = rememberNavBackStack(Splash)
+
+    // A link waits until the player is past the start screens, then opens over the home screen.
+    val atHome = backStack.any { it is Home }
+    LaunchedEffect(link, atHome) {
+        if (link == null || !atHome) return@LaunchedEffect
+        backStack.backToHome()
+        backStack.add(
+            when (link) {
+                is AppLink.Duel -> DuelMatch(link.code)
+                is AppLink.JoinClass -> JoinClass(link.code)
+                is AppLink.Friend -> AddFriend(link.code)
+            },
+        )
+        onLinkOpened()
+    }
 
     // What the button under a message does, wherever the message was opened.
     val followAnnouncement: (AnnouncementAction) -> Unit = { action ->
@@ -199,7 +221,7 @@ fun DeshBujhiNavigation(onChangeLanguage: (language: String) -> Unit) {
                     onOpenEvent = { backStack.add(NationalEvent) },
                     onEditProfile = { backStack.add(ProfileSetup) },
                     onOpenPlayer = { userId -> backStack.add(Player(userId)) },
-                    onAddFriend = { backStack.add(AddFriend) },
+                    onAddFriend = { backStack.add(AddFriend()) },
                     onDuel = { userId -> backStack.add(DuelInvite(userId)) },
                     onOpenDuel = { code -> backStack.add(DuelMatch(code)) },
                     onOpenSettings = { backStack.add(Settings) },
@@ -224,7 +246,7 @@ fun DeshBujhiNavigation(onChangeLanguage: (language: String) -> Unit) {
             entry<Classes> {
                 ClassesRoute(
                     onBack = { backStack.removeLastOrNull() },
-                    onJoin = { backStack.add(JoinClass) },
+                    onJoin = { backStack.add(JoinClass()) },
                     onCreate = { backStack.add(CreateClass) },
                     onSignIn = { backStack.add(SignIn) },
                     onOpenTeaching = { id -> backStack.add(TeacherClass(id)) },
@@ -237,8 +259,9 @@ fun DeshBujhiNavigation(onChangeLanguage: (language: String) -> Unit) {
                     onCreated = { id -> backStack.replaceTop(ClassCodeKey(id, created = true)) },
                 )
             }
-            entry<JoinClass> {
+            entry<JoinClass> { key ->
                 JoinClassRoute(
+                    linkCode = key.code,
                     onBack = { backStack.removeLastOrNull() },
                     onJoined = { id -> backStack.replaceTop(StudentClass(id)) },
                 )
@@ -305,7 +328,7 @@ fun DeshBujhiNavigation(onChangeLanguage: (language: String) -> Unit) {
                     rivalId = key.rivalId,
                     onClose = { backStack.removeLastOrNull() },
                     onSent = { code -> backStack.replaceTop(DuelMatch(code)) },
-                    onAddFriend = { backStack.replaceTop(AddFriend) },
+                    onAddFriend = { backStack.replaceTop(AddFriend()) },
                 )
             }
             entry<DuelMatch> { key ->
@@ -315,8 +338,9 @@ fun DeshBujhiNavigation(onChangeLanguage: (language: String) -> Unit) {
                     onOpenDuel = { code -> backStack.replaceTop(DuelMatch(code)) },
                 )
             }
-            entry<AddFriend> {
+            entry<AddFriend> { key ->
                 AddFriendRoute(
+                    linkCode = key.code,
                     onBack = { backStack.removeLastOrNull() },
                     onOpenPlayer = { userId -> backStack.add(Player(userId)) },
                 )

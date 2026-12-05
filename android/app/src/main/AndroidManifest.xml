@@ -17,10 +17,22 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The links players share: a duel, a class and a friend code. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="deshbujhi.app" />
+                <data android:pathPrefix="/d/" />
+                <data android:pathPrefix="/c/" />
+                <data android:pathPrefix="/f/" />
             </intent-filter>
         </activity>
     </application>

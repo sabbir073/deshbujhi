@@ -59,9 +59,13 @@ import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.ClassCard
 
-/** A student joins a class: the code, typed or scanned, then a look at the class before joining. */
+/**
+ * A student joins a class: the code, typed or scanned, then a look at the class before joining.
+ * [linkCode] is the code of an invite link the app was opened with.
+ */
 @Composable
 fun JoinClassRoute(
+    linkCode: String?,
     onBack: () -> Unit,
     onJoined: (classId: String) -> Unit,
     viewModel: JoinClassViewModel = hiltViewModel(),
@@ -73,6 +77,7 @@ fun JoinClassRoute(
 
     LaunchedEffect(state.joinedId) { state.joinedId?.let(onJoined) }
     LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(linkCode) { linkCode?.let(viewModel::type) }
 
     Column(
         Modifier
