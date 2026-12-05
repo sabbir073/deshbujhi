@@ -64,5 +64,6 @@ data class PlayerCardDto(
     @SerialName("streak_current") val streakCurrent: Int,
     @SerialName("streak_best") val streakBest: Int,
     val badges: Int = 0,
+    val offices: Int = 0,
     @SerialName("latest_comment") val latestComment: CommentCardDto? = null,
 )

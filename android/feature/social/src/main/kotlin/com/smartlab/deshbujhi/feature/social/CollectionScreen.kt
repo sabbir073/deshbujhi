@@ -66,6 +66,8 @@ private val CardShape = RoundedCornerShape(20.dp)
 fun CollectionRoute(
     onBack: () -> Unit,
     onOpenMistakes: () -> Unit,
+    onOpenOffice: (key: String) -> Unit,
+    onOpenDirectory: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CollectionViewModel = hiltViewModel(),
 ) {
@@ -96,10 +98,9 @@ fun CollectionRoute(
                 CollectionTab.BADGES -> ShelfContent(state.badges, viewModel::load) { badges ->
                     BadgeGrid(badges, onOpen = { openBadge = it.key })
                 }
-                CollectionTab.OFFICES -> EmptyShelf(
-                    title = stringResource(R.string.col_offices_soon_title),
-                    body = stringResource(R.string.col_offices_soon_body),
-                )
+                CollectionTab.OFFICES -> ShelfContent(state.offices, viewModel::load) { offices ->
+                    OfficeGrid(offices, onOpen = { onOpenOffice(it.key) }, onOpenDirectory = onOpenDirectory)
+                }
                 CollectionTab.COMMENTS -> ShelfContent(state.comments, viewModel::load) { comments ->
                     if (comments.isEmpty()) {
                         EmptyShelf(
@@ -139,7 +140,7 @@ private fun MistakesButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun <T> ShelfContent(shelf: Shelf<T>, onRetry: () -> Unit, content: @Composable (T) -> Unit) {
+internal fun <T> ShelfContent(shelf: Shelf<T>, onRetry: () -> Unit, content: @Composable (T) -> Unit) {
     when (shelf) {
         Shelf.Loading -> LoadingScreen()
         is Shelf.Failed -> MessageScreen(
@@ -251,7 +252,7 @@ private fun CommentList(comments: List<WonComment>) {
 }
 
 @Composable
-private fun EmptyShelf(title: String, body: String) {
+internal fun EmptyShelf(title: String, body: String) {
     Box(Modifier.fillMaxSize().padding(bottom = 48.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Mascot(MascotPose.Think, 140.dp)

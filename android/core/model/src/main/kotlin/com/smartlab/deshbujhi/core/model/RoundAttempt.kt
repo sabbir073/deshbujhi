@@ -43,6 +43,8 @@ data class RoundOutcome(
     val streak: Int,
     /** Badges this round earned. */
     val newBadges: List<Badge> = emptyList(),
+    /** Office cards this round won. */
+    val newOffices: List<Office> = emptyList(),
 )
 
 data class ReviewItem(

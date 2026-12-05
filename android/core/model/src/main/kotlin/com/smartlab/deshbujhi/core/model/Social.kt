@@ -54,5 +54,6 @@ data class PlayerCard(
     val streakCurrent: Int,
     val streakBest: Int,
     val badges: Int,
+    val offices: Int,
     val latestComment: CommentCard?,
 )

@@ -171,8 +171,8 @@ private fun ProfileCard(card: PlayerCard) {
         Row(Modifier.fillMaxWidth()) {
             Stat(localGrouped(card.xp), stringResource(R.string.profile_stat_xp))
             Stat(localDigits(card.streakCurrent), stringResource(R.string.profile_stat_streak))
-            Stat(localDigits(card.stars), stringResource(R.string.profile_stat_stars))
             Stat(localDigits(card.badges), stringResource(R.string.profile_stat_badges))
+            Stat(localDigits(card.offices), stringResource(R.string.profile_stat_offices))
         }
     }
 }

@@ -91,7 +91,10 @@ private val LEVEL_ART = intArrayOf(
 
 /** The picture of the topic a level belongs to: three levels share a topic, the last two are mixed. */
 @DrawableRes
-fun topicArt(levelNumber: Int): Int = TOPIC_ART[((levelNumber - 1).coerceAtLeast(0) / LEVELS_PER_TOPIC).coerceAtMost(TOPIC_ART.lastIndex)]
+fun topicArt(levelNumber: Int): Int = TOPIC_ART[topicIndex(levelNumber).coerceAtMost(TOPIC_ART.lastIndex)]
+
+/** Which topic a level belongs to, counted from 0. */
+internal fun topicIndex(levelNumber: Int): Int = (levelNumber - 1).coerceAtLeast(0) / LEVELS_PER_TOPIC
 
 @Composable
 fun TopicArt(levelNumber: Int, size: Dp, modifier: Modifier = Modifier) {

@@ -3,6 +3,8 @@ package com.smartlab.deshbujhi.core.data
 import com.smartlab.deshbujhi.core.model.AnswerItem
 import com.smartlab.deshbujhi.core.model.Badge
 import com.smartlab.deshbujhi.core.model.Level
+import com.smartlab.deshbujhi.core.model.Office
+import com.smartlab.deshbujhi.core.model.OfficeRarity
 import com.smartlab.deshbujhi.core.model.PairSide
 import com.smartlab.deshbujhi.core.model.Player
 import com.smartlab.deshbujhi.core.model.Question
@@ -22,6 +24,7 @@ import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
 import com.smartlab.deshbujhi.core.network.dto.BadgeDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
+import com.smartlab.deshbujhi.core.network.dto.OfficeDto
 import com.smartlab.deshbujhi.core.network.dto.QuestionDto
 import com.smartlab.deshbujhi.core.network.dto.ReviewQuestionDto
 import java.time.Instant
@@ -90,6 +93,7 @@ internal fun AttemptOutcomeDto.toModel() = RoundOutcome(
     levelComment = levelCommentBn,
     streak = streakCurrent,
     newBadges = newBadges.map { it.toModel() },
+    newOffices = newOffices.map { it.toModel() },
 )
 
 internal fun BadgeDto.toModel() = Badge(
@@ -149,3 +153,28 @@ private fun pairSide(value: String?) = when (value) {
     "right" -> PairSide.RIGHT
     else -> null
 }
+
+internal fun OfficeDto.toModel() = Office(
+    key = key,
+    levelNumber = levelNumber,
+    nameBn = nameBn,
+    nameEn = nameEn,
+    summaryBn = summaryBn,
+    summaryEn = summaryEn,
+    reachBn = reachBn,
+    reachEn = reachEn,
+    servesCity = servesCity,
+    servesUnion = servesUnion,
+    // A rarity this version does not know is shown as an ordinary card.
+    rarity = OfficeRarity.entries.firstOrNull { it.name.equals(rarity, ignoreCase = true) } ?: OfficeRarity.COMMON,
+    doesBn = doesBn,
+    doesEn = doesEn,
+    whenTitleBn = whenTitleBn,
+    whenTitleEn = whenTitleEn,
+    whenBn = whenBn,
+    whenEn = whenEn,
+    sourceTitleBn = sourceTitleBn,
+    sourceTitleEn = sourceTitleEn,
+    sourceUrl = sourceUrl,
+    earnedAtEpochMillis = earnedAt?.let { Instant.parse(it).toEpochMilli() },
+)

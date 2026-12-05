@@ -37,6 +37,8 @@ fun MainScreen(
     onOpenLevel: (Int) -> Unit,
     onOpenSignIn: () -> Unit,
     onOpenMistakes: () -> Unit,
+    onOpenOffice: (key: String) -> Unit,
+    onOpenDirectory: () -> Unit,
     onEditProfile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -56,7 +58,12 @@ fun MainScreen(
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {
                     TAB_HOME -> HomeRoute(onOpenLevel = onOpenLevel, onOpenSignIn = onOpenSignIn)
-                    TAB_COLLECTION -> CollectionRoute(onBack = { selected = TAB_HOME }, onOpenMistakes = onOpenMistakes)
+                    TAB_COLLECTION -> CollectionRoute(
+                        onBack = { selected = TAB_HOME },
+                        onOpenMistakes = onOpenMistakes,
+                        onOpenOffice = onOpenOffice,
+                        onOpenDirectory = onOpenDirectory,
+                    )
                     TAB_RANK -> LeaderboardRoute()
                     else -> ProfileRoute(onEditProfile = onEditProfile)
                 }

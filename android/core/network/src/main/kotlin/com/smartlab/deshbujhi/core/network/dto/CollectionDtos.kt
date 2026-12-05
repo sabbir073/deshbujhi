@@ -29,3 +29,31 @@ data class WonCommentDto(
     @SerialName("text_bn") val textBn: String,
     @SerialName("passed_at") val passedAt: String,
 )
+
+@Serializable
+data class OfficeDto(
+    val key: String,
+    @SerialName("level_number") val levelNumber: Int,
+    @SerialName("name_bn") val nameBn: String,
+    @SerialName("name_en") val nameEn: String,
+    @SerialName("summary_bn") val summaryBn: String,
+    @SerialName("summary_en") val summaryEn: String,
+    @SerialName("reach_bn") val reachBn: String,
+    @SerialName("reach_en") val reachEn: String,
+    @SerialName("serves_city") val servesCity: Boolean,
+    @SerialName("serves_union") val servesUnion: Boolean,
+    val rarity: String,
+    @SerialName("does_bn") val doesBn: List<String>,
+    @SerialName("does_en") val doesEn: List<String>,
+    @SerialName("when_title_bn") val whenTitleBn: String,
+    @SerialName("when_title_en") val whenTitleEn: String,
+    @SerialName("when_bn") val whenBn: List<String>,
+    @SerialName("when_en") val whenEn: List<String>,
+    @SerialName("source_title_bn") val sourceTitleBn: String,
+    @SerialName("source_title_en") val sourceTitleEn: String,
+    @SerialName("source_url") val sourceUrl: String,
+    @SerialName("earned_at") val earnedAt: String? = null,
+)
+
+@Serializable
+data class OfficeListDto(val owned: Int, val items: List<OfficeDto>)

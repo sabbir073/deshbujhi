@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.CollectionRepository
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.BadgeList
+import com.smartlab.deshbujhi.core.model.OfficeList
 import com.smartlab.deshbujhi.core.model.WonComment
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -29,10 +30,11 @@ sealed interface Shelf<out T> {
 data class CollectionUiState(
     val tab: CollectionTab = CollectionTab.BADGES,
     val badges: Shelf<BadgeList> = Shelf.Loading,
+    val offices: Shelf<OfficeList> = Shelf.Loading,
     val comments: Shelf<List<WonComment>> = Shelf.Loading,
 )
 
-/** The Collection tab: the player's badges and comment cards. */
+/** The Collection tab: the player's badges, office cards and comment cards. */
 @HiltViewModel
 class CollectionViewModel @Inject constructor(
     private val collection: CollectionRepository,
@@ -42,16 +44,23 @@ class CollectionViewModel @Inject constructor(
     val state: StateFlow<CollectionUiState> = _state.asStateFlow()
 
     private var badgesJob: Job? = null
+    private var officesJob: Job? = null
     private var commentsJob: Job? = null
 
     fun select(tab: CollectionTab) = _state.update { it.copy(tab = tab) }
 
-    /** Loads both lists again. Called every time the tab comes into view. */
+    /** Loads the three lists again. Called every time the tab comes into view. */
     fun load() {
         if (badgesJob?.isActive != true) {
             badgesJob = viewModelScope.launch {
                 val loaded = reload(_state.value.badges) { collection.badges() }
                 _state.update { it.copy(badges = loaded) }
+            }
+        }
+        if (officesJob?.isActive != true) {
+            officesJob = viewModelScope.launch {
+                val loaded = reload(_state.value.offices) { collection.offices() }
+                _state.update { it.copy(offices = loaded) }
             }
         }
         if (commentsJob?.isActive != true) {
@@ -74,6 +83,7 @@ class CollectionViewModel @Inject constructor(
 
     private fun CollectionUiState.showLoading(failed: Shelf<*>): CollectionUiState = when {
         badges === failed -> copy(badges = Shelf.Loading)
+        offices === failed -> copy(offices = Shelf.Loading)
         comments === failed -> copy(comments = Shelf.Loading)
         else -> this
     }

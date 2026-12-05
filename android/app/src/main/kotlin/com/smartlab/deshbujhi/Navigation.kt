@@ -10,6 +10,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.smartlab.deshbujhi.feature.home.LevelRoute
 import com.smartlab.deshbujhi.feature.round.ResultRoute
+import com.smartlab.deshbujhi.feature.social.OfficeCardRoute
+import com.smartlab.deshbujhi.feature.social.OfficeDirectoryRoute
 import com.smartlab.deshbujhi.feature.start.OnboardingRoute
 import com.smartlab.deshbujhi.feature.start.ProfileSetupRoute
 import com.smartlab.deshbujhi.feature.start.ReminderRoute
@@ -59,6 +61,12 @@ private data class Review(val attemptId: String) : NavKey
 @Serializable
 private data object Mistakes : NavKey
 
+@Serializable
+private data class OfficeCard(val key: String) : NavKey
+
+@Serializable
+private data object OfficeDirectory : NavKey
+
 /** A practice of the player's mistakes; [level] 0 draws from every level. */
 @Serializable
 private data class Practice(val level: Int) : NavKey
@@ -86,6 +94,8 @@ fun DeshBujhiNavigation() {
                     onOpenLevel = { level -> backStack.add(Level(level)) },
                     onOpenSignIn = { backStack.add(SignIn) },
                     onOpenMistakes = { backStack.add(Mistakes) },
+                    onOpenOffice = { key -> backStack.add(OfficeCard(key)) },
+                    onOpenDirectory = { backStack.add(OfficeDirectory) },
                     onEditProfile = { backStack.add(ProfileSetup) },
                 )
             }
@@ -137,6 +147,15 @@ fun DeshBujhiNavigation() {
                 MistakesRoute(
                     onPractice = { level -> backStack.add(Practice(level)) },
                     onBack = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<OfficeCard> { key ->
+                OfficeCardRoute(officeKey = key.key, onClose = { backStack.removeLastOrNull() })
+            }
+            entry<OfficeDirectory> {
+                OfficeDirectoryRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenOffice = { key -> backStack.add(OfficeCard(key)) },
                 )
             }
             entry<Practice> { key ->

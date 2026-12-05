@@ -12,6 +12,7 @@ import com.smartlab.deshbujhi.core.network.dto.LeaderboardDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
 import com.smartlab.deshbujhi.core.network.dto.MistakeListDto
+import com.smartlab.deshbujhi.core.network.dto.OfficeListDto
 import com.smartlab.deshbujhi.core.network.dto.PlayerCardDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeAnswersDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeDto
@@ -89,6 +90,9 @@ interface PlayApi {
 
     @GET("v1/badges")
     suspend fun badges(): BadgeListDto
+
+    @GET("v1/offices")
+    suspend fun offices(): OfficeListDto
 
     @GET("v1/comment-cards")
     suspend fun commentCards(): List<WonCommentDto>
