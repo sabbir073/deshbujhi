@@ -68,6 +68,48 @@ func (e LevelTopic) Valid() bool {
 	}
 }
 
+// Defines values for OfficeArea.
+const (
+	City       OfficeArea = "city"
+	Everywhere OfficeArea = "everywhere"
+	Union      OfficeArea = "union"
+)
+
+// Valid indicates whether the value is a known member of the OfficeArea enum.
+func (e OfficeArea) Valid() bool {
+	switch e {
+	case City:
+		return true
+	case Everywhere:
+		return true
+	case Union:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OfficeRarity.
+const (
+	Common  OfficeRarity = "common"
+	Rare    OfficeRarity = "rare"
+	Special OfficeRarity = "special"
+)
+
+// Valid indicates whether the value is a known member of the OfficeRarity enum.
+func (e OfficeRarity) Valid() bool {
+	switch e {
+	case Common:
+		return true
+	case Rare:
+		return true
+	case Special:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Permission.
 const (
 	ApproveQuestions Permission = "approve_questions"
@@ -510,10 +552,143 @@ type MemberUpdate struct {
 	Role   *Role   `json:"role,omitempty"`
 }
 
+// Office defines model for Office.
+type Office struct {
+	// Area Whether people in a city corporation, in a union, or everywhere are served by the office.
+	Area OfficeArea `json:"area"`
+
+	// ConfusedWithBn Short lines of a card, one fact each.
+	ConfusedWithBn OfficeLines `json:"confused_with_bn"`
+
+	// ConfusedWithEn Short lines of a card, one fact each.
+	ConfusedWithEn OfficeLines `json:"confused_with_en"`
+
+	// DoesBn Short lines of a card, one fact each.
+	DoesBn OfficeLines `json:"does_bn"`
+
+	// DoesEn Short lines of a card, one fact each.
+	DoesEn OfficeLines `json:"does_en"`
+
+	// DoesNotBn Short lines of a card, one fact each.
+	DoesNotBn OfficeLines `json:"does_not_bn"`
+
+	// DoesNotEn Short lines of a card, one fact each.
+	DoesNotEn OfficeLines `json:"does_not_en"`
+	Hotline   string      `json:"hotline"`
+	Key       string      `json:"key"`
+
+	// LevelNumber The level whose pass wins the card.
+	LevelNumber int `json:"level_number"`
+
+	// Live False keeps the card a draft that players do not see.
+	Live   bool   `json:"live"`
+	NameBn string `json:"name_bn"`
+	NameEn string `json:"name_en"`
+
+	// Rarity How hard the card is to come by. The app shows it as a label on the card.
+	Rarity OfficeRarity `json:"rarity"`
+
+	// ReachBn Where the office works or how to reach it, such as "জাতীয়".
+	ReachBn string `json:"reach_bn"`
+	ReachEn string `json:"reach_en"`
+
+	// SourceTitleBn The law the office works under, or where its facts come from.
+	SourceTitleBn string `json:"source_title_bn"`
+	SourceTitleEn string `json:"source_title_en"`
+
+	// SourceUrl Empty when the source is not online. Otherwise it starts with https://.
+	SourceUrl string `json:"source_url"`
+
+	// SummaryBn One line on what people go there for, shown in the directory.
+	SummaryBn  string `json:"summary_bn"`
+	SummaryEn  string `json:"summary_en"`
+	UnlockedBy int    `json:"unlocked_by"`
+
+	// WhenBn Short lines of a card, one fact each.
+	WhenBn OfficeLines `json:"when_bn"`
+
+	// WhenEn Short lines of a card, one fact each.
+	WhenEn OfficeLines `json:"when_en"`
+
+	// WhenTitleBn The heading over the next lines, "কখন যাবেন" for an office and "কখন কল করবেন" for a helpline.
+	WhenTitleBn string `json:"when_title_bn"`
+	WhenTitleEn string `json:"when_title_en"`
+}
+
+// OfficeArea Whether people in a city corporation, in a union, or everywhere are served by the office.
+type OfficeArea string
+
+// OfficeInput defines model for OfficeInput.
+type OfficeInput struct {
+	// Area Whether people in a city corporation, in a union, or everywhere are served by the office.
+	Area OfficeArea `json:"area"`
+
+	// ConfusedWithBn Short lines of a card, one fact each.
+	ConfusedWithBn OfficeLines `json:"confused_with_bn"`
+
+	// ConfusedWithEn Short lines of a card, one fact each.
+	ConfusedWithEn OfficeLines `json:"confused_with_en"`
+
+	// DoesBn Short lines of a card, one fact each.
+	DoesBn OfficeLines `json:"does_bn"`
+
+	// DoesEn Short lines of a card, one fact each.
+	DoesEn OfficeLines `json:"does_en"`
+
+	// DoesNotBn Short lines of a card, one fact each.
+	DoesNotBn OfficeLines `json:"does_not_bn"`
+
+	// DoesNotEn Short lines of a card, one fact each.
+	DoesNotEn OfficeLines `json:"does_not_en"`
+	Hotline   string      `json:"hotline"`
+
+	// LevelNumber The level whose pass wins the card.
+	LevelNumber int `json:"level_number"`
+
+	// Live False keeps the card a draft that players do not see.
+	Live   bool   `json:"live"`
+	NameBn string `json:"name_bn"`
+	NameEn string `json:"name_en"`
+
+	// Rarity How hard the card is to come by. The app shows it as a label on the card.
+	Rarity OfficeRarity `json:"rarity"`
+
+	// ReachBn Where the office works or how to reach it, such as "জাতীয়".
+	ReachBn string `json:"reach_bn"`
+	ReachEn string `json:"reach_en"`
+
+	// SourceTitleBn The law the office works under, or where its facts come from.
+	SourceTitleBn string `json:"source_title_bn"`
+	SourceTitleEn string `json:"source_title_en"`
+
+	// SourceUrl Empty when the source is not online. Otherwise it starts with https://.
+	SourceUrl string `json:"source_url"`
+
+	// SummaryBn One line on what people go there for, shown in the directory.
+	SummaryBn string `json:"summary_bn"`
+	SummaryEn string `json:"summary_en"`
+
+	// WhenBn Short lines of a card, one fact each.
+	WhenBn OfficeLines `json:"when_bn"`
+
+	// WhenEn Short lines of a card, one fact each.
+	WhenEn OfficeLines `json:"when_en"`
+
+	// WhenTitleBn The heading over the next lines, "কখন যাবেন" for an office and "কখন কল করবেন" for a helpline.
+	WhenTitleBn string `json:"when_title_bn"`
+	WhenTitleEn string `json:"when_title_en"`
+}
+
+// OfficeLines Short lines of a card, one fact each.
+type OfficeLines = []string
+
 // OfficeList defines model for OfficeList.
 type OfficeList struct {
 	Items []OfficeRow `json:"items"`
 }
+
+// OfficeRarity How hard the card is to come by. The app shows it as a label on the card.
+type OfficeRarity string
 
 // OfficeRow defines model for OfficeRow.
 type OfficeRow struct {
@@ -901,6 +1076,9 @@ type LevelId = int
 // MemberId defines model for MemberId.
 type MemberId = openapi_types.UUID
 
+// OfficeKey defines model for OfficeKey.
+type OfficeKey = string
+
 // QuestionId defines model for QuestionId.
 type QuestionId = openapi_types.UUID
 
@@ -960,6 +1138,12 @@ type AdminAddLevelCommentJSONRequestBody = LevelCommentInput
 
 // AdminUpdateLevelCommentJSONRequestBody defines body for AdminUpdateLevelComment for application/json ContentType.
 type AdminUpdateLevelCommentJSONRequestBody = LevelCommentInput
+
+// AdminCreateOfficeJSONRequestBody defines body for AdminCreateOffice for application/json ContentType.
+type AdminCreateOfficeJSONRequestBody = OfficeInput
+
+// AdminUpdateOfficeJSONRequestBody defines body for AdminUpdateOffice for application/json ContentType.
+type AdminUpdateOfficeJSONRequestBody = OfficeInput
 
 // AdminCreateQuestionJSONRequestBody defines body for AdminCreateQuestion for application/json ContentType.
 type AdminCreateQuestionJSONRequestBody = QuestionInput
@@ -1050,6 +1234,15 @@ type ServerInterface interface {
 	// AdminListOffices The offices of the directory
 	// (GET /admin/v1/offices)
 	AdminListOffices(w http.ResponseWriter, r *http.Request)
+	// AdminCreateOffice Add an office to the directory
+	// (POST /admin/v1/offices/new)
+	AdminCreateOffice(w http.ResponseWriter, r *http.Request)
+	// AdminGetOffice One office with everything its card says
+	// (GET /admin/v1/offices/{officeKey})
+	AdminGetOffice(w http.ResponseWriter, r *http.Request, officeKey OfficeKey)
+	// AdminUpdateOffice Change an office
+	// (PUT /admin/v1/offices/{officeKey})
+	AdminUpdateOffice(w http.ResponseWriter, r *http.Request, officeKey OfficeKey)
 	// AdminGetOverview Health of the game at a glance
 	// (GET /admin/v1/overview)
 	AdminGetOverview(w http.ResponseWriter, r *http.Request)
@@ -1235,6 +1428,24 @@ func (_ Unimplemented) AdminPublishLevel(w http.ResponseWriter, r *http.Request,
 // AdminListOffices The offices of the directory
 // (GET /admin/v1/offices)
 func (_ Unimplemented) AdminListOffices(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCreateOffice Add an office to the directory
+// (POST /admin/v1/offices/new)
+func (_ Unimplemented) AdminCreateOffice(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetOffice One office with everything its card says
+// (GET /admin/v1/offices/{officeKey})
+func (_ Unimplemented) AdminGetOffice(w http.ResponseWriter, r *http.Request, officeKey OfficeKey) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUpdateOffice Change an office
+// (PUT /admin/v1/offices/{officeKey})
+func (_ Unimplemented) AdminUpdateOffice(w http.ResponseWriter, r *http.Request, officeKey OfficeKey) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1762,6 +1973,72 @@ func (siw *ServerInterfaceWrapper) AdminListOffices(w http.ResponseWriter, r *ht
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminListOffices(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCreateOffice operation middleware
+func (siw *ServerInterfaceWrapper) AdminCreateOffice(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCreateOffice(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetOffice operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetOffice(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "officeKey" -------------
+	var officeKey OfficeKey
+
+	err = runtime.BindStyledParameterWithOptions("simple", "officeKey", chi.URLParam(r, "officeKey"), &officeKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "officeKey", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetOffice(w, r, officeKey)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUpdateOffice operation middleware
+func (siw *ServerInterfaceWrapper) AdminUpdateOffice(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "officeKey" -------------
+	var officeKey OfficeKey
+
+	err = runtime.BindStyledParameterWithOptions("simple", "officeKey", chi.URLParam(r, "officeKey"), &officeKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "officeKey", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUpdateOffice(w, r, officeKey)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2679,6 +2956,15 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/admin/v1/offices", wrapper.AdminListOffices)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/offices/new", wrapper.AdminCreateOffice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/offices/{officeKey}", wrapper.AdminGetOffice)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/offices/{officeKey}", wrapper.AdminUpdateOffice)
 	})
 
 	return r

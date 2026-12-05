@@ -101,6 +101,54 @@ func (q *Queries) AdminDeleteQuestionItems(ctx context.Context, ids []uuid.UUID)
 	return err
 }
 
+const adminGetOffice = `-- name: AdminGetOffice :one
+SELECT o.key, o.level_number, o.name_bn, o.name_en, o.summary_bn, o.summary_en, o.reach_bn, o.reach_en, o.serves_city, o.serves_union, o.rarity, o.does_bn, o.does_en, o.when_title_bn, o.when_title_en, o.when_bn, o.when_en, o.source_title_bn, o.source_title_en, o.source_url, o.is_active, o.sort_order, o.hotline, o.does_not_bn, o.does_not_en, o.confused_with_bn, o.confused_with_en,
+       (SELECT count(*) FROM user_offices uo WHERE uo.office_key = o.key)::int AS unlocked_by
+FROM offices o
+WHERE o.key = $1
+`
+
+type AdminGetOfficeRow struct {
+	Office     Office
+	UnlockedBy int32
+}
+
+func (q *Queries) AdminGetOffice(ctx context.Context, key string) (AdminGetOfficeRow, error) {
+	row := q.db.QueryRow(ctx, adminGetOffice, key)
+	var i AdminGetOfficeRow
+	err := row.Scan(
+		&i.Office.Key,
+		&i.Office.LevelNumber,
+		&i.Office.NameBn,
+		&i.Office.NameEn,
+		&i.Office.SummaryBn,
+		&i.Office.SummaryEn,
+		&i.Office.ReachBn,
+		&i.Office.ReachEn,
+		&i.Office.ServesCity,
+		&i.Office.ServesUnion,
+		&i.Office.Rarity,
+		&i.Office.DoesBn,
+		&i.Office.DoesEn,
+		&i.Office.WhenTitleBn,
+		&i.Office.WhenTitleEn,
+		&i.Office.WhenBn,
+		&i.Office.WhenEn,
+		&i.Office.SourceTitleBn,
+		&i.Office.SourceTitleEn,
+		&i.Office.SourceUrl,
+		&i.Office.IsActive,
+		&i.Office.SortOrder,
+		&i.Office.Hotline,
+		&i.Office.DoesNotBn,
+		&i.Office.DoesNotEn,
+		&i.Office.ConfusedWithBn,
+		&i.Office.ConfusedWithEn,
+		&i.UnlockedBy,
+	)
+	return i, err
+}
+
 const adminGetQuestion = `-- name: AdminGetQuestion :one
 SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct,
        l.number                       AS level_number,
@@ -196,6 +244,81 @@ type AdminGiveFirstApprovalParams struct {
 func (q *Queries) AdminGiveFirstApproval(ctx context.Context, arg AdminGiveFirstApprovalParams) error {
 	_, err := q.db.Exec(ctx, adminGiveFirstApproval, arg.MemberID, arg.Now, arg.ID)
 	return err
+}
+
+const adminInsertOffice = `-- name: AdminInsertOffice :execrows
+INSERT INTO offices (key, level_number, name_bn, name_en, summary_bn, summary_en, reach_bn, reach_en,
+                     serves_city, serves_union, rarity, does_bn, does_en, does_not_bn, does_not_en,
+                     confused_with_bn, confused_with_en, when_title_bn, when_title_en, when_bn, when_en,
+                     source_title_bn, source_title_en, source_url, hotline, is_active, sort_order)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24,
+        $25, $26, (SELECT COALESCE(max(sort_order), 0) + 10 FROM offices))
+ON CONFLICT (key) DO NOTHING
+`
+
+type AdminInsertOfficeParams struct {
+	Key            string
+	LevelNumber    int32
+	NameBn         string
+	NameEn         string
+	SummaryBn      string
+	SummaryEn      string
+	ReachBn        string
+	ReachEn        string
+	ServesCity     bool
+	ServesUnion    bool
+	Rarity         OfficeRarity
+	DoesBn         []string
+	DoesEn         []string
+	DoesNotBn      []string
+	DoesNotEn      []string
+	ConfusedWithBn []string
+	ConfusedWithEn []string
+	WhenTitleBn    string
+	WhenTitleEn    string
+	WhenBn         []string
+	WhenEn         []string
+	SourceTitleBn  string
+	SourceTitleEn  string
+	SourceUrl      string
+	Hotline        string
+	IsActive       bool
+}
+
+// A new office goes to the end of the directory. Nothing is added when the key is taken.
+func (q *Queries) AdminInsertOffice(ctx context.Context, arg AdminInsertOfficeParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminInsertOffice,
+		arg.Key,
+		arg.LevelNumber,
+		arg.NameBn,
+		arg.NameEn,
+		arg.SummaryBn,
+		arg.SummaryEn,
+		arg.ReachBn,
+		arg.ReachEn,
+		arg.ServesCity,
+		arg.ServesUnion,
+		arg.Rarity,
+		arg.DoesBn,
+		arg.DoesEn,
+		arg.DoesNotBn,
+		arg.DoesNotEn,
+		arg.ConfusedWithBn,
+		arg.ConfusedWithEn,
+		arg.WhenTitleBn,
+		arg.WhenTitleEn,
+		arg.WhenBn,
+		arg.WhenEn,
+		arg.SourceTitleBn,
+		arg.SourceTitleEn,
+		arg.SourceUrl,
+		arg.Hotline,
+		arg.IsActive,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const adminInsertQuestion = `-- name: AdminInsertQuestion :one
@@ -738,6 +861,100 @@ func (q *Queries) AdminSourceExists(ctx context.Context, id uuid.UUID) (bool, er
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const adminUpdateOffice = `-- name: AdminUpdateOffice :execrows
+UPDATE offices
+SET level_number     = $2,
+    name_bn          = $3,
+    name_en          = $4,
+    summary_bn       = $5,
+    summary_en       = $6,
+    reach_bn         = $7,
+    reach_en         = $8,
+    serves_city      = $9,
+    serves_union     = $10,
+    rarity           = $11,
+    does_bn          = $12,
+    does_en          = $13,
+    does_not_bn      = $14,
+    does_not_en      = $15,
+    confused_with_bn = $16,
+    confused_with_en = $17,
+    when_title_bn    = $18,
+    when_title_en    = $19,
+    when_bn          = $20,
+    when_en          = $21,
+    source_title_bn  = $22,
+    source_title_en  = $23,
+    source_url       = $24,
+    hotline          = $25,
+    is_active        = $26
+WHERE key = $1
+`
+
+type AdminUpdateOfficeParams struct {
+	Key            string
+	LevelNumber    int32
+	NameBn         string
+	NameEn         string
+	SummaryBn      string
+	SummaryEn      string
+	ReachBn        string
+	ReachEn        string
+	ServesCity     bool
+	ServesUnion    bool
+	Rarity         OfficeRarity
+	DoesBn         []string
+	DoesEn         []string
+	DoesNotBn      []string
+	DoesNotEn      []string
+	ConfusedWithBn []string
+	ConfusedWithEn []string
+	WhenTitleBn    string
+	WhenTitleEn    string
+	WhenBn         []string
+	WhenEn         []string
+	SourceTitleBn  string
+	SourceTitleEn  string
+	SourceUrl      string
+	Hotline        string
+	IsActive       bool
+}
+
+func (q *Queries) AdminUpdateOffice(ctx context.Context, arg AdminUpdateOfficeParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminUpdateOffice,
+		arg.Key,
+		arg.LevelNumber,
+		arg.NameBn,
+		arg.NameEn,
+		arg.SummaryBn,
+		arg.SummaryEn,
+		arg.ReachBn,
+		arg.ReachEn,
+		arg.ServesCity,
+		arg.ServesUnion,
+		arg.Rarity,
+		arg.DoesBn,
+		arg.DoesEn,
+		arg.DoesNotBn,
+		arg.DoesNotEn,
+		arg.ConfusedWithBn,
+		arg.ConfusedWithEn,
+		arg.WhenTitleBn,
+		arg.WhenTitleEn,
+		arg.WhenBn,
+		arg.WhenEn,
+		arg.SourceTitleBn,
+		arg.SourceTitleEn,
+		arg.SourceUrl,
+		arg.Hotline,
+		arg.IsActive,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const adminUpdateQuestion = `-- name: AdminUpdateQuestion :exec

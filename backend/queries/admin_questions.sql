@@ -222,3 +222,48 @@ SELECT o.key,
        (SELECT count(*) FROM user_offices uo WHERE uo.office_key = o.key)::int AS unlocked_by
 FROM offices o
 ORDER BY o.sort_order, o.key;
+
+-- name: AdminGetOffice :one
+SELECT sqlc.embed(o),
+       (SELECT count(*) FROM user_offices uo WHERE uo.office_key = o.key)::int AS unlocked_by
+FROM offices o
+WHERE o.key = $1;
+
+-- name: AdminInsertOffice :execrows
+-- A new office goes to the end of the directory. Nothing is added when the key is taken.
+INSERT INTO offices (key, level_number, name_bn, name_en, summary_bn, summary_en, reach_bn, reach_en,
+                     serves_city, serves_union, rarity, does_bn, does_en, does_not_bn, does_not_en,
+                     confused_with_bn, confused_with_en, when_title_bn, when_title_en, when_bn, when_en,
+                     source_title_bn, source_title_en, source_url, hotline, is_active, sort_order)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24,
+        $25, $26, (SELECT COALESCE(max(sort_order), 0) + 10 FROM offices))
+ON CONFLICT (key) DO NOTHING;
+
+-- name: AdminUpdateOffice :execrows
+UPDATE offices
+SET level_number     = $2,
+    name_bn          = $3,
+    name_en          = $4,
+    summary_bn       = $5,
+    summary_en       = $6,
+    reach_bn         = $7,
+    reach_en         = $8,
+    serves_city      = $9,
+    serves_union     = $10,
+    rarity           = $11,
+    does_bn          = $12,
+    does_en          = $13,
+    does_not_bn      = $14,
+    does_not_en      = $15,
+    confused_with_bn = $16,
+    confused_with_en = $17,
+    when_title_bn    = $18,
+    when_title_en    = $19,
+    when_bn          = $20,
+    when_en          = $21,
+    source_title_bn  = $22,
+    source_title_en  = $23,
+    source_url       = $24,
+    hotline          = $25,
+    is_active        = $26
+WHERE key = $1;

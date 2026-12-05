@@ -291,3 +291,60 @@ func TestOfficesList(t *testing.T) {
 		t.Fatalf("offices = %+v", list)
 	}
 }
+
+func TestOfficeEditor(t *testing.T) {
+	env := newTestEnv(t, Options{})
+	env.addMember(t, "editor", "editor")
+	env.addMember(t, "support", "support")
+	editor := env.signIn(t, "editor")
+
+	input := OfficeInput{
+		NameBn: " সিটি কর্পোরেশন ", NameEn: "City Corporation", SummaryBn: "স্থানীয় সরকার", SummaryEn: "Local government",
+		Area: City, ReachBn: "শুধু সিটি এলাকায়", ReachEn: "City areas only", LevelNumber: 4, Rarity: Common,
+		DoesBn: []string{" রাস্তা ও বাতি ", "", "বর্জ্য"}, DoesEn: []string{"Roads and lights"},
+		DoesNotBn: []string{"বিদ্যুৎ বিল"}, DoesNotEn: []string{}, ConfusedWithBn: []string{"পৌরসভা"}, ConfusedWithEn: []string{},
+		WhenTitleBn: "কখন যাবেন", WhenTitleEn: "When to go", WhenBn: []string{}, WhenEn: []string{},
+		SourceTitleBn: "স্থানীয় সরকার (সিটি কর্পোরেশন) আইন, ২০০৯", SourceTitleEn: "Local Government (City Corporation) Act, 2009",
+	}
+	var office Office
+
+	t.Run("an editor adds a draft office", func(t *testing.T) {
+		res := editor.do(t, http.MethodPost, "/admin/v1/offices/new", input)
+		expect(t, res, http.StatusCreated, "")
+		res.decode(t, &office)
+		if office.Key != "city_corporation" || office.NameBn != "সিটি কর্পোরেশন" || len(office.DoesBn) != 2 || office.DoesBn[0] != "রাস্তা ও বাতি" ||
+			office.Area != City || office.Live || office.ConfusedWithBn[0] != "পৌরসভা" {
+			t.Fatalf("office = %+v", office)
+		}
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/offices/new", input), http.StatusConflict, "office_exists")
+	})
+
+	t.Run("names are needed and a link must be https", func(t *testing.T) {
+		bad := input
+		bad.NameEn = "।।"
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/offices/new", bad), http.StatusUnprocessableEntity, "invalid_office")
+		bad = input
+		bad.SourceUrl = "http://example.com"
+		expect(t, editor.do(t, http.MethodPut, "/admin/v1/offices/city_corporation", bad), http.StatusUnprocessableEntity, "invalid_office")
+	})
+
+	t.Run("it goes live with a hotline", func(t *testing.T) {
+		changed := input
+		changed.Live = true
+		changed.Hotline = "16106"
+		changed.Area = Everywhere
+		res := editor.do(t, http.MethodPut, "/admin/v1/offices/city_corporation", changed)
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &office)
+		if !office.Live || office.Hotline != "16106" || office.Area != Everywhere {
+			t.Fatalf("office = %+v", office)
+		}
+		expect(t, editor.do(t, http.MethodPut, "/admin/v1/offices/nowhere", changed), http.StatusNotFound, "office_not_found")
+	})
+
+	t.Run("support may read but not write", func(t *testing.T) {
+		support := env.signIn(t, "support")
+		expect(t, support.do(t, http.MethodGet, "/admin/v1/offices/city_corporation", nil), http.StatusOK, "")
+		expect(t, support.do(t, http.MethodPut, "/admin/v1/offices/city_corporation", input), http.StatusForbidden, "not_allowed")
+	})
+}

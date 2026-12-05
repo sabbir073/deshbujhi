@@ -598,28 +598,6 @@ func (s *Server) AdminGetReviewQueue(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteJSON(w, http.StatusOK, queue)
 }
 
-func (s *Server) AdminListOffices(w http.ResponseWriter, r *http.Request) {
-	rows, err := store.New(s.db).AdminListOffices(r.Context())
-	if err != nil {
-		s.internalError(w, r, "list offices", err)
-		return
-	}
-	list := OfficeList{Items: make([]OfficeRow, 0, len(rows))}
-	for _, row := range rows {
-		list.Items = append(list.Items, OfficeRow{
-			Key:         row.Key,
-			NameBn:      row.NameBn,
-			NameEn:      row.NameEn,
-			SummaryEn:   row.SummaryEn,
-			Hotline:     row.Hotline,
-			LevelNumber: int(row.LevelNumber),
-			Live:        row.IsActive,
-			UnlockedBy:  int(row.UnlockedBy),
-		})
-	}
-	httpx.WriteJSON(w, http.StatusOK, list)
-}
-
 // The panel calls a published question "approved": it is in the game once its level is live.
 func shownStatus(status store.QuestionStatus) QuestionStatus {
 	if status == store.QuestionStatusPublished {

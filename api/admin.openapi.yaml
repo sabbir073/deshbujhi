@@ -749,6 +749,52 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/offices/new:
+    post:
+      operationId: adminCreateOffice
+      tags: [content]
+      summary: Add an office to the directory
+      description: The key of the office is made from its English name. Refused when an office has that key (office_exists).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfficeInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/Office"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/offices/{officeKey}:
+    parameters:
+      - $ref: "#/components/parameters/OfficeKey"
+    get:
+      operationId: adminGetOffice
+      tags: [content]
+      summary: One office with everything its card says
+      responses:
+        "200":
+          $ref: "#/components/responses/Office"
+        default:
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: adminUpdateOffice
+      tags: [content]
+      summary: Change an office
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfficeInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/Office"
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -787,6 +833,14 @@ components:
       schema:
         type: string
         format: uuid
+
+    OfficeKey:
+      name: officeKey
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^[a-z0-9_]{1,40}$"
 
   responses:
     Problem:
@@ -827,6 +881,13 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Question"
+
+    Office:
+      description: The office as it stands.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Office"
 
   schemas:
     Problem:
@@ -1812,3 +1873,128 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/OfficeRow"
+
+    OfficeRarity:
+      type: string
+      description: How hard the card is to come by. The app shows it as a label on the card.
+      enum: [common, rare, special]
+
+    OfficeArea:
+      type: string
+      description: Whether people in a city corporation, in a union, or everywhere are served by the office.
+      enum: [everywhere, city, union]
+
+    OfficeInput:
+      type: object
+      required:
+        - name_bn
+        - name_en
+        - summary_bn
+        - summary_en
+        - hotline
+        - area
+        - reach_bn
+        - reach_en
+        - level_number
+        - rarity
+        - does_bn
+        - does_en
+        - does_not_bn
+        - does_not_en
+        - confused_with_bn
+        - confused_with_en
+        - when_title_bn
+        - when_title_en
+        - when_bn
+        - when_en
+        - source_title_bn
+        - source_title_en
+        - source_url
+        - live
+      properties:
+        name_bn:
+          type: string
+          maxLength: 80
+        name_en:
+          type: string
+          maxLength: 80
+        summary_bn:
+          type: string
+          maxLength: 120
+          description: One line on what people go there for, shown in the directory.
+        summary_en:
+          type: string
+          maxLength: 120
+        hotline:
+          type: string
+          maxLength: 40
+        area:
+          $ref: "#/components/schemas/OfficeArea"
+        reach_bn:
+          type: string
+          maxLength: 80
+          description: Where the office works or how to reach it, such as "জাতীয়".
+        reach_en:
+          type: string
+          maxLength: 80
+        level_number:
+          type: integer
+          minimum: 1
+          description: The level whose pass wins the card.
+        rarity:
+          $ref: "#/components/schemas/OfficeRarity"
+        does_bn:
+          $ref: "#/components/schemas/OfficeLines"
+        does_en:
+          $ref: "#/components/schemas/OfficeLines"
+        does_not_bn:
+          $ref: "#/components/schemas/OfficeLines"
+        does_not_en:
+          $ref: "#/components/schemas/OfficeLines"
+        confused_with_bn:
+          $ref: "#/components/schemas/OfficeLines"
+        confused_with_en:
+          $ref: "#/components/schemas/OfficeLines"
+        when_title_bn:
+          type: string
+          maxLength: 40
+          description: The heading over the next lines, "কখন যাবেন" for an office and "কখন কল করবেন" for a helpline.
+        when_title_en:
+          type: string
+          maxLength: 40
+        when_bn:
+          $ref: "#/components/schemas/OfficeLines"
+        when_en:
+          $ref: "#/components/schemas/OfficeLines"
+        source_title_bn:
+          type: string
+          maxLength: 200
+          description: The law the office works under, or where its facts come from.
+        source_title_en:
+          type: string
+          maxLength: 200
+        source_url:
+          type: string
+          description: Empty when the source is not online. Otherwise it starts with https://.
+        live:
+          type: boolean
+          description: False keeps the card a draft that players do not see.
+
+    OfficeLines:
+      type: array
+      maxItems: 8
+      description: Short lines of a card, one fact each.
+      items:
+        type: string
+        maxLength: 200
+
+    Office:
+      allOf:
+        - $ref: "#/components/schemas/OfficeInput"
+        - type: object
+          required: [key, unlocked_by]
+          properties:
+            key:
+              type: string
+            unlocked_by:
+              type: integer
