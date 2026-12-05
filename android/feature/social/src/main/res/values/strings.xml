@@ -221,4 +221,5 @@
     <string name="friends_empty_body">ইউজারনেম দিয়ে খুঁজুন বা আপনার কোড শেয়ার করুন। বন্ধু হলে দ্বৈরথে চ্যালেঞ্জ করতে পারবেন।</string>
     <string name="friends_empty_pill">০ জন বন্ধু</string>
     <string name="friends_empty_share">কোড শেয়ার করুন</string>
+    <string name="profile_classes">আমার ক্লাস</string>
 </resources>

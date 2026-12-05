@@ -66,6 +66,7 @@ fun SettingsRoute(
     onOpenReminder: () -> Unit,
     onOpenSources: () -> Unit,
     onOpenHelp: () -> Unit,
+    onOpenClasses: () -> Unit,
     onDeleteAccount: () -> Unit,
     /** The phone was signed out, so the app starts over as a new guest. */
     onSignedOut: () -> Unit,
@@ -102,6 +103,12 @@ fun SettingsRoute(
                     title = stringResource(R.string.settings_google),
                     subtitle = state.email?.let(::maskEmail) ?: stringResource(R.string.settings_google_guest),
                     onClick = { sheet = Sheet.Account },
+                ) { RowChevron() }
+                DeshListRow(
+                    iconRes = DeshIcons.School,
+                    title = stringResource(R.string.settings_classes),
+                    subtitle = stringResource(R.string.settings_classes_body),
+                    onClick = onOpenClasses,
                 ) { RowChevron() }
             }
             Section(R.string.settings_section_play) {

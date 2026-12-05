@@ -48,14 +48,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.QrCode
+import com.smartlab.deshbujhi.core.designsystem.component.scanQrCode
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
@@ -110,7 +109,7 @@ fun AddFriendRoute(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 DeshButton(
                     text = stringResource(R.string.add_friend_scan),
-                    onClick = { context.scanFriendCode(viewModel::addScanned, viewModel::scanFailed) },
+                    onClick = { context.scanQrCode(viewModel::addScanned, viewModel::scanFailed) },
                     modifier = Modifier.weight(1f),
                     style = DeshButtonStyle.Neutral,
                 )
@@ -339,11 +338,3 @@ private fun Context.copyText(label: String, text: String) {
     getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, text))
 }
 
-/** Opens Google's code scanner, which needs no camera permission of the app's own. */
-private fun Context.scanFriendCode(onRead: (String) -> Unit, onFailed: () -> Unit) {
-    val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
-    GmsBarcodeScanning.getClient(this, options).startScan()
-        .addOnSuccessListener { barcode -> barcode.rawValue?.let(onRead) ?: onFailed() }
-        .addOnFailureListener { onFailed() }
-    // Closing the scanner without a code is not a failure, so a cancel says nothing.
-}

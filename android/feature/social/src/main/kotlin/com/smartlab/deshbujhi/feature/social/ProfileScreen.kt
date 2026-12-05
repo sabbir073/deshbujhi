@@ -63,6 +63,7 @@ fun ProfileRoute(
     onEditProfile: () -> Unit,
     onOpenFriendCode: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenClasses: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
@@ -73,13 +74,13 @@ fun ProfileRoute(
         when (val s = state) {
             ProfileUiState.Loading -> LoadingScreen(Modifier.statusBarsPadding())
             is ProfileUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load, modifier = Modifier.statusBarsPadding())
-            is ProfileUiState.Ready -> Profile(s.card, onEditProfile, onOpenFriendCode, onOpenSettings)
+            is ProfileUiState.Ready -> Profile(s.card, onEditProfile, onOpenFriendCode, onOpenSettings, onOpenClasses)
         }
     }
 }
 
 @Composable
-private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCode: () -> Unit, onOpenSettings: () -> Unit) {
+private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCode: () -> Unit, onOpenSettings: () -> Unit, onOpenClasses: () -> Unit) {
     val context = LocalContext.current
     val shareText = stringResource(R.string.profile_share_text, localDigits(card.level), localGrouped(card.xp))
     val chooserTitle = stringResource(R.string.profile_share_chooser)
@@ -87,6 +88,7 @@ private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCod
     ProfilePage(
         card = card,
         topBar = {
+            HeroIconButton(DeshIcons.School, stringResource(R.string.profile_classes), onOpenClasses)
             HeroIconButton(DeshIcons.QrCode2, stringResource(R.string.profile_friend_code), onOpenFriendCode)
             HeroIconButton(DeshIcons.Settings, stringResource(R.string.profile_settings), onOpenSettings)
         },

@@ -1,4 +1,4 @@
-package com.smartlab.deshbujhi.feature.social
+package com.smartlab.deshbujhi.core.designsystem.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -14,7 +14,7 @@ import com.google.zxing.qrcode.encoder.Encoder
 
 /** Draws [text] as a QR code that fills the space it is given. */
 @Composable
-internal fun QrCode(text: String, description: String, color: Color, modifier: Modifier = Modifier) {
+fun QrCode(text: String, description: String, color: Color, modifier: Modifier = Modifier) {
     val matrix = remember(text) { Encoder.encode(text, ErrorCorrectionLevel.M).matrix }
     Canvas(modifier.semantics { contentDescription = description }) {
         val cell = size.minDimension / matrix.width

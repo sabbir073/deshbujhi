@@ -9,6 +9,12 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.smartlab.deshbujhi.core.model.AnnouncementAction
+import com.smartlab.deshbujhi.feature.classroom.ClassCodeRoute
+import com.smartlab.deshbujhi.feature.classroom.ClassesRoute
+import com.smartlab.deshbujhi.feature.classroom.CreateClassRoute
+import com.smartlab.deshbujhi.feature.classroom.JoinClassRoute
+import com.smartlab.deshbujhi.feature.classroom.StudentClassRoute
+import com.smartlab.deshbujhi.feature.classroom.TeacherClassRoute
 import com.smartlab.deshbujhi.feature.home.LevelRoute
 import com.smartlab.deshbujhi.feature.settings.AnnouncementRoute
 import com.smartlab.deshbujhi.feature.settings.AnnouncementsRoute
@@ -128,6 +134,25 @@ private data object DeleteAccount : NavKey
 private data object Inbox : NavKey
 
 @Serializable
+private data object Classes : NavKey
+
+@Serializable
+private data object CreateClass : NavKey
+
+@Serializable
+private data object JoinClass : NavKey
+
+/** [created]: the class was opened a moment ago. */
+@Serializable
+private data class ClassCodeKey(val classId: String, val created: Boolean) : NavKey
+
+@Serializable
+private data class TeacherClass(val classId: String) : NavKey
+
+@Serializable
+private data class StudentClass(val classId: String) : NavKey
+
+@Serializable
 private data class InboxMessage(val id: String) : NavKey
 
 /** [onChangeLanguage] shows the whole app again in the language the player picked. */
@@ -178,6 +203,7 @@ fun DeshBujhiNavigation(onChangeLanguage: (language: String) -> Unit) {
                     onDuel = { userId -> backStack.add(DuelInvite(userId)) },
                     onOpenDuel = { code -> backStack.add(DuelMatch(code)) },
                     onOpenSettings = { backStack.add(Settings) },
+                    onOpenClasses = { backStack.add(Classes) },
                     onOpenInbox = { backStack.add(Inbox) },
                     onAnnouncementAction = followAnnouncement,
                 )
@@ -189,9 +215,57 @@ fun DeshBujhiNavigation(onChangeLanguage: (language: String) -> Unit) {
                     onOpenReminder = { backStack.add(Reminder) },
                     onOpenSources = { backStack.add(Sources) },
                     onOpenHelp = { backStack.add(Help) },
+                    onOpenClasses = { backStack.add(Classes) },
                     onDeleteAccount = { backStack.add(DeleteAccount) },
                     onSignedOut = { backStack.startOver() },
                     onChangeLanguage = onChangeLanguage,
+                )
+            }
+            entry<Classes> {
+                ClassesRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    onJoin = { backStack.add(JoinClass) },
+                    onCreate = { backStack.add(CreateClass) },
+                    onSignIn = { backStack.add(SignIn) },
+                    onOpenTeaching = { id -> backStack.add(TeacherClass(id)) },
+                    onOpenJoined = { id -> backStack.add(StudentClass(id)) },
+                )
+            }
+            entry<CreateClass> {
+                CreateClassRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    onCreated = { id -> backStack.replaceTop(ClassCodeKey(id, created = true)) },
+                )
+            }
+            entry<JoinClass> {
+                JoinClassRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    onJoined = { id -> backStack.replaceTop(StudentClass(id)) },
+                )
+            }
+            entry<ClassCodeKey> { key ->
+                ClassCodeRoute(
+                    classId = key.classId,
+                    justCreated = key.created,
+                    onBack = { backStack.removeLastOrNull() },
+                    onGoToClass = {
+                        // From the class itself the way back is the way there; a new class has no screen yet.
+                        if (key.created) backStack.replaceTop(TeacherClass(key.classId)) else backStack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<TeacherClass> { key ->
+                TeacherClassRoute(
+                    classId = key.classId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onShowCode = { backStack.add(ClassCodeKey(key.classId, created = false)) },
+                )
+            }
+            entry<StudentClass> { key ->
+                StudentClassRoute(
+                    classId = key.classId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenLevel = { level -> backStack.add(Level(level)) },
                 )
             }
             entry<Help> {

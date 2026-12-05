@@ -211,4 +211,40 @@ interface PlayApi {
 
     @retrofit2.http.DELETE("v1/me")
     suspend fun deleteMe()
+
+    @GET("v1/classes")
+    suspend fun classes(): com.smartlab.deshbujhi.core.network.dto.MyClassesDto
+
+    @POST("v1/classes")
+    suspend fun createClass(@Body body: com.smartlab.deshbujhi.core.network.dto.NewClassRequest): com.smartlab.deshbujhi.core.network.dto.ClassCardDto
+
+    @GET("v1/classes/levels")
+    suspend fun classLevels(): com.smartlab.deshbujhi.core.network.dto.ClassLevelsDto
+
+    @GET("v1/classes/preview")
+    suspend fun previewClass(@retrofit2.http.Query("code") code: String): com.smartlab.deshbujhi.core.network.dto.ClassCardDto
+
+    @POST("v1/classes/join")
+    suspend fun joinClass(@Body body: com.smartlab.deshbujhi.core.network.dto.JoinClassRequest): com.smartlab.deshbujhi.core.network.dto.ClassCardDto
+
+    @GET("v1/classes/{id}")
+    suspend fun classRoom(@Path("id") classId: String): com.smartlab.deshbujhi.core.network.dto.ClassRoomDto
+
+    @GET("v1/classes/{id}/progress")
+    suspend fun classReport(@Path("id") classId: String): com.smartlab.deshbujhi.core.network.dto.ClassReportDto
+
+    @retrofit2.http.PATCH("v1/classes/{id}")
+    suspend fun updateClass(@Path("id") classId: String, @Body body: com.smartlab.deshbujhi.core.network.dto.ClassChangeRequest)
+
+    @POST("v1/classes/{id}/assignments")
+    suspend fun setClassWork(@Path("id") classId: String, @Body body: com.smartlab.deshbujhi.core.network.dto.ClassWorkRequest)
+
+    @retrofit2.http.DELETE("v1/classes/{id}/members/me")
+    suspend fun leaveClass(@Path("id") classId: String)
+
+    @retrofit2.http.DELETE("v1/classes/{id}/members/{userId}")
+    suspend fun removeClassStudent(@Path("id") classId: String, @Path("userId") userId: String)
+
+    @retrofit2.http.DELETE("v1/classes/{id}")
+    suspend fun deleteClass(@Path("id") classId: String)
 }

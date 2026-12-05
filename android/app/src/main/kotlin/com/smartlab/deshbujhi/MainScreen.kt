@@ -53,6 +53,7 @@ fun MainScreen(
     onDuel: (userId: String) -> Unit,
     onOpenDuel: (code: String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenClasses: () -> Unit,
     onOpenInbox: () -> Unit,
     onAnnouncementAction: (AnnouncementAction) -> Unit,
     modifier: Modifier = Modifier,
@@ -80,7 +81,7 @@ fun MainScreen(
                         onOpenDirectory = onOpenDirectory,
                     )
                     TAB_RANK -> LeaderboardRoute(onOpenPlayer = onOpenPlayer, onAddFriend = onAddFriend, onDuel = onDuel, onOpenDuel = onOpenDuel)
-                    else -> ProfileRoute(onEditProfile = onEditProfile, onOpenFriendCode = onAddFriend, onOpenSettings = onOpenSettings)
+                    else -> ProfileRoute(onEditProfile = onEditProfile, onOpenFriendCode = onAddFriend, onOpenSettings = onOpenSettings, onOpenClasses = onOpenClasses)
                 }
             }
         }

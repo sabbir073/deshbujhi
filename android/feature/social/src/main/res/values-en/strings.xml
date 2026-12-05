@@ -221,4 +221,5 @@
     <string name="friends_empty_body">Search by username or share your code. Once you are friends, you can challenge each other to a duel.</string>
     <string name="friends_empty_pill">0 friends</string>
     <string name="friends_empty_share">Share your code</string>
+    <string name="profile_classes">My class</string>
 </resources>

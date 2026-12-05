@@ -35,4 +35,13 @@ object ErrorCodes {
     const val DUEL_OVER = "duel_over"
     const val ANNOUNCEMENT_NOT_FOUND = "announcement_not_found"
     const val DUEL_PART_DONE = "duel_part_done"
+    const val CLASS_NOT_FOUND = "class_not_found"
+    const val CLASS_CLOSED = "class_closed"
+    const val CLASS_FULL = "class_full"
+    const val CLASS_OWN = "class_own"
+    const val ALREADY_IN_CLASS = "already_in_class"
+    const val CLASS_LIMIT = "class_limit"
+    const val INVALID_CLASS = "invalid_class"
+    const val NOT_IN_CLASS = "not_in_class"
+    const val NOT_CLASS_TEACHER = "not_class_teacher"
 }

@@ -82,8 +82,15 @@ fun levelArt(levelNumber: Int): Int = LEVEL_ART[(levelNumber - 1).mod(LEVEL_ART.
 
 @Composable
 fun LevelArt(levelNumber: Int, size: Dp, modifier: Modifier = Modifier) {
-    Image(painterResource(levelArt(levelNumber)), contentDescription = null, modifier = modifier.size(size))
+    // The pictures carry a highlight that runs past their rounded corner; the clip keeps it off dark surfaces.
+    Image(
+        painterResource(levelArt(levelNumber)),
+        contentDescription = null,
+        modifier = modifier.size(size).clip(RoundedCornerShape(percent = LEVEL_ART_CORNER_PERCENT)),
+    )
 }
+
+private const val LEVEL_ART_CORNER_PERCENT = 27
 
 private val LEVEL_ART = intArrayOf(
     R.drawable.art_level_01, R.drawable.art_level_02, R.drawable.art_level_03, R.drawable.art_level_04,

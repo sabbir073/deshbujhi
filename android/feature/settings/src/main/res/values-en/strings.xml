@@ -113,4 +113,6 @@
     <string name="gate_maintenance_pill">Maintenance</string>
     <string name="gate_maintenance_action">OK</string>
     <string name="gate_maintenance_body">Maintenance is under way. We will be back soon, and you can carry on where you left off.</string>
+    <string name="settings_classes">My class</string>
+    <string name="settings_classes_body">Join, open or leave a class</string>
 </resources>

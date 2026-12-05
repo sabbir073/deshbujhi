@@ -9,4 +9,6 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.zxing.core)
+    implementation(libs.play.services.code.scanner)
 }

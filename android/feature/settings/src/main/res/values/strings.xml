@@ -113,4 +113,6 @@
     <string name="gate_maintenance_pill">রক্ষণাবেক্ষণ</string>
     <string name="gate_maintenance_action">ঠিক আছে</string>
     <string name="gate_maintenance_body">রক্ষণাবেক্ষণ চলছে। একটু পরে আবার খুলবে, তখন যেখানে ছিলেন সেখান থেকেই খেলবেন।</string>
+    <string name="settings_classes">আমার ক্লাস</string>
+    <string name="settings_classes_body">ক্লাসে যোগ দিন, ক্লাস খুলুন বা ছাড়ুন</string>
 </resources>
