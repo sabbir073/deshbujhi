@@ -161,11 +161,22 @@ private data class InboxMessage(val id: String) : NavKey
 
 /**
  * [link] is the shared link the app was opened with; [onLinkOpened] tells that its screen is shown.
+ * [track] notes what the player does, for our own usage figures.
  * [onChangeLanguage] shows the whole app again in the language the player picked.
  */
 @Composable
-fun DeshBujhiNavigation(link: AppLink?, onLinkOpened: () -> Unit, onChangeLanguage: (language: String) -> Unit) {
+fun DeshBujhiNavigation(
+    link: AppLink?,
+    onLinkOpened: () -> Unit,
+    track: (name: String, props: Map<String, String>) -> Unit,
+    onChangeLanguage: (language: String) -> Unit,
+) {
     val backStack = rememberNavBackStack(Splash)
+
+    val screen = backStack.lastOrNull()?.screenName()
+    LaunchedEffect(screen) {
+        if (screen != null) track("screen_view", mapOf("screen" to screen))
+    }
 
     // A link waits until the player is past the start screens, then opens over the home screen.
     val atHome = backStack.any { it is Home }
@@ -179,6 +190,7 @@ fun DeshBujhiNavigation(link: AppLink?, onLinkOpened: () -> Unit, onChangeLangua
                 is AppLink.Friend -> AddFriend(link.code)
             },
         )
+        track("link_opened", mapOf("kind" to link.kind()))
         onLinkOpened()
     }
 
@@ -206,7 +218,12 @@ fun DeshBujhiNavigation(link: AppLink?, onLinkOpened: () -> Unit, onChangeLangua
                 SplashRoute(onDone = { onboarded -> backStack.replaceTop(if (onboarded) Home else Onboarding) })
             }
             entry<Onboarding> {
-                OnboardingRoute(onFinished = { backStack.replaceTop(Home) })
+                OnboardingRoute(
+                    onFinished = {
+                        track("onboarding_finished", emptyMap())
+                        backStack.replaceTop(Home)
+                    },
+                )
             }
             entry<Home> {
                 MainScreen(
@@ -349,6 +366,7 @@ fun DeshBujhiNavigation(link: AppLink?, onLinkOpened: () -> Unit, onChangeLangua
                 SignInRoute(
                     onClose = { backStack.removeLastOrNull() },
                     onSignedIn = { profileComplete ->
+                        track("sign_in_finished", emptyMap())
                         if (profileComplete) backStack.removeLastOrNull() else backStack.replaceTop(ProfileSetup)
                     },
                 )
@@ -433,6 +451,54 @@ fun DeshBujhiNavigation(link: AppLink?, onLinkOpened: () -> Unit, onChangeLangua
             }
         },
     )
+}
+
+private fun AppLink.kind(): String = when (this) {
+    is AppLink.Duel -> "duel"
+    is AppLink.JoinClass -> "class"
+    is AppLink.Friend -> "friend"
+}
+
+/**
+ * The name a screen has in the usage figures. Written out here, because the names of
+ * the classes are shortened in the released app.
+ */
+private fun NavKey.screenName(): String = when (this) {
+    Splash -> "splash"
+    Onboarding -> "onboarding"
+    Home -> "home"
+    SignIn -> "sign_in"
+    ProfileSetup -> "profile_setup"
+    Reminder -> "reminder"
+    is Level -> "level"
+    is Round -> "round"
+    is Result -> "result"
+    is Review -> "review"
+    Mistakes -> "mistakes"
+    is OfficeCard -> "office_card"
+    OfficeDirectory -> "office_directory"
+    Shop -> "shop"
+    Streak -> "streak"
+    DailyChallenge -> "daily"
+    NationalEvent -> "event"
+    is Player -> "player"
+    is AddFriend -> "add_friend"
+    is DuelInvite -> "duel_invite"
+    is DuelMatch -> "duel"
+    is Practice -> "practice"
+    Settings -> "settings"
+    Help -> "help"
+    Sources -> "sources"
+    DeleteAccount -> "delete_account"
+    Inbox -> "inbox"
+    is InboxMessage -> "inbox_message"
+    Classes -> "classes"
+    CreateClass -> "create_class"
+    is JoinClass -> "join_class"
+    is ClassCodeKey -> "class_code"
+    is TeacherClass -> "teacher_class"
+    is StudentClass -> "student_class"
+    else -> "other"
 }
 
 private fun newRound(level: Int, round: Int) = Round(level, round, UUID.randomUUID().toString())

@@ -19,6 +19,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
+import com.smartlab.deshbujhi.core.data.UsageTracker
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.GameSounds
 import com.smartlab.deshbujhi.core.designsystem.LocalGameSounds
@@ -45,6 +46,8 @@ class MainActivity : ComponentActivity() {
 
     private val appViewModel: AppViewModel by viewModels()
 
+    @Inject lateinit var usage: UsageTracker
+
     /** The shared link the app was opened with, until its screen is shown. */
     private var pendingLink by mutableStateOf<AppLink?>(null)
 
@@ -57,7 +60,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // A restored activity still carries its first intent; its link was followed already.
-        if (savedInstanceState == null) pendingLink = linkOf(intent)
+        if (savedInstanceState == null) {
+            pendingLink = linkOf(intent)
+            usage.track("app_open")
+        }
         setContent {
             val feel by appViewModel.feel.collectAsStateWithLifecycle()
             val sounds = remember { GameSounds() }
@@ -77,7 +83,9 @@ class MainActivity : ComponentActivity() {
                         DeshBujhiNavigation(
                             link = pendingLink,
                             onLinkOpened = { pendingLink = null },
+                            track = usage::track,
                             onChangeLanguage = { language ->
+                                usage.track("language_changed", mapOf("language" to language))
                                 AppLanguage.set(this, language)
                                 // Every screen is drawn again with the texts of the new language.
                                 recreate()
@@ -87,6 +95,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The app left the screen: what was noted goes to the server now.
+        usage.flush()
     }
 
     override fun onNewIntent(intent: Intent) {

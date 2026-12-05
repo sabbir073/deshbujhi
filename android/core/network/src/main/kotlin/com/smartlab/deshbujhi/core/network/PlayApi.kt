@@ -4,6 +4,7 @@ import com.smartlab.deshbujhi.core.network.dto.AddFriendRequest
 import com.smartlab.deshbujhi.core.network.dto.AnswerSheetDto
 import com.smartlab.deshbujhi.core.network.dto.CreateDuelRequest
 import com.smartlab.deshbujhi.core.network.dto.DuelAnswerRequest
+import com.smartlab.deshbujhi.core.network.dto.EventBatchRequest
 import com.smartlab.deshbujhi.core.network.dto.DuelDto
 import com.smartlab.deshbujhi.core.network.dto.DuelListDto
 import com.smartlab.deshbujhi.core.network.dto.DuelPlayDto
@@ -92,6 +93,9 @@ interface PlayApi {
 
     @GET("v1/attempts/{id}/review")
     suspend fun review(@Path("id") attemptId: String): AttemptReviewDto
+
+    @POST("v1/events")
+    suspend fun recordEvents(@Body body: EventBatchRequest)
 
     @POST("v1/questions/{id}/reports")
     suspend fun reportQuestion(@Path("id") questionId: String, @Body body: QuestionReportRequest)
