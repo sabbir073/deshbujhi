@@ -48,6 +48,13 @@ const messages: Record<string, string> = {
   nothing_to_import: "No row of this file passed the checks, so there is nothing to import.",
   import_stale: "A level, source or office changed since the upload. Upload the file again.",
   body_too_large: "The file is too large. Keep it under 1 MB, or split it into smaller files.",
+  ai_unavailable: "The AI draft tool is switched off on this server.",
+  invalid_ai_request: "Check the settings. Pick a source, a level, at least one type and 1 to 20 questions.",
+  source_has_no_text: "This source has no text yet. Paste the text of the law or page into it in the Sources library.",
+  ai_draft_running: "Drafts are already being written. Wait until they arrive.",
+  draft_not_found: "This draft is no longer there.",
+  nothing_kept: "Keep at least one draft first.",
+  draft_incomplete: "A kept draft is not finished yet. Edit it or discard it.",
   invalid_parameter: "Something in the request was not understood.",
 };
 
@@ -70,7 +77,7 @@ export function errorMessage(error: unknown): string {
     return `Check ${settingsFields[error.detail] ?? "the settings"}.`;
   }
   // For these the API says in a sentence what to fix.
-  if ((error.code === "question_incomplete" || error.code === "invalid_question" || error.code === "invalid_import_file") && error.detail) {
+  if ((error.code === "question_incomplete" || error.code === "invalid_question" || error.code === "invalid_import_file" || error.code === "draft_incomplete") && error.detail) {
     return error.detail;
   }
   return messages[error.code] ?? "Something went wrong on the server. Try again.";

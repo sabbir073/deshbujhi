@@ -786,6 +786,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/ai-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The AI drafts of the member and how the last run is going */
+        get: operations["adminGetAiDrafts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/ai-drafts/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the AI model to draft questions from a source
+         * @description The model takes a minute or more, so the run only starts here and the panel asks the board how it is going. Drafts of the member that were not kept are cleared. Refused with ai_unavailable when no model is set up, with source_has_no_text when the text of the source was not pasted into the library, and with ai_draft_running while a run is under way.
+         */
+        post: operations["adminStartAiDrafts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/ai-drafts/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save the kept drafts as questions and send them to review
+         * @description Refused with nothing_kept when no draft is kept, and with draft_incomplete and a sentence when a kept draft is not finished.
+         */
+        post: operations["adminSendAiDrafts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/ai-drafts/{draftId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: components["parameters"]["DraftId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Keep, discard or change a draft */
+        put: operations["adminUpdateAiDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1307,6 +1383,55 @@ export interface components {
         ImportDone: {
             imported: number;
         };
+        AiDraftRequest: {
+            /** Format: uuid */
+            source_id: string;
+            /** @description The pages or the section to draft from. Empty means the whole source. */
+            section: string;
+            level_number: number;
+            types: components["schemas"]["QuestionType"][];
+            count: number;
+        };
+        /** @enum {string} */
+        AiDraftRunStatus: "running" | "done" | "failed";
+        AiDraftRun: {
+            status: components["schemas"]["AiDraftRunStatus"];
+            /** @description Why a failed run failed: refused, cut_off, nothing_usable, timed_out or failed. Empty otherwise. */
+            failure: string;
+            /** Format: uuid */
+            source_id: string;
+            section: string;
+            level_number: number;
+            types: components["schemas"]["QuestionType"][];
+            count: number;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
+        /** @enum {string} */
+        AiDraftDecision: "open" | "kept" | "discarded";
+        AiDraft: {
+            /** Format: uuid */
+            id: string;
+            decision: components["schemas"]["AiDraftDecision"];
+            question: components["schemas"]["QuestionInput"];
+            /** @description False when the quoted passage does not stand in the text of the source. */
+            quote_found: boolean;
+        };
+        AiDraftUpdate: {
+            decision: components["schemas"]["AiDraftDecision"];
+            question: components["schemas"]["QuestionInput"];
+        };
+        AiDraftBoard: {
+            /** @description False when no AI model is set up on the server. */
+            available: boolean;
+            run: components["schemas"]["AiDraftRun"] | null;
+            drafts: components["schemas"]["AiDraft"][];
+        };
+        AiDraftsSent: {
+            sent: number;
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -1390,6 +1515,7 @@ export interface components {
         QuestionId: string;
         OfficeKey: string;
         ImportId: string;
+        DraftId: string;
     };
     requestBodies: never;
     headers: never;
@@ -2394,6 +2520,100 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetAiDrafts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The drafts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraftBoard"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminStartAiDrafts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description The run started. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraftBoard"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminSendAiDrafts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How many questions went to the review queue. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraftsSent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUpdateAiDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: components["parameters"]["DraftId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiDraftUpdate"];
+            };
+        };
+        responses: {
+            /** @description The draft as it stands. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraft"];
                 };
             };
             default: components["responses"]["Problem"];

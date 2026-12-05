@@ -1,6 +1,7 @@
 "use client";
 
 import * as RadixDialog from "@radix-ui/react-dialog";
+import clsx from "clsx";
 import type { ReactNode } from "react";
 
 import { Icon } from "./Icon";
@@ -10,18 +11,23 @@ type Props = {
   onClose: () => void;
   title: string;
   description?: string;
+  /** More room, for a form with long lines of text. */
+  wide?: boolean;
   children: ReactNode;
 };
 
 /** A window over the page for one task, such as inviting a member. */
-export function Dialog({ open, onClose, title, description, children }: Props) {
+export function Dialog({ open, onClose, title, description, wide = false, children }: Props) {
   return (
     <RadixDialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
         <RadixDialog.Content
           aria-describedby={description ? undefined : ""}
-          className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-48px)] w-[480px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-xl"
+          className={clsx(
+            "fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-48px)] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-xl",
+            wide ? "w-[640px]" : "w-[480px]",
+          )}
         >
           <div className="flex items-start justify-between gap-4">
             <RadixDialog.Title className="font-display text-xl leading-7 font-bold text-ink">{title}</RadixDialog.Title>
