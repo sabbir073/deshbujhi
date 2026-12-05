@@ -1338,6 +1338,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The special-day events in the order of their days */
+        get: operations["adminListEvents"];
+        put?: never;
+        /** Add an event as a draft, with a new limited badge of its own */
+        post: operations["adminCreateEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/events/{eventKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change an event, schedule it or put it back to draft */
+        put: operations["adminUpdateEvent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2259,6 +2294,71 @@ export interface components {
         AnnouncementAdminList: {
             items: components["schemas"]["AdminAnnouncement"][];
         };
+        /**
+         * @description The colours, mascot pose and share card of an event. The app has these four drawn into it.
+         * @enum {string}
+         */
+        EventTheme: "victory_day" | "ekushe" | "independence_day" | "boishakh";
+        /**
+         * @description A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
+         * @enum {string}
+         */
+        EventStatus: "draft" | "scheduled" | "live" | "ended";
+        EventTexts: {
+            theme: components["schemas"]["EventTheme"];
+            title_bn: string;
+            title_en: string;
+            intro_bn: string;
+            intro_en: string;
+            /** @description The line the home screen greets the player with while the event runs. */
+            greeting_bn: string;
+            greeting_en: string;
+            /**
+             * Format: date
+             * @description The first day of the event on the Dhaka calendar. It starts at midnight.
+             */
+            starts_on: string;
+            /**
+             * Format: date
+             * @description The last day of the event, usually the national day itself. It ends at midnight.
+             */
+            day: string;
+        };
+        NewEvent: components["schemas"]["EventTexts"] & {
+            /** @description The name of the limited badge the event gives, such as বিজয় দিবস ২০২৭. */
+            badge_title_bn: string;
+            badge_title_en: string;
+        };
+        EventInput: components["schemas"]["EventTexts"] & {
+            badge_key: string;
+            /** @description The home screen wears the colours of the event while it runs. */
+            themed_home: boolean;
+            /** @description False keeps the event a draft that no player sees. */
+            published: boolean;
+        };
+        AdminEvent: components["schemas"]["EventTexts"] & {
+            key: string;
+            badge_key: string;
+            badge_title_bn: string;
+            themed_home: boolean;
+            status: components["schemas"]["EventStatus"];
+            /** @description How many published questions the quiz of the event can draw from. */
+            questions: number;
+            /** @description How many players finished the quiz at least once. */
+            players: number;
+        };
+        EventBadge: {
+            key: string;
+            title_bn: string;
+        };
+        EventAdminList: {
+            items: components["schemas"]["AdminEvent"][];
+            /** @description The limited badges, any of which an event can give. */
+            badges: components["schemas"]["EventBadge"][];
+            /** @description How many questions one try of an event quiz asks. Players see an event only once it has that many. */
+            quiz_questions: number;
+            quiz_minutes: number;
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -2381,6 +2481,7 @@ export interface components {
         ReportStateParam: components["schemas"]["ReportState"];
         ClassId: string;
         AnnouncementId: string;
+        EventKey: string;
     };
     requestBodies: never;
     headers: never;
@@ -4158,6 +4259,79 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The events, the badges an event can give and the size of an event quiz. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventAdminList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCreateEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewEvent"];
+            };
+        };
+        responses: {
+            /** @description The event as it is saved. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUpdateEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventKey: components["parameters"]["EventKey"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventInput"];
+            };
+        };
+        responses: {
+            /** @description The event as it is saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEvent"];
+                };
             };
             default: components["responses"]["Problem"];
         };
