@@ -1,15 +1,20 @@
 package com.smartlab.deshbujhi
 
 import android.app.Application
+import com.smartlab.deshbujhi.core.notifications.PushRegistrar
 import dagger.hilt.android.HiltAndroidApp
 import io.sentry.android.core.SentryAndroid
+import javax.inject.Inject
 
 @HiltAndroidApp
 class DeshBujhiApp : Application() {
 
+    @Inject lateinit var pushes: PushRegistrar
+
     override fun onCreate() {
         super.onCreate()
         startCrashReports()
+        pushes.start()
     }
 
     /**

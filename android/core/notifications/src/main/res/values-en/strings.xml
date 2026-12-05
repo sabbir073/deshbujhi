@@ -4,4 +4,6 @@
     <string name="reminder_channel_description">Reminds you once a day when today\'s round is still waiting</string>
     <string name="reminder_title">Today\'s round is still waiting!</string>
     <string name="reminder_text">Play one round to keep your streak.</string>
+    <string name="push_channel_name">News and invites</string>
+    <string name="push_channel_description">Duel invites, new levels and news that matters</string>
 </resources>

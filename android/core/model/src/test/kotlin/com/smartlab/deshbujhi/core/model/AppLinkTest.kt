@@ -26,4 +26,18 @@ class AppLinkTest {
         assertNull(AppLink.parse("https://deshbujhi.app/d/<script>"))
         assertNull(AppLink.parse("deshbujhi.app/d/K7P4Q2"))
     }
+
+    @Test
+    fun `a tapped push opens the screen it names`() {
+        assertEquals(AppLink.Daily, AppLink.ofPush("daily"))
+        assertEquals(AppLink.Event, AppLink.ofPush("event"))
+    }
+
+    @Test
+    fun `a push for the home screen or an unknown one opens nothing more`() {
+        assertNull(AppLink.ofPush("home"))
+        assertNull(AppLink.ofPush("next_round"))
+        assertNull(AppLink.ofPush("something_new"))
+        assertNull(AppLink.ofPush(null))
+    }
 }

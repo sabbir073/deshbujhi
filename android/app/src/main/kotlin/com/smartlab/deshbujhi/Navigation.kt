@@ -188,6 +188,8 @@ fun DeshBujhiNavigation(
                 is AppLink.Duel -> DuelMatch(link.code)
                 is AppLink.JoinClass -> JoinClass(link.code)
                 is AppLink.Friend -> AddFriend(link.code)
+                AppLink.Daily -> DailyChallenge
+                AppLink.Event -> NationalEvent
             },
         )
         track("link_opened", mapOf("kind" to link.kind()))
@@ -457,6 +459,8 @@ private fun AppLink.kind(): String = when (this) {
     is AppLink.Duel -> "duel"
     is AppLink.JoinClass -> "class"
     is AppLink.Friend -> "friend"
+    AppLink.Daily -> "push_daily"
+    AppLink.Event -> "push_event"
 }
 
 /**

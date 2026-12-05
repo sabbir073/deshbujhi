@@ -5,6 +5,7 @@ import com.smartlab.deshbujhi.core.network.dto.AnswerSheetDto
 import com.smartlab.deshbujhi.core.network.dto.CreateDuelRequest
 import com.smartlab.deshbujhi.core.network.dto.DuelAnswerRequest
 import com.smartlab.deshbujhi.core.network.dto.EventBatchRequest
+import com.smartlab.deshbujhi.core.network.dto.PushTokenRequest
 import com.smartlab.deshbujhi.core.network.dto.DuelDto
 import com.smartlab.deshbujhi.core.network.dto.DuelListDto
 import com.smartlab.deshbujhi.core.network.dto.DuelPlayDto
@@ -93,6 +94,9 @@ interface PlayApi {
 
     @GET("v1/attempts/{id}/review")
     suspend fun review(@Path("id") attemptId: String): AttemptReviewDto
+
+    @PUT("v1/devices/{installId}/push-token")
+    suspend fun setPushToken(@Path("installId") installId: String, @Body body: PushTokenRequest)
 
     @POST("v1/events")
     suspend fun recordEvents(@Body body: EventBatchRequest)

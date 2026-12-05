@@ -1,6 +1,6 @@
 package com.smartlab.deshbujhi.core.model
 
-/** A shared link that opens a place inside the app. */
+/** A shared link or a tapped push that opens a place inside the app. */
 sealed interface AppLink {
     /** An invitation to a duel. */
     data class Duel(val code: String) : AppLink
@@ -11,9 +11,28 @@ sealed interface AppLink {
     /** A player's friend code. */
     data class Friend(val code: String) : AppLink
 
+    /** Today's challenge, from a push. */
+    data object Daily : AppLink
+
+    /** The national event, from a push. */
+    data object Event : AppLink
+
     companion object {
         /** The address our links live at. The manifest names the same host. */
         const val HOST = "deshbujhi.app"
+
+        /** The name under which a push carries the screen a tap opens. The server uses the same. */
+        const val PUSH_OPENS = "opens"
+
+        /**
+         * The place a tapped push opens. Null for the home screen, which the app shows anyway,
+         * and for every name this version does not know.
+         */
+        fun ofPush(opens: String?): AppLink? = when (opens) {
+            "daily" -> Daily
+            "event" -> Event
+            else -> null
+        }
 
         private val DuelCode = Regex("^[A-Z0-9]{6}$")
 

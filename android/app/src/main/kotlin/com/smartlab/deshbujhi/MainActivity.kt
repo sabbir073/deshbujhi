@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var usage: UsageTracker
 
-    /** The shared link the app was opened with, until its screen is shown. */
+    /** The shared link or push the app was opened with, until its screen is shown. */
     private var pendingLink by mutableStateOf<AppLink?>(null)
 
     override fun attachBaseContext(newBase: Context) {
@@ -108,6 +108,10 @@ class MainActivity : ComponentActivity() {
         linkOf(intent)?.let { pendingLink = it }
     }
 
-    private fun linkOf(intent: Intent?): AppLink? =
-        intent?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString?.let(AppLink::parse)
+    private fun linkOf(intent: Intent?): AppLink? = when {
+        intent == null -> null
+        intent.action == Intent.ACTION_VIEW -> intent.dataString?.let(AppLink::parse)
+        // A tapped push carries the name of its screen.
+        else -> AppLink.ofPush(intent.getStringExtra(AppLink.PUSH_OPENS))
+    }
 }
