@@ -143,6 +143,54 @@ func (e BoardKind) Valid() bool {
 	}
 }
 
+// Defines values for EventStatus.
+const (
+	EventIsDraft     EventStatus = "draft"
+	EventIsEnded     EventStatus = "ended"
+	EventIsLive      EventStatus = "live"
+	EventIsScheduled EventStatus = "scheduled"
+)
+
+// Valid indicates whether the value is a known member of the EventStatus enum.
+func (e EventStatus) Valid() bool {
+	switch e {
+	case EventIsDraft:
+		return true
+	case EventIsEnded:
+		return true
+	case EventIsLive:
+		return true
+	case EventIsScheduled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EventTheme.
+const (
+	ThemeBoishakh        EventTheme = "boishakh"
+	ThemeEkushe          EventTheme = "ekushe"
+	ThemeIndependenceDay EventTheme = "independence_day"
+	ThemeVictoryDay      EventTheme = "victory_day"
+)
+
+// Valid indicates whether the value is a known member of the EventTheme enum.
+func (e EventTheme) Valid() bool {
+	switch e {
+	case ThemeBoishakh:
+		return true
+	case ThemeEkushe:
+		return true
+	case ThemeIndependenceDay:
+		return true
+	case ThemeVictoryDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LevelStatus.
 const (
 	LevelStatusDraft          LevelStatus = "draft"
@@ -621,6 +669,40 @@ type AdminAnnouncement struct {
 	WrittenBy string `json:"written_by"`
 }
 
+// AdminEvent defines model for AdminEvent.
+type AdminEvent struct {
+	BadgeKey     string `json:"badge_key"`
+	BadgeTitleBn string `json:"badge_title_bn"`
+
+	// Day The last day of the event, usually the national day itself. It ends at midnight.
+	Day openapi_types.Date `json:"day"`
+
+	// GreetingBn The line the home screen greets the player with while the event runs.
+	GreetingBn string `json:"greeting_bn"`
+	GreetingEn string `json:"greeting_en"`
+	IntroBn    string `json:"intro_bn"`
+	IntroEn    string `json:"intro_en"`
+	Key        string `json:"key"`
+
+	// Players How many players finished the quiz at least once.
+	Players int `json:"players"`
+
+	// Questions How many published questions the quiz of the event can draw from.
+	Questions int `json:"questions"`
+
+	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
+	StartsOn openapi_types.Date `json:"starts_on"`
+
+	// Status A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
+	Status EventStatus `json:"status"`
+
+	// Theme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+	Theme      EventTheme `json:"theme"`
+	ThemedHome bool       `json:"themed_home"`
+	TitleBn    string     `json:"title_bn"`
+	TitleEn    string     `json:"title_en"`
+}
+
 // AiDraft defines model for AiDraft.
 type AiDraft struct {
 	Decision AiDraftDecision    `json:"decision"`
@@ -879,6 +961,77 @@ type DistrictRow struct {
 	XpTotal    int64  `json:"xp_total"`
 }
 
+// EventAdminList defines model for EventAdminList.
+type EventAdminList struct {
+	// Badges The limited badges, any of which an event can give.
+	Badges      []EventBadge `json:"badges"`
+	Items       []AdminEvent `json:"items"`
+	QuizMinutes int          `json:"quiz_minutes"`
+
+	// QuizQuestions How many questions one try of an event quiz asks. Players see an event only once it has that many.
+	QuizQuestions int `json:"quiz_questions"`
+}
+
+// EventBadge defines model for EventBadge.
+type EventBadge struct {
+	Key     string `json:"key"`
+	TitleBn string `json:"title_bn"`
+}
+
+// EventInput defines model for EventInput.
+type EventInput struct {
+	BadgeKey string `json:"badge_key"`
+
+	// Day The last day of the event, usually the national day itself. It ends at midnight.
+	Day openapi_types.Date `json:"day"`
+
+	// GreetingBn The line the home screen greets the player with while the event runs.
+	GreetingBn string `json:"greeting_bn"`
+	GreetingEn string `json:"greeting_en"`
+	IntroBn    string `json:"intro_bn"`
+	IntroEn    string `json:"intro_en"`
+
+	// Published False keeps the event a draft that no player sees.
+	Published bool `json:"published"`
+
+	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
+	StartsOn openapi_types.Date `json:"starts_on"`
+
+	// Theme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+	Theme EventTheme `json:"theme"`
+
+	// ThemedHome The home screen wears the colours of the event while it runs.
+	ThemedHome bool   `json:"themed_home"`
+	TitleBn    string `json:"title_bn"`
+	TitleEn    string `json:"title_en"`
+}
+
+// EventStatus A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
+type EventStatus string
+
+// EventTexts defines model for EventTexts.
+type EventTexts struct {
+	// Day The last day of the event, usually the national day itself. It ends at midnight.
+	Day openapi_types.Date `json:"day"`
+
+	// GreetingBn The line the home screen greets the player with while the event runs.
+	GreetingBn string `json:"greeting_bn"`
+	GreetingEn string `json:"greeting_en"`
+	IntroBn    string `json:"intro_bn"`
+	IntroEn    string `json:"intro_en"`
+
+	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
+	StartsOn openapi_types.Date `json:"starts_on"`
+
+	// Theme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+	Theme   EventTheme `json:"theme"`
+	TitleBn string     `json:"title_bn"`
+	TitleEn string     `json:"title_en"`
+}
+
+// EventTheme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+type EventTheme string
+
 // FairPlay defines model for FairPlay.
 type FairPlay struct {
 	// Flagged Every player with a flag.
@@ -1111,6 +1264,30 @@ type MemberUpdate struct {
 	Note   *string `json:"note,omitempty"`
 	Reason string  `json:"reason"`
 	Role   *Role   `json:"role,omitempty"`
+}
+
+// NewEvent defines model for NewEvent.
+type NewEvent struct {
+	// BadgeTitleBn The name of the limited badge the event gives, such as বিজয় দিবস ২০২৭.
+	BadgeTitleBn string `json:"badge_title_bn"`
+	BadgeTitleEn string `json:"badge_title_en"`
+
+	// Day The last day of the event, usually the national day itself. It ends at midnight.
+	Day openapi_types.Date `json:"day"`
+
+	// GreetingBn The line the home screen greets the player with while the event runs.
+	GreetingBn string `json:"greeting_bn"`
+	GreetingEn string `json:"greeting_en"`
+	IntroBn    string `json:"intro_bn"`
+	IntroEn    string `json:"intro_en"`
+
+	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
+	StartsOn openapi_types.Date `json:"starts_on"`
+
+	// Theme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+	Theme   EventTheme `json:"theme"`
+	TitleBn string     `json:"title_bn"`
+	TitleEn string     `json:"title_en"`
 }
 
 // Office defines model for Office.
@@ -1866,6 +2043,9 @@ type CommentId = openapi_types.UUID
 // DraftId defines model for DraftId.
 type DraftId = openapi_types.UUID
 
+// EventKey defines model for EventKey.
+type EventKey = string
+
 // ImportId defines model for ImportId.
 type ImportId = openapi_types.UUID
 
@@ -2002,6 +2182,12 @@ type AdminCloseClassJSONRequestBody = ReasonRequest
 
 // AdminMessageTeacherJSONRequestBody defines body for AdminMessageTeacher for application/json ContentType.
 type AdminMessageTeacherJSONRequestBody = TeacherMessage
+
+// AdminCreateEventJSONRequestBody defines body for AdminCreateEvent for application/json ContentType.
+type AdminCreateEventJSONRequestBody = NewEvent
+
+// AdminUpdateEventJSONRequestBody defines body for AdminUpdateEvent for application/json ContentType.
+type AdminUpdateEventJSONRequestBody = EventInput
 
 // AdminHideFromBoardsJSONRequestBody defines body for AdminHideFromBoards for application/json ContentType.
 type AdminHideFromBoardsJSONRequestBody = ReasonRequest
@@ -2158,6 +2344,15 @@ type ServerInterface interface {
 	// AdminGetCounts The numbers shown next to the menu entries
 	// (GET /admin/v1/counts)
 	AdminGetCounts(w http.ResponseWriter, r *http.Request)
+	// AdminListEvents The special-day events in the order of their days
+	// (GET /admin/v1/events)
+	AdminListEvents(w http.ResponseWriter, r *http.Request)
+	// AdminCreateEvent Add an event as a draft, with a new limited badge of its own
+	// (POST /admin/v1/events)
+	AdminCreateEvent(w http.ResponseWriter, r *http.Request)
+	// AdminUpdateEvent Change an event, schedule it or put it back to draft
+	// (PUT /admin/v1/events/{eventKey})
+	AdminUpdateEvent(w http.ResponseWriter, r *http.Request, eventKey EventKey)
 	// AdminGetFairPlay The numbers of the week and the flagged players
 	// (GET /admin/v1/fair-play)
 	AdminGetFairPlay(w http.ResponseWriter, r *http.Request)
@@ -2496,6 +2691,24 @@ func (_ Unimplemented) AdminDismissClassReports(w http.ResponseWriter, r *http.R
 // AdminGetCounts The numbers shown next to the menu entries
 // (GET /admin/v1/counts)
 func (_ Unimplemented) AdminGetCounts(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminListEvents The special-day events in the order of their days
+// (GET /admin/v1/events)
+func (_ Unimplemented) AdminListEvents(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCreateEvent Add an event as a draft, with a new limited badge of its own
+// (POST /admin/v1/events)
+func (_ Unimplemented) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUpdateEvent Change an event, schedule it or put it back to draft
+// (PUT /admin/v1/events/{eventKey})
+func (_ Unimplemented) AdminUpdateEvent(w http.ResponseWriter, r *http.Request, eventKey EventKey) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3356,6 +3569,60 @@ func (siw *ServerInterfaceWrapper) AdminGetCounts(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminGetCounts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminListEvents operation middleware
+func (siw *ServerInterfaceWrapper) AdminListEvents(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListEvents(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCreateEvent operation middleware
+func (siw *ServerInterfaceWrapper) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCreateEvent(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUpdateEvent operation middleware
+func (siw *ServerInterfaceWrapper) AdminUpdateEvent(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "eventKey" -------------
+	var eventKey EventKey
+
+	err = runtime.BindStyledParameterWithOptions("simple", "eventKey", chi.URLParam(r, "eventKey"), &eventKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "eventKey", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUpdateEvent(w, r, eventKey)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -5392,6 +5659,15 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/admin/v1/announcements/{announcementId}", wrapper.AdminUpdateAnnouncement)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/events", wrapper.AdminListEvents)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/events", wrapper.AdminCreateEvent)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/events/{eventKey}", wrapper.AdminUpdateEvent)
 	})
 
 	return r

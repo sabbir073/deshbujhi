@@ -21,6 +21,7 @@ tags:
   - name: fair-play
   - name: classes
   - name: announcements
+  - name: events
 
 paths:
   /admin/v1/auth/google:
@@ -1538,6 +1539,63 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/events:
+    get:
+      operationId: adminListEvents
+      tags: [events]
+      summary: The special-day events in the order of their days
+      responses:
+        "200":
+          description: The events, the badges an event can give and the size of an event quiz.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventAdminList"
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: adminCreateEvent
+      tags: [events]
+      summary: Add an event as a draft, with a new limited badge of its own
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewEvent"
+      responses:
+        "201":
+          description: The event as it is saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminEvent"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/events/{eventKey}:
+    put:
+      operationId: adminUpdateEvent
+      tags: [events]
+      summary: Change an event, schedule it or put it back to draft
+      parameters:
+        - $ref: "#/components/parameters/EventKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventInput"
+      responses:
+        "200":
+          description: The event as it is saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminEvent"
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -1660,6 +1718,14 @@ components:
       schema:
         type: string
         format: uuid
+
+    EventKey:
+      name: eventKey
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^[a-z0-9_]{1,40}$"
 
   responses:
     Problem:
@@ -3717,3 +3783,137 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminAnnouncement"
+
+    EventTheme:
+      type: string
+      description: The colours, mascot pose and share card of an event. The app has these four drawn into it.
+      enum: [victory_day, ekushe, independence_day, boishakh]
+      x-enum-varnames: [ThemeVictoryDay, ThemeEkushe, ThemeIndependenceDay, ThemeBoishakh]
+
+    EventStatus:
+      type: string
+      description: A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
+      enum: [draft, scheduled, live, ended]
+      x-enum-varnames: [EventIsDraft, EventIsScheduled, EventIsLive, EventIsEnded]
+
+    EventTexts:
+      type: object
+      required: [theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, starts_on, day]
+      properties:
+        theme:
+          $ref: "#/components/schemas/EventTheme"
+        title_bn:
+          type: string
+          minLength: 1
+          maxLength: 60
+        title_en:
+          type: string
+          minLength: 1
+          maxLength: 60
+        intro_bn:
+          type: string
+          minLength: 1
+          maxLength: 200
+        intro_en:
+          type: string
+          minLength: 1
+          maxLength: 200
+        greeting_bn:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: The line the home screen greets the player with while the event runs.
+        greeting_en:
+          type: string
+          minLength: 1
+          maxLength: 40
+        starts_on:
+          type: string
+          format: date
+          description: The first day of the event on the Dhaka calendar. It starts at midnight.
+        day:
+          type: string
+          format: date
+          description: The last day of the event, usually the national day itself. It ends at midnight.
+
+    NewEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventTexts"
+        - type: object
+          required: [badge_title_bn, badge_title_en]
+          properties:
+            badge_title_bn:
+              type: string
+              minLength: 1
+              maxLength: 40
+              description: The name of the limited badge the event gives, such as বিজয় দিবস ২০২৭.
+            badge_title_en:
+              type: string
+              minLength: 1
+              maxLength: 40
+
+    EventInput:
+      allOf:
+        - $ref: "#/components/schemas/EventTexts"
+        - type: object
+          required: [badge_key, themed_home, published]
+          properties:
+            badge_key:
+              type: string
+            themed_home:
+              type: boolean
+              description: The home screen wears the colours of the event while it runs.
+            published:
+              type: boolean
+              description: False keeps the event a draft that no player sees.
+
+    AdminEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventTexts"
+        - type: object
+          required: [key, badge_key, badge_title_bn, themed_home, status, questions, players]
+          properties:
+            key:
+              type: string
+            badge_key:
+              type: string
+            badge_title_bn:
+              type: string
+            themed_home:
+              type: boolean
+            status:
+              $ref: "#/components/schemas/EventStatus"
+            questions:
+              type: integer
+              description: How many published questions the quiz of the event can draw from.
+            players:
+              type: integer
+              description: How many players finished the quiz at least once.
+
+    EventBadge:
+      type: object
+      required: [key, title_bn]
+      properties:
+        key:
+          type: string
+        title_bn:
+          type: string
+
+    EventAdminList:
+      type: object
+      required: [items, badges, quiz_questions, quiz_minutes]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminEvent"
+        badges:
+          type: array
+          description: The limited badges, any of which an event can give.
+          items:
+            $ref: "#/components/schemas/EventBadge"
+        quiz_questions:
+          type: integer
+          description: How many questions one try of an event quiz asks. Players see an event only once it has that many.
+        quiz_minutes:
+          type: integer

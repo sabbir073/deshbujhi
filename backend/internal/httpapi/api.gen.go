@@ -770,7 +770,10 @@ type Event struct {
 	QuestionCount int `json:"question_count"`
 
 	// Theme Key of the colours and pictures drawn into the app, such as victory_day.
-	Theme            string `json:"theme"`
+	Theme string `json:"theme"`
+
+	// ThemedHome True when the home screen wears the colours of the event while it runs.
+	ThemedHome       bool   `json:"themed_home"`
 	TimeLimitSeconds int    `json:"time_limit_seconds"`
 	TitleBn          string `json:"title_bn"`
 	TitleEn          string `json:"title_en"`

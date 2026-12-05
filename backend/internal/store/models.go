@@ -994,6 +994,7 @@ type Event struct {
 	StartsOn   time.Time
 	BadgeKey   string
 	IsActive   bool
+	ThemedHome bool
 }
 
 type EventAttempt struct {

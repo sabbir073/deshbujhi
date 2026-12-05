@@ -3493,6 +3493,7 @@ components:
         - intro_en
         - greeting_bn
         - greeting_en
+        - themed_home
         - date
         - ends_at
         - question_count
@@ -3520,6 +3521,9 @@ components:
           description: The line the home screen greets the player with while the event runs.
         greeting_en:
           type: string
+        themed_home:
+          type: boolean
+          description: True when the home screen wears the colours of the event while it runs.
         date:
           type: string
           description: The national day, the last day of the event, as YYYY-MM-DD on the Dhaka calendar.

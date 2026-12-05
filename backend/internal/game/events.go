@@ -53,6 +53,8 @@ type Event struct {
 	IntroEn    string
 	GreetingBn string
 	GreetingEn string
+	// ThemedHome is true when the home screen wears the colours of the event.
+	ThemedHome bool
 	// Day is the national day, the last day of the event.
 	Day time.Time
 	// EndsAt is the midnight in Dhaka that closes the national day.
@@ -113,6 +115,7 @@ func (s *Service) CurrentEvent(ctx context.Context, userID uuid.UUID) (Event, er
 		IntroEn:    row.IntroEn,
 		GreetingBn: row.GreetingBn,
 		GreetingEn: row.GreetingEn,
+		ThemedHome: row.ThemedHome,
 		Day:        row.Day,
 		EndsAt:     eventEnd(row.Day),
 		Players:    int(players),

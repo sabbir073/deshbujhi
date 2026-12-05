@@ -34,6 +34,7 @@ func (s *Server) GetEvent(w http.ResponseWriter, r *http.Request) {
 		IntroEn:          event.IntroEn,
 		GreetingBn:       event.GreetingBn,
 		GreetingEn:       event.GreetingEn,
+		ThemedHome:       event.ThemedHome,
 		Date:             event.Day.Format(dayLayout),
 		EndsAt:           event.EndsAt,
 		QuestionCount:    game.EventSize,
