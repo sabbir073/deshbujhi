@@ -2,6 +2,7 @@
   "name": "deshbujhi-web",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.9.0",
   "description": "The public website of Desh Bujhi: plain HTML and CSS, written out by one small script.",
   "scripts": {
     "build": "node build.mjs",

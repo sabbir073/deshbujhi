@@ -12,6 +12,10 @@ val releaseApiBaseUrl = providers.gradleProperty("deshbujhi.apiBaseUrl").getOrEl
 // not a secret. Blank hides Google sign-in.
 val googleWebClientId = providers.gradleProperty("deshbujhi.googleWebClientId").getOrElse("")
 
+// The address of the "android" project in our own error tracker (GlitchTip). Like the
+// client ID it is not a secret. Blank sends no crash reports: -Pdeshbujhi.sentryDsn=https://...
+val sentryDsn = providers.gradleProperty("deshbujhi.sentryDsn").getOrElse("")
+
 android {
     namespace = "com.smartlab.deshbujhi"
 
@@ -20,6 +24,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     androidResources {
@@ -75,4 +80,6 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.kotlinx.serialization.json)
+    // Only the core: crashes and errors, without the extras that add size.
+    implementation(libs.sentry.android.core)
 }

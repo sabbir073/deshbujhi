@@ -1,0 +1,58 @@
+# Production on the VPS. Only Caddy is reachable from outside; everything else stays inside Docker.
+#   docker compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file infra/.env up -d --build
+services:
+  api:
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+
+  admin:
+    build:
+      context: ..
+      dockerfile: admin/Dockerfile
+      args:
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_ENVIRONMENT: ${ADMIN_ENVIRONMENT_NAME:-Production}
+        NEXT_PUBLIC_SENTRY_DSN: ${ADMIN_SENTRY_DSN:-}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  glitchtip:
+    environment:
+      GLITCHTIP_DOMAIN: https://${ERRORS_HOST:?set ERRORS_HOST in infra/.env}
+
+  caddy:
+    # The website is built into the image, next to the production Caddyfile.
+    build:
+      context: ..
+      dockerfile: infra/caddy/Dockerfile
+      args:
+        PUBLISHER: ${PUBLISHER:-}
+        SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+        SITE_URL: https://${WEB_HOST:?set WEB_HOST in infra/.env}
+        GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        CERT_FINGERPRINTS: ${CERT_FINGERPRINTS:-}
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in infra/.env}
+      WEB_HOST: ${WEB_HOST}
+      LINK_HOST: ${LINK_HOST:?set LINK_HOST in infra/.env}
+      API_HOST: ${API_HOST:?set API_HOST in infra/.env}
+      ADMIN_HOST: ${ADMIN_HOST:?set ADMIN_HOST in infra/.env}
+      MEDIA_HOST: ${MEDIA_HOST:?set MEDIA_HOST in infra/.env}
+      ERRORS_HOST: ${ERRORS_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    depends_on:
+      admin:
+        condition: service_started
+      glitchtip:
+        condition: service_started

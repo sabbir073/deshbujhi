@@ -1,7 +1,8 @@
 # Builds the admin panel into a small image that runs the Next.js standalone server.
 FROM node:26-alpine AS build
 WORKDIR /src/admin
-RUN corepack enable
+# Node no longer ships corepack, so pnpm is installed by name.
+RUN npm install -g pnpm@11.9.0
 
 COPY admin/package.json admin/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
@@ -11,8 +12,10 @@ COPY admin/ ./
 # Values the browser needs are fixed at build time.
 ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=""
 ARG NEXT_PUBLIC_ENVIRONMENT="Production"
+ARG NEXT_PUBLIC_SENTRY_DSN=""
 ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID \
     NEXT_PUBLIC_ENVIRONMENT=$NEXT_PUBLIC_ENVIRONMENT \
+    NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN \
     NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
