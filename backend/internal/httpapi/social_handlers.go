@@ -82,6 +82,7 @@ func (s *Server) GetPlayer(w http.ResponseWriter, r *http.Request, userId uuid.U
 		Stars:         card.Stars,
 		StreakCurrent: card.StreakCurrent,
 		StreakBest:    card.StreakBest,
+		Badges:        card.Badges,
 	}
 	if c := card.LatestComment; c != nil {
 		out.LatestComment = &CommentCard{LevelNumber: c.LevelNumber, TitleBn: c.TitleBn, TextBn: c.TextBn}

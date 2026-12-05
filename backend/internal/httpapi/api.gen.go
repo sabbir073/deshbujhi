@@ -263,7 +263,10 @@ type AttemptOutcome struct {
 	LevelCommentBn *string `json:"level_comment_bn"`
 
 	// LevelPassed True only on the submit that passes the level for the first time.
-	LevelPassed       bool          `json:"level_passed"`
+	LevelPassed bool `json:"level_passed"`
+
+	// NewBadges Badges this round earned.
+	NewBadges         []Badge       `json:"new_badges"`
 	NextRoundUnlocked *int          `json:"next_round_unlocked"`
 	Result            AttemptResult `json:"result"`
 	StreakCurrent     int           `json:"streak_current"`
@@ -302,6 +305,35 @@ type AuthTokens struct {
 	AccessToken      string    `json:"access_token"`
 	RefreshExpiresAt time.Time `json:"refresh_expires_at"`
 	RefreshToken     string    `json:"refresh_token"`
+}
+
+// Badge defines model for Badge.
+type Badge struct {
+	// Color Key of a badge colour drawn into the app.
+	Color         string `json:"color"`
+	DescriptionBn string `json:"description_bn"`
+	DescriptionEn string `json:"description_en"`
+
+	// EarnedAt Null while the badge is locked.
+	EarnedAt *time.Time `json:"earned_at"`
+
+	// HoldersPercent Share of all players who hold the badge.
+	HoldersPercent int `json:"holders_percent"`
+
+	// Icon Key of a badge picture drawn into the app.
+	Icon string `json:"icon"`
+	Key  string `json:"key"`
+
+	// Limited True for a badge of an event that does not come back.
+	Limited bool   `json:"limited"`
+	TitleBn string `json:"title_bn"`
+	TitleEn string `json:"title_en"`
+}
+
+// BadgeList defines model for BadgeList.
+type BadgeList struct {
+	Earned int     `json:"earned"`
+	Items  []Badge `json:"items"`
 }
 
 // CommentCard defines model for CommentCard.
@@ -506,7 +538,10 @@ type PairSide string
 
 // PlayerCard defines model for PlayerCard.
 type PlayerCard struct {
-	Avatar        *string            `json:"avatar"`
+	Avatar *string `json:"avatar"`
+
+	// Badges How many badges the player has earned.
+	Badges        int                `json:"badges"`
 	DisplayName   string             `json:"display_name"`
 	DistrictBn    *string            `json:"district_bn"`
 	DistrictEn    *string            `json:"district_en"`
@@ -657,6 +692,16 @@ type UsernameAvailability struct {
 	Username string `json:"username"`
 }
 
+// WonComment defines model for WonComment.
+type WonComment struct {
+	LevelNumber  int       `json:"level_number"`
+	LevelTitleBn string    `json:"level_title_bn"`
+	LevelTitleEn string    `json:"level_title_en"`
+	PassedAt     time.Time `json:"passed_at"`
+	TextBn       string    `json:"text_bn"`
+	TitleBn      string    `json:"title_bn"`
+}
+
 // AttemptId defines model for AttemptId.
 type AttemptId = openapi_types.UUID
 
@@ -728,6 +773,12 @@ type ServerInterface interface {
 	// RefreshTokens Exchange a refresh token for a new token pair
 	// (POST /v1/auth/refresh)
 	RefreshTokens(w http.ResponseWriter, r *http.Request)
+	// ListBadges Every badge, with the ones the player has earned
+	// (GET /v1/badges)
+	ListBadges(w http.ResponseWriter, r *http.Request)
+	// ListCommentCards The comment cards the player has won
+	// (GET /v1/comment-cards)
+	ListCommentCards(w http.ResponseWriter, r *http.Request)
 	// ListDistricts The 64 districts, for the profile form
 	// (GET /v1/districts)
 	ListDistricts(w http.ResponseWriter, r *http.Request)
@@ -823,6 +874,18 @@ func (_ Unimplemented) Logout(w http.ResponseWriter, r *http.Request) {
 // RefreshTokens Exchange a refresh token for a new token pair
 // (POST /v1/auth/refresh)
 func (_ Unimplemented) RefreshTokens(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListBadges Every badge, with the ones the player has earned
+// (GET /v1/badges)
+func (_ Unimplemented) ListBadges(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListCommentCards The comment cards the player has won
+// (GET /v1/comment-cards)
+func (_ Unimplemented) ListCommentCards(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1066,6 +1129,34 @@ func (siw *ServerInterfaceWrapper) RefreshTokens(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.RefreshTokens(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListBadges operation middleware
+func (siw *ServerInterfaceWrapper) ListBadges(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListBadges(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListCommentCards operation middleware
+func (siw *ServerInterfaceWrapper) ListCommentCards(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListCommentCards(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1545,6 +1636,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/players/{userId}", wrapper.GetPlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/badges", wrapper.ListBadges)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/comment-cards", wrapper.ListCommentCards)
 	})
 
 	return r

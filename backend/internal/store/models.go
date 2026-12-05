@@ -97,6 +97,52 @@ func (ns NullAreaType) Value() (driver.Value, error) {
 	return string(ns.AreaType), nil
 }
 
+type BadgeRule string
+
+const (
+	BadgeRuleFirstPass    BadgeRule = "first_pass"
+	BadgeRulePerfectRound BadgeRule = "perfect_round"
+	BadgeRuleStreak       BadgeRule = "streak"
+	BadgeRuleLevelsPassed BadgeRule = "levels_passed"
+	BadgeRuleLevel        BadgeRule = "level"
+	BadgeRuleManual       BadgeRule = "manual"
+)
+
+func (e *BadgeRule) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = BadgeRule(s)
+	case string:
+		*e = BadgeRule(s)
+	default:
+		return fmt.Errorf("unsupported scan type for BadgeRule: %T", src)
+	}
+	return nil
+}
+
+type NullBadgeRule struct {
+	BadgeRule BadgeRule
+	Valid     bool // Valid is true if BadgeRule is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullBadgeRule) Scan(value interface{}) error {
+	if value == nil {
+		ns.BadgeRule, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.BadgeRule.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullBadgeRule) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.BadgeRule), nil
+}
+
 type PairSide string
 
 const (
@@ -410,6 +456,21 @@ type AppConfig struct {
 	UpdatedBy *uuid.UUID
 }
 
+type Badge struct {
+	Key           string
+	TitleBn       string
+	TitleEn       string
+	DescriptionBn string
+	DescriptionEn string
+	Icon          string
+	Color         string
+	Rule          BadgeRule
+	Threshold     int32
+	IsLimited     bool
+	IsActive      bool
+	SortOrder     int32
+}
+
 type CoinTransaction struct {
 	ID        uuid.UUID
 	UserID    uuid.UUID
@@ -572,6 +633,12 @@ type User struct {
 	IsGuest   bool
 	CreatedAt time.Time
 	DeletedAt *time.Time
+}
+
+type UserBadge struct {
+	UserID   uuid.UUID
+	BadgeKey string
+	EarnedAt time.Time
 }
 
 type UserIdentity struct {

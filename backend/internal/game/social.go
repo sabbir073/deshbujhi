@@ -78,6 +78,7 @@ type PlayerCard struct {
 	Stars         int
 	StreakCurrent int
 	StreakBest    int
+	Badges        int
 	LatestComment *CommentCard
 }
 
@@ -255,6 +256,11 @@ func (s *Service) Player(ctx context.Context, userID uuid.UUID) (PlayerCard, err
 	if err != nil {
 		return PlayerCard{}, err
 	}
+	badges, err := q.CountBadges(ctx, userID)
+	if err != nil {
+		return PlayerCard{}, fmt.Errorf("count badges: %w", err)
+	}
+	card.Badges = int(badges)
 	comment, err := q.GetLatestComment(ctx, userID)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):

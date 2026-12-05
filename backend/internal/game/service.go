@@ -107,6 +107,8 @@ type Outcome struct {
 	LevelPassed       bool
 	LevelCommentBn    *string
 	StreakCurrent     int
+	// NewBadges are the badges this round earned.
+	NewBadges []Badge
 }
 
 // Review is the answer review shown after a round, wrong answers first.
@@ -638,6 +640,12 @@ func (s *Service) finish(
 			return Outcome{}, fmt.Errorf("save daily activity: %w", err)
 		}
 		outcome.StreakCurrent = streak
+	}
+
+	facts := roundFacts{passed: passed, perfect: total > 0 && correct == total, streak: outcome.StreakCurrent}
+	outcome.NewBadges, err = awardBadges(ctx, q, userID, facts, submittedAt)
+	if err != nil {
+		return Outcome{}, err
 	}
 	return outcome, nil
 }
