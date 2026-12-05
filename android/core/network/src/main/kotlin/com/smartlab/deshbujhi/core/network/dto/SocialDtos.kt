@@ -67,4 +67,5 @@ data class PlayerCardDto(
     val badges: Int = 0,
     val offices: Int = 0,
     @SerialName("latest_comment") val latestComment: CommentCardDto? = null,
+    val relation: String = "none",
 )

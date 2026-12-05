@@ -36,6 +36,11 @@ enum class ProfileProblem { OFFLINE, FAILED }
 
 data class ProfileUiState(
     val loading: Boolean = true,
+    /** True when a profile that was saved before is being changed. */
+    val editing: Boolean = false,
+    /** True when the account is kept safe by a Google sign-in. */
+    val google: Boolean = false,
+    val frame: String? = null,
     val avatar: String = DEFAULT_AVATAR,
     val name: String = "",
     val username: String = "",
@@ -79,6 +84,9 @@ class ProfileSetupViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     loading = false,
+                    editing = player?.profileComplete == true,
+                    google = player?.isGuest == false,
+                    frame = player?.frame,
                     avatar = player?.avatar ?: it.avatar,
                     name = player?.displayName.orEmpty(),
                     username = player?.username.orEmpty(),

@@ -47,6 +47,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,6 +57,8 @@ import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.Avatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.FrameArt
+import com.smartlab.deshbujhi.core.designsystem.component.FramedAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
@@ -119,7 +124,7 @@ private fun ProfileSetupScreen(
     Box(Modifier.fillMaxSize().background(colors.canvas).windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
         Column(Modifier.fillMaxSize()) {
             DeshTopBar(
-                title = stringResource(R.string.start_profile_title),
+                title = stringResource(if (state.editing) R.string.start_profile_edit_title else R.string.start_profile_title),
                 onNavigate = onBack,
                 navigateLabel = stringResource(R.string.start_back),
             )
@@ -130,12 +135,17 @@ private fun ProfileSetupScreen(
                     .padding(horizontal = 24.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text(
-                    stringResource(R.string.start_profile_pick_avatar),
-                    style = DeshTheme.typography.titleSmall,
-                    color = colors.textPrimary,
-                )
-                AvatarRow(selected = state.avatar, onPick = onAvatar)
+                if (state.editing) {
+                    EditAvatar(state.avatar, state.frame, Modifier.align(Alignment.CenterHorizontally))
+                    AvatarRow(selected = state.avatar, onPick = onAvatar, size = 44.dp)
+                } else {
+                    Text(
+                        stringResource(R.string.start_profile_pick_avatar),
+                        style = DeshTheme.typography.titleSmall,
+                        color = colors.textPrimary,
+                    )
+                    AvatarRow(selected = state.avatar, onPick = onAvatar)
+                }
 
                 DeshTextField(
                     value = state.name,
@@ -169,9 +179,10 @@ private fun ProfileSetupScreen(
                         }
                     }
                 }
+                if (state.editing && state.google) GoogleSavedRow()
             }
             DeshButton(
-                text = stringResource(R.string.start_profile_save),
+                text = stringResource(if (state.editing) R.string.start_profile_save_edit else R.string.start_profile_save),
                 onClick = onSave,
                 modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
                 enabled = state.canSave,
@@ -193,8 +204,44 @@ private fun ProfileSetupScreen(
     }
 }
 
+/** The picture as others see it, with the frame the player wears, and a pencil that says it can change. */
 @Composable
-private fun AvatarRow(selected: String, onPick: (String) -> Unit) {
+private fun EditAvatar(avatar: String, frame: String?, modifier: Modifier = Modifier) {
+    val colors = DeshTheme.colors
+    Box(modifier.size(112.dp)) {
+        FramedAvatar(AvatarArt.of(avatar, avatar), 112.dp, colors.success, frame = FrameArt.of(frame))
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(36.dp)
+                .background(colors.surface, CircleShape)
+                .padding(3.dp)
+                .background(colors.primary, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(DeshIcons.Edit), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+@Composable
+private fun GoogleSavedRow() {
+    val colors = DeshTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.successSoft, RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(painterResource(DeshIcons.VerifiedFilled), contentDescription = null, tint = colors.success, modifier = Modifier.size(20.dp))
+        Text(stringResource(R.string.start_profile_google_saved), style = DeshTheme.typography.labelMedium, color = colors.successStrong)
+    }
+}
+
+@Composable
+private fun AvatarRow(selected: String, onPick: (String) -> Unit, size: Dp = 52.dp) {
     val colors = DeshTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -214,7 +261,7 @@ private fun AvatarRow(selected: String, onPick: (String) -> Unit) {
                         this.selected = isSelected
                     },
             ) {
-                Avatar(art, 52.dp)
+                Avatar(art, size)
             }
         }
     }

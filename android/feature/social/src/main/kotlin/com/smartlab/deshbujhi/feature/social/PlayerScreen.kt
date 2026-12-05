@@ -1,0 +1,266 @@
+package com.smartlab.deshbujhi.feature.social
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smartlab.deshbujhi.core.designsystem.DeshIcons
+import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
+import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshListRow
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
+import com.smartlab.deshbujhi.core.model.PlayerCard
+import com.smartlab.deshbujhi.core.model.PlayerReportReason
+import com.smartlab.deshbujhi.core.model.Relation
+
+private enum class PlayerSheet { MENU, REPORT, CONFIRM_BLOCK, CONFIRM_REMOVE }
+
+/** Another player's profile, opened from a leaderboard, the friends list or a search. */
+@Composable
+fun PlayerRoute(
+    userId: String,
+    onBack: () -> Unit,
+    onDuel: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: PlayerViewModel = hiltViewModel<PlayerViewModel, PlayerViewModel.Factory>(
+        key = "player-$userId",
+    ) { it.create(userId) },
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.load() }
+
+    Box(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
+        when (val s = state) {
+            PlayerUiState.Loading -> BackOnly(onBack) { LoadingScreen() }
+            is PlayerUiState.Failed -> BackOnly(onBack) {
+                val (title, body) = when {
+                    s.gone -> R.string.player_gone_title to R.string.player_gone_body
+                    s.offline -> R.string.social_offline_title to R.string.social_offline_body
+                    else -> R.string.social_error_title to R.string.social_error_body
+                }
+                MessageScreen(
+                    title = stringResource(title),
+                    message = stringResource(body),
+                    actionLabel = stringResource(if (s.gone) R.string.social_back else R.string.social_retry),
+                    onAction = if (s.gone) onBack else viewModel::load,
+                )
+            }
+            is PlayerUiState.Ready -> Player(s, onBack, onDuel, viewModel)
+        }
+    }
+}
+
+@Composable
+private fun BackOnly(onBack: () -> Unit, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        DeshTopBar(title = "", onNavigate = onBack, navigateLabel = stringResource(R.string.social_back))
+        content()
+    }
+}
+
+@Composable
+private fun Player(state: PlayerUiState.Ready, onBack: () -> Unit, onDuel: (String) -> Unit, viewModel: PlayerViewModel) {
+    val card = state.card
+    var sheet by rememberSaveable { mutableStateOf<PlayerSheet?>(null) }
+
+    ProfilePage(
+        card = card,
+        topBar = {
+            HeroIconButton(DeshIcons.ArrowBack, stringResource(R.string.social_back), onBack)
+            HeroIconButton(DeshIcons.MoreVert, stringResource(R.string.player_more), onClick = { sheet = PlayerSheet.MENU })
+        },
+        actions = {
+            val (label, style) = when (card.relation) {
+                Relation.INCOMING -> R.string.relation_accept_request to DeshButtonStyle.Success
+                Relation.REQUESTED -> R.string.relation_cancel_request to DeshButtonStyle.Neutral
+                Relation.FRIENDS -> R.string.relation_friends to DeshButtonStyle.Neutral
+                Relation.BLOCKED -> R.string.player_unblock to DeshButtonStyle.Neutral
+                else -> R.string.player_add_friend to DeshButtonStyle.Neutral
+            }
+            DeshButton(
+                text = stringResource(label),
+                onClick = { if (card.relation == Relation.FRIENDS) sheet = PlayerSheet.MENU else viewModel.friendAction() },
+                modifier = Modifier.weight(1f),
+                style = style,
+                size = DeshButtonSize.Medium,
+                enabled = !state.busy,
+                iconRes = DeshIcons.Check.takeIf { card.relation == Relation.FRIENDS },
+            )
+            if (card.relation != Relation.BLOCKED) {
+                DeshButton(
+                    text = stringResource(R.string.player_duel),
+                    onClick = { onDuel(card.userId) },
+                    modifier = Modifier.weight(1f),
+                    size = DeshButtonSize.Medium,
+                )
+            }
+        },
+    )
+
+    when (sheet) {
+        PlayerSheet.MENU -> PlayerMenu(card, onPick = { sheet = it }, onUnblock = viewModel::friendAction)
+        PlayerSheet.REPORT -> ReportSheet(
+            onPick = {
+                sheet = null
+                viewModel.report(it)
+            },
+            onDismiss = { sheet = null },
+        )
+        PlayerSheet.CONFIRM_BLOCK -> ConfirmDialog(
+            title = stringResource(R.string.player_block_title, card.displayName),
+            body = stringResource(R.string.player_block_body),
+            confirm = stringResource(R.string.player_block),
+            onConfirm = {
+                sheet = null
+                viewModel.block()
+            },
+            onDismiss = { sheet = null },
+        )
+        PlayerSheet.CONFIRM_REMOVE -> ConfirmDialog(
+            title = stringResource(R.string.player_remove_title, card.displayName),
+            body = stringResource(R.string.player_remove_body),
+            confirm = stringResource(R.string.player_remove),
+            onConfirm = {
+                sheet = null
+                viewModel.removeFriend()
+            },
+            onDismiss = { sheet = null },
+        )
+        null -> Unit
+    }
+
+    state.notice?.let { notice ->
+        val (title, body) = when (notice) {
+            PlayerNotice.REPORTED -> R.string.player_reported_title to R.string.player_reported_body
+            PlayerNotice.LIST_FULL -> R.string.add_notice_full_title to R.string.add_notice_full_body
+            PlayerNotice.FAILED -> R.string.social_error_title to R.string.social_error_body
+        }
+        DeshDialog(viewModel::dismissNotice) {
+            DialogText(stringResource(title), stringResource(body))
+            DeshButton(stringResource(R.string.social_ok), viewModel::dismissNotice, Modifier.fillMaxWidth().padding(top = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun PlayerMenu(card: PlayerCard, onPick: (PlayerSheet?) -> Unit, onUnblock: () -> Unit) {
+    val colors = DeshTheme.colors
+    DeshBottomSheet(onDismiss = { onPick(null) }, horizontalAlignment = Alignment.Start) {
+        if (card.relation == Relation.FRIENDS) {
+            DeshListRow(
+                iconRes = DeshIcons.Remove,
+                title = stringResource(R.string.player_remove),
+                onClick = { onPick(PlayerSheet.CONFIRM_REMOVE) },
+            )
+        }
+        if (card.relation == Relation.BLOCKED) {
+            DeshListRow(
+                iconRes = DeshIcons.Lock,
+                title = stringResource(R.string.player_unblock),
+                onClick = {
+                    onPick(null)
+                    onUnblock()
+                },
+            )
+        } else {
+            DeshListRow(
+                iconRes = DeshIcons.Lock,
+                title = stringResource(R.string.player_block),
+                subtitle = stringResource(R.string.player_block_hint),
+                iconTint = colors.danger,
+                iconContainer = colors.dangerSoft,
+                onClick = { onPick(PlayerSheet.CONFIRM_BLOCK) },
+            )
+        }
+        DeshListRow(
+            iconRes = DeshIcons.Flag,
+            title = stringResource(R.string.player_report),
+            subtitle = stringResource(R.string.player_report_hint),
+            iconTint = colors.danger,
+            iconContainer = colors.dangerSoft,
+            onClick = { onPick(PlayerSheet.REPORT) },
+        )
+    }
+}
+
+@Composable
+private fun ReportSheet(onPick: (PlayerReportReason) -> Unit, onDismiss: () -> Unit) {
+    DeshBottomSheet(onDismiss, horizontalAlignment = Alignment.Start) {
+        Text(
+            stringResource(R.string.player_report_title),
+            style = DeshTheme.typography.titleLarge,
+            color = DeshTheme.colors.textPrimary,
+            modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
+        )
+        PlayerReportReason.entries.forEach { reason ->
+            val (icon, label) = when (reason) {
+                PlayerReportReason.NAME -> DeshIcons.Person to R.string.player_report_name
+                PlayerReportReason.CHEATING -> DeshIcons.Gavel to R.string.player_report_cheating
+                PlayerReportReason.HARASSMENT -> DeshIcons.Campaign to R.string.player_report_harassment
+                PlayerReportReason.OTHER -> DeshIcons.Help to R.string.player_report_other
+            }
+            DeshListRow(iconRes = icon, title = stringResource(label), onClick = { onPick(reason) })
+        }
+    }
+}
+
+@Composable
+private fun ConfirmDialog(title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    DeshDialog(onDismiss) {
+        DialogText(title, body)
+        DeshButton(confirm, onConfirm, Modifier.fillMaxWidth().padding(top = 8.dp), style = DeshButtonStyle.Danger)
+        DeshButton(stringResource(R.string.social_cancel), onDismiss, Modifier.fillMaxWidth(), style = DeshButtonStyle.Ghost)
+    }
+}
+
+@Composable
+private fun DialogText(title: String, body: String) {
+    Text(
+        title,
+        style = DeshTheme.typography.titleLarge,
+        color = DeshTheme.colors.textPrimary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.semantics { heading() },
+    )
+    Text(body, style = DeshTheme.typography.bodyLarge, color = DeshTheme.colors.textSecondary, textAlign = TextAlign.Center)
+}
+
+/** A round button that sits on the purple top of a profile. */
+@Composable
+internal fun HeroIconButton(iconRes: Int, description: String, onClick: () -> Unit) {
+    DeshIconButton(
+        iconRes = iconRes,
+        description = description,
+        onClick = onClick,
+        container = Color.White.copy(alpha = 0.16f),
+        tint = Color.White,
+        outlined = false,
+    )
+}

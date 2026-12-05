@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -72,27 +75,49 @@ private val BronzeRing = Color(0xFFFF9D5C)
 
 /** The Rank tab: the weekly, all-time and district leaderboards. */
 @Composable
-fun LeaderboardRoute(modifier: Modifier = Modifier, viewModel: LeaderboardViewModel = hiltViewModel()) {
+fun LeaderboardRoute(
+    onOpenPlayer: (String) -> Unit,
+    onAddFriend: () -> Unit,
+    onDuel: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: LeaderboardViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
 
     var pickingDistrict by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
-        Text(
-            stringResource(R.string.lb_title),
-            style = DeshTheme.typography.titleMedium,
-            color = DeshTheme.colors.textPrimary,
-            modifier = Modifier
-                .padding(start = 24.dp, end = 24.dp, top = 19.dp, bottom = 19.dp)
-                .semantics { heading() },
-        )
+        val friends = state.scope == LeaderboardScope.FRIENDS
+        Row(
+            modifier = Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(if (friends) R.string.friends_title else R.string.lb_title),
+                style = DeshTheme.typography.titleMedium,
+                color = DeshTheme.colors.textPrimary,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            if (friends) {
+                DeshIconButton(
+                    iconRes = DeshIcons.PersonAdd,
+                    description = stringResource(R.string.friends_add),
+                    onClick = onAddFriend,
+                    container = DeshTheme.colors.primary,
+                    tint = Color.White,
+                    outlined = false,
+                )
+            }
+        }
         Column(
             modifier = Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ScopeTabs(state.scope, onSelect = viewModel::select)
-            when (val board = state.board) {
+            if (friends) {
+                FriendsPane(onOpenPlayer, onAddFriend, onDuel)
+            } else when (val board = state.board) {
                 BoardState.Loading -> LoadingScreen()
                 is BoardState.Failed -> MessageScreen(
                     title = stringResource(if (board.offline) R.string.social_offline_title else R.string.social_error_title),
@@ -102,6 +127,7 @@ fun LeaderboardRoute(modifier: Modifier = Modifier, viewModel: LeaderboardViewMo
                 )
                 is BoardState.Ready -> Board(
                     board = board.board,
+                    onOpenPlayer = onOpenPlayer,
                     onPickDistrict = {
                         viewModel.loadDistricts()
                         pickingDistrict = true
@@ -137,10 +163,11 @@ private fun LeaderboardScope.label(): Int = when (this) {
     LeaderboardScope.WEEKLY -> R.string.lb_tab_weekly
     LeaderboardScope.ALL_TIME -> R.string.lb_tab_all_time
     LeaderboardScope.DISTRICT -> R.string.lb_tab_district
+    LeaderboardScope.FRIENDS -> R.string.lb_tab_friends
 }
 
 @Composable
-private fun ColumnScope.Board(board: Leaderboard, onPickDistrict: () -> Unit) {
+private fun ColumnScope.Board(board: Leaderboard, onOpenPlayer: (String) -> Unit, onPickDistrict: () -> Unit) {
     val district = board.scope == LeaderboardScope.DISTRICT
     // The district board is a plain list; the others lift the first three onto a podium.
     val onPodium = if (district) emptyList() else board.entries.take(PODIUM_PLACES)
@@ -159,6 +186,7 @@ private fun ColumnScope.Board(board: Leaderboard, onPickDistrict: () -> Unit) {
             LeaderboardScope.ALL_TIME -> item(key = "strip") {
                 InfoStrip(stringResource(R.string.lb_all_time_title), stringResource(R.string.lb_all_time_body))
             }
+            LeaderboardScope.FRIENDS -> Unit
             LeaderboardScope.DISTRICT -> {
                 item(key = "picker") { DistrictPicker(board.district, onPickDistrict) }
                 if (board.districts.isNotEmpty()) {
@@ -167,9 +195,9 @@ private fun ColumnScope.Board(board: Leaderboard, onPickDistrict: () -> Unit) {
             }
         }
         if (onPodium.isNotEmpty()) {
-            item(key = "podium") { Podium(onPodium, board.scope) }
+            item(key = "podium") { Podium(onPodium, board.scope, onOpenPlayer) }
         }
-        items(inRows, key = { it.userId }) { leader -> RankRow(leader, board.scope) }
+        items(inRows, key = { it.userId }) { leader -> RankRow(leader, board.scope, onOpenPlayer) }
         if (board.entries.isEmpty() && (!district || board.district != null)) {
             item(key = "empty") {
                 EmptyBoard(
@@ -219,7 +247,7 @@ private fun InfoStrip(title: String, body: String) {
 }
 
 @Composable
-private fun Podium(leaders: List<Leader>, scope: LeaderboardScope) {
+private fun Podium(leaders: List<Leader>, scope: LeaderboardScope, onOpenPlayer: (String) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -230,9 +258,17 @@ private fun Podium(leaders: List<Leader>, scope: LeaderboardScope) {
         verticalAlignment = Alignment.Bottom,
     ) {
         // Second, first, third: the winner stands in the middle.
-        PodiumPlace(leaders.getOrNull(1), scope, avatarSize = 62, stepHeight = 60, ring = SilverRing)
-        PodiumPlace(leaders.getOrNull(0), scope, avatarSize = 72, stepHeight = 84, ring = DeshTheme.colors.gold, crowned = true)
-        PodiumPlace(leaders.getOrNull(2), scope, avatarSize = 62, stepHeight = 44, ring = BronzeRing)
+        PodiumPlace(leaders.getOrNull(1), scope, onOpenPlayer, avatarSize = 62, stepHeight = 60, ring = SilverRing)
+        PodiumPlace(
+            leaders.getOrNull(0),
+            scope,
+            onOpenPlayer,
+            avatarSize = 72,
+            stepHeight = 84,
+            ring = DeshTheme.colors.gold,
+            crowned = true,
+        )
+        PodiumPlace(leaders.getOrNull(2), scope, onOpenPlayer, avatarSize = 62, stepHeight = 44, ring = BronzeRing)
     }
 }
 
@@ -240,6 +276,7 @@ private fun Podium(leaders: List<Leader>, scope: LeaderboardScope) {
 private fun RowScope.PodiumPlace(
     leader: Leader?,
     scope: LeaderboardScope,
+    onOpenPlayer: (String) -> Unit,
     avatarSize: Int,
     stepHeight: Int,
     ring: Color,
@@ -253,7 +290,11 @@ private fun RowScope.PodiumPlace(
     val value = leader.podiumValue(scope)
     val label = stringResource(R.string.lb_rank_label, localDigits(leader.rank), "${leader.displayName}, $value")
     Column(
-        modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = label },
+        modifier = Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button) { onOpenPlayer(leader.userId) }
+            .clearAndSetSemantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -299,7 +340,7 @@ private fun Leader.rowValue(scope: LeaderboardScope): String =
     }
 
 @Composable
-private fun RankRow(leader: Leader, scope: LeaderboardScope) {
+private fun RankRow(leader: Leader, scope: LeaderboardScope, onOpenPlayer: (String) -> Unit) {
     val colors = DeshTheme.colors
     val value = leader.rowValue(scope)
     val label = stringResource(R.string.lb_rank_label, localDigits(leader.rank), "${leader.displayName}, $value")
@@ -308,6 +349,7 @@ private fun RankRow(leader: Leader, scope: LeaderboardScope) {
             .fillMaxWidth()
             .clip(RowShape)
             .background(colors.surface)
+            .clickable(role = Role.Button) { onOpenPlayer(leader.userId) }
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .clearAndSetSemantics { contentDescription = label },
         verticalAlignment = Alignment.CenterVertically,
@@ -345,7 +387,7 @@ private fun MyRow(me: Leader, board: Leaderboard) {
             else -> stringResource(R.string.lb_me_top)
         }
         LeaderboardScope.ALL_TIME -> stringResource(R.string.lb_me_all_time, localDigits(me.level), localDigits(me.stars))
-        LeaderboardScope.DISTRICT -> null
+        LeaderboardScope.DISTRICT, LeaderboardScope.FRIENDS -> null
     }
     // The district board already names the district at the top.
     val line = listOfNotNull(place.takeIf { board.scope != LeaderboardScope.DISTRICT }, detail).joinToString(" · ")

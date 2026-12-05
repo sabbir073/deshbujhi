@@ -1,6 +1,11 @@
 package com.smartlab.deshbujhi.core.network
 
+import com.smartlab.deshbujhi.core.network.dto.AddFriendRequest
 import com.smartlab.deshbujhi.core.network.dto.AnswerSheetDto
+import com.smartlab.deshbujhi.core.network.dto.FriendListDto
+import com.smartlab.deshbujhi.core.network.dto.FriendStatusDto
+import com.smartlab.deshbujhi.core.network.dto.PlayerReportRequest
+import com.smartlab.deshbujhi.core.network.dto.PlayerSearchDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptOutcomeDto
 import com.smartlab.deshbujhi.core.network.dto.BadgeListDto
@@ -32,6 +37,7 @@ import com.smartlab.deshbujhi.core.network.dto.UsernameAvailabilityDto
 import com.smartlab.deshbujhi.core.network.dto.WearFrameRequest
 import com.smartlab.deshbujhi.core.network.dto.WonCommentDto
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -96,6 +102,30 @@ interface PlayApi {
 
     @GET("v1/players/{id}")
     suspend fun player(@Path("id") userId: String): PlayerCardDto
+
+    @GET("v1/players")
+    suspend fun searchPlayers(@Query("q") text: String): PlayerSearchDto
+
+    @POST("v1/players/{id}/block")
+    suspend fun blockPlayer(@Path("id") userId: String)
+
+    @DELETE("v1/players/{id}/block")
+    suspend fun unblockPlayer(@Path("id") userId: String)
+
+    @POST("v1/players/{id}/reports")
+    suspend fun reportPlayer(@Path("id") userId: String, @Body body: PlayerReportRequest)
+
+    @GET("v1/friends")
+    suspend fun friends(): FriendListDto
+
+    @POST("v1/friends")
+    suspend fun addFriend(@Body body: AddFriendRequest): FriendStatusDto
+
+    @POST("v1/friends/{id}/accept")
+    suspend fun acceptFriend(@Path("id") userId: String)
+
+    @DELETE("v1/friends/{id}")
+    suspend fun removeFriend(@Path("id") userId: String)
 
     @GET("v1/badges")
     suspend fun badges(): BadgeListDto

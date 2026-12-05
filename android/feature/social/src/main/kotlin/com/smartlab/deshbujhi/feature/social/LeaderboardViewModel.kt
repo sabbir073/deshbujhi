@@ -76,6 +76,8 @@ class LeaderboardViewModel @Inject constructor(
     private fun load(scope: LeaderboardScope) {
         loadJob?.cancel()
         _state.update { it.copy(scope = scope, board = seen[scope]?.let(BoardState::Ready) ?: BoardState.Loading) }
+        // The friends view loads its own list.
+        if (scope == LeaderboardScope.FRIENDS) return
         loadJob = viewModelScope.launch {
             val loaded = try {
                 val districtId = pickedDistrictId.takeIf { scope == LeaderboardScope.DISTRICT }

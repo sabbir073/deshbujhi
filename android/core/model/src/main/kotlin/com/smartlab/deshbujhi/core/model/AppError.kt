@@ -27,4 +27,7 @@ object ErrorCodes {
     const val DAILY_DONE = "daily_done"
     const val NO_EVENT = "no_event"
     const val EVENT_NOT_STARTED = "event_not_started"
+    const val PLAYER_NOT_FOUND = "player_not_found"
+    const val CANNOT_ADD_SELF = "cannot_add_self"
+    const val FRIEND_LIMIT = "friend_limit"
 }

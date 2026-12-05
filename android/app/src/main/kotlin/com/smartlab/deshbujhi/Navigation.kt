@@ -11,7 +11,9 @@ import androidx.navigation3.ui.NavDisplay
 import com.smartlab.deshbujhi.feature.home.LevelRoute
 import com.smartlab.deshbujhi.feature.home.StreakRoute
 import com.smartlab.deshbujhi.feature.round.ResultRoute
+import com.smartlab.deshbujhi.feature.social.AddFriendRoute
 import com.smartlab.deshbujhi.feature.social.OfficeCardRoute
+import com.smartlab.deshbujhi.feature.social.PlayerRoute
 import com.smartlab.deshbujhi.feature.social.OfficeDirectoryRoute
 import com.smartlab.deshbujhi.feature.social.ShopRoute
 import com.smartlab.deshbujhi.feature.start.OnboardingRoute
@@ -83,6 +85,12 @@ private data object DailyChallenge : NavKey
 @Serializable
 private data object NationalEvent : NavKey
 
+@Serializable
+private data class Player(val userId: String) : NavKey
+
+@Serializable
+private data object AddFriend : NavKey
+
 /** A practice of the player's mistakes; [level] 0 draws from every level. */
 @Serializable
 private data class Practice(val level: Int) : NavKey
@@ -117,6 +125,22 @@ fun DeshBujhiNavigation() {
                     onOpenDaily = { backStack.add(DailyChallenge) },
                     onOpenEvent = { backStack.add(NationalEvent) },
                     onEditProfile = { backStack.add(ProfileSetup) },
+                    onOpenPlayer = { userId -> backStack.add(Player(userId)) },
+                    onAddFriend = { backStack.add(AddFriend) },
+                    onDuel = { },
+                )
+            }
+            entry<Player> { key ->
+                PlayerRoute(
+                    userId = key.userId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onDuel = { },
+                )
+            }
+            entry<AddFriend> {
+                AddFriendRoute(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenPlayer = { userId -> backStack.add(Player(userId)) },
                 )
             }
             entry<SignIn> {

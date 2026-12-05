@@ -45,6 +45,9 @@ fun MainScreen(
     onOpenDaily: () -> Unit,
     onOpenEvent: () -> Unit,
     onEditProfile: () -> Unit,
+    onOpenPlayer: (userId: String) -> Unit,
+    onAddFriend: () -> Unit,
+    onDuel: (userId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selected by rememberSaveable { mutableIntStateOf(TAB_HOME) }
@@ -69,8 +72,8 @@ fun MainScreen(
                         onOpenOffice = onOpenOffice,
                         onOpenDirectory = onOpenDirectory,
                     )
-                    TAB_RANK -> LeaderboardRoute()
-                    else -> ProfileRoute(onEditProfile = onEditProfile)
+                    TAB_RANK -> LeaderboardRoute(onOpenPlayer = onOpenPlayer, onAddFriend = onAddFriend, onDuel = onDuel)
+                    else -> ProfileRoute(onEditProfile = onEditProfile, onOpenFriendCode = onAddFriend)
                 }
             }
         }

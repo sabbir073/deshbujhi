@@ -60,4 +60,7 @@
     <string name="start_reminder_skip">এখন না</string>
     <string name="start_reminder_sample_source">দেশ বুঝি · %1$s</string>
     <string name="start_reminder_sample_text">আজকের রাউন্ড এখনো বাকি! ধারা ধরে রাখুন</string>
+    <string name="start_profile_edit_title">প্রোফাইল এডিট</string>
+    <string name="start_profile_save_edit">সেভ করুন</string>
+    <string name="start_profile_google_saved">Google দিয়ে সেভ করা আছে</string>
 </resources>

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,6 +60,7 @@ private val CardShape = RoundedCornerShape(20.dp)
 @Composable
 fun ProfileRoute(
     onEditProfile: () -> Unit,
+    onOpenFriendCode: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
@@ -77,17 +77,51 @@ fun ProfileRoute(
                 onAction = viewModel::load,
                 modifier = Modifier.statusBarsPadding(),
             )
-            is ProfileUiState.Ready -> Profile(s.card, onEditProfile)
+            is ProfileUiState.Ready -> Profile(s.card, onEditProfile, onOpenFriendCode)
         }
     }
 }
 
 @Composable
-private fun Profile(card: PlayerCard, onEditProfile: () -> Unit) {
-    LightStatusBarIcons()
+private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenFriendCode: () -> Unit) {
     val context = LocalContext.current
     val shareText = stringResource(R.string.profile_share_text, localDigits(card.level), localGrouped(card.xp))
     val chooserTitle = stringResource(R.string.profile_share_chooser)
+
+    ProfilePage(
+        card = card,
+        topBar = {
+            HeroIconButton(DeshIcons.QrCode2, stringResource(R.string.profile_friend_code), onOpenFriendCode)
+        },
+        actions = {
+            DeshButton(
+                text = stringResource(R.string.profile_edit),
+                onClick = onEditProfile,
+                modifier = Modifier.weight(1f),
+                style = DeshButtonStyle.Neutral,
+                size = DeshButtonSize.Medium,
+            )
+            DeshButton(
+                text = stringResource(R.string.profile_share),
+                onClick = { context.shareText(shareText, chooserTitle) },
+                modifier = Modifier.weight(1f),
+                size = DeshButtonSize.Medium,
+            )
+        },
+    )
+}
+
+/**
+ * The layout a profile shares with every other profile: the purple top with the
+ * [topBar] buttons, the card of the player, a row of [actions] and the latest comment.
+ */
+@Composable
+internal fun ProfilePage(
+    card: PlayerCard,
+    topBar: @Composable RowScope.() -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    LightStatusBarIcons()
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     Box(Modifier.fillMaxSize()) {
@@ -100,24 +134,14 @@ private fun Profile(card: PlayerCard, onEditProfile: () -> Unit) {
                 .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // The row of the top bar buttons, which come with the screens they open.
-            Spacer(Modifier.height(60.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().height(60.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                content = topBar,
+            )
             ProfileCard(card)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DeshButton(
-                    text = stringResource(R.string.profile_edit),
-                    onClick = onEditProfile,
-                    modifier = Modifier.weight(1f),
-                    style = DeshButtonStyle.Neutral,
-                    size = DeshButtonSize.Medium,
-                )
-                DeshButton(
-                    text = stringResource(R.string.profile_share),
-                    onClick = { context.shareText(shareText, chooserTitle) },
-                    modifier = Modifier.weight(1f),
-                    size = DeshButtonSize.Medium,
-                )
-            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), content = actions)
             card.latestComment?.let { comment ->
                 CommentBanner(
                     label = stringResource(R.string.profile_latest_comment, localDigits(comment.levelNumber)),

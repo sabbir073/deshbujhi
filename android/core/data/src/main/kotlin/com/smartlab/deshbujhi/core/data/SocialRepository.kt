@@ -51,6 +51,7 @@ class SocialRepository @Inject internal constructor(
             badges = dto.badges,
             offices = dto.offices,
             latestComment = dto.latestComment?.let { CommentCard(it.levelNumber, it.titleBn, it.textBn) },
+            relation = relationOf(dto.relation),
         )
     }
 }

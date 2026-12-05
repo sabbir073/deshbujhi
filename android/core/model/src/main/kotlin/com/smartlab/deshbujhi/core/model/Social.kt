@@ -1,6 +1,6 @@
 package com.smartlab.deshbujhi.core.model
 
-enum class LeaderboardScope { WEEKLY, ALL_TIME, DISTRICT }
+enum class LeaderboardScope { WEEKLY, ALL_TIME, DISTRICT, FRIENDS }
 
 /**
  * One row of a leaderboard. The weekly and district boards rank by [xp];
@@ -57,4 +57,6 @@ data class PlayerCard(
     val badges: Int,
     val offices: Int,
     val latestComment: CommentCard?,
+    /** How the player who looks at the card stands to its owner. */
+    val relation: Relation = Relation.NONE,
 )
