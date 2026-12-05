@@ -4,6 +4,8 @@ import com.smartlab.deshbujhi.core.network.dto.AnswerSheetDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptOutcomeDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
+import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
+import com.smartlab.deshbujhi.core.network.dto.GoogleSignInSessionDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
 import retrofit2.http.Body
@@ -17,6 +19,10 @@ interface PlayApi {
 
     @GET("v1/me")
     suspend fun me(): MeDto
+
+    /** Sent as the current player, so a guest's account is the one that gets linked. */
+    @POST("v1/auth/google")
+    suspend fun googleSignIn(@Body body: GoogleSignInRequest): GoogleSignInSessionDto
 
     @GET("v1/levels/{number}")
     suspend fun level(@Path("number") number: Int): LevelDto

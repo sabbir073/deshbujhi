@@ -17,6 +17,20 @@ data class GuestSignInRequest(
 )
 
 @Serializable
+data class GoogleSignInRequest(
+    @SerialName("id_token") val idToken: String,
+    @SerialName("install_id") val installId: String,
+    val device: DeviceInfoDto,
+)
+
+@Serializable
+data class GoogleSignInSessionDto(
+    val tokens: AuthTokensDto,
+    val me: MeDto,
+    val outcome: String,
+)
+
+@Serializable
 data class RefreshRequest(
     @SerialName("refresh_token") val refreshToken: String,
 )

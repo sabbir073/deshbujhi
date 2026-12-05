@@ -13,3 +13,12 @@ data class Player(
     val streakBest: Int,
     val shields: Int,
 )
+
+/** What signing in with Google did to the account on this phone. */
+enum class GoogleSignInResult {
+    /** The guest account now belongs to the Google account; nothing was lost. */
+    LINKED,
+
+    /** The Google account already had a player, and the phone now shows that player. */
+    SWITCHED,
+}

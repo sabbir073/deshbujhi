@@ -34,4 +34,13 @@
     <string name="home_reset_confirm">Reset</string>
     <string name="home_cancel">Cancel</string>
     <string name="home_reset_failed">Could not reset. Please try again.</string>
+
+    <string name="home_sign_in_title">Save your progress</string>
+    <string name="home_sign_in_body">Your game is only on this phone for now. Sign in and it stays with you on any phone.</string>
+    <string name="home_sign_in_google">Sign in with Google</string>
+    <string name="home_sign_in_saved">Signed in. Your progress is now saved.</string>
+    <string name="home_sign_in_switched">Your earlier game on this Google account is back.</string>
+    <string name="home_sign_in_no_account">No Google account was found on this phone.</string>
+    <string name="home_sign_in_offline">No internet. Check your connection and try again.</string>
+    <string name="home_sign_in_failed">Could not sign in. Please try again.</string>
 </resources>

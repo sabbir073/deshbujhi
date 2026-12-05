@@ -34,4 +34,13 @@
     <string name="home_reset_confirm">রিসেট করুন</string>
     <string name="home_cancel">বাতিল</string>
     <string name="home_reset_failed">রিসেট করা যায়নি। আবার চেষ্টা করুন।</string>
+
+    <string name="home_sign_in_title">অগ্রগতি সেভ করে রাখুন</string>
+    <string name="home_sign_in_body">এখন আপনার খেলা শুধু এই ফোনে আছে। সাইন ইন করলে ফোন বদলালেও সব থেকে যাবে।</string>
+    <string name="home_sign_in_google">Google দিয়ে সাইন ইন</string>
+    <string name="home_sign_in_saved">সাইন ইন হয়েছে। আপনার অগ্রগতি এখন সেভ থাকবে।</string>
+    <string name="home_sign_in_switched">এই Google অ্যাকাউন্টের আগের খেলা ফিরিয়ে আনা হয়েছে।</string>
+    <string name="home_sign_in_no_account">এই ফোনে কোনো Google অ্যাকাউন্ট পাওয়া যায়নি।</string>
+    <string name="home_sign_in_offline">ইন্টারনেট নেই। সংযোগ দেখে আবার চেষ্টা করুন।</string>
+    <string name="home_sign_in_failed">সাইন ইন করা যায়নি। আবার চেষ্টা করুন।</string>
 </resources>

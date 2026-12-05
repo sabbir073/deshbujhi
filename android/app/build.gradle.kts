@@ -8,6 +8,10 @@ plugins {
 // The live API address is set per machine or in CI: -Pdeshbujhi.apiBaseUrl=https://...
 val releaseApiBaseUrl = providers.gradleProperty("deshbujhi.apiBaseUrl").getOrElse("https://api.deshbujhi.invalid/")
 
+// The OAuth "Web application" client ID of the Google Cloud project. It is public,
+// not a secret. Blank hides Google sign-in.
+val googleWebClientId = providers.gradleProperty("deshbujhi.googleWebClientId").getOrElse("")
+
 android {
     namespace = "com.smartlab.deshbujhi"
 
@@ -15,6 +19,7 @@ android {
         applicationId = "com.smartlab.deshbujhi"
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
     androidResources {

@@ -17,5 +17,6 @@ object AppModule {
     fun apiConfig(): ApiConfig = ApiConfig(
         baseUrl = BuildConfig.API_BASE_URL,
         appVersionCode = BuildConfig.VERSION_CODE,
+        googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
     )
 }

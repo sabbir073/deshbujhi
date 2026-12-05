@@ -3,6 +3,7 @@ package com.smartlab.deshbujhi.core.data
 import android.os.Build
 import com.smartlab.deshbujhi.core.datastore.SessionStore
 import com.smartlab.deshbujhi.core.model.AppError
+import com.smartlab.deshbujhi.core.model.GoogleSignInResult
 import com.smartlab.deshbujhi.core.model.Player
 import com.smartlab.deshbujhi.core.network.ApiConfig
 import com.smartlab.deshbujhi.core.network.AuthApi
@@ -10,6 +11,7 @@ import com.smartlab.deshbujhi.core.network.PlayApi
 import com.smartlab.deshbujhi.core.network.apiCall
 import com.smartlab.deshbujhi.core.network.auth.AuthTokens
 import com.smartlab.deshbujhi.core.network.dto.DeviceInfoDto
+import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.GuestSignInRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,20 +47,34 @@ class SessionRepository @Inject internal constructor(
             }
         }
         val session = apiCall {
-            authApi.guestSignIn(
-                GuestSignInRequest(
-                    installId = store.installId(),
-                    device = DeviceInfoDto(
-                        appVersion = config.appVersionCode,
-                        osVersion = Build.VERSION.RELEASE.orEmpty().take(MAX_OS_VERSION),
-                        model = Build.MODEL.orEmpty().ifBlank { "unknown" }.take(MAX_MODEL),
-                    ),
-                ),
-            )
+            authApi.guestSignIn(GuestSignInRequest(installId = store.installId(), device = thisDevice()))
         }
         store.save(AuthTokens(session.tokens.accessToken, session.tokens.refreshToken))
         session.me.toModel().also { _player.value = it }
     }
+
+    /** The client ID Google sign-in asks tokens for. Blank when this build has none. */
+    val googleWebClientId: String get() = config.googleWebClientId
+
+    /**
+     * Finishes a Google sign-in with the ID token Google gave the app. A guest keeps
+     * the account; a Google account that already has a player gets that player.
+     */
+    suspend fun signInWithGoogle(idToken: String): GoogleSignInResult = signInLock.withLock {
+        val before = _player.value?.id
+        val session = apiCall {
+            playApi.googleSignIn(GoogleSignInRequest(idToken, store.installId(), thisDevice()))
+        }
+        store.save(AuthTokens(session.tokens.accessToken, session.tokens.refreshToken))
+        val player = session.me.toModel().also { _player.value = it }
+        if (player.id == before) GoogleSignInResult.LINKED else GoogleSignInResult.SWITCHED
+    }
+
+    private fun thisDevice() = DeviceInfoDto(
+        appVersion = config.appVersionCode,
+        osVersion = Build.VERSION.RELEASE.orEmpty().take(MAX_OS_VERSION),
+        model = Build.MODEL.orEmpty().ifBlank { "unknown" }.take(MAX_MODEL),
+    )
 
     /** Reloads XP, coins, streak and level after something changed them. */
     suspend fun refreshPlayer(): Player =
