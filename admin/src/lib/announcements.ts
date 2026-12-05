@@ -110,7 +110,7 @@ export function isComplete(draft: Draft): boolean {
 }
 
 /** True while the time in the composer is still ahead, so the message waits for it. */
-export function waitsForItsTime(draft: Draft, now: Date = new Date()): boolean {
+export function waitsForItsTime(draft: Pick<Draft, "sendAt">, now: Date = new Date()): boolean {
   const at = fromDhakaField(draft.sendAt);
   return at !== undefined && new Date(at) > now;
 }

@@ -1447,6 +1447,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The automatic pushes and the one-off pushes written so far */
+        get: operations["adminGetPush"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/push/automatic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turn the automatic pushes on or off */
+        put: operations["adminSetAutomaticPushes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/push/reach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How many players a push to an audience reaches
+         * @description Counts the players of the audience who have a phone that takes pushes.
+         */
+        get: operations["adminGetPushReach"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/push/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send the push to the phones of the member who asks
+         * @description The phones are those of the player account signed in with the member's own e-mail. Answers push_not_ready while the server has no push service, and push_no_device when no such phone is known.
+         */
+        post: operations["adminSendTestPush"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/pushes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Schedule a one-off push */
+        post: operations["adminSchedulePush"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/pushes/{pushId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a push that has not gone out yet */
+        delete: operations["adminCancelPush"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2461,6 +2569,61 @@ export interface components {
         DailyCandidates: {
             items: components["schemas"]["DailyQuestion"][];
         };
+        /** @description Which pushes the server sends on its own. No player gets more than two pushes a day. */
+        PushSwitches: {
+            daily_reminder: boolean;
+            streak_warning: boolean;
+            new_levels: boolean;
+            duels: boolean;
+            league_result: boolean;
+            report_fixed: boolean;
+        };
+        /**
+         * @description streak_7 is players on a streak of seven days or more, idle_today players who have not played today.
+         * @enum {string}
+         */
+        PushAudience: "all" | "streak_7" | "idle_today" | "teachers";
+        /**
+         * @description The screen a tap on the push opens.
+         * @enum {string}
+         */
+        PushOpens: "next_round" | "daily" | "event" | "home";
+        /** @enum {string} */
+        PushStatus: "scheduled" | "sent";
+        PushInput: {
+            title_bn: string;
+            audience: components["schemas"]["PushAudience"];
+            opens: components["schemas"]["PushOpens"];
+            /**
+             * Format: date-time
+             * @description Left out, or a moment already past, means as soon as possible.
+             */
+            send_at?: string;
+        };
+        Push: {
+            /** Format: uuid */
+            id: string;
+            title_bn: string;
+            audience: components["schemas"]["PushAudience"];
+            opens: components["schemas"]["PushOpens"];
+            /** Format: date-time */
+            send_at: string;
+            status: components["schemas"]["PushStatus"];
+            /** @description How many players got it. Only on a push that went out. */
+            reached?: number;
+            written_by: string;
+        };
+        PushPage: {
+            automatic: components["schemas"]["PushSwitches"];
+            /** @description The most pushes one player gets in a day. */
+            daily_limit: number;
+            /** @description False while the server has no push service. Pushes are then saved and wait. */
+            ready: boolean;
+            items: components["schemas"]["Push"][];
+        };
+        PushReach: {
+            players: number;
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -2586,6 +2749,7 @@ export interface components {
         EventKey: string;
         /** @description A day on the Dhaka calendar. */
         PlanDay: string;
+        PushId: string;
     };
     requestBodies: never;
     headers: never;
@@ -4532,6 +4696,144 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DailyCandidates"];
                 };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetPush: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminSetAutomaticPushes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSwitches"];
+            };
+        };
+        responses: {
+            /** @description The switches as they are saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushSwitches"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetPushReach: {
+        parameters: {
+            query: {
+                audience: components["schemas"]["PushAudience"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushReach"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminSendTestPush: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushInput"];
+            };
+        };
+        responses: {
+            /** @description Sent. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminSchedulePush: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushInput"];
+            };
+        };
+        responses: {
+            /** @description The push as it is saved. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Push"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCancelPush: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pushId: components["parameters"]["PushId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancelled. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             default: components["responses"]["Problem"];
         };
