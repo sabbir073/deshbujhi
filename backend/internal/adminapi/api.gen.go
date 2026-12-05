@@ -407,6 +407,72 @@ func (e PlayerSort) Valid() bool {
 	}
 }
 
+// Defines values for PushAudience.
+const (
+	PushToAll       PushAudience = "all"
+	PushToIdleToday PushAudience = "idle_today"
+	PushToStreak7   PushAudience = "streak_7"
+	PushToTeachers  PushAudience = "teachers"
+)
+
+// Valid indicates whether the value is a known member of the PushAudience enum.
+func (e PushAudience) Valid() bool {
+	switch e {
+	case PushToAll:
+		return true
+	case PushToIdleToday:
+		return true
+	case PushToStreak7:
+		return true
+	case PushToTeachers:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PushOpens.
+const (
+	PushOpensDaily     PushOpens = "daily"
+	PushOpensEvent     PushOpens = "event"
+	PushOpensHome      PushOpens = "home"
+	PushOpensNextRound PushOpens = "next_round"
+)
+
+// Valid indicates whether the value is a known member of the PushOpens enum.
+func (e PushOpens) Valid() bool {
+	switch e {
+	case PushOpensDaily:
+		return true
+	case PushOpensEvent:
+		return true
+	case PushOpensHome:
+		return true
+	case PushOpensNextRound:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PushStatus.
+const (
+	PushIsScheduled PushStatus = "scheduled"
+	PushIsSent      PushStatus = "sent"
+)
+
+// Valid indicates whether the value is a known member of the PushStatus enum.
+func (e PushStatus) Valid() bool {
+	switch e {
+	case PushIsScheduled:
+		return true
+	case PushIsSent:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for QuestionOrigin.
 const (
 	QuestionOriginAi     QuestionOrigin = "ai"
@@ -1664,6 +1730,73 @@ type PullRequest struct {
 	Pulled bool `json:"pulled"`
 }
 
+// Push defines model for Push.
+type Push struct {
+	// Audience streak_7 is players on a streak of seven days or more, idle_today players who have not played today.
+	Audience PushAudience       `json:"audience"`
+	Id       openapi_types.UUID `json:"id"`
+
+	// Opens The screen a tap on the push opens.
+	Opens PushOpens `json:"opens"`
+
+	// Reached How many players got it. Only on a push that went out.
+	Reached   *int       `json:"reached,omitempty"`
+	SendAt    time.Time  `json:"send_at"`
+	Status    PushStatus `json:"status"`
+	TitleBn   string     `json:"title_bn"`
+	WrittenBy string     `json:"written_by"`
+}
+
+// PushAudience streak_7 is players on a streak of seven days or more, idle_today players who have not played today.
+type PushAudience string
+
+// PushInput defines model for PushInput.
+type PushInput struct {
+	// Audience streak_7 is players on a streak of seven days or more, idle_today players who have not played today.
+	Audience PushAudience `json:"audience"`
+
+	// Opens The screen a tap on the push opens.
+	Opens PushOpens `json:"opens"`
+
+	// SendAt Left out, or a moment already past, means as soon as possible.
+	SendAt  *time.Time `json:"send_at,omitempty"`
+	TitleBn string     `json:"title_bn"`
+}
+
+// PushOpens The screen a tap on the push opens.
+type PushOpens string
+
+// PushPage defines model for PushPage.
+type PushPage struct {
+	// Automatic Which pushes the server sends on its own. No player gets more than two pushes a day.
+	Automatic PushSwitches `json:"automatic"`
+
+	// DailyLimit The most pushes one player gets in a day.
+	DailyLimit int    `json:"daily_limit"`
+	Items      []Push `json:"items"`
+
+	// Ready False while the server has no push service. Pushes are then saved and wait.
+	Ready bool `json:"ready"`
+}
+
+// PushReach defines model for PushReach.
+type PushReach struct {
+	Players int `json:"players"`
+}
+
+// PushStatus defines model for PushStatus.
+type PushStatus string
+
+// PushSwitches Which pushes the server sends on its own. No player gets more than two pushes a day.
+type PushSwitches struct {
+	DailyReminder bool `json:"daily_reminder"`
+	Duels         bool `json:"duels"`
+	LeagueResult  bool `json:"league_result"`
+	NewLevels     bool `json:"new_levels"`
+	ReportFixed   bool `json:"report_fixed"`
+	StreakWarning bool `json:"streak_warning"`
+}
+
 // Question defines model for Question.
 type Question struct {
 	// ActionBn What the player can do now, such as which hotline to call. May be empty.
@@ -2112,6 +2245,9 @@ type PlayerSearch = string
 // PlayerSortParam defines model for PlayerSortParam.
 type PlayerSortParam = PlayerSort
 
+// PushId defines model for PushId.
+type PushId = openapi_types.UUID
+
 // QuestionId defines model for QuestionId.
 type QuestionId = openapi_types.UUID
 
@@ -2161,6 +2297,11 @@ type AdminExportPlayersParams struct {
 	Search *PlayerSearch      `form:"search,omitempty" json:"search,omitempty"`
 	Filter *PlayerFilterParam `form:"filter,omitempty" json:"filter,omitempty"`
 	Sort   *PlayerSortParam   `form:"sort,omitempty" json:"sort,omitempty"`
+}
+
+// AdminGetPushReachParams defines parameters for AdminGetPushReach.
+type AdminGetPushReachParams struct {
+	Audience PushAudience `form:"audience" json:"audience"`
 }
 
 // AdminUploadQuestionImportMultipartBody defines body for AdminUploadQuestionImport for multipart/form-data ContentType.
@@ -2277,6 +2418,15 @@ type AdminLiftPlayerSuspensionJSONRequestBody = ReasonRequest
 
 // AdminSuspendPlayerJSONRequestBody defines body for AdminSuspendPlayer for application/json ContentType.
 type AdminSuspendPlayerJSONRequestBody = ReasonRequest
+
+// AdminSetAutomaticPushesJSONRequestBody defines body for AdminSetAutomaticPushes for application/json ContentType.
+type AdminSetAutomaticPushesJSONRequestBody = PushSwitches
+
+// AdminSendTestPushJSONRequestBody defines body for AdminSendTestPush for application/json ContentType.
+type AdminSendTestPushJSONRequestBody = PushInput
+
+// AdminSchedulePushJSONRequestBody defines body for AdminSchedulePush for application/json ContentType.
+type AdminSchedulePushJSONRequestBody = PushInput
 
 // AdminUploadQuestionImportMultipartRequestBody defines body for AdminUploadQuestionImport for multipart/form-data ContentType.
 type AdminUploadQuestionImportMultipartRequestBody AdminUploadQuestionImportMultipartBody
@@ -2496,6 +2646,24 @@ type ServerInterface interface {
 	// AdminSuspendPlayer Suspend a player, who is signed out and cannot sign in again
 	// (PUT /admin/v1/players/{playerId}/suspension)
 	AdminSuspendPlayer(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminGetPush The automatic pushes and the one-off pushes written so far
+	// (GET /admin/v1/push)
+	AdminGetPush(w http.ResponseWriter, r *http.Request)
+	// AdminSetAutomaticPushes Turn the automatic pushes on or off
+	// (PUT /admin/v1/push/automatic)
+	AdminSetAutomaticPushes(w http.ResponseWriter, r *http.Request)
+	// AdminGetPushReach How many players a push to an audience reaches
+	// (GET /admin/v1/push/reach)
+	AdminGetPushReach(w http.ResponseWriter, r *http.Request, params AdminGetPushReachParams)
+	// AdminSendTestPush Send the push to the phones of the member who asks
+	// (POST /admin/v1/push/test)
+	AdminSendTestPush(w http.ResponseWriter, r *http.Request)
+	// AdminSchedulePush Schedule a one-off push
+	// (POST /admin/v1/pushes)
+	AdminSchedulePush(w http.ResponseWriter, r *http.Request)
+	// AdminCancelPush Cancel a push that has not gone out yet
+	// (DELETE /admin/v1/pushes/{pushId})
+	AdminCancelPush(w http.ResponseWriter, r *http.Request, pushId PushId)
 	// AdminUploadQuestionImport Read and check a spreadsheet of questions
 	// (POST /admin/v1/question-imports)
 	AdminUploadQuestionImport(w http.ResponseWriter, r *http.Request)
@@ -2957,6 +3125,42 @@ func (_ Unimplemented) AdminLiftPlayerSuspension(w http.ResponseWriter, r *http.
 // AdminSuspendPlayer Suspend a player, who is signed out and cannot sign in again
 // (PUT /admin/v1/players/{playerId}/suspension)
 func (_ Unimplemented) AdminSuspendPlayer(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetPush The automatic pushes and the one-off pushes written so far
+// (GET /admin/v1/push)
+func (_ Unimplemented) AdminGetPush(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminSetAutomaticPushes Turn the automatic pushes on or off
+// (PUT /admin/v1/push/automatic)
+func (_ Unimplemented) AdminSetAutomaticPushes(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetPushReach How many players a push to an audience reaches
+// (GET /admin/v1/push/reach)
+func (_ Unimplemented) AdminGetPushReach(w http.ResponseWriter, r *http.Request, params AdminGetPushReachParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminSendTestPush Send the push to the phones of the member who asks
+// (POST /admin/v1/push/test)
+func (_ Unimplemented) AdminSendTestPush(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminSchedulePush Schedule a one-off push
+// (POST /admin/v1/pushes)
+func (_ Unimplemented) AdminSchedulePush(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminCancelPush Cancel a push that has not gone out yet
+// (DELETE /admin/v1/pushes/{pushId})
+func (_ Unimplemented) AdminCancelPush(w http.ResponseWriter, r *http.Request, pushId PushId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -4542,6 +4746,121 @@ func (siw *ServerInterfaceWrapper) AdminSuspendPlayer(w http.ResponseWriter, r *
 	handler.ServeHTTP(w, r)
 }
 
+// AdminGetPush operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetPush(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetPush(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminSetAutomaticPushes operation middleware
+func (siw *ServerInterfaceWrapper) AdminSetAutomaticPushes(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminSetAutomaticPushes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminGetPushReach operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetPushReach(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AdminGetPushReachParams
+
+	// ------------- Required query parameter "audience" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "audience", r.URL.Query(), &params.Audience, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "audience"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "audience", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetPushReach(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminSendTestPush operation middleware
+func (siw *ServerInterfaceWrapper) AdminSendTestPush(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminSendTestPush(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminSchedulePush operation middleware
+func (siw *ServerInterfaceWrapper) AdminSchedulePush(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminSchedulePush(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminCancelPush operation middleware
+func (siw *ServerInterfaceWrapper) AdminCancelPush(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "pushId" -------------
+	var pushId PushId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "pushId", chi.URLParam(r, "pushId"), &pushId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pushId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminCancelPush(w, r, pushId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AdminUploadQuestionImport operation middleware
 func (siw *ServerInterfaceWrapper) AdminUploadQuestionImport(w http.ResponseWriter, r *http.Request) {
 
@@ -5862,6 +6181,24 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/admin/v1/daily-plan/{day}/candidates", wrapper.AdminListDailyCandidates)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/push", wrapper.AdminGetPush)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/push/automatic", wrapper.AdminSetAutomaticPushes)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/push/reach", wrapper.AdminGetPushReach)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/push/test", wrapper.AdminSendTestPush)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/pushes", wrapper.AdminSchedulePush)
+	})
+	r.Group(func(r chi.Router) {
+		r.Delete(options.BaseURL+"/admin/v1/pushes/{pushId}", wrapper.AdminCancelPush)
 	})
 
 	return r

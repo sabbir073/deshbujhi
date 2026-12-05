@@ -1163,6 +1163,18 @@ type Profile struct {
 	LeagueTier         int16
 }
 
+type Push struct {
+	ID        uuid.UUID
+	TitleBn   string
+	Audience  string
+	Opens     string
+	SendAt    time.Time
+	SentAt    *time.Time
+	Reached   *int32
+	WrittenBy *uuid.UUID
+	CreatedAt time.Time
+}
+
 type Question struct {
 	ID            uuid.UUID
 	LevelID       *int32

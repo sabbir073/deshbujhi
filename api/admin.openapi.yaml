@@ -23,6 +23,7 @@ tags:
   - name: announcements
   - name: events
   - name: daily
+  - name: push
 
 paths:
   /admin/v1/auth/google:
@@ -1674,6 +1675,118 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/push:
+    get:
+      operationId: adminGetPush
+      tags: [push]
+      summary: The automatic pushes and the one-off pushes written so far
+      responses:
+        "200":
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushPage"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/push/automatic:
+    put:
+      operationId: adminSetAutomaticPushes
+      tags: [push]
+      summary: Turn the automatic pushes on or off
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushSwitches"
+      responses:
+        "200":
+          description: The switches as they are saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushSwitches"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/push/reach:
+    get:
+      operationId: adminGetPushReach
+      tags: [push]
+      summary: How many players a push to an audience reaches
+      description: Counts the players of the audience who have a phone that takes pushes.
+      parameters:
+        - name: audience
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/PushAudience"
+      responses:
+        "200":
+          description: The count.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushReach"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/push/test:
+    post:
+      operationId: adminSendTestPush
+      tags: [push]
+      summary: Send the push to the phones of the member who asks
+      description: >-
+        The phones are those of the player account signed in with the member's own e-mail.
+        Answers push_not_ready while the server has no push service, and push_no_device when no such phone is known.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushInput"
+      responses:
+        "204":
+          description: Sent.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/pushes:
+    post:
+      operationId: adminSchedulePush
+      tags: [push]
+      summary: Schedule a one-off push
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushInput"
+      responses:
+        "201":
+          description: The push as it is saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Push"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/pushes/{pushId}:
+    delete:
+      operationId: adminCancelPush
+      tags: [push]
+      summary: Cancel a push that has not gone out yet
+      parameters:
+        - $ref: "#/components/parameters/PushId"
+      responses:
+        "204":
+          description: Cancelled.
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   parameters:
     MemberId:
@@ -1813,6 +1926,14 @@ components:
       schema:
         type: string
         format: date
+
+    PushId:
+      name: pushId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
 
   responses:
     Problem:
@@ -4069,3 +4190,102 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/DailyQuestion"
+
+    PushSwitches:
+      type: object
+      description: Which pushes the server sends on its own. No player gets more than two pushes a day.
+      required: [daily_reminder, streak_warning, new_levels, duels, league_result, report_fixed]
+      properties:
+        daily_reminder:
+          type: boolean
+        streak_warning:
+          type: boolean
+        new_levels:
+          type: boolean
+        duels:
+          type: boolean
+        league_result:
+          type: boolean
+        report_fixed:
+          type: boolean
+
+    PushAudience:
+      type: string
+      enum: [all, streak_7, idle_today, teachers]
+      x-enum-varnames: [PushToAll, PushToStreak7, PushToIdleToday, PushToTeachers]
+      description: streak_7 is players on a streak of seven days or more, idle_today players who have not played today.
+
+    PushOpens:
+      type: string
+      enum: [next_round, daily, event, home]
+      x-enum-varnames: [PushOpensNextRound, PushOpensDaily, PushOpensEvent, PushOpensHome]
+      description: The screen a tap on the push opens.
+
+    PushStatus:
+      type: string
+      enum: [scheduled, sent]
+      x-enum-varnames: [PushIsScheduled, PushIsSent]
+
+    PushInput:
+      type: object
+      required: [title_bn, audience, opens]
+      properties:
+        title_bn:
+          type: string
+          maxLength: 65
+        audience:
+          $ref: "#/components/schemas/PushAudience"
+        opens:
+          $ref: "#/components/schemas/PushOpens"
+        send_at:
+          type: string
+          format: date-time
+          description: Left out, or a moment already past, means as soon as possible.
+
+    Push:
+      type: object
+      required: [id, title_bn, audience, opens, send_at, status, written_by]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title_bn:
+          type: string
+        audience:
+          $ref: "#/components/schemas/PushAudience"
+        opens:
+          $ref: "#/components/schemas/PushOpens"
+        send_at:
+          type: string
+          format: date-time
+        status:
+          $ref: "#/components/schemas/PushStatus"
+        reached:
+          type: integer
+          description: How many players got it. Only on a push that went out.
+        written_by:
+          type: string
+
+    PushPage:
+      type: object
+      required: [automatic, daily_limit, ready, items]
+      properties:
+        automatic:
+          $ref: "#/components/schemas/PushSwitches"
+        daily_limit:
+          type: integer
+          description: The most pushes one player gets in a day.
+        ready:
+          type: boolean
+          description: False while the server has no push service. Pushes are then saved and wait.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Push"
+
+    PushReach:
+      type: object
+      required: [players]
+      properties:
+        players:
+          type: integer

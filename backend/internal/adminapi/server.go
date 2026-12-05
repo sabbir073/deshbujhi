@@ -28,6 +28,8 @@ type Options struct {
 	DevLogin bool
 	// Drafter writes the drafts of the AI draft tool. Nil turns the tool off.
 	Drafter aidraft.Drafter
+	// Push delivers pushes to phones. Nil while the server has no push service: pushes are then saved and wait.
+	Push PushSender
 }
 
 // Server implements the generated ServerInterface.
