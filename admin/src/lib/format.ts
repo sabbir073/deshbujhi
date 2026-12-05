@@ -45,6 +45,13 @@ export function shortDay(isoDay: string): string {
   );
 }
 
+/** "2026-12-01" becomes "১ ডিসেম্বর ২০২৬". */
+export function bnDay(isoDay: string): string {
+  return new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${isoDay}T00:00:00Z`))
+    .replace(",", "");
+}
+
 /** The Dhaka calendar day of a moment, as "2026-12-04". */
 export function dhakaDay(moment: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: DHAKA }).format(moment);

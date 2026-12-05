@@ -5,7 +5,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react
 import { Icon } from "./Icon";
 
 const box =
-  "flex h-[42px] w-full items-center rounded-control border border-line-strong bg-surface text-sm text-ink " +
+  "flex h-[42px] w-full items-center rounded-control border border-line-strong text-sm " +
   "focus-within:border-primary focus-within:ring-2 focus-within:ring-primary-soft";
 
 type FieldProps = {
@@ -38,7 +38,7 @@ export function TextField({ label, hint, className, prefix, suffix, ...input }: 
   const id = useId();
   return (
     <Labelled id={id} label={label} hint={hint} className={className}>
-      <div className={clsx(box, "px-[13px]", input.disabled && "bg-canvas text-ink-2")}>
+      <div className={clsx(box, "px-[13px]", input.disabled ? "bg-canvas text-ink-2" : "bg-surface text-ink")}>
         {prefix && <span className="mr-1.5 shrink-0 text-ink-2">{prefix}</span>}
         <input
           id={id}
@@ -57,7 +57,7 @@ export function SelectField({ label, hint, className, children, ...select }: Sel
   const id = useId();
   return (
     <Labelled id={id} label={label} hint={hint} className={className}>
-      <div className={clsx(box, "relative", select.disabled && "bg-canvas text-ink-2")}>
+      <div className={clsx(box, "relative", select.disabled ? "bg-canvas text-ink-2" : "bg-surface text-ink")}>
         <select
           id={id}
           {...select}

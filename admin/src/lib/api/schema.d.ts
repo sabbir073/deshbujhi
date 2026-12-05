@@ -267,6 +267,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The official sources that questions cite */
+        get: operations["adminListSources"];
+        put?: never;
+        /** Add a source */
+        post: operations["adminCreateSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/sources/{sourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sourceId: components["parameters"]["SourceId"];
+            };
+            cookie?: never;
+        };
+        /** One source with its text */
+        get: operations["adminGetSource"];
+        /** Change a source */
+        put: operations["adminUpdateSource"];
+        post?: never;
+        /** Remove a source that no question cites */
+        delete: operations["adminDeleteSource"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/sources/{sourceId}/checked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sourceId: components["parameters"]["SourceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the source was read today and still says what the questions say */
+        post: operations["adminMarkSourceChecked"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/sources/{sourceId}/changed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sourceId: components["parameters"]["SourceId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the source changed and flag every question that cites it */
+        post: operations["adminMarkSourceChanged"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every level with its counts and status */
+        get: operations["adminListLevels"];
+        put?: never;
+        /** Add a level after the last one, as a draft */
+        post: operations["adminCreateLevel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/levels/{levelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+            };
+            cookie?: never;
+        };
+        /** One level with its rules and comments */
+        get: operations["adminGetLevel"];
+        /** Change the details of a level */
+        put: operations["adminUpdateLevel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/levels/{levelId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open the level to players
+         * @description Refused while the level has too few approved questions (not_enough_questions), too few comments (not_enough_comments) or an earlier level is not live (earlier_level_not_live).
+         */
+        post: operations["adminPublishLevel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/levels/{levelId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a level-up comment */
+        post: operations["adminAddLevelComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/levels/{levelId}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+                commentId: components["parameters"]["CommentId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a level-up comment */
+        put: operations["adminUpdateLevelComment"];
+        post?: never;
+        /**
+         * Stop handing out a level-up comment
+         * @description Players who already won the comment keep it.
+         */
+        delete: operations["adminRemoveLevelComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -457,6 +637,108 @@ export interface components {
             delete_url: string;
             support_email: string;
         };
+        /** @enum {string} */
+        SourceKind: "act" | "rule" | "gazette" | "website" | "other";
+        /**
+         * @description check_due: nobody compared the source with its questions for 30 days. changed: the source was found changed and its questions wait for a recheck.
+         * @enum {string}
+         */
+        SourceStatus: "up_to_date" | "check_due" | "changed";
+        Source: {
+            /** Format: uuid */
+            id: string;
+            title_bn: string;
+            /** @description Empty when the source is not online. */
+            url: string;
+            kind: components["schemas"]["SourceKind"];
+            /** Format: date */
+            last_checked_on: string;
+            status: components["schemas"]["SourceStatus"];
+            /** @description Questions that cite the source, retired ones left out. */
+            questions: number;
+            to_recheck: number;
+            /** @description The text of the source, for the AI draft tool. Left empty in lists. */
+            body_text: string;
+        };
+        SourceList: {
+            items: components["schemas"]["Source"][];
+        };
+        SourceInput: {
+            title_bn: string;
+            /** @description An https link, or empty. */
+            url: string;
+            kind: components["schemas"]["SourceKind"];
+            body_text?: string;
+        };
+        SourceChangedRequest: {
+            /** @description True takes the published questions of the source out of the rounds until they are approved again. */
+            pull_questions: boolean;
+        };
+        /** @enum {string} */
+        LevelTopic: "emergency" | "documents" | "utilities" | "local_government" | "rights" | "state" | "mixed";
+        LevelRow: {
+            id: number;
+            number: number;
+            title_bn: string;
+            approved: number;
+            min_to_publish: number;
+            comments: number;
+            pass_percent: number | null;
+            players: number;
+            status: components["schemas"]["LevelStatus"];
+            /** @description Approved questions still needed before the level can be published. */
+            missing: number;
+        };
+        LevelList: {
+            live: number;
+            in_progress: number;
+            /** @description Comments a level needs before it can be published. */
+            min_comments: number;
+            items: components["schemas"]["LevelRow"][];
+        };
+        LevelComment: {
+            /** Format: uuid */
+            id: string;
+            /** @description The name the comment gives the player, shown on the profile. */
+            title_bn: string;
+            text_bn: string;
+        };
+        LevelCommentInput: {
+            title_bn: string;
+            text_bn: string;
+        };
+        LevelInput: {
+            title_bn: string;
+            title_en: string;
+            subtitle_bn: string;
+            subtitle_en: string;
+            difficulty: number;
+            topic: components["schemas"]["LevelTopic"];
+        };
+        Level: {
+            id: number;
+            number: number;
+            title_bn: string;
+            title_en: string;
+            subtitle_bn: string;
+            subtitle_en: string;
+            difficulty: number;
+            topic: components["schemas"]["LevelTopic"];
+            rounds: number;
+            questions_per_round: number;
+            time_limit_seconds: number;
+            pass_percent: number;
+            status: components["schemas"]["LevelStatus"];
+            /** @description Approved questions of the level. */
+            approved: number;
+            /** @description All questions of the level that are not retired. */
+            questions: number;
+            min_to_publish: number;
+            min_comments: number;
+            comments: components["schemas"]["LevelComment"][];
+            /** Format: date-time */
+            updated_at: string;
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -486,9 +768,30 @@ export interface components {
                 "application/json": components["schemas"]["AppSettings"];
             };
         };
+        /** @description The source as it stands. */
+        Source: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Source"];
+            };
+        };
+        /** @description The level as it stands. */
+        Level: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Level"];
+            };
+        };
     };
     parameters: {
         MemberId: string;
+        SourceId: string;
+        LevelId: number;
+        CommentId: string;
     };
     requestBodies: never;
     headers: never;
@@ -838,6 +1141,275 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Settings"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sources. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCreateSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["Source"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sourceId: components["parameters"]["SourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Source"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUpdateSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sourceId: components["parameters"]["SourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Source"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminDeleteSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sourceId: components["parameters"]["SourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminMarkSourceChecked: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sourceId: components["parameters"]["SourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Source"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminMarkSourceChanged: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sourceId: components["parameters"]["SourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceChangedRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Source"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListLevels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The levels. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCreateLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelInput"];
+            };
+        };
+        responses: {
+            201: components["responses"]["Level"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Level"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUpdateLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Level"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminPublishLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Level"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminAddLevelComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelCommentInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Level"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUpdateLevelComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+                commentId: components["parameters"]["CommentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelCommentInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Level"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminRemoveLevelComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                levelId: components["parameters"]["LevelId"];
+                commentId: components["parameters"]["CommentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Level"];
             default: components["responses"]["Problem"];
         };
     };

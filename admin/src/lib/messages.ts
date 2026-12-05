@@ -19,6 +19,17 @@ const messages: Record<string, string> = {
   invalid_member: "Check the name, the e-mail and the role.",
   last_owner: "The team needs at least one owner.",
   cannot_remove_self: "You cannot remove yourself. Ask another owner.",
+  source_not_found: "This source no longer exists.",
+  source_in_use: "Questions cite this source, so it cannot be removed.",
+  invalid_source: "Check the title and the link. A link must start with https://.",
+  level_not_found: "This level no longer exists.",
+  invalid_level: "Check the titles, the description, the difficulty and the topic.",
+  invalid_comment: "A comment needs a name and a text.",
+  comment_not_found: "This comment is no longer there.",
+  level_already_live: "This level is already live.",
+  not_enough_questions: "The level does not have enough approved questions yet.",
+  not_enough_comments: "The level needs at least five level-up comments.",
+  earlier_level_not_live: "Levels open in order. Publish the earlier levels first.",
   invalid_parameter: "Something in the request was not understood.",
 };
 

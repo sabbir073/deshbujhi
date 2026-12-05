@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ago, auditWhen, bn, bnChange, hourLabel, longDay, shortDay, toBnDigits } from "./format";
+import { ago, auditWhen, bn, bnChange, bnDay, hourLabel, longDay, shortDay, toBnDigits } from "./format";
 
 // Friday 4 December 2026, 11:00 in Dhaka.
 const now = new Date("2026-12-04T05:00:00Z");
@@ -22,6 +22,7 @@ describe("days", () => {
   it("names a day in words", () => {
     expect(longDay("2026-12-04")).toBe("Friday 4 December");
     expect(shortDay("2026-11-22")).toBe("22 Nov");
+    expect(bnDay("2026-12-01")).toBe("১ ডিসেম্বর ২০২৬");
   });
 });
 

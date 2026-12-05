@@ -47,10 +47,13 @@ body {
   line-height: 1.4;
 }
 
-/* One visible focus ring everywhere, for people who use the keyboard. */
-:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+/* One visible focus ring everywhere, for people who use the keyboard. It sits in the base
+   layer, so a field that draws its own ring on its box can switch this one off. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 /* Number boxes without the small arrows, which the design does not have. */

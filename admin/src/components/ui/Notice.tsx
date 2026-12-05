@@ -5,6 +5,7 @@ import { Icon } from "./Icon";
 
 const tones = {
   info: { box: "bg-info-soft text-info", icon: "info" },
+  gold: { box: "bg-gold-soft text-gold-strong", icon: "info" },
   danger: { box: "bg-danger-soft text-danger-strong", icon: "error" },
   success: { box: "bg-success-soft text-success-strong", icon: "check_circle_f" },
 };
