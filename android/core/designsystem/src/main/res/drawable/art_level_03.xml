@@ -1,0 +1,43 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <group
+        android:translateX="-344"
+        android:translateY="-24">
+        <group>
+            <path
+                android:fillColor="#FFE0F2FF"
+                android:pathData="M432 24h-56c-17.67 0-32 14.33-32 32v56c0 17.67 14.33 32 32 32h56c17.67 0 32-14.33 32-32V56c0-17.67-14.33-32-32-32Z"/>
+            <path
+                android:fillColor="#80FFFFFF"
+                android:pathData="M448 68c16.57 0 30-13.43 30-30S464.57 8 448 8s-30 13.43-30 30 13.43 30 30 30Z"/>
+            <path
+                android:strokeColor="#FF23204A"
+                android:strokeWidth="7"
+                android:strokeLineCap="round"
+                android:pathData="M378 90c0-24 8.67-36 26-36s26 12 26 36"/>
+            <path
+                android:fillColor="#FF5B3DF5"
+                android:pathData="M380 82h-2c-4.42 0-8 3.58-8 8v12c0 4.42 3.58 8 8 8h2c4.42 0 8-3.58 8-8V90c0-4.42-3.58-8-8-8Z"/>
+            <path
+                android:fillColor="#FF5B3DF5"
+                android:pathData="M430 82h-2c-4.42 0-8 3.58-8 8v12c0 4.42 3.58 8 8 8h2c4.42 0 8-3.58 8-8V90c0-4.42-3.58-8-8-8Z"/>
+            <path
+                android:strokeColor="#FF23204A"
+                android:strokeWidth="4"
+                android:strokeLineCap="round"
+                android:pathData="M429 108c-0.67 8-6.33 12-17 12"/>
+            <path
+                android:fillColor="#FF23204A"
+                android:pathData="M410 116h-4c-2.2 0-4 1.8-4 4s1.8 4 4 4h4c2.2 0 4-1.8 4-4s-1.8-4-4-4Z"/>
+            <path
+                android:fillColor="#FFFFC233"
+                android:pathData="M436 67c7.18 0 13-5.82 13-13s-5.82-13-13-13-13 5.82-13 13 5.82 13 13 13Z"/>
+            <path
+                android:fillColor="#FF23204A"
+                android:pathData="M434.55 55.51v-0.2c0-0.65 0.06-1.18 0.17-1.58 0.12-0.4 0.29-0.7 0.51-0.95 0.23-0.24 0.5-0.46 0.81-0.66 0.23-0.15 0.44-0.3 0.63-0.47 0.19-0.17 0.33-0.35 0.44-0.54 0.11-0.2 0.17-0.43 0.17-0.67 0-0.26-0.06-0.5-0.19-0.69-0.12-0.2-0.3-0.35-0.5-0.45-0.21-0.11-0.44-0.16-0.7-0.16-0.24 0-0.48 0.05-0.7 0.16-0.22 0.1-0.4 0.27-0.54 0.48-0.14 0.2-0.21 0.47-0.22 0.78h-2.32c0.02-0.76 0.2-1.39 0.54-1.88 0.35-0.5 0.8-0.86 1.37-1.1 0.57-0.25 1.2-0.38 1.88-0.38 0.76 0 1.42 0.13 2 0.38 0.58 0.25 1.04 0.6 1.37 1.07 0.33 0.47 0.5 1.04 0.5 1.7 0 0.45-0.08 0.84-0.23 1.18-0.14 0.34-0.35 0.65-0.6 0.91-0.27 0.26-0.58 0.5-0.93 0.71-0.3 0.18-0.55 0.37-0.74 0.56-0.2 0.2-0.33 0.42-0.43 0.67-0.09 0.25-0.14 0.57-0.14 0.94v0.2h-2.15Zm1.12 3.64c-0.38 0-0.7-0.13-0.97-0.4s-0.4-0.6-0.4-0.97 0.13-0.69 0.4-0.95c0.27-0.27 0.6-0.4 0.97-0.4 0.36 0 0.68 0.13 0.95 0.4 0.27 0.26 0.41 0.58 0.41 0.95 0 0.25-0.07 0.48-0.2 0.7-0.12 0.2-0.28 0.36-0.49 0.49-0.2 0.12-0.43 0.18-0.67 0.18Z"/>
+        </group>
+    </group>
+</vector>

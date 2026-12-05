@@ -13,6 +13,8 @@ data class Level(
     val number: Int,
     val titleBn: String,
     val titleEn: String,
+    /** A line under the title that names what the level covers. Blank when there is none. */
+    val subtitleBn: String,
     val timeLimitSeconds: Int,
     val questionsPerRound: Int,
     val passPercent: Int,

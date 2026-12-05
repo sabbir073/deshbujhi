@@ -16,6 +16,7 @@ data class LevelDto(
     val number: Int,
     @SerialName("title_bn") val titleBn: String,
     @SerialName("title_en") val titleEn: String,
+    @SerialName("subtitle_bn") val subtitleBn: String = "",
     @SerialName("time_limit_seconds") val timeLimitSeconds: Int,
     @SerialName("questions_per_round") val questionsPerRound: Int,
     @SerialName("pass_percent") val passPercent: Int,
@@ -94,6 +95,7 @@ data class ReviewItemDto(
 @Serializable
 data class ReviewQuestionDto(
     val id: String,
+    val number: Int,
     val type: String,
     @SerialName("prompt_bn") val promptBn: String,
     @SerialName("explanation_bn") val explanationBn: String,

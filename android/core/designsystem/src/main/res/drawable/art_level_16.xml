@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <group
+        android:translateX="-824"
+        android:translateY="-224">
+        <group>
+            <path
+                android:fillColor="#FFFFF4D6"
+                android:pathData="M912 224h-56c-17.67 0-32 14.33-32 32v56c0 17.67 14.33 32 32 32h56c17.67 0 32-14.33 32-32v-56c0-17.67-14.33-32-32-32Z"/>
+            <path
+                android:fillColor="#80FFFFFF"
+                android:pathData="M928 268c16.57 0 30-13.43 30-30s-13.43-30-30-30-30 13.43-30 30 13.43 30 30 30Z"/>
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:strokeColor="#FF5B3DF5"
+                android:strokeWidth="3"
+                android:strokeLineJoin="round"
+                android:pathData="M884 260c-12-6.67-26-8.67-42-6v62c16-2.67 30-0.67 42 6v-62Z"/>
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:strokeColor="#FF5B3DF5"
+                android:strokeWidth="3"
+                android:strokeLineJoin="round"
+                android:pathData="M884 260c12-6.67 26-8.67 42-6v62c-16-2.67-30-0.67-42 6v-62Z"/>
+            <path
+                android:strokeColor="#FFCFC9EA"
+                android:strokeWidth="3"
+                android:strokeLineCap="round"
+                android:pathData="M852 270c9.33-2 17.33-1.33 24 2m-24 10c9.33-2 17.33-1.33 24 2m-24 10c9.33-2 17.33-1.33 24 2m16-24c6.67-3.33 14.67-4 24-2m-24 14c6.67-3.33 14.67-4 24-2"/>
+            <path
+                android:fillColor="#FFFFC233"
+                android:pathData="M904 307c4.97 0 9-4.03 9-9s-4.03-9-9-9-9 4.03-9 9 4.03 9 9 9Z"/>
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M884 260v62Z"/>
+            <path
+                android:strokeColor="#FF5B3DF5"
+                android:strokeWidth="3"
+                android:pathData="M884 260v62"/>
+        </group>
+    </group>
+</vector>

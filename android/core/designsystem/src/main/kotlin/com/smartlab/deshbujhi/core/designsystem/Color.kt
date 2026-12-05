@@ -106,3 +106,6 @@ internal val DarkDeshColors = DeshColors(
 )
 
 internal val LocalDeshColors = staticCompositionLocalOf { LightDeshColors }
+
+/** Text on gold buttons and gold nodes: the light-mode ink in both modes, as gold stays bright. */
+val DeshColors.onGold: Color get() = Color(0xFF1B1640)

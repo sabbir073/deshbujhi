@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_greeting">শুভেচ্ছা</string>
     <string name="home_streak">ধারা</string>
     <string name="home_coins">কয়েন</string>
     <string name="home_xp">এক্সপি</string>
     <string name="home_level_number">লেভেল %1$s</string>
     <string name="home_rounds_passed">%1$s/%2$s পাস</string>
     <string name="home_round_number">রাউন্ড %1$s</string>
-    <string name="home_round_play">খেলুন</string>
     <string name="home_round_locked">বন্ধ</string>
     <string name="home_round_best">%1$s/%2$s</string>
     <string name="home_reset">রিসেট</string>
     <string name="home_level_passed">লেভেল পাস!</string>
     <string name="home_all_levels_passed_title">নতুন লেভেল আসছে!</string>
-    <string name="home_all_levels_passed_body">আপনি এখনকার সব লেভেল পাস করেছেন। নতুন লেভেল এলে এখানেই পাবেন। ততক্ষণ আগের রাউন্ডগুলো আবার খেলতে পারেন।</string>
     <string name="home_no_levels_title">লেভেল তৈরি হচ্ছে</string>
     <string name="home_no_levels_body">প্রথম লেভেল এখনো প্রকাশ হয়নি। একটু পরে আবার দেখুন।</string>
     <string name="home_offline_title">ইন্টারনেট নেই</string>
@@ -43,4 +40,31 @@
     <string name="home_sign_in_no_account">এই ফোনে কোনো Google অ্যাকাউন্ট পাওয়া যায়নি।</string>
     <string name="home_sign_in_offline">ইন্টারনেট নেই। সংযোগ দেখে আবার চেষ্টা করুন।</string>
     <string name="home_sign_in_failed">সাইন ইন করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="home_all_levels_passed_body">আপনি এখনকার সব লেভেল পাস করেছেন। নতুন লেভেল প্রকাশ হলেই জানিয়ে দেব।</string>
+    <string name="home_round_play">খেলুন!</string>
+    <string name="home_greeting_morning">শুভ সকাল ☀️</string>
+    <string name="home_greeting_noon">শুভ দুপুর</string>
+    <string name="home_greeting_afternoon">শুভ বিকেল</string>
+    <string name="home_greeting_evening">শুভ সন্ধ্যা 👋</string>
+    <string name="home_greeting_night">শুভ রাত্রি 🌙</string>
+    <string name="home_shields">ধারা রক্ষাকবচ</string>
+    <string name="home_level_chip">লেভেল %1$s · %2$s</string>
+    <string name="home_continue_waiting">রাউন্ড %1$s আপনার অপেক্ষায়</string>
+    <string name="home_continue_next">দারুণ! এবার রাউন্ড %1$s</string>
+    <string name="home_continue_replay">সব রাউন্ড পাস! আবার খেলুন</string>
+    <string name="home_rounds_passed_long">%1$s/%2$s রাউন্ড পাস</string>
+    <string name="home_continue">চালিয়ে যান</string>
+    <string name="home_goal_title">আজকের লক্ষ্য: ১টি রাউন্ড</string>
+    <string name="home_goal_body">খেললেই ধারা %1$s দিনে যাবে</string>
+    <string name="home_goal_done_title">আজকের লক্ষ্য পূরণ!</string>
+    <string name="home_goal_done_body">ধারা এখন %1$s দিন। দারুণ!</string>
+    <string name="home_new_levels_tag">তৈরি হচ্ছে</string>
+    <string name="home_replay_levels">আগের রাউন্ড আবার খেলুন</string>
+    <string name="home_back">পেছনে</string>
+    <string name="home_next_level">পরের লেভেল</string>
+    <string name="home_next_level_hint">%1$sটি রাউন্ড পাস করলে খুলবে</string>
+    <string name="home_next_level_open">খুলে গেছে! হোম থেকে শুরু করুন</string>
+    <string name="home_next_level_body">লেভেল %1$s-এর %2$sটি রাউন্ডই পাস করলে খুলবে। আর মাত্র %3$sটি বাকি!</string>
+    <string name="home_next_level_open_body">আপনি এই লেভেলের সব রাউন্ড পাস করেছেন। পরের লেভেল খুলে গেছে।</string>
+    <string name="home_ok">ঠিক আছে</string>
 </resources>

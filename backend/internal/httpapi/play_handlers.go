@@ -151,6 +151,7 @@ func (s *Server) GetAttemptReview(w http.ResponseWriter, r *http.Request, attemp
 		}
 		out.Questions = append(out.Questions, ReviewQuestion{
 			Id:            q.ID,
+			Number:        q.Number,
 			Type:          QuestionType(q.Type),
 			PromptBn:      q.PromptBn,
 			PromptEn:      q.PromptEn,

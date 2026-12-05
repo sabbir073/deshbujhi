@@ -388,14 +388,17 @@ type ReviewItem struct {
 
 // ReviewQuestion defines model for ReviewQuestion.
 type ReviewQuestion struct {
-	Correct       bool                 `json:"correct"`
-	ExplanationBn string               `json:"explanation_bn"`
-	Id            openapi_types.UUID   `json:"id"`
-	Items         []ReviewItem         `json:"items"`
-	PromptBn      string               `json:"prompt_bn"`
-	PromptEn      *string              `json:"prompt_en"`
-	Selected      []openapi_types.UUID `json:"selected"`
-	Type          QuestionType         `json:"type"`
+	Correct       bool               `json:"correct"`
+	ExplanationBn string             `json:"explanation_bn"`
+	Id            openapi_types.UUID `json:"id"`
+	Items         []ReviewItem       `json:"items"`
+
+	// Number The place the question had in the round, counted from one.
+	Number   int                  `json:"number"`
+	PromptBn string               `json:"prompt_bn"`
+	PromptEn *string              `json:"prompt_en"`
+	Selected []openapi_types.UUID `json:"selected"`
+	Type     QuestionType         `json:"type"`
 }
 
 // Round defines model for Round.

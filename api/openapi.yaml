@@ -790,11 +790,14 @@ components:
 
     ReviewQuestion:
       type: object
-      required: [id, type, prompt_bn, prompt_en, explanation_bn, correct, selected, items]
+      required: [id, number, type, prompt_bn, prompt_en, explanation_bn, correct, selected, items]
       properties:
         id:
           type: string
           format: uuid
+        number:
+          type: integer
+          description: The place the question had in the round, counted from one.
         type:
           $ref: "#/components/schemas/QuestionType"
         prompt_bn:

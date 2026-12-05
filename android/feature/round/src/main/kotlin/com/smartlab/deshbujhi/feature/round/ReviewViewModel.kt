@@ -20,7 +20,7 @@ sealed interface ReviewUiState {
 
     data class Failed(val offline: Boolean) : ReviewUiState
 
-    /** [questions] has the wrong answers first, each group in the order it was asked. */
+    /** [questions] comes from the server with the wrong answers first. */
     data class Ready(val result: RoundResult, val questions: List<ReviewQuestion>) : ReviewUiState
 }
 
@@ -48,7 +48,7 @@ class ReviewViewModel @AssistedInject constructor(
             _state.value = try {
                 val review = play.review(attemptId)
                 // sortedBy is stable, so the asked order survives inside each group.
-                ReviewUiState.Ready(review.result, review.questions.sortedBy { it.correct })
+                ReviewUiState.Ready(review.result, review.questions)
             } catch (e: AppError) {
                 ReviewUiState.Failed(offline = e is AppError.Offline)
             }

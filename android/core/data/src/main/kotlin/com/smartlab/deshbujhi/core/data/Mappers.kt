@@ -27,6 +27,7 @@ internal fun MeDto.toModel() = Player(
     isGuest = isGuest,
     username = username,
     displayName = displayName,
+    avatar = avatar?.takeIf { it.isNotBlank() },
     avatarUrl = avatarUrl,
     xpTotal = xpTotal,
     coins = coins,
@@ -34,12 +35,14 @@ internal fun MeDto.toModel() = Player(
     streakCurrent = streakCurrent,
     streakBest = streakBest,
     shields = shields,
+    playedToday = playedToday,
 )
 
 internal fun LevelDto.toModel() = Level(
     number = number,
     titleBn = titleBn,
     titleEn = titleEn,
+    subtitleBn = subtitleBn,
     timeLimitSeconds = timeLimitSeconds,
     questionsPerRound = questionsPerRound,
     passPercent = passPercent,
@@ -93,6 +96,7 @@ internal fun AttemptReviewDto.toModel() = RoundReview(
     questions = questions.map { q ->
         ReviewQuestion(
             id = q.id,
+            number = q.number,
             type = questionType(q.type),
             prompt = q.promptBn,
             explanation = q.explanationBn,

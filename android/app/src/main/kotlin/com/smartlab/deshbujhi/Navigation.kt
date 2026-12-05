@@ -8,7 +8,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.smartlab.deshbujhi.feature.home.HomeRoute
+import com.smartlab.deshbujhi.feature.home.LevelRoute
 import com.smartlab.deshbujhi.feature.round.ResultRoute
 import com.smartlab.deshbujhi.feature.round.ReviewRoute
 import com.smartlab.deshbujhi.feature.round.RoundRoute
@@ -17,6 +17,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 private data object Home : NavKey
+
+@Serializable
+private data class Level(val number: Int) : NavKey
 
 /**
  * [launchId] is new for every visit, so a round screen that Android restores
@@ -44,7 +47,14 @@ fun DeshBujhiNavigation() {
         ),
         entryProvider = entryProvider {
             entry<Home> {
-                HomeRoute(onPlayRound = { level, round -> backStack.add(newRound(level, round)) })
+                MainScreen(onOpenLevel = { level -> backStack.add(Level(level)) })
+            }
+            entry<Level> { key ->
+                LevelRoute(
+                    levelNumber = key.number,
+                    onBack = { backStack.removeLastOrNull() },
+                    onPlayRound = { level, round -> backStack.add(newRound(level, round)) },
+                )
             }
             entry<Round> { key ->
                 RoundRoute(

@@ -114,7 +114,9 @@ type Review struct {
 }
 
 type ReviewQuestion struct {
-	ID            uuid.UUID
+	ID uuid.UUID
+	// Number is the place the question had in the round, counted from one.
+	Number        int
 	Type          store.QuestionType
 	PromptBn      string
 	PromptEn      *string
@@ -417,13 +419,14 @@ func (s *Service) Review(ctx context.Context, userID, attemptID uuid.UUID) (Revi
 	}
 
 	review := Review{Result: storedResult(attempt, level)}
-	for _, id := range attempt.QuestionIds {
+	for i, id := range attempt.QuestionIds {
 		question, ok := questions[id]
 		if !ok {
 			continue
 		}
 		rq := ReviewQuestion{
 			ID:            id,
+			Number:        i + 1,
 			Type:          question.Type,
 			PromptBn:      question.PromptBn,
 			PromptEn:      question.PromptEn,

@@ -1,0 +1,25 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="120" height="120" fill="#F5F5F5"/>
+<g id="Level art">
+<rect x="-608" y="-32" width="1048" height="184" rx="32" fill="white"/>
+<g id="Topic=Rights and laws">
+<g clip-path="url(#clip0_2_4)">
+<path id="Vector" d="M120 0H0V120H120V0Z" fill="#E0F2FF"/>
+<path id="Vector_2" opacity="0.35" d="M96 48C110.359 48 122 36.3594 122 22C122 7.6406 110.359 -4 96 -4C81.6406 -4 70 7.6406 70 22C70 36.3594 81.6406 48 96 48Z" fill="white"/>
+<path id="Vector_3" d="M60 24V92" stroke-width="5" stroke-linecap="round" stroke="#23204A"/>
+<path id="Vector_4" d="M74 92H46C43.7909 92 42 93.7909 42 96C42 98.2091 43.7909 100 46 100H74C76.2091 100 78 98.2091 78 96C78 93.7909 76.2091 92 74 92Z" fill="#23204A"/>
+<path id="Vector_5" d="M28 40H92" stroke-width="5" stroke-linecap="round" stroke="#23204A"/>
+<path id="Vector_6" d="M60 30C63.3137 30 66 27.3137 66 24C66 20.6863 63.3137 18 60 18C56.6863 18 54 20.6863 54 24C54 27.3137 56.6863 30 60 30Z" fill="#FFC233"/>
+<path id="Vector_7" d="M28 42L18 66H38L28 42Z" fill="#2FA8F5"/>
+<path id="Vector_8" d="M92 42L82 66H102L92 42Z" fill="#2FA8F5"/>
+<path id="Vector_9" d="M14 66C23.3333 75.3333 32.6667 75.3333 42 66H14Z" fill="#5B3DF5"/>
+<path id="Vector_10" d="M78 66C87.3333 75.3333 96.6667 75.3333 106 66H78Z" fill="#5B3DF5"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_2_4">
+<rect width="120" height="120" rx="32" fill="white"/>
+</clipPath>
+</defs>
+</svg>

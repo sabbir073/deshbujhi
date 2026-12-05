@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_greeting">Welcome</string>
     <string name="home_streak">Streak</string>
     <string name="home_coins">Coins</string>
     <string name="home_xp">XP</string>
     <string name="home_level_number">Level %1$s</string>
     <string name="home_rounds_passed">%1$s/%2$s passed</string>
     <string name="home_round_number">Round %1$s</string>
-    <string name="home_round_play">Play</string>
     <string name="home_round_locked">Locked</string>
     <string name="home_round_best">%1$s/%2$s</string>
     <string name="home_reset">Reset</string>
     <string name="home_level_passed">Level passed!</string>
     <string name="home_all_levels_passed_title">New levels are coming!</string>
-    <string name="home_all_levels_passed_body">You have passed every level so far. New levels will show up here. Until then you can replay earlier rounds.</string>
     <string name="home_no_levels_title">Levels are being made</string>
     <string name="home_no_levels_body">The first level is not published yet. Please check again a little later.</string>
     <string name="home_offline_title">No internet</string>
@@ -43,4 +40,31 @@
     <string name="home_sign_in_no_account">No Google account was found on this phone.</string>
     <string name="home_sign_in_offline">No internet. Check your connection and try again.</string>
     <string name="home_sign_in_failed">Could not sign in. Please try again.</string>
+    <string name="home_all_levels_passed_body">You have passed every level there is. We will tell you as soon as new levels are out.</string>
+    <string name="home_round_play">Play!</string>
+    <string name="home_greeting_morning">Good morning ☀️</string>
+    <string name="home_greeting_noon">Good day</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening 👋</string>
+    <string name="home_greeting_night">Good night 🌙</string>
+    <string name="home_shields">Streak shields</string>
+    <string name="home_level_chip">Level %1$s · %2$s</string>
+    <string name="home_continue_waiting">Round %1$s is waiting for you</string>
+    <string name="home_continue_next">Great! Now round %1$s</string>
+    <string name="home_continue_replay">All rounds passed! Play again</string>
+    <string name="home_rounds_passed_long">%1$s/%2$s rounds passed</string>
+    <string name="home_continue">Continue</string>
+    <string name="home_goal_title">Today\'s goal: 1 round</string>
+    <string name="home_goal_body">Play to take your streak to %1$s days</string>
+    <string name="home_goal_done_title">Today\'s goal is done!</string>
+    <string name="home_goal_done_body">Your streak is now %1$s days. Great!</string>
+    <string name="home_new_levels_tag">In the works</string>
+    <string name="home_replay_levels">Replay earlier rounds</string>
+    <string name="home_back">Back</string>
+    <string name="home_next_level">Next level</string>
+    <string name="home_next_level_hint">Opens when you pass %1$s rounds</string>
+    <string name="home_next_level_open">It is open! Start from Home</string>
+    <string name="home_next_level_body">It opens when you pass all %2$s rounds of level %1$s. Only %3$s to go!</string>
+    <string name="home_next_level_open_body">You passed every round of this level. The next level is open.</string>
+    <string name="home_ok">OK</string>
 </resources>

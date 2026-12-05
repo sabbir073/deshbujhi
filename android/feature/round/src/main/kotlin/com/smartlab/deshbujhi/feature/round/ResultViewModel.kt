@@ -12,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface ResultUiState {
@@ -29,6 +30,7 @@ sealed interface ResultUiState {
         val levelPassed: Boolean = false,
         val levelComment: String? = null,
         val streak: Int? = null,
+        val passMark: Int? = null,
     ) : ResultUiState
 }
 
@@ -60,6 +62,7 @@ class ResultViewModel @AssistedInject constructor(
                 levelComment = outcome.levelComment,
                 streak = outcome.streak,
             )
+            loadPassMark(outcome.result.levelNumber)
             return
         }
         _state.value = ResultUiState.Loading
@@ -69,6 +72,19 @@ class ResultViewModel @AssistedInject constructor(
             } catch (e: AppError) {
                 ResultUiState.Failed(offline = e is AppError.Offline)
             }
+            (_state.value as? ResultUiState.Ready)?.let { loadPassMark(it.result.levelNumber) }
+        }
+    }
+
+    /** The pass mark only sharpens the wording, so the result shows without it if this fails. */
+    private fun loadPassMark(levelNumber: Int) {
+        viewModelScope.launch {
+            val passMark = try {
+                play.level(levelNumber).passMark
+            } catch (e: AppError) {
+                return@launch
+            }
+            _state.update { if (it is ResultUiState.Ready) it.copy(passMark = passMark) else it }
         }
     }
 }

@@ -5,6 +5,8 @@ data class Player(
     val isGuest: Boolean,
     val username: String,
     val displayName: String,
+    /** The key of a built-in avatar, or null when the player has not chosen one. */
+    val avatar: String?,
     val avatarUrl: String?,
     val xpTotal: Long,
     val coins: Int,
@@ -12,6 +14,8 @@ data class Player(
     val streakCurrent: Int,
     val streakBest: Int,
     val shields: Int,
+    /** True when a round was finished today, by the Dhaka calendar. */
+    val playedToday: Boolean,
 )
 
 /** What signing in with Google did to the account on this phone. */

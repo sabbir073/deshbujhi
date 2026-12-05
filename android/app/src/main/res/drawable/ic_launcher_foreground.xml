@@ -1,19 +1,84 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Stand-in until the mascot icon is exported from Figma: the gold star on brand purple. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group
-        android:pivotX="12"
-        android:pivotY="12"
-        android:scaleX="2"
-        android:scaleY="2"
-        android:translateX="42"
-        android:translateY="42">
-        <path
-            android:fillColor="@color/brand_gold"
-            android:pathData="M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z" />
+    android:viewportWidth="216"
+    android:viewportHeight="216">
+    <path
+        android:fillColor="#FF23204A"
+        android:pathData="M80.64 138.24C60.48 129.6 51.84 100.8 57.6 64.8c5.04-2.16 10.08 0 12.24 3.6-2.16 25.2 5.04 48.24 20.88 61.2l-10.08 8.64Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M57.6 64.8c5.04-2.16 10.08 0 12.24 3.6-1.44 7.92-1.44 13.68-1.44 19.44-5.04-5.76-10.08-12.96-10.8-23.04Z"/>
+    <path
+        android:strokeColor="#FFE08A00"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M97.92 162.72l-1.44 8.64m0 0l-4.32 2.88m4.32-2.88l2.88 3.6"/>
+    <path
+        android:strokeColor="#FFE08A00"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M118.08 162.72l1.44 8.64m0 0l-4.32 3.6m4.32-3.6l4.32 2.88"/>
+    <path
+        android:fillColor="#FF23204A"
+        android:pathData="M73.44 120.96c-18.94-0.41-25.52 20.36-14.26 31.12 7.84-3 16.01-16.19 14.26-31.12Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M68.19 125.88c-10.43 1.09-13.6 10.77-10.35 17.19 5-3.5 9.1-10.1 10.35-17.19Z"/>
+    <path
+        android:fillColor="#FF23204A"
+        android:pathData="M142.56 120.96c18.94-0.41 25.52 20.36 14.26 31.12-7.84-3-16.01-16.19-14.26-31.12Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M147.81 125.88c10.43 1.09 13.6 10.77 10.35 17.19-5-3.5-9.1-10.1-10.34-17.19Z"/>
+    <path
+        android:fillColor="#FF23204A"
+        android:pathData="M108 165.6c23.06 0 41.76-19.99 41.76-44.64 0-24.65-18.7-44.64-41.76-44.64s-41.76 19.99-41.76 44.64c0 24.65 18.7 44.64 41.76 44.64Z"/>
+    <path
+        android:fillColor="#FF4A44A0"
+        android:fillAlpha="0.55"
+        android:pathData="M77.76 102.24c5.76-21.6 27.36-28.8 46.08-23.04-14.4 0-33.12 7.2-40.32 25.92l-5.76-2.88Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M80.64 141.12c5.76-10.08 18.72-7.2 27.36-5.76 8.64-1.44 21.6-4.32 27.36 5.76-1.44 14.4-12.96 23.76-27.36 23.76-14.4 0-25.92-9.36-27.36-23.76Z"/>
+    <path
+        android:fillColor="#FFE9E7F7"
+        android:pathData="M86.4 151.2c7.2 8.64 15.84 11.52 21.6 11.52 5.76 0 14.4-2.88 21.6-11.52-5.76 11.52-14.4 14.4-21.6 14.4-7.2 0-15.84-2.88-21.6-14.4Z"/>
+    <path
+        android:fillColor="#FFFF8FA3"
+        android:fillAlpha="0.7"
+        android:pathData="M86.4 121.68c3.18 0 5.76-1.61 5.76-3.6s-2.58-3.6-5.76-3.6c-3.18 0-5.76 1.61-5.76 3.6s2.58 3.6 5.76 3.6Z"/>
+    <path
+        android:fillColor="#FFFF8FA3"
+        android:fillAlpha="0.7"
+        android:pathData="M129.6 121.68c3.18 0 5.76-1.61 5.76-3.6s-2.58-3.6-5.76-3.6c-3.18 0-5.76 1.61-5.76 3.6s2.58 3.6 5.76 3.6Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M93.6 115.92c5.96 0 10.8-4.84 10.8-10.8 0-5.96-4.84-10.8-10.8-10.8-5.96 0-10.8 4.84-10.8 10.8 0 5.96 4.84 10.8 10.8 10.8Z"/>
+    <path
+        android:fillColor="#FF14112E"
+        android:pathData="M95.04 111.96c3.38 0 6.12-2.74 6.12-6.12s-2.74-6.12-6.12-6.12-6.12 2.74-6.12 6.12 2.74 6.12 6.12 6.12Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M97.2 105.84c1.2 0 2.16-0.97 2.16-2.16 0-1.2-0.97-2.16-2.16-2.16-1.2 0-2.16 0.97-2.16 2.16 0 1.2 0.97 2.16 2.16 2.16Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M122.4 115.92c5.97 0 10.8-4.84 10.8-10.8 0-5.96-4.83-10.8-10.8-10.8-5.97 0-10.8 4.84-10.8 10.8 0 5.96 4.84 10.8 10.8 10.8Z"/>
+    <path
+        android:fillColor="#FF14112E"
+        android:pathData="M123.84 111.96c3.38 0 6.12-2.74 6.12-6.12s-2.74-6.12-6.12-6.12-6.12 2.74-6.12 6.12 2.74 6.12 6.12 6.12Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M126 105.84c1.2 0 2.16-0.97 2.16-2.16 0-1.2-0.97-2.16-2.16-2.16-1.2 0-2.16 0.97-2.16 2.16 0 1.2 0.97 2.16 2.16 2.16Z"/>
+    <path
+        android:fillColor="#FFFFB020"
+        android:pathData="M100.8 115.2c4.8-3.36 9.6-3.36 14.4 0l-7.2 10.08-7.2-10.08Z"/>
+    <path
+        android:strokeColor="#FFE08A00"
+        android:strokeWidth="2"
+        android:pathData="M100.8 115.2c4.8 1.44 9.6 1.44 14.4 0"/>
+    <group>
+        <clip-path
+            android:pathData="M180 108c0 39.76-32.24 72-72 72s-72-32.24-72-72 32.24-72 72-72 72 32.24 72 72Z"/>
     </group>
 </vector>

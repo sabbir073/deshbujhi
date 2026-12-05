@@ -10,7 +10,6 @@
     <string name="round_hint_true_false">সত্য না মিথ্যা?</string>
     <string name="round_hint_order">সঠিক ক্রমে সাজান</string>
     <string name="round_hint_match">জোড়া মেলান</string>
-    <string name="round_hint_changeable">জমা দেওয়ার আগে উত্তর বদলানো যাবে</string>
     <string name="round_option_letters" translatable="false">কখগঘঙচ</string>
     <string name="round_move_up">উপরে নিন</string>
     <string name="round_move_down">নিচে নিন</string>
@@ -73,4 +72,22 @@
     <string name="review_right_order">সঠিক ক্রম</string>
     <string name="review_right_pairs">সঠিক জোড়া</string>
     <string name="review_why">কেন?</string>
+    <string name="round_hint_changeable">জমা দেওয়ার আগে যেকোনো উত্তর বদলানো যাবে</string>
+    <string name="round_hint_tap_other">উত্তর বদলাতে অন্যটিতে ট্যাপ করুন</string>
+    <string name="round_hint_drag">টেনে ধরে উপর-নিচ করুন</string>
+    <string name="round_hint_pair">বাঁ দিকে একটি, তারপর ডান দিকে একটি</string>
+    <string name="round_tag_scenario">পরিস্থিতি বুঝে উত্তর দিন</string>
+    <string name="round_last_minute_one">শেষ ১ মিনিট! %1$s নম্বর প্রশ্নের উত্তর বাকি</string>
+    <string name="result_close_body">আর %1$sটি ঠিক হলেই পাস। নতুন প্রশ্ন নিয়ে আবার চেষ্টা করুন।</string>
+    <string name="result_needed_passed">পাস! দরকার ছিল %1$s</string>
+    <string name="result_needed_failed">পাসের জন্য দরকার %1$s</string>
+    <string name="review_filter_all">সব %1$s</string>
+    <string name="review_filter_wrong">ভুল %1$s</string>
+    <string name="review_filter_right">ঠিক %1$s</string>
+    <string name="review_filter_empty">এখানে দেখানোর মতো কোনো প্রশ্ন নেই।</string>
+    <string name="review_your_answer_is">আপনার উত্তর: %1$s</string>
+    <string name="review_order_right">ক্রম ঠিক ছিল</string>
+    <string name="review_order_wrong">ক্রম ঠিক হয়নি</string>
+    <string name="review_match_right">সব জোড়া ঠিক ছিল</string>
+    <string name="review_match_wrong">সব জোড়া ঠিক হয়নি</string>
 </resources>

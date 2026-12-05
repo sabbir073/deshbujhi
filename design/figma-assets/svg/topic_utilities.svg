@@ -1,0 +1,23 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="120" height="120" fill="#F5F5F5"/>
+<g id="Level art">
+<rect x="-320" y="-32" width="1048" height="184" rx="32" fill="white"/>
+<g id="Topic=Utilities">
+<g clip-path="url(#clip0_2_4)">
+<path id="Vector" d="M120 0H0V120H120V0Z" fill="#FFF4D6"/>
+<path id="Vector_2" opacity="0.35" d="M96 48C110.359 48 122 36.3594 122 22C122 7.6406 110.359 -4 96 -4C81.6406 -4 70 7.6406 70 22C70 36.3594 81.6406 48 96 48Z" fill="white"/>
+<path id="Vector_3" d="M60 22C44 22 34 34 34 48C34 58 40 64 46 70C49 73 50 77 50 80H70C70 77 71 73 74 70C80 64 86 58 86 48C86 34 76 22 60 22Z" fill="#FFC233"/>
+<path id="Vector_4" d="M52 56L60 44L58 54H66L58 66L60 56H52Z" fill="white"/>
+<path id="Vector_5" d="M67 82H53C51.3431 82 50 83.3431 50 85C50 86.6569 51.3431 88 53 88H67C68.6569 88 70 86.6569 70 85C70 83.3431 68.6569 82 67 82Z" fill="#23204A"/>
+<path id="Vector_6" d="M65 90H55C53.3431 90 52 91.3431 52 93C52 94.6569 53.3431 96 55 96H65C66.6569 96 68 94.6569 68 93C68 91.3431 66.6569 90 65 90Z" fill="#23204A"/>
+<path id="Vector_7" d="M24 40H30M90 40H96M30 22L35 27M90 22L85 27" stroke-width="4" stroke-linecap="round" stroke="#DE9A00"/>
+<path id="Vector_8" d="M92 74C92 74 86 84 86 88C86 92 89 94 92 94C95 94 98 92 98 88C98 84 92 74 92 74Z" fill="#2FA8F5"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_2_4">
+<rect width="120" height="120" rx="32" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -31,7 +31,7 @@ class LevelTest {
 
     @Test
     fun `pass mark rounds up`() {
-        val level = Level(1, "", "", 600, 10, 90, false, null, emptyList())
+        val level = Level(1, "", "", "", 600, 10, 90, false, null, emptyList())
         assertEquals(9, level.passMark)
         assertEquals(5, level.copy(questionsPerRound = 5, passPercent = 90).passMark)
     }

@@ -54,6 +54,8 @@ data class ReviewItem(
 
 data class ReviewQuestion(
     val id: String,
+    /** The place the question had in the round, counted from one. */
+    val number: Int,
     val type: QuestionType,
     val prompt: String,
     val explanation: String,

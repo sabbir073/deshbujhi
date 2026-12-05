@@ -1,0 +1,27 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="120" height="120" fill="#F5F5F5"/>
+<g id="Level art">
+<rect x="-464" y="-32" width="1048" height="184" rx="32" fill="white"/>
+<g id="Topic=Local government">
+<g clip-path="url(#clip0_2_4)">
+<path id="Vector" d="M120 0H0V120H120V0Z" fill="#DDF7EA"/>
+<path id="Vector_2" opacity="0.35" d="M96 48C110.359 48 122 36.3594 122 22C122 7.6406 110.359 -4 96 -4C81.6406 -4 70 7.6406 70 22C70 36.3594 81.6406 48 96 48Z" fill="white"/>
+<path id="Vector_3" d="M93 92H27C25.3431 92 24 93.3431 24 95V97C24 98.6569 25.3431 100 27 100H93C94.6569 100 96 98.6569 96 97V95C96 93.3431 94.6569 92 93 92Z" fill="#12925A"/>
+<path id="Vector_4" d="M90 56H30V92H90V56Z" fill="white"/>
+<path id="Vector_5" d="M26 56L60 32L94 56H26Z" fill="#1FB874"/>
+<path id="Vector_6" d="M42 64H38C36.8954 64 36 64.8954 36 66V90C36 91.1046 36.8954 92 38 92H42C43.1046 92 44 91.1046 44 90V66C44 64.8954 43.1046 64 42 64Z" fill="#DDF7EA"/>
+<path id="Vector_7" d="M56 64H52C50.8954 64 50 64.8954 50 66V90C50 91.1046 50.8954 92 52 92H56C57.1046 92 58 91.1046 58 90V66C58 64.8954 57.1046 64 56 64Z" fill="#DDF7EA"/>
+<path id="Vector_8" d="M70 64H66C64.8954 64 64 64.8954 64 66V90C64 91.1046 64.8954 92 66 92H70C71.1046 92 72 91.1046 72 90V66C72 64.8954 71.1046 64 70 64Z" fill="#DDF7EA"/>
+<path id="Vector_9" d="M82 64H80C78.8954 64 78 64.8954 78 66V90C78 91.1046 78.8954 92 80 92H82C83.1046 92 84 91.1046 84 90V66C84 64.8954 83.1046 64 82 64Z" fill="#DDF7EA"/>
+<path id="Vector_10" d="M60 32V16" stroke-width="3" stroke="#23204A"/>
+<path id="Vector_11" d="M60 16H76V26H60" fill="#FFC233"/>
+<path id="Vector_12" d="M60 53C62.7614 53 65 50.7614 65 48C65 45.2386 62.7614 43 60 43C57.2386 43 55 45.2386 55 48C55 50.7614 57.2386 53 60 53Z" fill="#FFC233"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_2_4">
+<rect width="120" height="120" rx="32" fill="white"/>
+</clipPath>
+</defs>
+</svg>

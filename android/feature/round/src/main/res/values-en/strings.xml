@@ -10,7 +10,6 @@
     <string name="round_hint_true_false">True or false?</string>
     <string name="round_hint_order">Put these in the right order</string>
     <string name="round_hint_match">Match the pairs</string>
-    <string name="round_hint_changeable">You can change answers until you submit</string>
     <string name="round_option_letters" translatable="false">ABCDEF</string>
     <string name="round_move_up">Move up</string>
     <string name="round_move_down">Move down</string>
@@ -73,4 +72,22 @@
     <string name="review_right_order">Right order</string>
     <string name="review_right_pairs">Right pairs</string>
     <string name="review_why">Why?</string>
+    <string name="round_hint_changeable">You can change any answer before you submit</string>
+    <string name="round_hint_tap_other">Tap the other one to change your answer</string>
+    <string name="round_hint_drag">Drag a step up or down</string>
+    <string name="round_hint_pair">One on the left, then one on the right</string>
+    <string name="round_tag_scenario">Read the situation and answer</string>
+    <string name="round_last_minute_one">Last minute! Question %1$s is not answered yet</string>
+    <string name="result_close_body">Just %1$s more right answers to pass. Try again with new questions.</string>
+    <string name="result_needed_passed">Passed! You needed %1$s</string>
+    <string name="result_needed_failed">You need %1$s to pass</string>
+    <string name="review_filter_all">All %1$s</string>
+    <string name="review_filter_wrong">Wrong %1$s</string>
+    <string name="review_filter_right">Right %1$s</string>
+    <string name="review_filter_empty">There are no questions to show here.</string>
+    <string name="review_your_answer_is">Your answer: %1$s</string>
+    <string name="review_order_right">The order was right</string>
+    <string name="review_order_wrong">The order was not right</string>
+    <string name="review_match_right">Every pair was right</string>
+    <string name="review_match_wrong">Not every pair was right</string>
 </resources>

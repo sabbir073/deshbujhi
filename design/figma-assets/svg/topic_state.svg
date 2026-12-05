@@ -1,0 +1,24 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="120" height="120" fill="#F5F5F5"/>
+<g id="Level art">
+<rect x="-752" y="-32" width="1048" height="184" rx="32" fill="white"/>
+<g id="Topic=How the state works">
+<g clip-path="url(#clip0_2_4)">
+<path id="Vector" d="M120 0H0V120H120V0Z" fill="#FDE4E8"/>
+<path id="Vector_2" opacity="0.35" d="M96 48C110.359 48 122 36.3594 122 22C122 7.6406 110.359 -4 96 -4C81.6406 -4 70 7.6406 70 22C70 36.3594 81.6406 48 96 48Z" fill="white"/>
+<path id="Vector_3" d="M97 92H23C21.3431 92 20 93.3431 20 95V97C20 98.6569 21.3431 100 23 100H97C98.6569 100 100 98.6569 100 97V95C100 93.3431 98.6569 92 97 92Z" fill="#23204A"/>
+<path id="Vector_4" d="M92 84H28C26.8954 84 26 84.8954 26 86V90C26 91.1046 26.8954 92 28 92H92C93.1046 92 94 91.1046 94 90V86C94 84.8954 93.1046 84 92 84Z" fill="#5E5A7A"/>
+<path id="Vector_5" d="M34 84V56M46 84V56M58 84V56M70 84V56M82 84V56" stroke-width="7" stroke="white"/>
+<path id="Vector_6" d="M34 84V56M46 84V56M58 84V56M70 84V56M82 84V56" stroke-width="2" stroke="#CFC9EA"/>
+<path id="Vector_7" d="M92 48H28C26.8954 48 26 48.8954 26 50V54C26 55.1046 26.8954 56 28 56H92C93.1046 56 94 55.1046 94 54V50C94 48.8954 93.1046 48 92 48Z" fill="#5E5A7A"/>
+<path id="Vector_8" d="M30 48C50 22.6667 70 22.6667 90 48H30Z" fill="#F0435A"/>
+<path id="Vector_9" d="M60 39C62.7614 39 65 36.7614 65 34C65 31.2386 62.7614 29 60 29C57.2386 29 55 31.2386 55 34C55 36.7614 57.2386 39 60 39Z" fill="#FFC233"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_2_4">
+<rect width="120" height="120" rx="32" fill="white"/>
+</clipPath>
+</defs>
+</svg>

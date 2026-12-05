@@ -29,8 +29,6 @@ sealed interface HomeUiState {
         val level: Level,
         /** True when the player has passed every published level and sees the last one. */
         val allLevelsPassed: Boolean = false,
-        val resetting: Boolean = false,
-        val resetFailed: Boolean = false,
         /** Blank when this build cannot offer Google sign-in. */
         val googleClientId: String = "",
         val signingIn: Boolean = false,
@@ -86,19 +84,6 @@ class HomeViewModel @Inject constructor(
             }
         }
 
-    fun resetLevel() {
-        val ready = _state.value as? HomeUiState.Ready ?: return
-        if (ready.resetting) return
-        _state.value = ready.copy(resetting = true, resetFailed = false)
-        viewModelScope.launch {
-            _state.value = try {
-                ready.copy(level = play.resetLevel(ready.level.number), resetting = false)
-            } catch (e: AppError) {
-                ready.copy(resetting = false, resetFailed = true)
-            }
-        }
-    }
-
     /** Called with the ID token once Google has shown its account picker. */
     fun signInWithGoogle(idToken: String) {
         val ready = _state.value as? HomeUiState.Ready ?: return
@@ -138,9 +123,5 @@ class HomeViewModel @Inject constructor(
 
     fun signInMessageShown() {
         _state.update { if (it is HomeUiState.Ready) it.copy(signInMessage = null) else it }
-    }
-
-    fun resetFailureShown() {
-        _state.update { if (it is HomeUiState.Ready) it.copy(resetFailed = false) else it }
     }
 }

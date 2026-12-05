@@ -27,3 +27,6 @@ dist/
 .env.*
 !.env.example
 infra/secrets/
+
+# Figma reference renders, only for comparing by eye
+design/figma-ref/

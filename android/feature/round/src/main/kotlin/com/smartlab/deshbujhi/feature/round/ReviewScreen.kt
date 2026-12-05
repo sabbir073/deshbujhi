@@ -1,11 +1,15 @@
 package com.smartlab.deshbujhi.feature.round
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,30 +19,50 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
-import com.smartlab.deshbujhi.core.designsystem.Radius
-import com.smartlab.deshbujhi.core.designsystem.Spacing
-import com.smartlab.deshbujhi.core.designsystem.component.DeshCard
+import com.smartlab.deshbujhi.core.designsystem.component.AnswerTile
+import com.smartlab.deshbujhi.core.designsystem.component.AnswerTileState
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
+import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.PairSide
 import com.smartlab.deshbujhi.core.model.QuestionType
 import com.smartlab.deshbujhi.core.model.ReviewItem
 import com.smartlab.deshbujhi.core.model.ReviewQuestion
 import com.smartlab.deshbujhi.core.model.RoundResult
+
+private val RowShape = RoundedCornerShape(20.dp)
+
+private enum class ReviewFilter { All, Wrong, Right }
 
 @Composable
 fun ReviewRoute(attemptId: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -48,82 +72,230 @@ fun ReviewRoute(attemptId: String, onClose: () -> Unit, modifier: Modifier = Mod
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    var filter by rememberSaveable { mutableStateOf(ReviewFilter.All) }
+    // The question that is open in detail, by its number in the round; null shows the list.
+    var openNumber by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    val ready = state as? ReviewUiState.Ready
+    val shown = ready?.questions.orEmpty().filter {
+        when (filter) {
+            ReviewFilter.All -> true
+            ReviewFilter.Wrong -> !it.correct
+            ReviewFilter.Right -> it.correct
+        }
+    }
+    val openIndex = shown.indexOfFirst { it.number == openNumber }
+    val open = shown.getOrNull(openIndex)
+
+    BackHandler(enabled = open != null) { openNumber = null }
+
     Column(
         modifier
             .fillMaxSize()
             .background(DeshTheme.colors.canvas)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Row(
-            modifier = Modifier.padding(start = Spacing.xs, end = Spacing.lg, top = Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onClose) {
-                Icon(
-                    painterResource(DeshIcons.ArrowBack),
-                    contentDescription = stringResource(R.string.review_close),
-                    tint = DeshTheme.colors.textPrimary,
+        DeshTopBar(
+            title = if (open != null && ready != null) {
+                stringResource(
+                    R.string.round_question_count,
+                    localDigits(open.number),
+                    localDigits(ready.questions.size),
                 )
-            }
-            Text(
-                stringResource(R.string.review_title),
-                style = DeshTheme.typography.titleLarge,
-                color = DeshTheme.colors.textPrimary,
-            )
-        }
+            } else {
+                stringResource(R.string.review_title)
+            },
+            onNavigate = { if (open != null) openNumber = null else onClose() },
+            navigateLabel = stringResource(R.string.review_close),
+        )
         when (val s = state) {
             ReviewUiState.Loading -> LoadingScreen()
             is ReviewUiState.Failed -> LoadFailed(s.offline, onRetry = viewModel::load)
-            is ReviewUiState.Ready -> ReviewList(s)
+            is ReviewUiState.Ready -> if (open != null) {
+                ReviewDetail(
+                    question = open,
+                    onPrevious = shown.getOrNull(openIndex - 1)?.let { previous -> { openNumber = previous.number } },
+                    onNext = shown.getOrNull(openIndex + 1)?.let { next -> { openNumber = next.number } },
+                )
+            } else {
+                ReviewList(s, shown, filter, onFilter = { filter = it }, onOpen = { openNumber = it })
+            }
         }
     }
 }
 
 @Composable
-private fun ReviewList(state: ReviewUiState.Ready) {
+private fun ReviewList(
+    state: ReviewUiState.Ready,
+    shown: List<ReviewQuestion>,
+    filter: ReviewFilter,
+    onFilter: (ReviewFilter) -> Unit,
+    onOpen: (Int) -> Unit,
+) {
+    val result = state.result
+    val wrong = result.total - result.correctCount
     LazyColumn(
-        contentPadding = PaddingValues(Spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "summary") { Summary(state.result) }
-        items(state.questions, key = { it.id }) { question -> QuestionReview(question) }
+        item(key = "summary") { Summary(result) }
+        item(key = "filters") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DeshChip(
+                    stringResource(R.string.review_filter_all, localDigits(result.total)),
+                    filter == ReviewFilter.All,
+                    onClick = { onFilter(ReviewFilter.All) },
+                )
+                DeshChip(
+                    stringResource(R.string.review_filter_wrong, localDigits(wrong)),
+                    filter == ReviewFilter.Wrong,
+                    onClick = { onFilter(ReviewFilter.Wrong) },
+                )
+                DeshChip(
+                    stringResource(R.string.review_filter_right, localDigits(result.correctCount)),
+                    filter == ReviewFilter.Right,
+                    onClick = { onFilter(ReviewFilter.Right) },
+                )
+            }
+        }
+        if (shown.isEmpty()) {
+            item(key = "empty") {
+                Text(
+                    stringResource(R.string.review_filter_empty),
+                    style = DeshTheme.typography.bodyLarge,
+                    color = DeshTheme.colors.textSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp),
+                )
+            }
+        }
+        items(shown, key = { it.number }) { question -> ReviewRow(question, onClick = { onOpen(question.number) }) }
     }
 }
 
 @Composable
 private fun Summary(result: RoundResult) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        SummaryTile(localDigits(result.correctCount), stringResource(R.string.review_correct), Modifier.weight(1f))
-        SummaryTile(localDigits(result.total - result.correctCount), stringResource(R.string.review_wrong), Modifier.weight(1f))
-        SummaryTile(localDigits(clockTime(result.timeTakenSeconds)), stringResource(R.string.review_time), Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun SummaryTile(value: String, label: String, modifier: Modifier = Modifier) {
-    DeshCard(modifier, contentPadding = PaddingValues(Spacing.md)) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, style = DeshTheme.typography.titleLarge, color = DeshTheme.colors.textPrimary)
-            Text(label, style = DeshTheme.typography.caption, color = DeshTheme.colors.textSecondary)
+    val colors = DeshTheme.colors
+    SurfaceCard(Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SummaryTile(
+                localDigits(result.correctCount),
+                stringResource(R.string.review_correct),
+                colors.successSoft,
+                colors.successStrong,
+                Modifier.weight(1f),
+            )
+            SummaryTile(
+                localDigits(result.total - result.correctCount),
+                stringResource(R.string.review_wrong),
+                colors.dangerSoft,
+                colors.dangerStrong,
+                Modifier.weight(1f),
+            )
+            SummaryTile(
+                localDigits(clockTime(result.timeTakenSeconds)),
+                stringResource(R.string.review_time),
+                colors.primarySoft,
+                colors.textBrand,
+                Modifier.weight(1f),
+            )
         }
     }
 }
 
 @Composable
-private fun QuestionReview(question: ReviewQuestion) {
-    val colors = DeshTheme.colors
-    DeshCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(
-                stringResource(if (question.correct) R.string.review_correct else R.string.review_wrong),
-                style = DeshTheme.typography.labelSmall,
-                color = if (question.correct) colors.successStrong else colors.dangerStrong,
-                modifier = Modifier
-                    .background(if (question.correct) colors.successSoft else colors.dangerSoft, Radius.full)
-                    .padding(horizontal = Spacing.sm, vertical = 2.dp),
-            )
-            Text(question.prompt, style = DeshTheme.typography.titleSmall, color = colors.textPrimary)
+private fun SummaryTile(value: String, label: String, container: Color, content: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .background(container, RoundedCornerShape(14.dp))
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(value, style = DeshTheme.typography.titleLarge, color = content)
+        Text(label, style = DeshTheme.typography.caption, color = content)
+    }
+}
 
+@Composable
+private fun ReviewRow(question: ReviewQuestion, onClick: () -> Unit) {
+    val colors = DeshTheme.colors
+    val right = question.correct
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (right) Modifier.softShadow(RowShape) else Modifier)
+            .clip(RowShape)
+            .background(if (right) colors.surface else colors.dangerSoft)
+            .then(if (right) Modifier else Modifier.border(1.5.dp, colors.danger, RowShape))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier
+                .size(32.dp)
+                .background(if (right) colors.success else colors.danger, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(localDigits(question.number), style = DeshTheme.typography.labelLarge, color = Color.White)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                question.prompt,
+                style = DeshTheme.typography.labelLarge,
+                color = colors.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                rowNote(question),
+                style = DeshTheme.typography.bodySmall,
+                color = if (right) colors.successStrong else colors.dangerStrong,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(
+            painterResource(DeshIcons.ChevronRight),
+            contentDescription = null,
+            tint = colors.textTertiary,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+/** The line under a question in the list: the right answer, or what the player gave instead. */
+@Composable
+private fun rowNote(question: ReviewQuestion): String {
+    if (question.selected.isEmpty()) return stringResource(R.string.review_not_answered)
+    return when (question.type) {
+        QuestionType.MCQ, QuestionType.SCENARIO, QuestionType.TRUE_FALSE -> {
+            val picked = question.items.firstOrNull { it.id in question.selected }?.text.orEmpty()
+            if (question.correct) picked else stringResource(R.string.review_your_answer_is, picked)
+        }
+        QuestionType.ORDER ->
+            stringResource(if (question.correct) R.string.review_order_right else R.string.review_order_wrong)
+        QuestionType.MATCH ->
+            stringResource(if (question.correct) R.string.review_match_right else R.string.review_match_wrong)
+    }
+}
+
+@Composable
+private fun ReviewDetail(question: ReviewQuestion, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?) {
+    val colors = DeshTheme.colors
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(question.prompt, style = DeshTheme.typography.titleMedium, color = colors.textPrimary)
             if (question.selected.isEmpty()) {
                 Text(
                     stringResource(R.string.review_not_answered),
@@ -136,36 +308,64 @@ private fun QuestionReview(question: ReviewQuestion) {
                 QuestionType.ORDER -> OrderKey(question)
                 QuestionType.MATCH -> MatchKey(question)
             }
-
-            if (question.explanation.isNotBlank()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(colors.surfaceMuted, Radius.md)
-                        .padding(Spacing.md),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-                ) {
-                    Text(stringResource(R.string.review_why), style = DeshTheme.typography.labelSmall, color = colors.textBrand)
-                    Text(question.explanation, style = DeshTheme.typography.bodyMedium, color = colors.textPrimary)
-                }
-            }
+            if (question.explanation.isNotBlank()) WhyCard(question.explanation)
+        }
+        Row(
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            DeshButton(
+                text = stringResource(R.string.round_previous),
+                onClick = { onPrevious?.invoke() },
+                modifier = Modifier.weight(1f),
+                style = DeshButtonStyle.Neutral,
+                enabled = onPrevious != null,
+            )
+            DeshButton(
+                text = stringResource(R.string.round_next),
+                onClick = { onNext?.invoke() },
+                modifier = Modifier.weight(1f),
+                enabled = onNext != null,
+            )
         }
     }
 }
 
-private enum class Mark { RIGHT, WRONG, NONE }
+@Composable
+private fun WhyCard(explanation: String) {
+    val colors = DeshTheme.colors
+    SurfaceCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(
+                    painterResource(DeshIcons.LightbulbFilled),
+                    contentDescription = null,
+                    tint = colors.gold,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(stringResource(R.string.review_why), style = DeshTheme.typography.titleSmall, color = colors.textPrimary)
+            }
+            Text(explanation, style = DeshTheme.typography.bodyMedium, color = colors.textSecondary)
+        }
+    }
+}
 
-/** Every option, with the right one in green and a wrong pick in red. */
+/** The player's pick and the right option, as the design shows them: red, green or dashed green. */
 @Composable
 private fun ChoiceKey(question: ReviewQuestion) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        question.items.forEach { item ->
-            val mark = when {
-                item.isCorrect -> Mark.RIGHT
-                item.id in question.selected -> Mark.WRONG
-                else -> Mark.NONE
+    val letters = stringResource(R.string.round_option_letters)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        question.items.forEachIndexed { index, item ->
+            val picked = item.id in question.selected
+            val state = when {
+                item.isCorrect && picked -> AnswerTileState.Correct
+                item.isCorrect -> AnswerTileState.MissedCorrect
+                picked -> AnswerTileState.Wrong
+                else -> return@forEachIndexed
             }
-            KeyRow(item.text, mark)
+            AnswerTile(state = state, badge = letters.getOrNull(index)?.toString().orEmpty()) {
+                KeyText(item.text)
+            }
         }
     }
 }
@@ -179,13 +379,19 @@ private fun OrderKey(question: ReviewQuestion) {
         KeyGroup(stringResource(R.string.review_your_answer)) {
             question.selected.mapNotNull(byId::get).forEachIndexed { index, item ->
                 val inPlace = rightOrder.getOrNull(index)?.id == item.id
-                KeyRow(localDigits(index + 1) + ". " + item.text, if (inPlace) Mark.RIGHT else Mark.WRONG)
+                AnswerTile(
+                    state = if (inPlace) AnswerTileState.Correct else AnswerTileState.Wrong,
+                    badge = localDigits(index + 1),
+                ) { KeyText(item.text) }
             }
         }
     }
     KeyGroup(stringResource(R.string.review_right_order)) {
         rightOrder.forEachIndexed { index, item ->
-            KeyRow(localDigits(index + 1) + ". " + item.text, Mark.RIGHT)
+            AnswerTile(
+                state = if (question.correct) AnswerTileState.Correct else AnswerTileState.MissedCorrect,
+                badge = localDigits(index + 1),
+            ) { KeyText(item.text) }
         }
     }
 }
@@ -200,14 +406,18 @@ private fun MatchKey(question: ReviewQuestion) {
             question.selected.chunked(2).forEach { ids ->
                 val left = byId[ids.first()] ?: return@forEach
                 val right = ids.getOrNull(1)?.let(byId::get) ?: return@forEach
-                KeyRow(pairLine(left, right), if (left.pairKey == right.pairKey) Mark.RIGHT else Mark.WRONG)
+                AnswerTile(
+                    state = if (left.pairKey == right.pairKey) AnswerTileState.Correct else AnswerTileState.Wrong,
+                ) { KeyText(pairLine(left, right)) }
             }
         }
     }
     KeyGroup(stringResource(R.string.review_right_pairs)) {
         question.items.filter { it.side == PairSide.LEFT }.forEach { left ->
             val right = rightByKey[left.pairKey] ?: return@forEach
-            KeyRow(pairLine(left, right), Mark.RIGHT)
+            AnswerTile(
+                state = if (question.correct) AnswerTileState.Correct else AnswerTileState.MissedCorrect,
+            ) { KeyText(pairLine(left, right)) }
         }
     }
 }
@@ -216,33 +426,18 @@ private fun pairLine(left: ReviewItem, right: ReviewItem) = left.text + "  =  " 
 
 @Composable
 private fun KeyGroup(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(title, style = DeshTheme.typography.labelSmall, color = DeshTheme.colors.textSecondary)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, style = DeshTheme.typography.labelMedium, color = DeshTheme.colors.textSecondary)
         content()
     }
 }
 
 @Composable
-private fun KeyRow(text: String, mark: Mark) {
-    val colors = DeshTheme.colors
-    val background = when (mark) {
-        Mark.RIGHT -> colors.successSoft
-        Mark.WRONG -> colors.dangerSoft
-        Mark.NONE -> colors.surfaceMuted
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(background, Radius.md)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        Text(text, style = DeshTheme.typography.bodyMedium, color = colors.textPrimary, modifier = Modifier.weight(1f))
-        when (mark) {
-            Mark.RIGHT -> Icon(painterResource(DeshIcons.Check), contentDescription = stringResource(R.string.review_correct), tint = colors.successStrong, modifier = Modifier.size(18.dp))
-            Mark.WRONG -> Icon(painterResource(DeshIcons.Close), contentDescription = stringResource(R.string.review_wrong), tint = colors.dangerStrong, modifier = Modifier.size(18.dp))
-            Mark.NONE -> Box(Modifier.size(18.dp))
-        }
-    }
+private fun RowScope.KeyText(text: String) {
+    Text(
+        text,
+        style = DeshTheme.typography.titleSmall,
+        color = DeshTheme.colors.textPrimary,
+        modifier = Modifier.weight(1f),
+    )
 }

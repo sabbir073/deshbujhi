@@ -1,35 +1,32 @@
 package com.smartlab.deshbujhi.feature.round
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,11 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -57,16 +49,28 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
-import com.smartlab.deshbujhi.core.designsystem.Radius
-import com.smartlab.deshbujhi.core.designsystem.Spacing
+import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.DeshCard
+import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
+import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.Mascot
+import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
+import com.smartlab.deshbujhi.core.designsystem.component.QuestionDot
+import com.smartlab.deshbujhi.core.designsystem.component.QuestionDotState
+import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
+import com.smartlab.deshbujhi.core.designsystem.component.Tag
+import com.smartlab.deshbujhi.core.designsystem.component.TimerPill
+import com.smartlab.deshbujhi.core.designsystem.component.TimerState
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.QuestionType
 import com.smartlab.deshbujhi.core.model.isAnsweredBy
+
+private const val SECONDS_PER_MINUTE = 60
+private const val WARNING_SECONDS = 180
 
 @Composable
 fun RoundRoute(
@@ -138,6 +142,7 @@ private fun RoundFailed(reason: RoundUiState.Failed.Reason, onRetry: () -> Unit,
     }
 }
 
+
 @Composable
 private fun RoundContent(
     state: RoundUiState.Playing,
@@ -175,12 +180,10 @@ private fun RoundContent(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (state.lastMinute && state.unansweredCount > 0) {
-                    LastMinuteBanner(state.unansweredCount)
-                }
+                if (state.lastMinute && state.unansweredCount > 0) LastMinuteBanner(state)
                 QuestionCard(state)
                 AnswerArea(
                     question = state.question,
@@ -191,18 +194,12 @@ private fun RoundContent(
                     onMoveStep = onMoveStep,
                     onTapMatchItem = onTapMatchItem,
                 )
-                Text(
-                    stringResource(R.string.round_hint_changeable),
-                    style = DeshTheme.typography.caption,
-                    color = DeshTheme.colors.textTertiary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
 
+            HintRow(state.question.type)
             Row(
-                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 DeshButton(
                     text = stringResource(R.string.round_previous),
@@ -250,19 +247,18 @@ private fun RoundContent(
 
 @Composable
 private fun RoundTopBar(state: RoundUiState.Playing, onClose: () -> Unit) {
+    val time = localDigits(
+        "%02d:%02d".format(state.secondsLeft / SECONDS_PER_MINUTE, state.secondsLeft % SECONDS_PER_MINUTE),
+    )
+    val timeDescription = stringResource(R.string.round_time_left, time)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Spacing.xs, end = Spacing.lg, top = Spacing.sm),
+            .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        IconButton(onClick = onClose) {
-            Icon(
-                painterResource(DeshIcons.Close),
-                contentDescription = stringResource(R.string.round_close),
-                tint = DeshTheme.colors.textPrimary,
-            )
-        }
+        DeshIconButton(DeshIcons.Close, stringResource(R.string.round_close), onClose)
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(
@@ -270,7 +266,7 @@ private fun RoundTopBar(state: RoundUiState.Playing, onClose: () -> Unit) {
                     localDigits(state.attempt.levelNumber),
                     localDigits(state.attempt.roundNumber),
                 ),
-                style = DeshTheme.typography.caption,
+                style = DeshTheme.typography.labelMedium,
                 color = DeshTheme.colors.textSecondary,
             )
             Text(
@@ -283,206 +279,235 @@ private fun RoundTopBar(state: RoundUiState.Playing, onClose: () -> Unit) {
                 color = DeshTheme.colors.textPrimary,
             )
         }
-        TimerPill(state.secondsLeft, state.attempt.timeLimitSeconds, state.lastMinute)
-    }
-}
-
-@Composable
-private fun TimerPill(secondsLeft: Long, timeLimitSeconds: Int, urgent: Boolean) {
-    val colors = DeshTheme.colors
-    val accent = if (urgent || secondsLeft <= 0) colors.danger else colors.success
-    val track = colors.surfaceMuted
-    val fraction = (secondsLeft.toFloat() / timeLimitSeconds.coerceAtLeast(1)).coerceIn(0f, 1f)
-    val time = localDigits("%02d:%02d".format(secondsLeft / SECONDS_PER_MINUTE, secondsLeft % SECONDS_PER_MINUTE))
-    val description = stringResource(R.string.round_time_left, time)
-
-    Row(
-        modifier = Modifier
-            .background(if (urgent) colors.dangerSoft else colors.surface, Radius.full)
-            .border(1.dp, if (urgent) colors.danger else colors.border, Radius.full)
-            .padding(horizontal = Spacing.md, vertical = 6.dp)
-            .semantics(mergeDescendants = true) { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        Canvas(Modifier.size(18.dp)) {
-            val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-            val inset = stroke.width / 2
-            val arcSize = Size(size.width - stroke.width, size.height - stroke.width)
-            drawArc(track, 0f, FULL_CIRCLE, false, Offset(inset, inset), arcSize, style = stroke)
-            drawArc(accent, START_AT_TOP, FULL_CIRCLE * fraction, false, Offset(inset, inset), arcSize, style = stroke)
-        }
-        Text(time, style = DeshTheme.typography.labelLarge, color = if (urgent) colors.dangerStrong else colors.textPrimary)
+        TimerPill(
+            time = time,
+            fractionLeft = state.secondsLeft.toFloat() / state.attempt.timeLimitSeconds.coerceAtLeast(1),
+            state = when {
+                state.secondsLeft <= RoundUiState.LAST_MINUTE_SECONDS -> TimerState.LastMinute
+                state.secondsLeft <= WARNING_SECONDS -> TimerState.Warning
+                else -> TimerState.Calm
+            },
+            modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = timeDescription },
+        )
     }
 }
 
 @Composable
 private fun QuestionNavigator(state: RoundUiState.Playing, onGoTo: (Int) -> Unit) {
-    val colors = DeshTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         state.attempt.questions.forEachIndexed { index, question ->
-            val answered = question.isAnsweredBy(state.answers[question.id])
-            val current = index == state.index
             val label = stringResource(R.string.round_go_to_question, localDigits(index + 1))
-            Box(
+            QuestionDot(
+                number = localDigits(index + 1),
+                state = when {
+                    index == state.index -> QuestionDotState.Current
+                    question.isAnsweredBy(state.answers[question.id]) -> QuestionDotState.Answered
+                    else -> QuestionDotState.Empty
+                },
                 // Equal shares of the row, so all ten fit on a narrow phone.
                 modifier = Modifier
                     .weight(1f)
                     .widthIn(max = 40.dp)
                     .aspectRatio(1f)
-                    .clip(Radius.sm)
-                    .background(if (answered) colors.primary else colors.surface)
-                    .border(
-                        width = if (current) 2.dp else 1.dp,
-                        color = if (current) colors.primaryStrong else colors.border,
-                        shape = Radius.sm,
-                    )
                     .clickable(role = Role.Button, onClickLabel = label) { onGoTo(index) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    localDigits(index + 1),
-                    style = DeshTheme.typography.labelSmall,
-                    color = if (answered) colors.textOnPrimary else colors.textSecondary,
-                )
-            }
+            )
         }
     }
 }
 
 @Composable
-private fun LastMinuteBanner(unanswered: Int) {
-    Text(
-        stringResource(R.string.round_last_minute, localDigits(unanswered)),
-        style = DeshTheme.typography.labelMedium,
-        color = DeshTheme.colors.dangerStrong,
+private fun LastMinuteBanner(state: RoundUiState.Playing) {
+    val colors = DeshTheme.colors
+    val shape = RoundedCornerShape(18.dp)
+    val questions = state.attempt.questions
+    val firstOpen = questions.indexOfFirst { !it.isAnsweredBy(state.answers[it.id]) }
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(DeshTheme.colors.dangerSoft, Radius.md)
-            .border(1.dp, DeshTheme.colors.danger, Radius.md)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    )
+            .background(colors.dangerSoft, shape)
+            .border(1.5.dp, colors.danger, shape)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            painterResource(DeshIcons.TimerFilled),
+            contentDescription = null,
+            tint = colors.danger,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            text = if (state.unansweredCount == 1) {
+                stringResource(R.string.round_last_minute_one, localDigits(firstOpen + 1))
+            } else {
+                stringResource(R.string.round_last_minute, localDigits(state.unansweredCount))
+            },
+            style = DeshTheme.typography.labelLarge,
+            color = colors.dangerStrong,
+        )
+    }
 }
 
 @Composable
 private fun QuestionCard(state: RoundUiState.Playing) {
-    val hint = when (state.question.type) {
-        QuestionType.MCQ, QuestionType.SCENARIO -> R.string.round_hint_choice
-        QuestionType.TRUE_FALSE -> R.string.round_hint_true_false
-        QuestionType.ORDER -> R.string.round_hint_order
-        QuestionType.MATCH -> R.string.round_hint_match
+    val (icon, label) = when (state.question.type) {
+        QuestionType.MCQ -> DeshIcons.Quiz to R.string.round_hint_choice
+        QuestionType.SCENARIO -> DeshIcons.Help to R.string.round_tag_scenario
+        QuestionType.TRUE_FALSE -> DeshIcons.Help to R.string.round_hint_true_false
+        QuestionType.ORDER -> DeshIcons.DragIndicator to R.string.round_hint_order
+        QuestionType.MATCH -> DeshIcons.Link to R.string.round_hint_match
     }
-    DeshCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text(
-                stringResource(hint),
-                style = DeshTheme.typography.labelSmall,
-                color = DeshTheme.colors.textBrand,
-                modifier = Modifier
-                    .background(DeshTheme.colors.primarySoft, Radius.full)
-                    .padding(horizontal = Spacing.sm, vertical = 2.dp),
+    SurfaceCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(18.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Tag(
+                text = stringResource(label),
+                container = DeshTheme.colors.primarySoft,
+                contentColor = DeshTheme.colors.textBrand,
+                iconRes = icon,
             )
             Text(
                 state.question.prompt,
-                style = DeshTheme.typography.titleMedium,
+                style = DeshTheme.typography.titleLarge,
                 color = DeshTheme.colors.textPrimary,
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** One line above the buttons that says how this kind of question is answered. */
+@Composable
+private fun HintRow(type: QuestionType) {
+    val hint = when (type) {
+        QuestionType.MCQ, QuestionType.SCENARIO -> R.string.round_hint_changeable
+        QuestionType.TRUE_FALSE -> R.string.round_hint_tap_other
+        QuestionType.ORDER -> R.string.round_hint_drag
+        QuestionType.MATCH -> R.string.round_hint_pair
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+    ) {
+        Icon(
+            painterResource(DeshIcons.Info),
+            contentDescription = null,
+            tint = DeshTheme.colors.textTertiary,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(stringResource(hint), style = DeshTheme.typography.bodySmall, color = DeshTheme.colors.textTertiary)
+    }
+}
+
 @Composable
 private fun SubmitSheet(state: RoundUiState.Playing, onSubmit: () -> Unit, onDismiss: () -> Unit) {
-    val total = state.attempt.questions.size
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = DeshTheme.colors.surface) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = Spacing.xl)
-                .padding(bottom = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                stringResource(R.string.round_submit_title),
-                style = DeshTheme.typography.headline,
-                color = DeshTheme.colors.textPrimary,
-            )
-            Text(
-                text = if (state.unansweredCount == 0) {
-                    stringResource(R.string.round_submit_all_answered, localDigits(total))
-                } else {
-                    stringResource(
-                        R.string.round_submit_some_left,
-                        localDigits(state.answeredCount),
-                        localDigits(state.unansweredCount),
-                    )
-                },
-                style = DeshTheme.typography.bodyMedium,
-                color = DeshTheme.colors.textSecondary,
-                textAlign = TextAlign.Center,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                DeshButton(
-                    text = stringResource(R.string.round_submit_back),
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f),
-                    style = DeshButtonStyle.Neutral,
+    val colors = DeshTheme.colors
+    val questions = state.attempt.questions
+    DeshBottomSheet(onDismiss) {
+        Mascot(MascotPose.Think, 96.dp)
+        Text(
+            stringResource(R.string.round_submit_title),
+            style = DeshTheme.typography.headline,
+            color = colors.textPrimary,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = if (state.unansweredCount == 0) {
+                stringResource(R.string.round_submit_all_answered, localDigits(questions.size))
+            } else {
+                stringResource(
+                    R.string.round_submit_some_left,
+                    localDigits(state.answeredCount),
+                    localDigits(state.unansweredCount),
                 )
-                DeshButton(
-                    text = stringResource(R.string.round_submit),
-                    onClick = onSubmit,
-                    modifier = Modifier.weight(1f),
-                    style = DeshButtonStyle.Success,
+            },
+            style = DeshTheme.typography.bodyLarge,
+            color = colors.textSecondary,
+            textAlign = TextAlign.Center,
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            questions.forEachIndexed { index, question ->
+                QuestionDot(
+                    number = localDigits(index + 1),
+                    state = if (question.isAnsweredBy(state.answers[question.id])) {
+                        QuestionDotState.Answered
+                    } else {
+                        QuestionDotState.Empty
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .widthIn(max = 36.dp)
+                        .aspectRatio(1f),
                 )
             }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            DeshButton(
+                text = stringResource(R.string.round_submit_back),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+                style = DeshButtonStyle.Neutral,
+            )
+            DeshButton(
+                text = stringResource(R.string.round_submit),
+                onClick = onSubmit,
+                modifier = Modifier.weight(1f),
+                style = DeshButtonStyle.Success,
+            )
         }
     }
 }
 
 @Composable
 private fun TimeUpDialog(busy: Boolean, onSeeResult: () -> Unit) {
-    AlertDialog(
-        // Not dismissible: the only way on is the result.
-        onDismissRequest = {},
-        title = { Text(stringResource(R.string.round_time_up_title), style = DeshTheme.typography.headline) },
-        text = { Text(stringResource(R.string.round_time_up_body), style = DeshTheme.typography.bodyMedium) },
-        confirmButton = {
-            DeshButton(
-                text = stringResource(R.string.round_see_result),
-                onClick = onSeeResult,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !busy,
-            )
-        },
-    )
+    // Not dismissible: the only way on is the result.
+    DeshDialog(onDismiss = {}, dismissible = false) {
+        Mascot(MascotPose.Timer, 120.dp)
+        DialogText(R.string.round_time_up_title, R.string.round_time_up_body)
+        DeshButton(
+            text = stringResource(R.string.round_see_result),
+            onClick = onSeeResult,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy,
+        )
+    }
 }
 
 @Composable
 private fun LeaveDialog(onStay: () -> Unit, onLeave: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onStay,
-        title = { Text(stringResource(R.string.round_leave_title), style = DeshTheme.typography.titleLarge) },
-        text = { Text(stringResource(R.string.round_leave_body), style = DeshTheme.typography.bodyMedium) },
-        confirmButton = {
-            TextButton(onClick = onStay) { Text(stringResource(R.string.round_leave_stay)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onLeave) {
-                Text(stringResource(R.string.round_leave_confirm), color = DeshTheme.colors.danger)
-            }
-        },
-    )
+    DeshDialog(onDismiss = onStay) {
+        Mascot(MascotPose.Shocked, 110.dp)
+        DialogText(R.string.round_leave_title, R.string.round_leave_body)
+        DeshButton(stringResource(R.string.round_leave_stay), onStay, Modifier.fillMaxWidth())
+        DeshButton(
+            text = stringResource(R.string.round_leave_confirm),
+            onClick = onLeave,
+            modifier = Modifier.width(160.dp),
+            style = DeshButtonStyle.Ghost,
+            size = DeshButtonSize.Medium,
+        )
+    }
 }
 
-private const val SECONDS_PER_MINUTE = 60
-private const val FULL_CIRCLE = 360f
-private const val START_AT_TOP = -90f
+@Composable
+private fun DialogText(@StringRes title: Int, @StringRes body: Int) {
+    Text(
+        stringResource(title),
+        style = DeshTheme.typography.headline,
+        color = DeshTheme.colors.textPrimary,
+        textAlign = TextAlign.Center,
+    )
+    Text(
+        stringResource(body),
+        style = DeshTheme.typography.bodyLarge,
+        color = DeshTheme.colors.textSecondary,
+        textAlign = TextAlign.Center,
+    )
+}

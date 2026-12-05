@@ -56,7 +56,7 @@ private fun DeshColors.toMaterial(): ColorScheme {
         primaryContainer = primarySoft,
         onPrimaryContainer = textBrand,
         secondary = gold,
-        onSecondary = MascotInk,
+        onSecondary = onGold,
         secondaryContainer = goldSoft,
         onSecondaryContainer = textPrimary,
         tertiary = success,

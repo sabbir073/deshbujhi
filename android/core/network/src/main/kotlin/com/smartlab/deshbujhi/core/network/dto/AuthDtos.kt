@@ -53,6 +53,7 @@ data class MeDto(
     @SerialName("is_guest") val isGuest: Boolean,
     val username: String,
     @SerialName("display_name") val displayName: String,
+    val avatar: String? = null,
     @SerialName("avatar_url") val avatarUrl: String? = null,
     @SerialName("xp_total") val xpTotal: Long,
     val coins: Int,
@@ -60,6 +61,7 @@ data class MeDto(
     @SerialName("streak_current") val streakCurrent: Int,
     @SerialName("streak_best") val streakBest: Int,
     val shields: Int,
+    @SerialName("played_today") val playedToday: Boolean = false,
 )
 
 @Serializable
