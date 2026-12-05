@@ -713,6 +713,77 @@ paths:
         "404":
           $ref: "#/components/responses/Problem"
 
+  /v1/event:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: The national-day event that runs today
+      description: >
+        An event runs from seven days before a national day until the end of
+        that day in Dhaka. It has its own quiz of ten questions, a leaderboard
+        and a badge that cannot be earned afterwards.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The running event.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/event/attempt:
+    post:
+      operationId: startEvent
+      tags: [events]
+      summary: Start a try of the event quiz, or get the one still running
+      description: A player may play again. Every try draws fresh questions and the best score counts.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The questions without the answer key, and the deadline.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventAttempt"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/event/submit:
+    post:
+      operationId: submitEvent
+      tags: [events]
+      summary: Hand in the answers of the event quiz
+      description: Answers that arrive after the time is up are not counted.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticeAnswers"
+      responses:
+        "200":
+          description: The marked try.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventResult"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
   /v1/streak:
     get:
       operationId: getStreak
@@ -1969,6 +2040,141 @@ components:
           description: In the order asked.
           items:
             $ref: "#/components/schemas/DailyQuestion"
+
+    EventLeader:
+      type: object
+      required: [rank, user_id, display_name, avatar, district_bn, district_en, score]
+      properties:
+        rank:
+          type: integer
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        district_bn:
+          type: string
+          nullable: true
+        district_en:
+          type: string
+          nullable: true
+        score:
+          type: integer
+          description: The player's best number of right answers in the event.
+
+    EventStanding:
+      type: object
+      required: [rank, score]
+      properties:
+        rank:
+          type: integer
+        score:
+          type: integer
+
+    Event:
+      type: object
+      required:
+        - key
+        - theme
+        - title_bn
+        - title_en
+        - intro_bn
+        - intro_en
+        - greeting_bn
+        - greeting_en
+        - date
+        - ends_at
+        - question_count
+        - time_limit_seconds
+        - badge_score
+        - players
+        - badge
+        - leaders
+      properties:
+        key:
+          type: string
+        theme:
+          type: string
+          description: Key of the colours and pictures drawn into the app, such as victory_day.
+        title_bn:
+          type: string
+        title_en:
+          type: string
+        intro_bn:
+          type: string
+        intro_en:
+          type: string
+        greeting_bn:
+          type: string
+          description: The line the home screen greets the player with while the event runs.
+        greeting_en:
+          type: string
+        date:
+          type: string
+          description: The national day, the last day of the event, as YYYY-MM-DD on the Dhaka calendar.
+        ends_at:
+          type: string
+          format: date-time
+        question_count:
+          type: integer
+        time_limit_seconds:
+          type: integer
+        badge_score:
+          type: integer
+          description: The score that earns the limited badge.
+        players:
+          type: integer
+          description: How many players have finished the quiz at least once.
+        badge:
+          $ref: "#/components/schemas/Badge"
+        leaders:
+          type: array
+          description: The top of the event leaderboard.
+          items:
+            $ref: "#/components/schemas/EventLeader"
+        me:
+          $ref: "#/components/schemas/EventStanding"
+
+    EventAttempt:
+      type: object
+      required: [id, deadline_at, time_limit_seconds, questions]
+      properties:
+        id:
+          type: string
+          format: uuid
+        deadline_at:
+          type: string
+          format: date-time
+        time_limit_seconds:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+
+    EventResult:
+      type: object
+      required: [correct_count, total, best, rank, questions]
+      properties:
+        correct_count:
+          type: integer
+        total:
+          type: integer
+        best:
+          type: integer
+          description: The player's best score in the event, this try included.
+        rank:
+          type: integer
+        new_badge:
+          $ref: "#/components/schemas/Badge"
+        questions:
+          type: array
+          description: In the order asked.
+          items:
+            $ref: "#/components/schemas/ReviewQuestion"
 
     ShopItemKind:
       type: string

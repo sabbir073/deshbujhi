@@ -70,7 +70,11 @@ SELECT (EXISTS (SELECT 1 FROM user_seen_questions s WHERE s.user_id = $1 AND s.q
                FROM daily_attempts a
                         JOIN daily_challenges c ON c.day = a.day
                WHERE a.user_id = $1
-                 AND $2::uuid = ANY (c.question_ids)))::boolean AS seen
+                 AND $2::uuid = ANY (c.question_ids))
+    OR EXISTS (SELECT 1
+               FROM event_attempts e
+               WHERE e.user_id = $1
+                 AND $2::uuid = ANY (e.question_ids)))::boolean AS seen
 `
 
 type HasSeenQuestionParams struct {
@@ -78,7 +82,7 @@ type HasSeenQuestionParams struct {
 	QuestionID uuid.UUID
 }
 
-// True for a question the player met in a round or in a daily challenge.
+// True for a question the player met in a round, a daily challenge or an event.
 func (q *Queries) HasSeenQuestion(ctx context.Context, arg HasSeenQuestionParams) (bool, error) {
 	row := q.db.QueryRow(ctx, hasSeenQuestion, arg.UserID, arg.QuestionID)
 	var seen bool

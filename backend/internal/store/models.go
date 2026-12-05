@@ -610,6 +610,41 @@ type District struct {
 	DivisionEn string
 }
 
+type Event struct {
+	Key        string
+	Theme      string
+	TitleBn    string
+	TitleEn    string
+	IntroBn    string
+	IntroEn    string
+	GreetingBn string
+	GreetingEn string
+	Day        time.Time
+	StartsOn   time.Time
+	BadgeKey   string
+	IsActive   bool
+}
+
+type EventAttempt struct {
+	ID           uuid.UUID
+	UserID       uuid.UUID
+	EventKey     string
+	QuestionIds  []uuid.UUID
+	StartedAt    time.Time
+	DeadlineAt   time.Time
+	SubmittedAt  *time.Time
+	Answers      []byte
+	CorrectIds   []uuid.UUID
+	CorrectCount *int16
+}
+
+type EventScore struct {
+	EventKey  string
+	UserID    uuid.UUID
+	BestCount int16
+	BestAt    time.Time
+}
+
 type Level struct {
 	ID                int32
 	Number            int32
@@ -688,7 +723,7 @@ type Profile struct {
 
 type Question struct {
 	ID            uuid.UUID
-	LevelID       int32
+	LevelID       *int32
 	Type          QuestionType
 	PromptBn      string
 	PromptEn      *string
@@ -700,6 +735,7 @@ type Question struct {
 	PublishedAt   *time.Time
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
+	EventKey      *string
 }
 
 type QuestionItem struct {

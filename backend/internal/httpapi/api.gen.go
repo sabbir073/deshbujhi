@@ -513,6 +513,79 @@ type DistrictSummary struct {
 	Players int    `json:"players"`
 }
 
+// Event defines model for Event.
+type Event struct {
+	Badge Badge `json:"badge"`
+
+	// BadgeScore The score that earns the limited badge.
+	BadgeScore int `json:"badge_score"`
+
+	// Date The national day, the last day of the event, as YYYY-MM-DD on the Dhaka calendar.
+	Date   string    `json:"date"`
+	EndsAt time.Time `json:"ends_at"`
+
+	// GreetingBn The line the home screen greets the player with while the event runs.
+	GreetingBn string `json:"greeting_bn"`
+	GreetingEn string `json:"greeting_en"`
+	IntroBn    string `json:"intro_bn"`
+	IntroEn    string `json:"intro_en"`
+	Key        string `json:"key"`
+
+	// Leaders The top of the event leaderboard.
+	Leaders []EventLeader  `json:"leaders"`
+	Me      *EventStanding `json:"me,omitempty"`
+
+	// Players How many players have finished the quiz at least once.
+	Players       int `json:"players"`
+	QuestionCount int `json:"question_count"`
+
+	// Theme Key of the colours and pictures drawn into the app, such as victory_day.
+	Theme            string `json:"theme"`
+	TimeLimitSeconds int    `json:"time_limit_seconds"`
+	TitleBn          string `json:"title_bn"`
+	TitleEn          string `json:"title_en"`
+}
+
+// EventAttempt defines model for EventAttempt.
+type EventAttempt struct {
+	DeadlineAt       time.Time          `json:"deadline_at"`
+	Id               openapi_types.UUID `json:"id"`
+	Questions        []Question         `json:"questions"`
+	TimeLimitSeconds int                `json:"time_limit_seconds"`
+}
+
+// EventLeader defines model for EventLeader.
+type EventLeader struct {
+	Avatar      *string `json:"avatar"`
+	DisplayName string  `json:"display_name"`
+	DistrictBn  *string `json:"district_bn"`
+	DistrictEn  *string `json:"district_en"`
+	Rank        int     `json:"rank"`
+
+	// Score The player's best number of right answers in the event.
+	Score  int                `json:"score"`
+	UserId openapi_types.UUID `json:"user_id"`
+}
+
+// EventResult defines model for EventResult.
+type EventResult struct {
+	// Best The player's best score in the event, this try included.
+	Best         int    `json:"best"`
+	CorrectCount int    `json:"correct_count"`
+	NewBadge     *Badge `json:"new_badge,omitempty"`
+
+	// Questions In the order asked.
+	Questions []ReviewQuestion `json:"questions"`
+	Rank      int              `json:"rank"`
+	Total     int              `json:"total"`
+}
+
+// EventStanding defines model for EventStanding.
+type EventStanding struct {
+	Rank  int `json:"rank"`
+	Score int `json:"score"`
+}
+
 // GoogleSignInRequest defines model for GoogleSignInRequest.
 type GoogleSignInRequest struct {
 	Device DeviceInfo `json:"device"`
@@ -1011,6 +1084,9 @@ type RefreshTokensJSONRequestBody = RefreshRequest
 // SubmitDailyJSONRequestBody defines body for SubmitDaily for application/json ContentType.
 type SubmitDailyJSONRequestBody = PracticeAnswers
 
+// SubmitEventJSONRequestBody defines body for SubmitEvent for application/json ContentType.
+type SubmitEventJSONRequestBody = PracticeAnswers
+
 // UpdateMeJSONRequestBody defines body for UpdateMe for application/json ContentType.
 type UpdateMeJSONRequestBody = UpdateProfileRequest
 
@@ -1076,6 +1152,15 @@ type ServerInterface interface {
 	// ListDistricts The 64 districts, for the profile form
 	// (GET /v1/districts)
 	ListDistricts(w http.ResponseWriter, r *http.Request)
+	// GetEvent The national-day event that runs today
+	// (GET /v1/event)
+	GetEvent(w http.ResponseWriter, r *http.Request)
+	// StartEvent Start a try of the event quiz, or get the one still running
+	// (POST /v1/event/attempt)
+	StartEvent(w http.ResponseWriter, r *http.Request)
+	// SubmitEvent Hand in the answers of the event quiz
+	// (POST /v1/event/submit)
+	SubmitEvent(w http.ResponseWriter, r *http.Request)
 	// GetLeaderboard A leaderboard with the player's own place
 	// (GET /v1/leaderboards/{scope})
 	GetLeaderboard(w http.ResponseWriter, r *http.Request, scope LeaderboardScope, params GetLeaderboardParams)
@@ -1225,6 +1310,24 @@ func (_ Unimplemented) SubmitDaily(w http.ResponseWriter, r *http.Request) {
 // ListDistricts The 64 districts, for the profile form
 // (GET /v1/districts)
 func (_ Unimplemented) ListDistricts(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetEvent The national-day event that runs today
+// (GET /v1/event)
+func (_ Unimplemented) GetEvent(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// StartEvent Start a try of the event quiz, or get the one still running
+// (POST /v1/event/attempt)
+func (_ Unimplemented) StartEvent(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// SubmitEvent Hand in the answers of the event quiz
+// (POST /v1/event/submit)
+func (_ Unimplemented) SubmitEvent(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1590,6 +1693,48 @@ func (siw *ServerInterfaceWrapper) ListDistricts(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListDistricts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetEvent operation middleware
+func (siw *ServerInterfaceWrapper) GetEvent(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetEvent(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartEvent operation middleware
+func (siw *ServerInterfaceWrapper) StartEvent(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartEvent(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SubmitEvent operation middleware
+func (siw *ServerInterfaceWrapper) SubmitEvent(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SubmitEvent(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2174,6 +2319,15 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/daily/result", wrapper.GetDailyResult)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/event", wrapper.GetEvent)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/event/attempt", wrapper.StartEvent)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/event/submit", wrapper.SubmitEvent)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/streak", wrapper.GetStreak)

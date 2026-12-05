@@ -42,6 +42,8 @@ var playProblems = []struct {
 	{game.ErrDailyNotReady, http.StatusNotFound, "daily_not_ready"},
 	{game.ErrDailyDone, http.StatusConflict, "daily_done"},
 	{game.ErrDailyNotStarted, http.StatusNotFound, "daily_not_started"},
+	{game.ErrNoEvent, http.StatusNotFound, "no_event"},
+	{game.ErrEventNotStarted, http.StatusNotFound, "event_not_started"},
 }
 
 func (s *Server) playError(w http.ResponseWriter, r *http.Request, what string, err error) {

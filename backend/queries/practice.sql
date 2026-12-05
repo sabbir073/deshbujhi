@@ -68,13 +68,17 @@ WHERE m.user_id = $1
   AND q.status = 'published';
 
 -- name: HasSeenQuestion :one
--- True for a question the player met in a round or in a daily challenge.
+-- True for a question the player met in a round, a daily challenge or an event.
 SELECT (EXISTS (SELECT 1 FROM user_seen_questions s WHERE s.user_id = sqlc.arg(user_id) AND s.question_id = sqlc.arg(question_id))
     OR EXISTS (SELECT 1
                FROM daily_attempts a
                         JOIN daily_challenges c ON c.day = a.day
                WHERE a.user_id = sqlc.arg(user_id)
-                 AND sqlc.arg(question_id)::uuid = ANY (c.question_ids)))::boolean AS seen;
+                 AND sqlc.arg(question_id)::uuid = ANY (c.question_ids))
+    OR EXISTS (SELECT 1
+               FROM event_attempts e
+               WHERE e.user_id = sqlc.arg(user_id)
+                 AND sqlc.arg(question_id)::uuid = ANY (e.question_ids)))::boolean AS seen;
 
 -- name: UpsertQuestionReport :exec
 INSERT INTO question_reports (question_id, user_id, reason, detail, question_version)

@@ -909,7 +909,7 @@ const pickQuestions = `-- name: PickQuestions :many
 SELECT q.id
 FROM questions q
          LEFT JOIN user_seen_questions s ON s.question_id = q.id AND s.user_id = $1
-WHERE q.level_id = $2
+WHERE q.level_id = $2::int
   AND q.status = 'published'
   AND q.id <> ALL ($3::uuid[])
 ORDER BY (s.question_id IS NOT NULL), COALESCE(s.last_correct, false), s.last_seen_at NULLS FIRST, random()
