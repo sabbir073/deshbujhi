@@ -622,6 +622,166 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
 
+  /v1/duels:
+    get:
+      operationId: listDuels
+      tags: [social]
+      summary: The player's latest duels, the newest first
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Duels the player sent or was called to.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuelList"
+        "401":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createDuel
+      tags: [social]
+      summary: Challenge another player to a duel
+      description: >
+        Both players answer the same five questions, each within two minutes,
+        at any time in the next 24 hours. Two players have one open duel at a
+        time: a second challenge answers with the one still open.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDuelRequest"
+      responses:
+        "200":
+          description: The new duel, or the one the two already have open.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Duel"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/duels/topics:
+    get:
+      operationId: getDuelTopics
+      tags: [social]
+      summary: What a duel with one player can be about
+      description: The levels both players have opened. A duel can also mix all of them.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: opponent_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The other player and the levels the two share.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuelTopics"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/duels/{code}:
+    get:
+      operationId: getDuel
+      tags: [social]
+      summary: One duel of the player
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DuelCode"
+      responses:
+        "200":
+          description: The duel as the player sees it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Duel"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/duels/{code}/start:
+    post:
+      operationId: startDuel
+      tags: [social]
+      summary: Start the player's part of a duel, or pick up the part still running
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DuelCode"
+      responses:
+        "200":
+          description: The questions without the answer key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuelPlay"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/duels/{code}/answers:
+    post:
+      operationId: answerDuel
+      tags: [social]
+      summary: Lock the answer to the next question of the player's part
+      description: >
+        Questions are answered in order and an answer cannot be changed. The
+        last answer finishes the part, and the duel once the other player is
+        done too.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DuelCode"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DuelAnswer"
+      responses:
+        "200":
+          description: The duel with the new mark.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Duel"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
   /v1/players:
     get:
       operationId: searchPlayers
@@ -1146,6 +1306,13 @@ components:
       schema:
         type: string
         pattern: "^[a-z0-9_]{1,32}$"
+    DuelCode:
+      name: code
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^[A-Za-z2-9]{6}$"
     LevelNumber:
       name: number
       in: path
@@ -2047,6 +2214,179 @@ components:
           description: Coins already added to the player for this week.
         group_size:
           type: integer
+
+    CreateDuelRequest:
+      type: object
+      required: [opponent_id]
+      properties:
+        opponent_id:
+          type: string
+          format: uuid
+        level_number:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: A level both players have opened. Leave out for a mix of all of those.
+
+    DuelAnswer:
+      type: object
+      required: [question_id, item_ids]
+      properties:
+        question_id:
+          type: string
+          format: uuid
+        item_ids:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: string
+            format: uuid
+
+    DuelSide:
+      type: object
+      required: [user_id, display_name, avatar, frame, state, marks, correct_count, seconds, xp, coins]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        frame:
+          type: string
+          nullable: true
+        state:
+          type: string
+          description: One of waiting, playing, done.
+        marks:
+          type: array
+          description: >
+            Right or wrong for the answered questions, in order. The other
+            player's marks stay empty until that player is done.
+          items:
+            type: boolean
+        correct_count:
+          type: integer
+        seconds:
+          type: integer
+          description: How long the part took; 0 until it is done.
+        xp:
+          type: integer
+        coins:
+          type: integer
+
+    Duel:
+      type: object
+      required:
+        - code
+        - level_number
+        - level_title_bn
+        - level_title_en
+        - state
+        - outcome
+        - sent
+        - created_at
+        - expires_at
+        - question_count
+        - time_limit_seconds
+        - me
+        - opponent
+        - wins
+        - losses
+      properties:
+        code:
+          type: string
+        level_number:
+          type: integer
+          nullable: true
+          description: Null for a mix of the levels both players have opened.
+        level_title_bn:
+          type: string
+          nullable: true
+        level_title_en:
+          type: string
+          nullable: true
+        state:
+          type: string
+          description: One of open, settled, expired.
+        outcome:
+          type: string
+          nullable: true
+          description: One of won, lost, draw once the duel is settled.
+        sent:
+          type: boolean
+          description: True when the player sent the challenge.
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        question_count:
+          type: integer
+        time_limit_seconds:
+          type: integer
+        me:
+          $ref: "#/components/schemas/DuelSide"
+        opponent:
+          $ref: "#/components/schemas/DuelSide"
+        wins:
+          type: integer
+          description: Finished duels against this player that the player won.
+        losses:
+          type: integer
+
+    DuelLevel:
+      type: object
+      required: [number, title_bn, title_en]
+      properties:
+        number:
+          type: integer
+        title_bn:
+          type: string
+        title_en:
+          type: string
+
+    DuelTopics:
+      type: object
+      required: [opponent, levels]
+      properties:
+        opponent:
+          $ref: "#/components/schemas/DuelSide"
+        levels:
+          type: array
+          description: The levels both players have opened, the lowest first.
+          items:
+            $ref: "#/components/schemas/DuelLevel"
+
+    DuelList:
+      type: object
+      required: [duels, paid_per_day]
+      properties:
+        duels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Duel"
+        paid_per_day:
+          type: integer
+          description: How many duels a day pay XP and coins.
+
+    DuelPlay:
+      type: object
+      required: [duel, deadline_at, questions]
+      properties:
+        duel:
+          $ref: "#/components/schemas/Duel"
+        deadline_at:
+          type: string
+          format: date-time
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
 
     Friend:
       type: object

@@ -697,6 +697,33 @@ type District struct {
 	DivisionEn string
 }
 
+type Duel struct {
+	ID           uuid.UUID
+	Code         string
+	ChallengerID uuid.UUID
+	OpponentID   uuid.UUID
+	LevelNumber  *int16
+	QuestionIds  []uuid.UUID
+	CreatedAt    time.Time
+	ExpiresAt    time.Time
+	SettledAt    *time.Time
+	WinnerID     *uuid.UUID
+	Expired      bool
+}
+
+type DuelPart struct {
+	DuelID       uuid.UUID
+	UserID       uuid.UUID
+	StartedAt    time.Time
+	DeadlineAt   time.Time
+	FinishedAt   *time.Time
+	Answers      []byte
+	Marks        []bool
+	CorrectCount int16
+	Xp           int32
+	Coins        int32
+}
+
 type Event struct {
 	Key        string
 	Theme      string

@@ -439,6 +439,13 @@ type CommentCard struct {
 	TitleBn     string `json:"title_bn"`
 }
 
+// CreateDuelRequest defines model for CreateDuelRequest.
+type CreateDuelRequest struct {
+	// LevelNumber A level both players have opened. Leave out for a mix of all of those.
+	LevelNumber *int               `json:"level_number"`
+	OpponentId  openapi_types.UUID `json:"opponent_id"`
+}
+
 // Daily defines model for Daily.
 type Daily struct {
 	// Date The Dhaka calendar day of the challenge, as YYYY-MM-DD.
@@ -520,6 +527,90 @@ type DistrictSummary struct {
 	NameBn  string `json:"name_bn"`
 	NameEn  string `json:"name_en"`
 	Players int    `json:"players"`
+}
+
+// Duel defines model for Duel.
+type Duel struct {
+	Code      string    `json:"code"`
+	CreatedAt time.Time `json:"created_at"`
+	ExpiresAt time.Time `json:"expires_at"`
+
+	// LevelNumber Null for a mix of the levels both players have opened.
+	LevelNumber  *int     `json:"level_number"`
+	LevelTitleBn *string  `json:"level_title_bn"`
+	LevelTitleEn *string  `json:"level_title_en"`
+	Losses       int      `json:"losses"`
+	Me           DuelSide `json:"me"`
+	Opponent     DuelSide `json:"opponent"`
+
+	// Outcome One of won, lost, draw once the duel is settled.
+	Outcome       *string `json:"outcome"`
+	QuestionCount int     `json:"question_count"`
+
+	// Sent True when the player sent the challenge.
+	Sent bool `json:"sent"`
+
+	// State One of open, settled, expired.
+	State            string `json:"state"`
+	TimeLimitSeconds int    `json:"time_limit_seconds"`
+
+	// Wins Finished duels against this player that the player won.
+	Wins int `json:"wins"`
+}
+
+// DuelAnswer defines model for DuelAnswer.
+type DuelAnswer struct {
+	ItemIds    []openapi_types.UUID `json:"item_ids"`
+	QuestionId openapi_types.UUID   `json:"question_id"`
+}
+
+// DuelLevel defines model for DuelLevel.
+type DuelLevel struct {
+	Number  int    `json:"number"`
+	TitleBn string `json:"title_bn"`
+	TitleEn string `json:"title_en"`
+}
+
+// DuelList defines model for DuelList.
+type DuelList struct {
+	Duels []Duel `json:"duels"`
+
+	// PaidPerDay How many duels a day pay XP and coins.
+	PaidPerDay int `json:"paid_per_day"`
+}
+
+// DuelPlay defines model for DuelPlay.
+type DuelPlay struct {
+	DeadlineAt time.Time  `json:"deadline_at"`
+	Duel       Duel       `json:"duel"`
+	Questions  []Question `json:"questions"`
+}
+
+// DuelSide defines model for DuelSide.
+type DuelSide struct {
+	Avatar       *string `json:"avatar"`
+	Coins        int     `json:"coins"`
+	CorrectCount int     `json:"correct_count"`
+	DisplayName  string  `json:"display_name"`
+	Frame        *string `json:"frame"`
+
+	// Marks Right or wrong for the answered questions, in order. The other player's marks stay empty until that player is done.
+	Marks []bool `json:"marks"`
+
+	// Seconds How long the part took; 0 until it is done.
+	Seconds int `json:"seconds"`
+
+	// State One of waiting, playing, done.
+	State  string             `json:"state"`
+	UserId openapi_types.UUID `json:"user_id"`
+	Xp     int                `json:"xp"`
+}
+
+// DuelTopics defines model for DuelTopics.
+type DuelTopics struct {
+	// Levels The levels both players have opened, the lowest first.
+	Levels   []DuelLevel `json:"levels"`
+	Opponent DuelSide    `json:"opponent"`
 }
 
 // Event defines model for Event.
@@ -1139,11 +1230,19 @@ type WonComment struct {
 // AttemptId defines model for AttemptId.
 type AttemptId = openapi_types.UUID
 
+// DuelCode defines model for DuelCode.
+type DuelCode = string
+
 // LevelNumber defines model for LevelNumber.
 type LevelNumber = int
 
 // ShopItemKey defines model for ShopItemKey.
 type ShopItemKey = string
+
+// GetDuelTopicsParams defines parameters for GetDuelTopics.
+type GetDuelTopicsParams struct {
+	OpponentId openapi_types.UUID `form:"opponent_id" json:"opponent_id"`
+}
 
 // GetLeaderboardParams defines parameters for GetLeaderboard.
 type GetLeaderboardParams struct {
@@ -1182,6 +1281,12 @@ type RefreshTokensJSONRequestBody = RefreshRequest
 
 // SubmitDailyJSONRequestBody defines body for SubmitDaily for application/json ContentType.
 type SubmitDailyJSONRequestBody = PracticeAnswers
+
+// CreateDuelJSONRequestBody defines body for CreateDuel for application/json ContentType.
+type CreateDuelJSONRequestBody = CreateDuelRequest
+
+// AnswerDuelJSONRequestBody defines body for AnswerDuel for application/json ContentType.
+type AnswerDuelJSONRequestBody = DuelAnswer
 
 // SubmitEventJSONRequestBody defines body for SubmitEvent for application/json ContentType.
 type SubmitEventJSONRequestBody = PracticeAnswers
@@ -1257,6 +1362,24 @@ type ServerInterface interface {
 	// ListDistricts The 64 districts, for the profile form
 	// (GET /v1/districts)
 	ListDistricts(w http.ResponseWriter, r *http.Request)
+	// ListDuels The player's latest duels, the newest first
+	// (GET /v1/duels)
+	ListDuels(w http.ResponseWriter, r *http.Request)
+	// CreateDuel Challenge another player to a duel
+	// (POST /v1/duels)
+	CreateDuel(w http.ResponseWriter, r *http.Request)
+	// GetDuelTopics What a duel with one player can be about
+	// (GET /v1/duels/topics)
+	GetDuelTopics(w http.ResponseWriter, r *http.Request, params GetDuelTopicsParams)
+	// GetDuel One duel of the player
+	// (GET /v1/duels/{code})
+	GetDuel(w http.ResponseWriter, r *http.Request, code DuelCode)
+	// AnswerDuel Lock the answer to the next question of the player's part
+	// (POST /v1/duels/{code}/answers)
+	AnswerDuel(w http.ResponseWriter, r *http.Request, code DuelCode)
+	// StartDuel Start the player's part of a duel, or pick up the part still running
+	// (POST /v1/duels/{code}/start)
+	StartDuel(w http.ResponseWriter, r *http.Request, code DuelCode)
 	// GetEvent The national-day event that runs today
 	// (GET /v1/event)
 	GetEvent(w http.ResponseWriter, r *http.Request)
@@ -1445,6 +1568,42 @@ func (_ Unimplemented) SubmitDaily(w http.ResponseWriter, r *http.Request) {
 // ListDistricts The 64 districts, for the profile form
 // (GET /v1/districts)
 func (_ Unimplemented) ListDistricts(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListDuels The player's latest duels, the newest first
+// (GET /v1/duels)
+func (_ Unimplemented) ListDuels(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateDuel Challenge another player to a duel
+// (POST /v1/duels)
+func (_ Unimplemented) CreateDuel(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetDuelTopics What a duel with one player can be about
+// (GET /v1/duels/topics)
+func (_ Unimplemented) GetDuelTopics(w http.ResponseWriter, r *http.Request, params GetDuelTopicsParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetDuel One duel of the player
+// (GET /v1/duels/{code})
+func (_ Unimplemented) GetDuel(w http.ResponseWriter, r *http.Request, code DuelCode) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AnswerDuel Lock the answer to the next question of the player's part
+// (POST /v1/duels/{code}/answers)
+func (_ Unimplemented) AnswerDuel(w http.ResponseWriter, r *http.Request, code DuelCode) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// StartDuel Start the player's part of a duel, or pick up the part still running
+// (POST /v1/duels/{code}/start)
+func (_ Unimplemented) StartDuel(w http.ResponseWriter, r *http.Request, code DuelCode) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -1888,6 +2047,145 @@ func (siw *ServerInterfaceWrapper) ListDistricts(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListDistricts(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListDuels operation middleware
+func (siw *ServerInterfaceWrapper) ListDuels(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListDuels(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateDuel operation middleware
+func (siw *ServerInterfaceWrapper) CreateDuel(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateDuel(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDuelTopics operation middleware
+func (siw *ServerInterfaceWrapper) GetDuelTopics(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetDuelTopicsParams
+
+	// ------------- Required query parameter "opponent_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "opponent_id", r.URL.Query(), &params.OpponentId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "opponent_id"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "opponent_id", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDuelTopics(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDuel operation middleware
+func (siw *ServerInterfaceWrapper) GetDuel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code DuelCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", chi.URLParam(r, "code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDuel(w, r, code)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AnswerDuel operation middleware
+func (siw *ServerInterfaceWrapper) AnswerDuel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code DuelCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", chi.URLParam(r, "code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AnswerDuel(w, r, code)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartDuel operation middleware
+func (siw *ServerInterfaceWrapper) StartDuel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code DuelCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", chi.URLParam(r, "code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartDuel(w, r, code)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2721,6 +3019,24 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/league/result/seen", wrapper.MarkLeagueResultSeen)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/duels", wrapper.ListDuels)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/duels", wrapper.CreateDuel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/duels/topics", wrapper.GetDuelTopics)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/duels/{code}", wrapper.GetDuel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/duels/{code}/start", wrapper.StartDuel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/duels/{code}/answers", wrapper.AnswerDuel)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/players", wrapper.SearchPlayers)
