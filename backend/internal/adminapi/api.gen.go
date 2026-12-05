@@ -1809,16 +1809,21 @@ type Question struct {
 	CorrectPercent *int                `json:"correct_percent"`
 	Difficulty     int                 `json:"difficulty"`
 
+	// EventKey The special day whose quiz asks the question. Only with level_number 0.
+	EventKey *string `json:"event_key,omitempty"`
+
 	// ExplanationBn Why the answer is right, shown after the round.
 	ExplanationBn string     `json:"explanation_bn"`
 	FirstApproval *MemberRef `json:"first_approval"`
 
 	// History Newest first.
-	History      []QuestionEvent    `json:"history"`
-	Id           openapi_types.UUID `json:"id"`
-	LevelNumber  int                `json:"level_number"`
-	LevelTitleBn string             `json:"level_title_bn"`
-	NeedsRecheck bool               `json:"needs_recheck"`
+	History []QuestionEvent    `json:"history"`
+	Id      openapi_types.UUID `json:"id"`
+
+	// LevelNumber The level the question belongs to. 0 for a question of a special day, which names its event_key.
+	LevelNumber  int    `json:"level_number"`
+	LevelTitleBn string `json:"level_title_bn"`
+	NeedsRecheck bool   `json:"needs_recheck"`
 
 	// NeedsTwoApprovals True for the questions of a law level.
 	NeedsTwoApprovals bool `json:"needs_two_approvals"`
@@ -1897,9 +1902,14 @@ type QuestionInput struct {
 	CheckedOn  *openapi_types.Date `json:"checked_on"`
 	Difficulty int                 `json:"difficulty"`
 
+	// EventKey The special day whose quiz asks the question. Only with level_number 0.
+	EventKey *string `json:"event_key,omitempty"`
+
 	// ExplanationBn Why the answer is right, shown after the round.
 	ExplanationBn string `json:"explanation_bn"`
-	LevelNumber   int    `json:"level_number"`
+
+	// LevelNumber The level the question belongs to. 0 for a question of a special day, which names its event_key.
+	LevelNumber int `json:"level_number"`
 
 	// OfficeKey The office whose card the question belongs to.
 	OfficeKey *string `json:"office_key"`
@@ -1956,10 +1966,15 @@ type QuestionRow struct {
 	AreaNote string `json:"area_note"`
 
 	// CorrectPercent How often players answered it right in rounds. Null while nobody answered it.
-	CorrectPercent *int               `json:"correct_percent"`
-	Id             openapi_types.UUID `json:"id"`
-	LevelNumber    int                `json:"level_number"`
-	NeedsRecheck   bool               `json:"needs_recheck"`
+	CorrectPercent *int `json:"correct_percent"`
+
+	// EventKey The special day the question belongs to. Left out for a question of a level.
+	EventKey *string            `json:"event_key,omitempty"`
+	Id       openapi_types.UUID `json:"id"`
+
+	// LevelNumber 0 for a question of a special day.
+	LevelNumber  int  `json:"level_number"`
+	NeedsRecheck bool `json:"needs_recheck"`
 
 	// Number The short number people use for the question, shown as Q-1182.
 	Number int `json:"number"`
@@ -2080,10 +2095,15 @@ type ReviewDecisionDecision string
 type ReviewItem struct {
 	AssignedTo *MemberRef `json:"assigned_to"`
 
+	// EventKey The special day the question belongs to. Left out for a question of a level.
+	EventKey *string `json:"event_key,omitempty"`
+
 	// FirstApproved True when the question waits for its second approval.
 	FirstApproved bool               `json:"first_approved"`
 	Id            openapi_types.UUID `json:"id"`
-	LevelNumber   int                `json:"level_number"`
+
+	// LevelNumber 0 for a question of a special day.
+	LevelNumber int `json:"level_number"`
 
 	// Origin Written by hand, read from a spreadsheet, or drafted by the AI tool.
 	Origin      QuestionOrigin `json:"origin"`
@@ -2315,7 +2335,10 @@ type AdminListQuestionsParams struct {
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 
 	// Level The number of a level.
-	Level  *int            `form:"level,omitempty" json:"level,omitempty"`
+	Level *int `form:"level,omitempty" json:"level,omitempty"`
+
+	// Event The key of a special day, to list the questions of its quiz.
+	Event  *string         `form:"event,omitempty" json:"event,omitempty"`
 	Type   *QuestionType   `form:"type,omitempty" json:"type,omitempty"`
 	Status *QuestionStatus `form:"status,omitempty" json:"status,omitempty"`
 
@@ -5012,6 +5035,19 @@ func (siw *ServerInterfaceWrapper) AdminListQuestions(w http.ResponseWriter, r *
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "level"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "level", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "event" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "event", r.URL.Query(), &params.Event, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "event"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "event", Err: err})
 		}
 		return
 	}

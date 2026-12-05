@@ -59,6 +59,9 @@ func (s *Server) AdminListQuestions(w http.ResponseWriter, r *http.Request, para
 	if params.Level != nil {
 		filter.LevelNumber = ptr(int32(*params.Level))
 	}
+	if params.Event != nil && *params.Event != "" {
+		filter.EventKey = params.Event
+	}
 	if params.Type != nil {
 		filter.Type = ptr(store.QuestionType(*params.Type))
 	}
@@ -92,6 +95,7 @@ func (s *Server) AdminListQuestions(w http.ResponseWriter, r *http.Request, para
 			Number:         int(row.Number),
 			PromptBn:       row.PromptBn,
 			LevelNumber:    int(row.LevelNumber),
+			EventKey:       row.EventKey,
 			Type:           QuestionType(row.Type),
 			CorrectPercent: correctPercent(row.TimesCorrect, row.TimesAnswered),
 			SourceTitle:    row.SourceTitle,
@@ -158,6 +162,7 @@ func (s *Server) addQuestion(
 	now := s.now()
 	created, err := q.AdminInsertQuestion(ctx, store.AdminInsertQuestionParams{
 		LevelID:       levelID,
+		EventKey:      input.eventKey,
 		Type:          input.content.kind,
 		PromptBn:      input.promptBn,
 		PromptEn:      nilIfEmpty(input.promptEn),
@@ -180,7 +185,7 @@ func (s *Server) addQuestion(
 	if err := saveItems(ctx, q, created.ID, nil, input.content.rows()); err != nil {
 		return store.Question{}, err
 	}
-	return store.Question{ID: created.ID, Number: created.Number, Version: 1}, nil
+	return store.Question{ID: created.ID, Number: created.Number, Version: 1, EventKey: input.eventKey}, nil
 }
 
 func (s *Server) AdminUpdateQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
@@ -220,6 +225,7 @@ func (s *Server) AdminUpdateQuestion(w http.ResponseWriter, r *http.Request, que
 		err = q.AdminUpdateQuestion(ctx, store.AdminUpdateQuestionParams{
 			ID:            question.ID,
 			LevelID:       levelID,
+			EventKey:      input.eventKey,
 			Type:          input.content.kind,
 			PromptBn:      input.promptBn,
 			PromptEn:      nilIfEmpty(input.promptEn),
@@ -247,6 +253,7 @@ func (s *Server) AdminUpdateQuestion(w http.ResponseWriter, r *http.Request, que
 			return err
 		}
 		question.Version++
+		question.EventKey = input.eventKey
 		return s.noteQuestion(ctx, q, current.member, question, input.levelNumber, "edited", "Edited", "")
 	})
 	if s.refused(w, r, "update question", err) {
@@ -414,35 +421,52 @@ func lockQuestion(ctx context.Context, q *store.Queries, id uuid.UUID) (store.Ad
 	return locked, err
 }
 
-// checkLinks makes sure the level, the source and the office of a question exist,
-// and gives the id of the level.
-func checkLinks(ctx context.Context, q *store.Queries, input questionInput) (int32, error) {
+// placeOf finds where a question belongs: it gives the id of its level, or nothing
+// for a question of a special day.
+func placeOf(ctx context.Context, q *store.Queries, input questionInput) (*int32, error) {
+	if input.eventKey != nil {
+		_, err := q.GetEvent(ctx, *input.eventKey)
+		if isNoRows(err) {
+			return nil, errInvalidQuestion.because("This special day does not exist.")
+		}
+		return nil, err
+	}
 	level, err := q.GetLevelByNumber(ctx, input.levelNumber)
 	if isNoRows(err) {
-		return 0, errInvalidQuestion.because("This level does not exist.")
+		return nil, errInvalidQuestion.because("This level does not exist.")
 	}
 	if err != nil {
-		return 0, err
+		return nil, err
+	}
+	return &level.ID, nil
+}
+
+// checkLinks makes sure the level or special day, the source and the office of a question
+// exist, and gives the id of the level.
+func checkLinks(ctx context.Context, q *store.Queries, input questionInput) (*int32, error) {
+	levelID, err := placeOf(ctx, q, input)
+	if err != nil {
+		return nil, err
 	}
 	if input.sourceID != nil {
 		exists, err := q.AdminSourceExists(ctx, *input.sourceID)
 		if err != nil {
-			return 0, err
+			return nil, err
 		}
 		if !exists {
-			return 0, errInvalidQuestion.because("This source does not exist any more.")
+			return nil, errInvalidQuestion.because("This source does not exist any more.")
 		}
 	}
 	if input.officeKey != nil {
 		exists, err := q.AdminOfficeExists(ctx, *input.officeKey)
 		if err != nil {
-			return 0, err
+			return nil, err
 		}
 		if !exists {
-			return 0, errInvalidQuestion.because("This office does not exist any more.")
+			return nil, errInvalidQuestion.because("This office does not exist any more.")
 		}
 	}
-	return level.ID, nil
+	return levelID, nil
 }
 
 // saveItems makes the stored rows of a question equal to the wanted ones. Rows that
@@ -477,15 +501,20 @@ func saveItems(ctx context.Context, q *store.Queries, questionID uuid.UUID, exis
 
 // noteQuestion writes one step of a question to its history and to the audit log.
 // verb starts the audit line, such as "Approved" in "Approved question Q-12 of level 4".
+// A question of a special day names its day instead of a level.
 func (s *Server) noteQuestion(
 	ctx context.Context, q *store.Queries, by store.AdminMember, question store.Question, levelNumber int32, action, verb, note string,
 ) error {
 	if err := s.addHistory(ctx, q, by, question, action, note); err != nil {
 		return err
 	}
+	place := fmt.Sprintf("level %d", levelNumber)
+	if question.EventKey != nil {
+		place = "special day " + *question.EventKey
+	}
 	return s.record(ctx, q, by, change{
 		action:     "question." + action,
-		summary:    fmt.Sprintf("%s question Q-%d of level %d", verb, question.Number, levelNumber),
+		summary:    fmt.Sprintf("%s question Q-%d of %s", verb, question.Number, place),
 		reason:     note,
 		targetType: "question",
 		targetID:   question.ID.String(),
@@ -561,6 +590,7 @@ func toQuestion(row store.AdminGetQuestionRow, items []store.QuestionItem, histo
 		Origin:            QuestionOrigin(stored.Origin),
 		Version:           int(stored.Version),
 		LevelNumber:       int(row.LevelNumber),
+		EventKey:          stored.EventKey,
 		LevelTitleBn:      row.LevelTitleBn,
 		PromptBn:          stored.PromptBn,
 		ExplanationBn:     stored.ExplanationBn,
@@ -623,6 +653,7 @@ func (s *Server) AdminGetReviewQueue(w http.ResponseWriter, r *http.Request) {
 			Id:            row.ID,
 			PromptBn:      row.PromptBn,
 			LevelNumber:   int(row.LevelNumber),
+			EventKey:      row.EventKey,
 			Origin:        QuestionOrigin(row.Origin),
 			SubmittedAt:   row.SubmittedAt,
 			AssignedTo:    memberRef(row.AssignedTo, row.AssignedToName),

@@ -59,7 +59,6 @@ const adminCountQuestions = `-- name: AdminCountQuestions :one
 SELECT count(*) FILTER (WHERE status <> 'retired')::int  AS total,
        count(*) FILTER (WHERE status = 'published')::int AS approved
 FROM questions
-WHERE level_id IS NOT NULL
 `
 
 type AdminCountQuestionsRow struct {
@@ -68,7 +67,7 @@ type AdminCountQuestionsRow struct {
 }
 
 // Questions, the review queue and the offices list of the admin panel.
-// Questions of special-day events belong to their event and are not listed here.
+// A question belongs to a level or to a special day. Its level number reads 0 when it belongs to a special day.
 func (q *Queries) AdminCountQuestions(ctx context.Context) (AdminCountQuestionsRow, error) {
 	row := q.db.QueryRow(ctx, adminCountQuestions)
 	var i AdminCountQuestionsRow
@@ -80,7 +79,6 @@ const adminCountReviewQueue = `-- name: AdminCountReviewQueue :one
 SELECT count(*)::int
 FROM questions
 WHERE status = 'in_review'
-  AND level_id IS NOT NULL
 `
 
 func (q *Queries) AdminCountReviewQueue(ctx context.Context) (int32, error) {
@@ -151,16 +149,17 @@ func (q *Queries) AdminGetOffice(ctx context.Context, key string) (AdminGetOffic
 
 const adminGetQuestion = `-- name: AdminGetQuestion :one
 SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct, q.pulled,
-       l.number                       AS level_number,
-       l.title_bn                     AS level_title_bn,
-       l.topic                        AS level_topic,
+       COALESCE(l.number, 0)::int     AS level_number,
+       COALESCE(l.title_bn, '')::text AS level_title_bn,
+       -- A special day is about the state and its history, and is checked as carefully.
+       COALESCE(l.topic::text, 'state')::text AS level_topic,
        COALESCE(s.title_bn, '')::text AS source_title,
        COALESCE(s.url, '')::text      AS source_url,
        COALESCE(w.name, '')::text     AS written_by_name,
        COALESCE(a.name, '')::text     AS assigned_to_name,
        COALESCE(f.name, '')::text     AS first_approval_name
 FROM questions q
-         JOIN levels l ON l.id = q.level_id
+         LEFT JOIN levels l ON l.id = q.level_id
          LEFT JOIN sources s ON s.id = q.source_id
          LEFT JOIN admin_members w ON w.id = q.written_by
          LEFT JOIN admin_members a ON a.id = q.assigned_to
@@ -323,19 +322,20 @@ func (q *Queries) AdminInsertOffice(ctx context.Context, arg AdminInsertOfficePa
 }
 
 const adminInsertQuestion = `-- name: AdminInsertQuestion :one
-INSERT INTO questions (level_id, type, prompt_bn, prompt_en, explanation_bn, action_card, difficulty,
+INSERT INTO questions (level_id, event_key, type, prompt_bn, prompt_en, explanation_bn, action_card, difficulty,
                        source_id, source_ref, source_quote, office_key, area_note, checked_on,
                        origin, written_by, created_at, updated_at)
-VALUES ($1::int, $2, $3, $4, $5,
-        $6, $7,
-        $8, $9, $10, $11,
-        $12, $13,
-        $14, $15, $16, $16)
+VALUES ($1::int, $2::text, $3, $4, $5, $6,
+        $7, $8,
+        $9, $10, $11, $12,
+        $13, $14,
+        $15, $16, $17, $17)
 RETURNING id, number
 `
 
 type AdminInsertQuestionParams struct {
-	LevelID       int32
+	LevelID       *int32
+	EventKey      *string
 	Type          QuestionType
 	PromptBn      string
 	PromptEn      *string
@@ -361,6 +361,7 @@ type AdminInsertQuestionRow struct {
 func (q *Queries) AdminInsertQuestion(ctx context.Context, arg AdminInsertQuestionParams) (AdminInsertQuestionRow, error) {
 	row := q.db.QueryRow(ctx, adminInsertQuestion,
 		arg.LevelID,
+		arg.EventKey,
 		arg.Type,
 		arg.PromptBn,
 		arg.PromptEn,
@@ -581,30 +582,33 @@ SELECT q.id,
        q.area_note,
        q.times_answered,
        q.times_correct,
-       l.number                       AS level_number,
+       COALESCE(l.number, 0)::int     AS level_number,
+       q.event_key,
        COALESCE(s.title_bn, '')::text AS source_title,
        count(*) OVER ()::int          AS matching
 FROM questions q
-         JOIN levels l ON l.id = q.level_id
+         LEFT JOIN levels l ON l.id = q.level_id
          LEFT JOIN sources s ON s.id = q.source_id
 WHERE ($1::text IS NULL OR strpos(q.prompt_bn, $1::text) > 0)
   AND ($2::int IS NULL OR q.number = $2::int)
   AND ($3::int IS NULL OR l.number = $3::int)
-  AND ($4::question_type IS NULL OR q.type = $4::question_type)
-  AND (q.status = $5::question_status
-    OR ($5::question_status IS NULL AND q.status <> 'retired'))
-  AND ($6::text IS NULL OR q.office_key = $6::text)
-  AND ($7::uuid IS NULL OR q.source_id = $7::uuid)
-  AND (NOT $8::bool OR q.area_note <> '')
-  AND (NOT $9::bool OR q.needs_recheck)
+  AND ($4::text IS NULL OR q.event_key = $4::text)
+  AND ($5::question_type IS NULL OR q.type = $5::question_type)
+  AND (q.status = $6::question_status
+    OR ($6::question_status IS NULL AND q.status <> 'retired'))
+  AND ($7::text IS NULL OR q.office_key = $7::text)
+  AND ($8::uuid IS NULL OR q.source_id = $8::uuid)
+  AND (NOT $9::bool OR q.area_note <> '')
+  AND (NOT $10::bool OR q.needs_recheck)
 ORDER BY q.number DESC
-LIMIT $11 OFFSET $10
+LIMIT $12 OFFSET $11
 `
 
 type AdminListQuestionsParams struct {
 	Search         *string
 	QuestionNumber *int32
 	LevelNumber    *int32
+	EventKey       *string
 	Type           *QuestionType
 	Status         *QuestionStatus
 	OfficeKey      *string
@@ -627,6 +631,7 @@ type AdminListQuestionsRow struct {
 	TimesAnswered int32
 	TimesCorrect  int32
 	LevelNumber   int32
+	EventKey      *string
 	SourceTitle   string
 	Matching      int32
 }
@@ -637,6 +642,7 @@ func (q *Queries) AdminListQuestions(ctx context.Context, arg AdminListQuestions
 		arg.Search,
 		arg.QuestionNumber,
 		arg.LevelNumber,
+		arg.EventKey,
 		arg.Type,
 		arg.Status,
 		arg.OfficeKey,
@@ -665,6 +671,7 @@ func (q *Queries) AdminListQuestions(ctx context.Context, arg AdminListQuestions
 			&i.TimesAnswered,
 			&i.TimesCorrect,
 			&i.LevelNumber,
+			&i.EventKey,
 			&i.SourceTitle,
 			&i.Matching,
 		); err != nil {
@@ -685,10 +692,11 @@ SELECT q.id,
        COALESCE(q.submitted_at, q.updated_at)::timestamptz AS submitted_at,
        q.assigned_to,
        (q.first_approval IS NOT NULL)::bool                AS first_approved,
-       l.number                                            AS level_number,
+       COALESCE(l.number, 0)::int                          AS level_number,
+       q.event_key,
        COALESCE(a.name, '')::text                          AS assigned_to_name
 FROM questions q
-         JOIN levels l ON l.id = q.level_id
+         LEFT JOIN levels l ON l.id = q.level_id
          LEFT JOIN admin_members a ON a.id = q.assigned_to
 WHERE q.status = 'in_review'
 ORDER BY COALESCE(q.submitted_at, q.updated_at), q.number
@@ -703,6 +711,7 @@ type AdminListReviewQueueRow struct {
 	AssignedTo     *uuid.UUID
 	FirstApproved  bool
 	LevelNumber    int32
+	EventKey       *string
 	AssignedToName string
 }
 
@@ -723,6 +732,7 @@ func (q *Queries) AdminListReviewQueue(ctx context.Context, maxRows int32) ([]Ad
 			&i.AssignedTo,
 			&i.FirstApproved,
 			&i.LevelNumber,
+			&i.EventKey,
 			&i.AssignedToName,
 		); err != nil {
 			return nil, err
@@ -737,10 +747,10 @@ func (q *Queries) AdminListReviewQueue(ctx context.Context, maxRows int32) ([]Ad
 
 const adminLockQuestion = `-- name: AdminLockQuestion :one
 SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct, q.pulled,
-       l.number AS level_number,
-       l.topic  AS level_topic
+       COALESCE(l.number, 0)::int             AS level_number,
+       COALESCE(l.topic::text, 'state')::text AS level_topic
 FROM questions q
-         JOIN levels l ON l.id = q.level_id
+         LEFT JOIN levels l ON l.id = q.level_id
 WHERE q.id = $1
     FOR UPDATE OF q
 `
@@ -962,29 +972,31 @@ func (q *Queries) AdminUpdateOffice(ctx context.Context, arg AdminUpdateOfficePa
 const adminUpdateQuestion = `-- name: AdminUpdateQuestion :exec
 UPDATE questions
 SET level_id       = $1::int,
-    type           = $2,
-    prompt_bn      = $3,
-    prompt_en      = $4,
-    explanation_bn = $5,
-    action_card    = $6,
-    difficulty     = $7,
-    source_id      = $8,
-    source_ref     = $9,
-    source_quote   = $10,
-    office_key     = $11,
-    area_note      = $12,
-    checked_on     = $13,
-    status         = $14,
+    event_key      = $2::text,
+    type           = $3,
+    prompt_bn      = $4,
+    prompt_en      = $5,
+    explanation_bn = $6,
+    action_card    = $7,
+    difficulty     = $8,
+    source_id      = $9,
+    source_ref     = $10,
+    source_quote   = $11,
+    office_key     = $12,
+    area_note      = $13,
+    checked_on     = $14,
+    status         = $15,
     version        = version + 1,
-    written_by     = $15,
+    written_by     = $16,
     first_approval = NULL,
     published_at   = NULL,
-    updated_at     = $16
-WHERE id = $17
+    updated_at     = $17
+WHERE id = $18
 `
 
 type AdminUpdateQuestionParams struct {
-	LevelID       int32
+	LevelID       *int32
+	EventKey      *string
 	Type          QuestionType
 	PromptBn      string
 	PromptEn      *string
@@ -1007,6 +1019,7 @@ type AdminUpdateQuestionParams struct {
 func (q *Queries) AdminUpdateQuestion(ctx context.Context, arg AdminUpdateQuestionParams) error {
 	_, err := q.db.Exec(ctx, adminUpdateQuestion,
 		arg.LevelID,
+		arg.EventKey,
 		arg.Type,
 		arg.PromptBn,
 		arg.PromptEn,

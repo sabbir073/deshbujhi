@@ -135,7 +135,9 @@ func contentOf(kind store.QuestionType, items []store.QuestionItem) questionCont
 
 // questionInput is a question as the editor sends it, trimmed and checked.
 type questionInput struct {
+	// levelNumber is 0 for a question of a special day, which has an eventKey instead.
 	levelNumber int32
+	eventKey    *string
 	promptBn    string
 	promptEn    string
 	explanation string
@@ -172,6 +174,11 @@ func cleanQuestion(req QuestionInput) (questionInput, bool) {
 		input.officeKey = &key
 	}
 
+	if req.EventKey != nil && strings.TrimSpace(*req.EventKey) != "" {
+		key := strings.TrimSpace(*req.EventKey)
+		input.eventKey = &key
+	}
+
 	kind := store.QuestionType(req.Type)
 	if !req.Type.Valid() {
 		return input, false
@@ -182,7 +189,8 @@ func cleanQuestion(req QuestionInput) (questionInput, bool) {
 	}
 	input.content = content
 
-	fits := req.LevelNumber >= 1 &&
+	// A question belongs to a level or to a special day, never to both.
+	fits := (req.LevelNumber >= 1) != (input.eventKey != nil) && req.LevelNumber >= 0 &&
 		req.Difficulty >= 1 && req.Difficulty <= maxQuestionDifficulty &&
 		input.promptBn != "" && within(input.promptBn, promptMax) &&
 		within(input.promptEn, promptMax) &&

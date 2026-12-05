@@ -550,6 +550,12 @@ paths:
           schema:
             type: integer
             minimum: 1
+        - name: event
+          in: query
+          description: The key of a special day, to list the questions of its quiz.
+          schema:
+            type: string
+            maxLength: 60
         - name: type
           in: query
           schema:
@@ -2661,6 +2667,10 @@ components:
           type: string
         level_number:
           type: integer
+          description: 0 for a question of a special day.
+        event_key:
+          type: string
+          description: The special day the question belongs to. Left out for a question of a level.
         type:
           $ref: "#/components/schemas/QuestionType"
         correct_percent:
@@ -2740,7 +2750,11 @@ components:
           $ref: "#/components/schemas/QuestionType"
         level_number:
           type: integer
-          minimum: 1
+          minimum: 0
+          description: The level the question belongs to. 0 for a question of a special day, which names its event_key.
+        event_key:
+          type: string
+          description: The special day whose quiz asks the question. Only with level_number 0.
         prompt_bn:
           type: string
           maxLength: 500
@@ -2933,6 +2947,10 @@ components:
           type: string
         level_number:
           type: integer
+          description: 0 for a question of a special day.
+        event_key:
+          type: string
+          description: The special day the question belongs to. Left out for a question of a level.
         origin:
           $ref: "#/components/schemas/QuestionOrigin"
         submitted_at:

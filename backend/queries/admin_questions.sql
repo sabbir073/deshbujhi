@@ -1,11 +1,10 @@
 -- Questions, the review queue and the offices list of the admin panel.
--- Questions of special-day events belong to their event and are not listed here.
+-- A question belongs to a level or to a special day. Its level number reads 0 when it belongs to a special day.
 
 -- name: AdminCountQuestions :one
 SELECT count(*) FILTER (WHERE status <> 'retired')::int  AS total,
        count(*) FILTER (WHERE status = 'published')::int AS approved
-FROM questions
-WHERE level_id IS NOT NULL;
+FROM questions;
 
 -- name: AdminListQuestions :many
 -- Retired questions show only when the status filter asks for them.
@@ -19,15 +18,17 @@ SELECT q.id,
        q.area_note,
        q.times_answered,
        q.times_correct,
-       l.number                       AS level_number,
+       COALESCE(l.number, 0)::int     AS level_number,
+       q.event_key,
        COALESCE(s.title_bn, '')::text AS source_title,
        count(*) OVER ()::int          AS matching
 FROM questions q
-         JOIN levels l ON l.id = q.level_id
+         LEFT JOIN levels l ON l.id = q.level_id
          LEFT JOIN sources s ON s.id = q.source_id
 WHERE (sqlc.narg(search)::text IS NULL OR strpos(q.prompt_bn, sqlc.narg(search)::text) > 0)
   AND (sqlc.narg(question_number)::int IS NULL OR q.number = sqlc.narg(question_number)::int)
   AND (sqlc.narg(level_number)::int IS NULL OR l.number = sqlc.narg(level_number)::int)
+  AND (sqlc.narg(event_key)::text IS NULL OR q.event_key = sqlc.narg(event_key)::text)
   AND (sqlc.narg(type)::question_type IS NULL OR q.type = sqlc.narg(type)::question_type)
   AND (q.status = sqlc.narg(status)::question_status
     OR (sqlc.narg(status)::question_status IS NULL AND q.status <> 'retired'))
@@ -40,16 +41,17 @@ LIMIT sqlc.arg(max_rows) OFFSET sqlc.arg(skip);
 
 -- name: AdminGetQuestion :one
 SELECT sqlc.embed(q),
-       l.number                       AS level_number,
-       l.title_bn                     AS level_title_bn,
-       l.topic                        AS level_topic,
+       COALESCE(l.number, 0)::int     AS level_number,
+       COALESCE(l.title_bn, '')::text AS level_title_bn,
+       -- A special day is about the state and its history, and is checked as carefully.
+       COALESCE(l.topic::text, 'state')::text AS level_topic,
        COALESCE(s.title_bn, '')::text AS source_title,
        COALESCE(s.url, '')::text      AS source_url,
        COALESCE(w.name, '')::text     AS written_by_name,
        COALESCE(a.name, '')::text     AS assigned_to_name,
        COALESCE(f.name, '')::text     AS first_approval_name
 FROM questions q
-         JOIN levels l ON l.id = q.level_id
+         LEFT JOIN levels l ON l.id = q.level_id
          LEFT JOIN sources s ON s.id = q.source_id
          LEFT JOIN admin_members w ON w.id = q.written_by
          LEFT JOIN admin_members a ON a.id = q.assigned_to
@@ -58,10 +60,10 @@ WHERE q.id = $1;
 
 -- name: AdminLockQuestion :one
 SELECT sqlc.embed(q),
-       l.number AS level_number,
-       l.topic  AS level_topic
+       COALESCE(l.number, 0)::int             AS level_number,
+       COALESCE(l.topic::text, 'state')::text AS level_topic
 FROM questions q
-         JOIN levels l ON l.id = q.level_id
+         LEFT JOIN levels l ON l.id = q.level_id
 WHERE q.id = $1
     FOR UPDATE OF q;
 
@@ -72,10 +74,10 @@ SELECT EXISTS (SELECT 1 FROM sources WHERE id = $1);
 SELECT EXISTS (SELECT 1 FROM offices WHERE key = $1);
 
 -- name: AdminInsertQuestion :one
-INSERT INTO questions (level_id, type, prompt_bn, prompt_en, explanation_bn, action_card, difficulty,
+INSERT INTO questions (level_id, event_key, type, prompt_bn, prompt_en, explanation_bn, action_card, difficulty,
                        source_id, source_ref, source_quote, office_key, area_note, checked_on,
                        origin, written_by, created_at, updated_at)
-VALUES (sqlc.arg(level_id)::int, sqlc.arg(type), sqlc.arg(prompt_bn), sqlc.narg(prompt_en), sqlc.arg(explanation_bn),
+VALUES (sqlc.narg(level_id)::int, sqlc.narg(event_key)::text, sqlc.arg(type), sqlc.arg(prompt_bn), sqlc.narg(prompt_en), sqlc.arg(explanation_bn),
         sqlc.narg(action_card), sqlc.arg(difficulty),
         sqlc.narg(source_id), sqlc.arg(source_ref), sqlc.arg(source_quote), sqlc.narg(office_key),
         sqlc.arg(area_note), sqlc.narg(checked_on),
@@ -85,7 +87,8 @@ RETURNING id, number;
 -- name: AdminUpdateQuestion :exec
 -- Saves a new version. The version waits for its approvals again, whoever gave one before.
 UPDATE questions
-SET level_id       = sqlc.arg(level_id)::int,
+SET level_id       = sqlc.narg(level_id)::int,
+    event_key      = sqlc.narg(event_key)::text,
     type           = sqlc.arg(type),
     prompt_bn      = sqlc.arg(prompt_bn),
     prompt_en      = sqlc.narg(prompt_en),
@@ -192,8 +195,7 @@ ORDER BY id DESC;
 -- name: AdminCountReviewQueue :one
 SELECT count(*)::int
 FROM questions
-WHERE status = 'in_review'
-  AND level_id IS NOT NULL;
+WHERE status = 'in_review';
 
 -- name: AdminListReviewQueue :many
 SELECT q.id,
@@ -202,10 +204,11 @@ SELECT q.id,
        COALESCE(q.submitted_at, q.updated_at)::timestamptz AS submitted_at,
        q.assigned_to,
        (q.first_approval IS NOT NULL)::bool                AS first_approved,
-       l.number                                            AS level_number,
+       COALESCE(l.number, 0)::int                          AS level_number,
+       q.event_key,
        COALESCE(a.name, '')::text                          AS assigned_to_name
 FROM questions q
-         JOIN levels l ON l.id = q.level_id
+         LEFT JOIN levels l ON l.id = q.level_id
          LEFT JOIN admin_members a ON a.id = q.assigned_to
 WHERE q.status = 'in_review'
 ORDER BY COALESCE(q.submitted_at, q.updated_at), q.number

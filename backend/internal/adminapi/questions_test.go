@@ -348,3 +348,75 @@ func TestOfficeEditor(t *testing.T) {
 		expect(t, support.do(t, http.MethodPut, "/admin/v1/offices/city_corporation", input), http.StatusForbidden, "not_allowed")
 	})
 }
+
+// A special day has its own questions. They are written, reviewed and listed like the
+// questions of a level, and wait for two approvals as the history of the state deserves.
+func TestSpecialDayQuestions(t *testing.T) {
+	env := newTestEnv(t, Options{})
+	env.addMember(t, "editor", "editor")
+	env.addMember(t, "reviewer", "reviewer")
+	env.addMember(t, "second", "reviewer")
+	editor := env.signIn(t, "editor")
+	reviewer := env.signIn(t, "reviewer")
+	second := env.signIn(t, "second")
+	expect(t, editor.do(t, http.MethodPost, "/admin/v1/levels",
+		LevelInput{TitleBn: "জরুরি সেবা", TitleEn: "Emergency", Difficulty: 1, Topic: Emergency}), http.StatusCreated, "")
+	var source Source
+	editor.do(t, http.MethodPost, "/admin/v1/sources",
+		SourceInput{TitleBn: "মুক্তিযুদ্ধের ইতিহাস", Url: "https://molwa.gov.bd/history", Kind: Act}).decode(t, &source)
+	const questions = "/admin/v1/questions"
+	ofDay := func(key string) QuestionInput {
+		input := mcqInput(&source)
+		input.LevelNumber, input.EventKey = 0, &key
+		return input
+	}
+
+	both := ofDay("victory_day_2026")
+	both.LevelNumber = 1
+	expect(t, editor.do(t, http.MethodPost, questions, both), http.StatusUnprocessableEntity, "invalid_question")
+	neither := mcqInput(&source)
+	neither.LevelNumber = 0
+	expect(t, editor.do(t, http.MethodPost, questions, neither), http.StatusUnprocessableEntity, "invalid_question")
+	expect(t, editor.do(t, http.MethodPost, questions, ofDay("no_such_day")), http.StatusUnprocessableEntity, "invalid_question")
+
+	var question Question
+	res := editor.do(t, http.MethodPost, questions, ofDay("victory_day_2026"))
+	expect(t, res, http.StatusCreated, "")
+	res.decode(t, &question)
+	if question.LevelNumber != 0 || question.EventKey == nil || *question.EventKey != "victory_day_2026" || !question.NeedsTwoApprovals {
+		t.Fatalf("question = %+v", question)
+	}
+	expect(t, editor.do(t, http.MethodPost, questions, mcqInput(&source)), http.StatusCreated, "")
+
+	var list QuestionList
+	editor.do(t, http.MethodGet, questions+"?event=victory_day_2026", nil).decode(t, &list)
+	if list.Matching != 1 || list.Items[0].Id != question.Id || list.Items[0].LevelNumber != 0 || list.Items[0].EventKey == nil {
+		t.Errorf("questions of the day = %+v", list)
+	}
+	editor.do(t, http.MethodGet, questions, nil).decode(t, &list)
+	if list.Matching != 2 {
+		t.Errorf("%d questions in all, want 2", list.Matching)
+	}
+
+	path := questions + "/" + question.Id.String()
+	expect(t, editor.do(t, http.MethodPost, path+"/submit", nil), http.StatusOK, "")
+	var queue ReviewQueue
+	reviewer.do(t, http.MethodGet, "/admin/v1/review-queue", nil).decode(t, &queue)
+	if len(queue.Items) != 1 || queue.Items[0].EventKey == nil || *queue.Items[0].EventKey != "victory_day_2026" {
+		t.Errorf("queue = %+v", queue.Items)
+	}
+	expect(t, reviewer.do(t, http.MethodPost, path+"/review", ReviewDecision{Decision: Approve}), http.StatusOK, "")
+	res = second.do(t, http.MethodPost, path+"/review", ReviewDecision{Decision: Approve})
+	expect(t, res, http.StatusOK, "")
+	res.decode(t, &question)
+	if question.Status != QuestionStatusApproved {
+		t.Errorf("status = %s", question.Status)
+	}
+	// The quiz of the day can ask it now.
+	if n := env.count(t, `SELECT count(*) FROM questions WHERE event_key = 'victory_day_2026' AND status = 'published'`); n != 1 {
+		t.Errorf("%d published questions of the day, want 1", n)
+	}
+	if log := supportLog(t, env); log[0] != "Approved question Q-1 of special day victory_day_2026" {
+		t.Errorf("audit log = %q", log)
+	}
+}
