@@ -1296,6 +1296,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The messages written for players, drafts first and then the newest
+         * @description Notices to one player, such as thanks for a report, are not in the list. One hundred at most.
+         */
+        get: operations["adminListAnnouncements"];
+        put?: never;
+        /** Save a new message as a draft, or schedule it */
+        post: operations["adminCreateAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/announcements/{announcementId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change a draft or a message that is still waiting for its time
+         * @description A message players already have cannot be changed. It can only be taken back.
+         */
+        put: operations["adminUpdateAnnouncement"];
+        post?: never;
+        /** Delete a draft, cancel a scheduled message, or take a sent one out of every inbox */
+        delete: operations["adminDeleteAnnouncement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2162,6 +2204,61 @@ export interface components {
             title_bn: string;
             body_bn: string;
         };
+        /**
+         * @description What the button under the message does. play opens the next level of the player, event opens the event quiz, reminder turns the daily reminder on, and none leaves the button out.
+         * @enum {string}
+         */
+        AnnouncementButton: "none" | "play" | "event" | "reminder";
+        /**
+         * @description Who gets a message. signed_in are players with an account, guests the ones without, teachers the ones with a class.
+         * @enum {string}
+         */
+        Audience: "all" | "signed_in" | "guests" | "teachers";
+        /**
+         * @description A scheduled message waits for its time. A sent one is in the inbox of its players.
+         * @enum {string}
+         */
+        AnnouncementStatus: "draft" | "scheduled" | "sent";
+        AnnouncementInput: {
+            title_bn: string;
+            body_bn: string;
+            button: components["schemas"]["AnnouncementButton"];
+            audience: components["schemas"]["Audience"];
+            /**
+             * Format: date-time
+             * @description When players get the message. Left out, or in the past, means now.
+             */
+            send_at?: string;
+            /** @description The message opens by itself the next time the player opens the app. */
+            popup: boolean;
+            /** @description The message also goes out as a push notification. */
+            push: boolean;
+            /** @description The message stays at the top of the inbox. */
+            pinned: boolean;
+            /** @description True saves the message without sending it. False schedules it. */
+            draft: boolean;
+        };
+        AdminAnnouncement: {
+            /** Format: uuid */
+            id: string;
+            title_bn: string;
+            body_bn: string;
+            button: components["schemas"]["AnnouncementButton"];
+            audience: components["schemas"]["Audience"];
+            /** Format: date-time */
+            send_at: string;
+            popup: boolean;
+            push: boolean;
+            pinned: boolean;
+            status: components["schemas"]["AnnouncementStatus"];
+            /** @description The name of the team member, empty for a message the server wrote. */
+            written_by: string;
+            /** @description How many players opened the message. */
+            readers: number;
+        };
+        AnnouncementAdminList: {
+            items: components["schemas"]["AdminAnnouncement"][];
+        };
     };
     responses: {
         /** @description Error (RFC 9457 problem details). */
@@ -2283,6 +2380,7 @@ export interface components {
         /** @description Which tab of the queue. Open if left out. */
         ReportStateParam: components["schemas"]["ReportState"];
         ClassId: string;
+        AnnouncementId: string;
     };
     requestBodies: never;
     headers: never;
@@ -3961,6 +4059,100 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The reports are closed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListAnnouncements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The messages. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementAdminList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminCreateAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementInput"];
+            };
+        };
+        responses: {
+            /** @description The message as it is saved. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAnnouncement"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUpdateAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: components["parameters"]["AnnouncementId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementInput"];
+            };
+        };
+        responses: {
+            /** @description The message as it is saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAnnouncement"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminDeleteAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: components["parameters"]["AnnouncementId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The message is gone. */
             204: {
                 headers: {
                     [name: string]: unknown;
