@@ -369,19 +369,41 @@ Never a blank sky or a spinner.
 
 ## 14. Map of light
 Figma page 19, row 4. File: `map/districts.json`: 64 paths on a 364 x 517 canvas, `id` equals `districts.id` in our database.
-- Light of a district = correct answers this month / goal, from 0 to 1. Goal = the larger of 300 and 15 x players active there in the last 30 days, fixed on the first of the month, so small districts can also be fully lit. Keep both numbers as settings.
+
+**Rules from the user (2026-12-24):** the map is for life and never resets. A player can change district at any time, and their whole score moves with them.
+
+**Total of a district** = lifetime correct answers of the players who are in it now. So:
+- When a player moves, their full total leaves the old district and joins the new one. The old district gets dimmer. Deleting an account also takes its answers out.
+- Keep one total per player and add them up by current district. Do not store answers per district, or the move will go wrong. Move and recount in one transaction.
 - What counts: correct answers from rounds and the daily challenge, checked on the server, once per question per player per day.
-- Five steps with one colour ramp, in the file. Never green against red, and never colours that look like an election map.
-- Resets on the first day of the month, Dhaka time. Past months stay viewable.
-- A player gives light to one district and can change it once a month. Players abroad choose one too. This is separate from the location used for the sky.
-- National days: a one-day whole-country goal, switched on with the special day in the admin panel.
-- After a round: the map opens with the added light, 2 rings grow from the district in 600 ms, then the colour changes. Only after the first round of the day; later rounds show one line on the result.
-- Tap a district: name tag and panel. Small districts need a touch area of at least 32 dp around the label point. Pinch to zoom up to 3x. TalkBack gets a list of districts sorted by name.
-- Show no player names on the map. Hide player counts under 5.
+- A player gives light to one district at a time. Players abroad choose one too. This is separate from the location used for the sky.
+
+**Goals** (design proposal, all server settings)
+- First light: `g = 5,000 x population in millions`, at least 5,000. Take the population from the BBS 2022 census. A small district with 10 regular players needs about three months, a very large one with 100 needs about four, if a regular player gives about 180 correct answers a month. That rate is a guess; check it on real data in the first weeks.
+- Lights go on without end, each four times harder: a district has its 1st light at a total of g, the 2nd at 4g, the 3rd at 16g, and so on.
+- Progress inside a light = (total - previous step) / (next step - previous step). The first light starts from 0.
+- Do not use active players in the goal: the district would get dimmer when new people join. Once live, do not raise a goal. Lowering is fine.
+
+**What it looks like**
+- First light: the fill blends smoothly between the stops in the file (0, 0.1, 0.4, 0.75, 1), so small steps can be seen.
+- Second light: the district stays #FFD24A and a white line, 4 wide, grows along its border from 0 to 100 %. When it closes, the district gets a small number badge with 2.
+- Third and later: the line starts again and the number goes up.
+- If players leave, colour, line and number go back quietly. No message, no red, no down arrow.
+- The "fully lit" screen opens once per district and light, for its players. Do not show it again if a district falls and comes back.
+
+**Moving:** the change screen shows the player's own total and both districts before and after, then one button. No waiting time. Profile and settings both lead there.
+**After a round:** the map opens with the added light, 2 rings grow from the district in 600 ms, then the colour blends. Only after the first round of the day; later rounds show one line on the result.
+**National days:** the map keeps its lifetime colours. A white edge marks each district whose players gave light that day, and a counter shows how many of the 64 have. Switched on with the special day in the admin panel. A district marked today stays marked until midnight, also if players move.
+**First days:** most districts are dark. The panel explains how light works and asks for the first round.
+
+- Never green against red, and never colours that look like an election map.
+- Tap a district: name tag and panel with lights completed, correct answers and players. Small districts need a touch area of at least 32 dp around the label point. Pinch to zoom up to 3x. TalkBack gets a list of districts sorted by name.
+- Show no player names on the map. With fewer than 5 players, show neither the player count nor the exact total, because one person's move would show their score.
 - Words: say আলোকিত. Never জ্বলছে or জ্বালিয়েছি, which can read as burning.
 - Home: the daily challenge and the map are two cards of 177 x 62 side by side at y 642. The map card opens the map.
-- No internet: the last saved map with its time.
+- No internet: the last saved map with its time. Changing district needs a connection.
 - Credit in the sources screen: "District borders: geoBoundaries, CC BY 4.0". The source file had some upazilas in the wrong district; they are corrected here. It is a simplified picture, not a legal map.
+- All numbers in Figma are samples.
 
 ## 15. Round timer outside the app
 Figma page 19, row 5.
