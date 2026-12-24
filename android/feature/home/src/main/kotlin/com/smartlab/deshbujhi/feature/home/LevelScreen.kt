@@ -1,28 +1,23 @@
 package com.smartlab.deshbujhi.feature.home
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -36,34 +31,52 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
-import com.smartlab.deshbujhi.core.designsystem.component.DeshProgressBar
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
-import com.smartlab.deshbujhi.core.designsystem.component.IconTile
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
+import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
-import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
-import com.smartlab.deshbujhi.core.designsystem.component.RoundNode
-import com.smartlab.deshbujhi.core.designsystem.component.RoundNodeState
-import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
-import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
-import com.smartlab.deshbujhi.core.designsystem.component.dashedBorder
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.onBrandMuted
+import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
+import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
+import com.smartlab.deshbujhi.core.designsystem.scene.drawHill
+import com.smartlab.deshbujhi.core.designsystem.scene.drawLandmark
+import com.smartlab.deshbujhi.core.designsystem.scene.drawPalm
+import com.smartlab.deshbujhi.core.designsystem.scene.drawSky
+import com.smartlab.deshbujhi.core.designsystem.scene.drawTrees
+import com.smartlab.deshbujhi.core.designsystem.scene.rememberLandmark
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.sceneHeight
 import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.Round
 import com.smartlab.deshbujhi.core.model.RoundStatus
@@ -96,34 +109,29 @@ fun LevelRoute(
         }
     }
 
-    Box(
-        modifier
-            .fillMaxSize()
-            .background(DeshTheme.colors.canvas)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-    ) {
-        Column(Modifier.fillMaxSize()) {
-            DeshTopBar(
-                title = stringResource(R.string.home_level_number, localDigits(levelNumber)),
-                onNavigate = onBack,
-                navigateLabel = stringResource(R.string.home_back),
-            ) {
-                if (ready != null) ResetChip(enabled = !ready.resetting, onClick = { confirmReset = true })
-            }
-            when (val s = state) {
-                LevelUiState.Loading -> LoadingScreen()
-                is LevelUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
-                is LevelUiState.Ready -> LevelContent(
-                    level = s.level,
-                    // A passed round offers a choice first: that round again, or the whole level.
-                    onRoundClick = { round ->
-                        if (round.status == RoundStatus.PASSED) roundToReplay = round.number else roundToStart = round.number
-                    },
-                    onNextLevelClick = { showNextLevel = true },
+    Box(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
+        when (val s = state) {
+            is LevelUiState.Ready -> LevelScene(
+                level = s.level,
+                resetting = s.resetting,
+                onBack = onBack,
+                onReset = { confirmReset = true },
+                // A passed round offers a choice first: that round again, or the whole level.
+                onRoundClick = { round ->
+                    if (round.status == RoundStatus.PASSED) roundToReplay = round.number else roundToStart = round.number
+                },
+                onNextLevelClick = { showNextLevel = true },
+            )
+            else -> Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                DeshTopBar(
+                    title = stringResource(R.string.home_level_number, localDigits(levelNumber)),
+                    onNavigate = onBack,
+                    navigateLabel = stringResource(R.string.home_back),
                 )
+                if (s is LevelUiState.Failed) FailedScreen(offline = s.offline, onRetry = viewModel::load) else LoadingScreen()
             }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
     }
 
     if (ready != null) {
@@ -167,246 +175,236 @@ fun LevelRoute(
     }
 }
 
+/** The level as a landscape: the road winds from round one, close by, to the landmark at sunset. */
 @Composable
-private fun ResetChip(enabled: Boolean, onClick: () -> Unit) {
-    val colors = DeshTheme.colors
-    Row(
-        modifier = Modifier
-            .clip(Radius.full)
-            .background(colors.surface)
-            .border(1.5.dp, colors.border, Radius.full)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 13.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(
-            painterResource(DeshIcons.RestartAlt),
-            contentDescription = null,
-            tint = colors.textBrand,
-            modifier = Modifier.size(18.dp),
+private fun LevelScene(
+    level: Level,
+    resetting: Boolean,
+    onBack: () -> Unit,
+    onReset: () -> Unit,
+    onRoundClick: (Round) -> Unit,
+    onNextLevelClick: () -> Unit,
+) {
+    LightStatusBarIcons()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val unit = maxWidth / SCENE_WIDTH
+        val height = maxHeight / unit
+        val road = remember(level.rounds.size, height) { LevelRoad(level.rounds.size, height) }
+        // The first round that is not passed yet; none when the level is done.
+        val current = level.rounds.indexOfFirst { it.status != RoundStatus.PASSED }
+
+        LevelLandscape(level.number, road, if (current < 0) level.rounds.lastIndex else current, passed = current < 0)
+
+        val doyel = level.rounds.getOrNull(current) ?: level.rounds.lastOrNull()
+        level.rounds.forEachIndexed { index, round ->
+            RoundStop(
+                level = level,
+                round = round,
+                point = road.stops[index],
+                unit = unit,
+                isCurrent = index == current,
+                onClick = { onRoundClick(round) },
+            )
+        }
+        doyel?.let { round ->
+            val point = road.stops[level.rounds.indexOf(round)]
+            val size = DOYEL * (0.55f + 0.45f * point.scale)
+            val above = STOP_RADIUS * point.scale + 2f
+            Mascot(
+                if (current < 0) MascotPose.Cheer else MascotPose.Wave,
+                unit * size,
+                Modifier.offset(x = unit * (point.x - size / 2), y = unit * (point.y - size - above + 8f)),
+            )
+        }
+        // The landmark is the way out of the level: it tells what opens the next one.
+        val nextLabel = stringResource(R.string.home_next_level)
+        Box(
+            Modifier
+                .offset(x = unit * (road.end.x - 90f), y = unit * (road.end.y - 90f))
+                .size(unit * 180f, unit * 96f)
+                .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onNextLevelClick)
+                .semantics { contentDescription = nextLabel },
         )
-        Text(stringResource(R.string.home_reset), style = DeshTheme.typography.labelMedium, color = colors.textBrand)
+
+        Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
+            DeshTopBar(
+                title = stringResource(R.string.home_level_number, localDigits(level.number)),
+                onNavigate = onBack,
+                navigateLabel = stringResource(R.string.home_back),
+                contentColor = Color.White,
+            ) {
+                DeshIconButton(
+                    iconRes = DeshIcons.RestartAlt,
+                    description = stringResource(R.string.home_reset),
+                    onClick = { if (!resetting) onReset() },
+                    container = Color.Transparent,
+                    tint = Color.White,
+                )
+            }
+            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                FittingText(
+                    level.titleBn,
+                    DeshTheme.typography.display,
+                    Color.White,
+                    Modifier.semantics { heading() },
+                    maxLines = 1,
+                    minSize = 24.sp,
+                    textAlign = TextAlign.Center,
+                )
+                // A passed level shows the comment it gave the player.
+                val comment = level.commentBn.takeIf { level.passed && !it.isNullOrBlank() }
+                Text(
+                    comment ?: level.subtitleBn,
+                    style = DeshTheme.typography.bodyLarge,
+                    color = if (comment != null) DeshTheme.colors.gold else Color.White,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        val next = level.rounds.getOrNull(current)
+        DeshButton(
+            text = if (next != null) {
+                stringResource(R.string.home_round_start, localDigits(next.number))
+            } else {
+                stringResource(R.string.home_next_level)
+            },
+            onClick = { if (next != null) onRoundClick(next) else onNextLevelClick() },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+            style = DeshButtonStyle.Gold,
+        )
     }
 }
 
 @Composable
-private fun LevelContent(level: Level, onRoundClick: (Round) -> Unit, onNextLevelClick: () -> Unit) {
+private fun LevelLandscape(level: Int, road: LevelRoad, current: Int, passed: Boolean) {
+    val palette = scenePalette()
+    val landmark = rememberLandmark(level)
+    val gold = DeshTheme.colors.gold
+    val done = remember(road, current, passed) { if (passed) road.pathFrom(-1) else road.pathTo(current) }
+    val ahead = remember(road, current) { road.pathFrom(current) }
+    SceneCanvas(Modifier.fillMaxSize()) {
+        val foot = road.end.y
+        fun ground(share: Float) = foot + (sceneHeight - foot) * share
+        drawSky(palette, Offset(212f, foot - 58f), 72f)
+        drawTrees(palette.farGround, foot - 22f)
+        // Hill behind hill, darker the nearer it is.
+        drawHill(lerp(palette.farGround, palette.midGround, 0.45f), foot + 26f)
+        drawTrees(lerp(palette.farGround, palette.midGround, 0.75f), ground(0.17f), phase = 2)
+        drawHill(palette.midGround, ground(0.26f))
+        drawHill(lerp(palette.midGround, palette.nearGround, 0.5f), ground(0.44f))
+        drawHill(palette.nearGround, ground(0.7f))
+        drawLandmark(landmark, palette, road.end.x, foot, LANDMARK_SCALE)
+        drawPalm(palette.nearGround, 372f, ground(0.44f), 1f, mirrored = true)
+        drawPalm(palette.nearGround, 30f, ground(0.68f), 1.35f)
+        if (!passed) drawPath(ahead, RoadAhead)
+        drawPath(done, gold)
+    }
+}
+
+/** A round on the road with its name and score beside it. */
+@Composable
+private fun RoundStop(level: Level, round: Round, point: RoadPoint, unit: Dp, isCurrent: Boolean, onClick: () -> Unit) {
+    val colors = DeshTheme.colors
+    val passed = round.status == RoundStatus.PASSED
+    val open = round.status == RoundStatus.OPEN
+    val name = stringResource(R.string.home_round_number, localDigits(round.number))
+    // After a reset the round is open again, but the best score it earned before stays.
+    val score = if (round.bestScore > 0) {
+        stringResource(
+            R.string.home_round_result,
+            localDigits("${round.bestScore}/${level.questionsPerRound}"),
+            localDigits(round.bestStars),
+        )
+    } else {
+        null
+    }
+    val radius = unit * (STOP_RADIUS * point.scale).coerceAtLeast(10f)
+    val touch = maxOf(radius * 2, 48.dp)
+    val description = listOfNotNull(
+        name,
+        score,
+        stringResource(if (open) R.string.home_round_play else R.string.home_round_locked).takeIf { !passed },
+    ).joinToString(", ")
+
+    val ink = if (DeshTheme.colors.isDark) colors.canvas else Ink
+    Box(
+        modifier = Modifier
+            .offset(x = unit * point.x - touch / 2, y = unit * point.y - touch / 2)
+            .size(touch)
+            .clickable(interactionSource = null, indication = null, enabled = passed || open, role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Button
+                if (passed || open) onClick { onClick(); true } else disabled()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        val ring = when {
+            passed -> Color.White
+            isCurrent -> colors.gold
+            else -> RoadAhead
+        }
+        val inside = when {
+            passed -> ink
+            isCurrent -> Color.White
+            else -> StopAhead
+        }
+        Box(Modifier.size(radius * 2).background(ring, Radius.full), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(radius * 1.44f).background(inside, Radius.full), contentAlignment = Alignment.Center) {
+                val icon = if (passed) DeshIcons.Check else DeshIcons.PlayArrowFilled
+                if (passed || isCurrent) {
+                    Icon(painterResource(icon), null, tint = if (passed) colors.gold else Ink, modifier = Modifier.size(radius))
+                }
+            }
+        }
+    }
+
+    // Names of rounds still ahead stand outside the road, the others inside the bend, where there is room.
+    val onLeft = point.x < SCENE_WIDTH / 2
+    val toRight = if (passed || isCurrent) onLeft else !onLeft
+    val gap = radius + 10.dp
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        LevelHeader(level)
-        if (level.passed && !level.commentBn.isNullOrBlank()) PassedNote(level.commentBn.orEmpty())
-        RoundPath(level, onRoundClick)
-        NextLevelTeaser(level, onNextLevelClick)
-    }
-}
-
-@Composable
-private fun LevelHeader(level: Level) {
-    val colors = DeshTheme.colors
-    SurfaceCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            TopicArt(level.number, 76.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(level.titleBn, style = DeshTheme.typography.titleMedium, color = colors.textPrimary)
-                if (level.subtitleBn.isNotBlank()) {
-                    Text(level.subtitleBn, style = DeshTheme.typography.bodySmall, color = colors.textSecondary)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DeshProgressBar(
-                        fraction = level.passedRounds.toFloat() / level.rounds.size.coerceAtLeast(1),
-                        modifier = Modifier.weight(1f, fill = false).width(140.dp),
-                    )
-                    Text(
-                        stringResource(
-                            R.string.home_rounds_passed,
-                            localDigits(level.passedRounds),
-                            localDigits(level.rounds.size),
-                        ),
-                        style = DeshTheme.typography.labelSmall,
-                        color = colors.textSecondary,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** The comment the player won by passing the level. */
-@Composable
-private fun PassedNote(comment: String) {
-    val colors = DeshTheme.colors
-    SurfaceCard(Modifier.fillMaxWidth(), color = colors.goldSoft) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            IconTile(DeshIcons.TrophyFilled, colors.gold, colors.textOnPrimary)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.home_level_passed),
-                    style = DeshTheme.typography.titleSmall,
-                    color = colors.textPrimary,
-                )
-                Text(comment, style = DeshTheme.typography.bodySmall, color = colors.textSecondary)
-            }
-        }
-    }
-}
-
-private val NODE = 84.dp
-private val STEP = 100.dp
-private val SIDE_INSET = 20.dp
-private val LAST_NODE_HEIGHT = 140.dp
-private val MASCOT = 96.dp
-
-private enum class Lane { Centre, Left, Right }
-
-// Centre, left, centre, right and round again, as on the design's level screen.
-private fun laneOf(index: Int): Lane = when (index % 4) {
-    1 -> Lane.Left
-    3 -> Lane.Right
-    else -> Lane.Centre
-}
-
-/** The rounds of the level on a winding dotted trail. */
-@Composable
-private fun RoundPath(level: Level, onRoundClick: (Round) -> Unit) {
-    val colors = DeshTheme.colors
-    val rounds = level.rounds
-    BoxWithConstraints(
-        Modifier
-            .widthIn(max = 364.dp)
-            .fillMaxWidth()
-            .height(STEP * (rounds.size - 1).coerceAtLeast(0) + LAST_NODE_HEIGHT),
-    ) {
-        val width = maxWidth
-        fun nodeX(index: Int): Dp = when (laneOf(index)) {
-            Lane.Centre -> (width - NODE) / 2
-            Lane.Left -> SIDE_INSET
-            Lane.Right -> width - NODE - SIDE_INSET
-        }
-
-        Canvas(Modifier.fillMaxSize()) {
-            val dots = PathEffect.dashPathEffect(floatArrayOf(0f, 12.dp.toPx()))
-            for (index in 0 until rounds.lastIndex) {
-                drawLine(
-                    color = colors.borderStrong,
-                    start = Offset((nodeX(index) + NODE / 2).toPx(), (STEP * index + NODE / 2).toPx()),
-                    end = Offset((nodeX(index + 1) + NODE / 2).toPx(), (STEP * (index + 1) + NODE / 2).toPx()),
-                    strokeWidth = 3.dp.toPx(),
-                    cap = StrokeCap.Round,
-                    pathEffect = dots,
-                )
-            }
-        }
-
-        rounds.forEachIndexed { index, round ->
-            val x = nodeX(index)
-            val y = STEP * index
-            val label = stringResource(R.string.home_round_number, localDigits(round.number))
-            val locked = round.status == RoundStatus.LOCKED
-
-            RoundNode(
-                label = label,
-                state = when (round.status) {
-                    RoundStatus.PASSED -> RoundNodeState.Passed
-                    RoundStatus.OPEN -> RoundNodeState.Open
-                    RoundStatus.LOCKED -> RoundNodeState.Locked
-                },
-                stars = round.bestStars,
-                hint = when (round.status) {
-                    RoundStatus.OPEN -> stringResource(R.string.home_round_play)
-                    RoundStatus.LOCKED -> stringResource(R.string.home_round_locked)
-                    RoundStatus.PASSED -> null
-                },
-                modifier = Modifier
-                    .offset(x = x, y = y)
-                    .width(NODE)
-                    .clickable(
-                        enabled = !locked,
-                        role = Role.Button,
-                        onClickLabel = label,
-                        interactionSource = null,
-                        indication = null,
-                    ) { onRoundClick(round) },
+            .offset(
+                x = if (toRight) unit * point.x + gap else 0.dp,
+                y = unit * point.y - LABEL_HEIGHT / 2,
             )
-
-            val open = round.status == RoundStatus.OPEN
-            val lane = laneOf(index)
-
-            // After a reset the round is open again, but the best score it earned before stays.
-            if (round.bestScore > 0 && !locked) {
-                val tag = localDigits("${round.bestScore}/${level.questionsPerRound}")
-                val tagModifier = when {
-                    lane != Lane.Centre -> Modifier.offset(x = x + 16.dp, y = y + LAST_NODE_HEIGHT + 2.dp)
-                    open -> Modifier.offset(x = x - 60.dp, y = y + 30.dp)
-                    else -> Modifier.offset(x = x + NODE + 8.dp, y = y + 30.dp)
-                }
-                ScoreTag(tag, tagModifier)
-            }
-
-            if (open) {
-                val mascotX = if (lane == Lane.Right) x - MASCOT - 12.dp else width - MASCOT - 10.dp
-                Mascot(MascotPose.Point, MASCOT, Modifier.offset(x = mascotX, y = (y - 50.dp).coerceAtLeast(0.dp)))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ScoreTag(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = DeshTheme.typography.labelSmall,
-        color = DeshTheme.colors.textPrimary,
-        modifier = modifier
-            .background(DeshTheme.colors.surface, Radius.full)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-    )
-}
-
-@Composable
-private fun NextLevelTeaser(level: Level, onClick: () -> Unit) {
-    val colors = DeshTheme.colors
-    val shape = RoundedCornerShape(20.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.surfaceMuted)
-            .dashedBorder(colors.borderStrong, 1.5.dp, 20.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .width(if (toRight) unit * (SCENE_WIDTH - point.x) - gap else unit * point.x - gap)
+            .height(LABEL_HEIGHT)
+            .clearAndSetSemantics {},
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = if (toRight) Alignment.Start else Alignment.End,
     ) {
-        IconTile(
-            iconRes = if (level.passed) DeshIcons.CheckCircleFilled else DeshIcons.LockFilled,
-            container = colors.surface,
-            tint = if (level.passed) colors.success else colors.textTertiary,
-            size = 40.dp,
-            corner = 12.dp,
-            iconSize = 22.dp,
+        Text(
+            name,
+            style = when {
+                isCurrent -> DeshTheme.typography.titleLarge
+                passed -> DeshTheme.typography.titleMedium
+                else -> DeshTheme.typography.labelMedium
+            },
+            color = when {
+                isCurrent -> colors.gold
+                passed -> Color.White
+                else -> colors.onBrandMuted
+            },
+            maxLines = 1,
         )
-        Column {
-            Text(
-                stringResource(R.string.home_next_level),
-                style = DeshTheme.typography.titleSmall,
-                color = colors.textSecondary,
-            )
-            Text(
-                text = if (level.passed) {
-                    stringResource(R.string.home_next_level_open)
-                } else {
-                    stringResource(R.string.home_next_level_hint, localDigits(level.rounds.size))
-                },
-                style = DeshTheme.typography.bodySmall,
-                color = colors.textTertiary,
-            )
-        }
+        if (score != null) Text(score, style = DeshTheme.typography.bodySmall, color = colors.onBrandMuted, maxLines = 1)
     }
 }
+
+/** The road and the stops the player has not reached yet. */
+private val RoadAhead = Color(0xFFA698FF)
+private val StopAhead = Color(0xFF3A1E93)
+
+private const val STOP_RADIUS = 28f
+private const val DOYEL = 96f
+private const val LANDMARK_SCALE = 0.62f
+private val LABEL_HEIGHT = 56.dp

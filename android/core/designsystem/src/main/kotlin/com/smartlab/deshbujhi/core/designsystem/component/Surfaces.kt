@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -92,6 +93,30 @@ fun IconTile(
     }
 }
 
+/** The title of a part of a page, with a link to all of it when there is more. */
+@Composable
+fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
+    Row(modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            title,
+            style = DeshTheme.typography.titleMedium,
+            color = DeshTheme.colors.textPrimary,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (action != null) {
+            Text(
+                action,
+                style = DeshTheme.typography.labelMedium,
+                color = DeshTheme.colors.textBrand,
+                modifier = Modifier
+                    .clip(Radius.full)
+                    .clickable(role = Role.Button, onClick = onAction)
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
+            )
+        }
+    }
+}
+
 /** A number and what it counts, as in the rows of tiles on profiles and before a quiz. */
 @Composable
 fun StatTile(
@@ -101,6 +126,8 @@ fun StatTile(
     container: Color = DeshTheme.colors.surface,
     valueColor: Color = DeshTheme.colors.textPrimary,
     labelColor: Color = DeshTheme.colors.textSecondary,
+    @DrawableRes iconRes: Int? = null,
+    iconTint: Color = DeshTheme.colors.textBrand,
     onClick: (() -> Unit)? = null,
 ) {
     SurfaceCard(
@@ -110,6 +137,7 @@ fun StatTile(
         onClick = onClick,
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (iconRes != null) Icon(painterResource(iconRes), null, tint = iconTint, modifier = Modifier.size(24.dp))
             FittingText(value, DeshTheme.typography.titleLarge, valueColor, maxLines = 1, minSize = 14.sp)
             Text(
                 label,

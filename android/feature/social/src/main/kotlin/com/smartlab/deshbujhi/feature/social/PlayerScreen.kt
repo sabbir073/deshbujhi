@@ -1,10 +1,14 @@
 package com.smartlab.deshbujhi.feature.social
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
@@ -22,13 +26,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.smartlab.deshbujhi.core.designsystem.localDigits
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
 import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
@@ -36,6 +41,9 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshListRow
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
+import com.smartlab.deshbujhi.core.designsystem.component.Postcard
+import com.smartlab.deshbujhi.core.designsystem.component.PostcardText
+import com.smartlab.deshbujhi.core.designsystem.component.SectionHeader
 import com.smartlab.deshbujhi.core.model.PlayerCard
 import com.smartlab.deshbujhi.core.model.PlayerReportReason
 import com.smartlab.deshbujhi.core.model.Relation
@@ -94,11 +102,16 @@ private fun Player(state: PlayerUiState.Ready, onBack: () -> Unit, onDuel: (Stri
         card = card,
         topBar = {
             HeroIconButton(DeshIcons.ArrowBack, stringResource(R.string.social_back), onBack)
+            Spacer(Modifier.weight(1f))
             HeroIconButton(DeshIcons.MoreVert, stringResource(R.string.player_more), onClick = { sheet = PlayerSheet.MENU })
         },
-        actions = {
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (card.relation != Relation.BLOCKED) {
+                DeshButton(stringResource(R.string.player_duel), { onDuel(card.userId) }, Modifier.weight(1f))
+            }
             val (label, style) = when (card.relation) {
-                Relation.INCOMING -> R.string.relation_accept_request to DeshButtonStyle.Success
+                Relation.INCOMING -> R.string.relation_accept_request to DeshButtonStyle.Gold
                 Relation.REQUESTED -> R.string.relation_cancel_request to DeshButtonStyle.Neutral
                 Relation.FRIENDS -> R.string.relation_friends to DeshButtonStyle.Neutral
                 Relation.BLOCKED -> R.string.player_unblock to DeshButtonStyle.Neutral
@@ -109,20 +122,28 @@ private fun Player(state: PlayerUiState.Ready, onBack: () -> Unit, onDuel: (Stri
                 onClick = { if (card.relation == Relation.FRIENDS) sheet = PlayerSheet.MENU else viewModel.friendAction() },
                 modifier = Modifier.weight(1f),
                 style = style,
-                size = DeshButtonSize.Medium,
                 enabled = !state.busy,
                 iconRes = DeshIcons.Check.takeIf { card.relation == Relation.FRIENDS },
             )
-            if (card.relation != Relation.BLOCKED) {
-                DeshButton(
-                    text = stringResource(R.string.player_duel),
-                    onClick = { onDuel(card.userId) },
-                    modifier = Modifier.weight(1f),
-                    size = DeshButtonSize.Medium,
-                )
-            }
-        },
-    )
+        }
+        ProfileStats(card)
+        card.latestComment?.let { comment ->
+            SectionHeader(stringResource(R.string.player_latest_postcard))
+            Postcard(
+                PostcardText(
+                    title = comment.title,
+                    line = stringResource(R.string.profile_level_passed, localDigits(comment.levelNumber)),
+                    message = comment.text,
+                    from = card.displayName,
+                    brand = stringResource(R.string.social_brand),
+                    postmark = stringResource(R.string.postcard_postmark),
+                ),
+                AvatarArt.of(card.avatar, card.userId),
+                Modifier.fillMaxWidth().height(480.dp),
+                level = comment.levelNumber,
+            )
+        }
+    }
 
     when (sheet) {
         PlayerSheet.MENU -> PlayerMenu(card, onPick = { sheet = it }, onUnblock = viewModel::friendAction)
@@ -259,8 +280,7 @@ internal fun HeroIconButton(iconRes: Int, description: String, onClick: () -> Un
         iconRes = iconRes,
         description = description,
         onClick = onClick,
-        container = Color.White.copy(alpha = 0.16f),
+        container = Color.Transparent,
         tint = Color.White,
-        outlined = false,
     )
 }

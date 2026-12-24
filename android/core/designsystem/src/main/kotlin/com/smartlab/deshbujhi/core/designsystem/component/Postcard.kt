@@ -5,7 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -38,6 +40,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 
 /** What is written on a postcard. */
 @Immutable
@@ -118,6 +121,33 @@ fun Postcard(
     }
 }
 
+/** A postcard in a row or a grid: its picture and the name of its level. */
+@Composable
+fun PostcardTile(level: Int, title: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    SurfaceCard(modifier.semantics(mergeDescendants = true) {}, contentPadding = PaddingValues(0.dp), onClick = onClick) {
+        Column {
+            BannerScene(Modifier.fillMaxWidth().aspectRatio(TILE_RATIO), palette = tilePalette(level), level = level)
+            Text(
+                title,
+                style = DeshTheme.typography.labelMedium,
+                color = DeshTheme.colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            )
+        }
+    }
+}
+
+/** Neighbouring levels get another light, so a row of cards is not all one colour. */
+@Composable
+internal fun tilePalette(level: Int): ScenePalette = when (level.mod(3)) {
+    1 -> scenePalette()
+    2 -> scenePalette(ScenePalette.Dawn)
+    else -> scenePalette(ScenePalette.Late)
+}
+
+private const val TILE_RATIO = 1.16f
 private const val LONG_MESSAGE = 60
 private val PostcardBrand = Color(0xFF4326E8)
 

@@ -45,7 +45,7 @@
     <string name="col_mistakes">My mistakes</string>
     <string name="col_tab_badges">Badges</string>
     <string name="col_tab_offices">Office cards</string>
-    <string name="col_tab_comments">Comments</string>
+    <string name="col_tab_comments">Postcards</string>
     <string name="col_badges_earned">%1$s badges earned</string>
     <string name="col_badge_locked_spoken">%1$s, not earned yet</string>
     <string name="col_badge_earned_on">Earned</string>
@@ -58,8 +58,8 @@
     <string name="col_badge_open">Always</string>
     <string name="col_badge_share_text">I earned the "%1$s" badge on Desh Bujhi! Come and play.</string>
     <string name="col_close">OK</string>
-    <string name="col_comments_empty_title">No comment cards yet</string>
-    <string name="col_comments_empty_body">Pass a level to win your first card.</string>
+    <string name="col_comments_empty_title">No postcards yet</string>
+    <string name="col_comments_empty_body">Pass a level to get your first postcard.</string>
     <string name="col_comment_label">Level %1$s · %2$s · %3$s</string>
     <string name="profile_stat_badges">Badges</string>
     <string name="col_share">Share</string>
@@ -225,4 +225,30 @@
     <string name="friends_empty_share">Share your code</string>
     <string name="profile_classes">My class</string>
     <string name="player_title">Profile</string>
+    <string name="profile_edit_short">Edit</string>
+    <string name="profile_postcards">My postcards</string>
+    <string name="profile_see_all">See all</string>
+    <string name="profile_week">This week</string>
+    <string name="profile_streak_days">%1$s day streak</string>
+    <string name="profile_all_badges">All %1$s</string>
+    <string name="profile_league">%2$s in the %1$s league</string>
+    <string name="player_latest_postcard">Latest postcard</string>
+    <string name="profile_level_passed">Level %1$s passed</string>
+    <string name="social_brand">Desh Bujhi</string>
+    <string name="postcard_postmark">PASS</string>
+    <string name="office_directory_body">Find the right office for the job</string>
+    <string name="office_cards_won">%1$s cards</string>
+    <string name="office_call">Call %1$s</string>
+    <string name="office_share_text">%1$s: %2$s</string>
+    <string name="shop_only_play">Coins are won by playing. They cannot be bought with money.</string>
+    <!-- The week runs from Saturday to Friday. -->
+    <string-array name="profile_weekdays">
+        <item>Sat</item>
+        <item>Sun</item>
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+    </string-array>
 </resources>

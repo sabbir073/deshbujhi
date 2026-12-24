@@ -1,9 +1,6 @@
 package com.smartlab.deshbujhi.feature.social
 
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,10 +9,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -41,14 +37,16 @@ import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
-import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
+import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
+import com.smartlab.deshbujhi.core.designsystem.onStatus
 import com.smartlab.deshbujhi.core.model.Duel
 import com.smartlab.deshbujhi.core.model.DuelOutcome
 import com.smartlab.deshbujhi.core.model.Friend
@@ -69,8 +67,8 @@ internal fun ColumnScope.FriendsPane(
     LaunchedEffect(Unit) { viewModel.load() }
 
     when (val s = state) {
-        FriendsUiState.Loading -> LoadingScreen()
-        is FriendsUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
+        FriendsUiState.Loading -> LoadingScreen(Modifier.height(STATE_HEIGHT))
+        is FriendsUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load, modifier = Modifier.height(STATE_HEIGHT))
         is FriendsUiState.Ready -> FriendRows(
             list = s.list,
             duels = s.duels,
@@ -97,40 +95,32 @@ private fun ColumnScope.FriendRows(
     onAccept: (String) -> Unit,
     onDecline: (String) -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier.weight(1f).fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        // Room for the shadows of the cards, which the list would otherwise clip.
-        contentPadding = PaddingValues(bottom = 8.dp),
-    ) {
-        items(duels, key = { "duel-${it.code}" }) { duel ->
-            DuelCard(duel, onOpen = { onOpenDuel(duel.code) })
-        }
-        items(list.requests, key = { "request-${it.userId}" }) { request ->
-            RequestCard(
-                request = request,
-                enabled = request.userId !in answering,
-                onOpen = { onOpenPlayer(request.userId) },
-                onAccept = { onAccept(request.userId) },
-                onDecline = { onDecline(request.userId) },
-            )
-        }
-        if (list.friends.isEmpty()) {
-            item(key = "empty") { NoFriends(onAddFriend) }
-        } else {
-            item(key = "count") {
-                Text(
-                    stringResource(R.string.friends_count, localDigits(list.friends.size)),
-                    style = DeshTheme.typography.labelMedium,
-                    color = DeshTheme.colors.textTertiary,
-                )
-            }
-            items(list.friends, key = { it.userId }) { friend ->
-                FriendRow(friend, onOpen = { onOpenPlayer(friend.userId) }, onDuel = { onDuel(friend.userId) })
-            }
+    duels.forEach { duel -> DuelCard(duel, onOpen = { onOpenDuel(duel.code) }) }
+    list.requests.forEach { request ->
+        RequestCard(
+            request = request,
+            enabled = request.userId !in answering,
+            onOpen = { onOpenPlayer(request.userId) },
+            onAccept = { onAccept(request.userId) },
+            onDecline = { onDecline(request.userId) },
+        )
+    }
+    if (list.friends.isEmpty()) {
+        NoFriends(onAddFriend)
+    } else {
+        Text(
+            stringResource(R.string.friends_count, localDigits(list.friends.size)),
+            style = DeshTheme.typography.labelMedium,
+            color = DeshTheme.colors.textSecondary,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
+        list.friends.forEach { friend ->
+            FriendRow(friend, onOpen = { onOpenPlayer(friend.userId) }, onDuel = { onDuel(friend.userId) })
         }
     }
 }
+
+private val STATE_HEIGHT = 420.dp
 
 @Composable
 private fun RequestCard(
@@ -146,7 +136,6 @@ private fun RequestCard(
             .fillMaxWidth()
             .clip(FriendRowShape)
             .background(colors.goldSoft)
-            .border(1.5.dp, colors.gold, FriendRowShape)
             .clickable(onClick = onOpen)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -156,14 +145,14 @@ private fun RequestCard(
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.friends_request_title, request.displayName),
-                style = DeshTheme.typography.labelLarge,
+                style = DeshTheme.typography.titleSmall,
                 color = colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 handleLine(request),
-                style = DeshTheme.typography.caption,
+                style = DeshTheme.typography.bodySmall,
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -181,7 +170,7 @@ private fun RequestCard(
             DeshIcons.Check,
             stringResource(R.string.friends_accept),
             colors.success,
-            Color.White,
+            colors.onStatus,
             enabled,
             onAccept,
         )
@@ -209,7 +198,6 @@ private fun DuelCard(duel: Duel, onOpen: () -> Unit) {
             .fillMaxWidth()
             .clip(FriendRowShape)
             .background(colors.coralSoft)
-            .border(1.5.dp, colors.coral, FriendRowShape)
             .clickable(role = Role.Button, onClick = onOpen)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -219,21 +207,21 @@ private fun DuelCard(duel: Duel, onOpen: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(
                 title,
-                style = DeshTheme.typography.labelLarge,
+                style = DeshTheme.typography.titleSmall,
                 color = colors.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 body,
-                style = DeshTheme.typography.caption,
+                style = DeshTheme.typography.bodySmall,
                 color = colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Box(Modifier.size(40.dp).background(colors.coral, Radius.full), contentAlignment = Alignment.Center) {
-            Icon(painterResource(DeshIcons.Swords), null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Box(Modifier.size(48.dp).background(colors.coral, Radius.full), contentAlignment = Alignment.Center) {
+            Icon(painterResource(DeshIcons.Swords), null, tint = colors.onStatus, modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -272,7 +260,7 @@ private fun FriendRow(friend: Friend, onOpen: () -> Unit, onDuel: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(
                 friend.displayName,
-                style = DeshTheme.typography.labelLarge,
+                style = DeshTheme.typography.titleSmall,
                 color = colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -285,12 +273,12 @@ private fun FriendRow(friend: Friend, onOpen: () -> Unit, onDuel: () -> Unit) {
                         tint = colors.coral,
                         modifier = Modifier.size(14.dp),
                     )
-                    Text(localDigits(friend.streakCurrent), style = DeshTheme.typography.caption, color = colors.coral)
-                    Text("·", style = DeshTheme.typography.caption, color = colors.textSecondary)
+                    Text(localDigits(friend.streakCurrent), style = DeshTheme.typography.bodySmall, color = colors.coral)
+                    Text("·", style = DeshTheme.typography.bodySmall, color = colors.textSecondary)
                 }
                 Text(
                     stringResource(R.string.friends_week_xp, localGrouped(friend.weekXp.toLong())),
-                    style = DeshTheme.typography.caption,
+                    style = DeshTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -300,7 +288,7 @@ private fun FriendRow(friend: Friend, onOpen: () -> Unit, onDuel: () -> Unit) {
         RoundAction(
             DeshIcons.Swords,
             stringResource(R.string.friends_duel, friend.displayName),
-            colors.primarySoft,
+            colors.surfaceMuted,
             colors.textBrand,
             enabled = true,
             onClick = onDuel,
@@ -321,7 +309,7 @@ private fun RoundAction(
 ) {
     Box(
         modifier = Modifier
-            .size(40.dp)
+            .size(48.dp)
             .clip(Radius.full)
             .background(container)
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = description, onClick = onClick),
@@ -353,7 +341,7 @@ private fun NoFriends(onAddFriend: () -> Unit) {
         Tag(
             text = stringResource(R.string.friends_empty_pill),
             container = DeshTheme.colors.goldSoft,
-            contentColor = DeshTheme.colors.goldStrong,
+            contentColor = DeshTheme.colors.textPrimary,
             iconRes = DeshIcons.Group,
             padding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         )

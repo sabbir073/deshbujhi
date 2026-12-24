@@ -13,8 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
@@ -126,13 +124,11 @@ private val TOPIC_ART = intArrayOf(
 )
 
 /** The rings a player can buy in the shop. The key travels with the profile. */
-enum class FrameArt(val key: String, private val from: Color, private val to: Color) {
-    Gold("gold", Color(0xFFFFD666), Color(0xFFDE9A00)),
-    Green("green", Color(0xFF1FB874), Color(0xFF006A4E)),
-    Purple("purple", Color(0xFF8F7BFF), Color(0xFF4B32D6)),
+enum class FrameArt(val key: String, internal val outer: Color, internal val inner: Color) {
+    Gold("gold", Color(0xFFF27660), Color(0xFFFFC21F)),
+    Green("green", Color(0xFF8FE3C0), Color(0xFF0F9A67)),
+    Purple("purple", Color(0xFFCFC6FF), Color(0xFF7F4AF3)),
     ;
-
-    internal val colors get() = listOf(from, to)
 
     companion object {
         /** The frame for a key, or null for no frame and for a frame this version does not know. */
@@ -145,16 +141,10 @@ enum class FrameArt(val key: String, private val from: Color, private val to: Co
 fun FrameRing(frame: FrameArt, size: Dp, modifier: Modifier = Modifier) {
     Canvas(modifier.size(size)) {
         val side = this.size.minDimension
-        val width = side * SHOP_RING_FRACTION
-        drawCircle(
-            brush = Brush.linearGradient(
-                frame.colors,
-                start = Offset(side * RING_GRADIENT_INSET, side * RING_GRADIENT_INSET),
-                end = Offset(side * (1 - RING_GRADIENT_INSET), side * (1 - RING_GRADIENT_INSET)),
-            ),
-            radius = (side - width) / 2,
-            style = Stroke(width),
-        )
+        // Two rings of one width, one inside the other.
+        val width = side * SHOP_RING_FRACTION / 2
+        drawCircle(frame.outer, radius = (side - width) / 2, style = Stroke(width + 1f))
+        drawCircle(frame.inner, radius = (side - 3 * width) / 2, style = Stroke(width + 1f))
     }
 }
 
@@ -186,8 +176,7 @@ fun PlayerAvatar(art: AvatarArt, size: Dp, frame: String?, modifier: Modifier = 
 }
 
 private const val FRAME_RING_FRACTION = 0.07f
-private const val SHOP_RING_FRACTION = 0.1f
-private const val RING_GRADIENT_INSET = 1f / 7f
+private const val SHOP_RING_FRACTION = 0.14f
 
 /** The shield of a league, drawn on the dark page of the league result. */
 @Composable

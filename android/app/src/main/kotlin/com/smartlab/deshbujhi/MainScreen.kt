@@ -127,6 +127,9 @@ fun MainScreen(
                         onOpenClasses = onOpenClasses,
                         onOpenShop = onOpenShop,
                         onOpenMistakes = onOpenMistakes,
+                        onOpenRank = { onSelect(TAB_RANK) },
+                        onOpenCollection = { onSelect(TAB_COLLECTION) },
+                        onOpenStreak = onOpenStreak,
                     )
                 }
             }

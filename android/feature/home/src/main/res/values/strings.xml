@@ -19,12 +19,12 @@
     <string name="home_error_body">একটু পরে আবার চেষ্টা করুন।</string>
     <string name="home_retry">আবার চেষ্টা করুন</string>
 
-    <string name="home_start_title">রাউন্ড %1$s শুরু করবেন?</string>
+    <string name="home_start_title">রাউন্ড %1$s শুরু?</string>
     <string name="home_start_rule_time">%1$s মিনিট সময়, টাইমার থামবে না</string>
     <string name="home_start_rule_pass">%1$sটি প্রশ্ন, %2$sটি ঠিক হলে পাস</string>
     <string name="home_start_rule_change">জমা দেওয়ার আগে উত্তর বদলানো যাবে</string>
     <string name="home_start_confirm">শুরু করুন</string>
-    <string name="home_start_later">পরে</string>
+    <string name="home_start_later">পরে খেলব</string>
 
     <string name="home_reset_title">লেভেল %1$s রিসেট করবেন?</string>
     <string name="home_reset_confirm">রিসেট করুন</string>
@@ -124,4 +124,13 @@
     <string name="home_all_levels_passed_short">সব লেভেল পাস করেছেন</string>
     <string name="home_open_level">লেভেল %1$s খুলুন</string>
     <string name="home_open_profile">প্রোফাইল, %1$s</string>
+    <string name="home_round_start">রাউন্ড %1$s শুরু করুন</string>
+    <string name="home_round_result">%1$s, %2$s তারা</string>
+    <string name="home_start_level">%1$s, লেভেল %2$s</string>
+    <string name="home_start_questions">প্রশ্ন</string>
+    <string name="home_start_minutes">%1$s মি.</string>
+    <string name="home_start_time">সময়</string>
+    <string name="home_start_right">%1$sটি</string>
+    <string name="home_start_to_pass">ঠিক হলে পাস</string>
+    <string name="home_start_note">শুরু করলে সূর্য নামতে থাকবে, টাইমার থামানো যায় না। জমা দেওয়ার আগে উত্তর বদলানো যাবে।</string>
 </resources>

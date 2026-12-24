@@ -124,4 +124,13 @@
     <string name="home_all_levels_passed_short">You passed every level</string>
     <string name="home_open_level">Open level %1$s</string>
     <string name="home_open_profile">Profile, %1$s</string>
+    <string name="home_round_start">Start round %1$s</string>
+    <string name="home_round_result">%1$s, %2$s stars</string>
+    <string name="home_start_level">%1$s, level %2$s</string>
+    <string name="home_start_questions">questions</string>
+    <string name="home_start_minutes">%1$s min</string>
+    <string name="home_start_time">time</string>
+    <string name="home_start_right">%1$s</string>
+    <string name="home_start_to_pass">right to pass</string>
+    <string name="home_start_note">The sun starts to sink and the timer cannot be paused. You can change answers until you submit.</string>
 </resources>

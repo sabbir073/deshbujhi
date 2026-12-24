@@ -3,64 +3,88 @@ package com.smartlab.deshbujhi.feature.social
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Ink
+import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.BadgeStamp
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshListRow
-import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
 import com.smartlab.deshbujhi.core.designsystem.component.FrameArt
 import com.smartlab.deshbujhi.core.designsystem.component.FramedAvatar
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
-import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
+import com.smartlab.deshbujhi.core.designsystem.component.Kite
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
-import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
-import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
-import com.smartlab.deshbujhi.core.designsystem.component.Tag
+import com.smartlab.deshbujhi.core.designsystem.component.PostcardTile
+import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
+import com.smartlab.deshbujhi.core.designsystem.component.SectionHeader
+import com.smartlab.deshbujhi.core.designsystem.component.StatTile
+import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
+import com.smartlab.deshbujhi.core.designsystem.onBrandMuted
+import com.smartlab.deshbujhi.core.designsystem.onGold
+import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
+import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
+import com.smartlab.deshbujhi.core.designsystem.scene.drawHill
+import com.smartlab.deshbujhi.core.designsystem.scene.drawLandmark
+import com.smartlab.deshbujhi.core.designsystem.scene.drawSky
+import com.smartlab.deshbujhi.core.designsystem.scene.drawTrees
+import com.smartlab.deshbujhi.core.designsystem.scene.rememberLandmark
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.model.Leaderboard
 import com.smartlab.deshbujhi.core.model.PlayerCard
+import com.smartlab.deshbujhi.core.model.StreakCalendar
+import java.time.DayOfWeek
+import java.time.temporal.TemporalAdjusters
 
-private val HeroShape = RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp)
-private val CardShape = RoundedCornerShape(20.dp)
-
-/** The Profile tab. It draws under the status bar, so it takes care of that inset itself. */
+/** The Profile tab. */
 @Composable
 fun ProfileRoute(
     onEditProfile: () -> Unit,
@@ -69,10 +93,14 @@ fun ProfileRoute(
     onOpenClasses: () -> Unit,
     onOpenShop: () -> Unit,
     onOpenMistakes: () -> Unit,
+    onOpenRank: () -> Unit,
+    onOpenCollection: () -> Unit,
+    onOpenStreak: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val extras by viewModel.extras.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
 
     Box(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
@@ -81,11 +109,15 @@ fun ProfileRoute(
             is ProfileUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load, modifier = Modifier.statusBarsPadding())
             is ProfileUiState.Ready -> Profile(
                 card = s.card,
+                extras = extras,
                 onEditProfile = onEditProfile,
                 onOpenSettings = onOpenSettings,
+                onOpenRank = onOpenRank,
+                onOpenCollection = onOpenCollection,
+                onOpenStreak = onOpenStreak,
                 links = listOf(
-                    ProfileLink(R.string.profile_classes, DeshIcons.School, onOpenClasses),
                     ProfileLink(R.string.profile_friend_code, DeshIcons.PersonAdd, onOpenFriendCode),
+                    ProfileLink(R.string.profile_classes, DeshIcons.School, onOpenClasses),
                     ProfileLink(R.string.shop_title, DeshIcons.PaidFilled, onOpenShop),
                     ProfileLink(R.string.col_mistakes, DeshIcons.Quiz, onOpenMistakes),
                     ProfileLink(R.string.profile_settings, DeshIcons.Settings, onOpenSettings),
@@ -96,35 +128,195 @@ fun ProfileRoute(
 }
 
 @Composable
-private fun Profile(card: PlayerCard, onEditProfile: () -> Unit, onOpenSettings: () -> Unit, links: List<ProfileLink>) {
+private fun Profile(
+    card: PlayerCard,
+    extras: ProfileExtras,
+    onEditProfile: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenRank: () -> Unit,
+    onOpenCollection: () -> Unit,
+    onOpenStreak: () -> Unit,
+    links: List<ProfileLink>,
+) {
     val context = LocalContext.current
     val shareText = stringResource(R.string.profile_share_text, localDigits(card.level), localGrouped(card.xp))
     val chooserTitle = stringResource(R.string.profile_share_chooser)
+    val share = { context.shareText(shareText, chooserTitle) }
 
     ProfilePage(
         card = card,
         topBar = {
-            // Everything else the profile leads to is a named row under the card.
+            EditPill(onEditProfile)
             Spacer(Modifier.weight(1f))
+            HeroIconButton(DeshIcons.Share, stringResource(R.string.profile_share), share)
             HeroIconButton(DeshIcons.Settings, stringResource(R.string.profile_settings), onOpenSettings)
         },
-        below = { LinkCard(links) },
-        actions = {
-            DeshButton(
-                text = stringResource(R.string.profile_edit),
-                onClick = onEditProfile,
-                modifier = Modifier.weight(1f),
-                style = DeshButtonStyle.Neutral,
-                size = DeshButtonSize.Medium,
+    ) {
+        ProfileStats(card, onStreak = onOpenStreak, onCollection = onOpenCollection, onRank = onOpenRank)
+        extras.board?.let { LeagueCard(it, onOpenRank) }
+        if (extras.postcards.isNotEmpty()) {
+            SectionHeader(
+                stringResource(R.string.profile_postcards),
+                action = stringResource(R.string.profile_see_all),
+                onAction = onOpenCollection,
             )
-            DeshButton(
-                text = stringResource(R.string.profile_share),
-                onClick = { context.shareText(shareText, chooserTitle) },
-                modifier = Modifier.weight(1f),
-                size = DeshButtonSize.Medium,
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                extras.postcards.forEach { comment ->
+                    PostcardTile(
+                        comment.levelNumber,
+                        localName(comment.levelTitleBn, comment.levelTitleEn).orEmpty(),
+                        Modifier.width(150.dp),
+                        onClick = onOpenCollection,
+                    )
+                }
+            }
+        }
+        extras.calendar?.let { calendar ->
+            SectionHeader(
+                stringResource(R.string.profile_week),
+                action = stringResource(R.string.profile_streak_days, localDigits(calendar.streakCurrent)),
+                onAction = onOpenStreak,
             )
-        },
-    )
+            WeekStrip(calendar, onOpenStreak)
+        }
+        if (extras.badges.isNotEmpty()) {
+            SectionHeader(
+                stringResource(R.string.profile_stat_badges),
+                action = stringResource(R.string.profile_all_badges, localDigits(card.badges)),
+                onAction = onOpenCollection,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                extras.badges.take(BADGES_SHOWN).forEach { badge ->
+                    BadgeStamp(
+                        badge.icon,
+                        badge.color,
+                        Modifier.weight(1f).clickable(role = Role.Button, onClickLabel = localName(badge.titleBn, badge.titleEn), onClick = onOpenCollection),
+                    )
+                }
+                repeat(BADGES_SHOWN - extras.badges.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        LinkCard(links)
+        DeshButton(stringResource(R.string.profile_share), share, Modifier.fillMaxWidth().padding(top = 4.dp))
+    }
+}
+
+@Composable
+private fun EditPill(onClick: () -> Unit) {
+    Box(Modifier.heightIn(min = 48.dp).clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Row(
+            modifier = Modifier.background(DeshTheme.colors.gold, Radius.full).padding(horizontal = 14.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(painterResource(DeshIcons.Edit), null, tint = Ink, modifier = Modifier.size(18.dp))
+            Text(stringResource(R.string.profile_edit_short), style = DeshTheme.typography.labelMedium, color = Ink)
+        }
+    }
+}
+
+/** The four numbers of a player. Without actions they only tell. */
+@Composable
+internal fun ProfileStats(
+    card: PlayerCard,
+    onStreak: (() -> Unit)? = null,
+    onCollection: (() -> Unit)? = null,
+    onRank: (() -> Unit)? = null,
+) {
+    val colors = DeshTheme.colors
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        StatTile(
+            localGrouped(card.xp), stringResource(R.string.profile_stat_xp), Modifier.weight(1f),
+            iconRes = DeshIcons.BoltFilled, iconTint = colors.textBrand, onClick = onRank,
+        )
+        StatTile(
+            localDigits(card.streakCurrent), stringResource(R.string.profile_stat_streak), Modifier.weight(1f),
+            iconRes = DeshIcons.LocalFireDepartmentFilled, iconTint = colors.coral, onClick = onStreak,
+        )
+        StatTile(
+            localDigits(card.badges), stringResource(R.string.profile_stat_badges), Modifier.weight(1f),
+            iconRes = DeshIcons.WorkspacePremiumFilled, iconTint = colors.goldStrong, onClick = onCollection,
+        )
+        StatTile(
+            localDigits(card.offices), stringResource(R.string.profile_stat_offices), Modifier.weight(1f),
+            iconRes = DeshIcons.StyleFilled, iconTint = colors.textBrand, onClick = onCollection,
+        )
+    }
+}
+
+/** Where the player stands in their league this week. */
+@Composable
+private fun LeagueCard(board: Leaderboard, onClick: () -> Unit) {
+    val colors = DeshTheme.colors
+    val me = board.me ?: return
+    val league = board.league ?: return
+    SurfaceCard(Modifier.fillMaxWidth(), color = colors.gold, onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Kite(KiteBrand, KiteCoral, 48.dp)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.profile_league, leagueName(league.tier), leaguePlace(me.rank)),
+                    style = DeshTheme.typography.titleSmall,
+                    color = colors.onGold,
+                )
+                Text(
+                    when {
+                        me.xp == 0L -> stringResource(R.string.lb_me_start)
+                        board.xpToNextRank > 0 -> stringResource(R.string.lb_me_next, localDigits(board.xpToNextRank))
+                        else -> stringResource(R.string.lb_me_top)
+                    },
+                    style = DeshTheme.typography.bodyMedium,
+                    color = colors.onGold,
+                )
+            }
+            Icon(painterResource(DeshIcons.ChevronRight), null, tint = colors.onGold, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+/** The days of this week, Saturday first: gold with a flame when the player played. */
+@Composable
+private fun WeekStrip(calendar: StreakCalendar, onClick: () -> Unit) {
+    val colors = DeshTheme.colors
+    val names = stringArrayResource(R.array.profile_weekdays)
+    val saturday = calendar.today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY))
+    SurfaceCard(Modifier.fillMaxWidth(), onClick = onClick) {
+        Row(Modifier.fillMaxWidth()) {
+            names.forEachIndexed { index, name ->
+                val day = saturday.plusDays(index.toLong())
+                val played = day in calendar.played
+                val shielded = day in calendar.shielded
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        Modifier.size(36.dp).background(if (played || shielded) colors.gold else colors.surfaceMuted, Radius.full),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (played || shielded) {
+                            Icon(
+                                painterResource(if (played) DeshIcons.LocalFireDepartmentFilled else DeshIcons.ShieldFilled),
+                                null,
+                                tint = colors.onGold,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    Text(
+                        name,
+                        style = if (day == calendar.today) DeshTheme.typography.labelSmall else DeshTheme.typography.caption,
+                        color = if (day == calendar.today) colors.textPrimary else colors.textSecondary,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** One named row of the profile that opens another part of the app. */
@@ -132,134 +324,79 @@ private class ProfileLink(val label: Int, val icon: Int, val onOpen: () -> Unit)
 
 @Composable
 private fun LinkCard(links: List<ProfileLink>) {
-    val colors = DeshTheme.colors
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(colors.surface)
-            .padding(vertical = 4.dp),
-    ) {
-        links.forEachIndexed { index, link ->
-            if (index > 0) HorizontalDivider(Modifier.padding(start = 70.dp), color = colors.border)
-            DeshListRow(link.icon, stringResource(link.label), onClick = link.onOpen) { RowChevron() }
-        }
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(Radius.lg).background(DeshTheme.colors.surface).padding(vertical = 4.dp)) {
+        links.forEach { link -> DeshListRow(link.icon, stringResource(link.label), onClick = link.onOpen) { RowChevron() } }
     }
 }
 
 /**
- * The layout a profile shares with every other profile: the purple top with the
- * [topBar] buttons, the card of the player, a row of [actions] and the latest comment.
+ * The page every profile shares: the player stands in the sun over a row of landmarks, with the name
+ * on the ground below, the [topBar] buttons above and the [sheet] with everything else.
  */
 @Composable
-internal fun ProfilePage(
-    card: PlayerCard,
-    topBar: @Composable RowScope.() -> Unit,
-    actions: @Composable RowScope.() -> Unit,
-    below: @Composable () -> Unit = {},
-) {
-    LightStatusBarIcons()
-    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().height(statusBar + 214.dp).clip(HeroShape).background(HeroBrush))
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                // Ends under the status bar, so what scrolls up never runs into the clock.
-                .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
+internal fun ProfilePage(card: PlayerCard, topBar: @Composable RowScope.() -> Unit, sheet: @Composable ColumnScope.() -> Unit) {
+    ScenePage(
+        sheetTop = 440.dp,
+        scene = { ProfileScene(card) },
+        header = {
             Row(
-                modifier = Modifier.fillMaxWidth().height(60.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth().height(60.dp).padding(start = 16.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 content = topBar,
             )
-            ProfileCard(card)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), content = actions)
-            card.latestComment?.let { comment ->
-                CommentBanner(
-                    label = stringResource(R.string.profile_latest_comment, localDigits(comment.levelNumber)),
-                    title = comment.title,
-                    text = comment.text,
-                )
-            }
-            below()
-        }
-    }
+        },
+        spacing = 14.dp,
+        sheet = sheet,
+    )
 }
 
 @Composable
-private fun ProfileCard(card: PlayerCard) {
-    val colors = DeshTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(colors.surface)
-            .padding(18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        FramedAvatar(AvatarArt.of(card.avatar, card.userId), 100.dp, colors.success, frame = FrameArt.of(card.frame))
-        Text(
-            card.displayName,
-            style = DeshTheme.typography.headline,
-            color = colors.textPrimary,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() },
+private fun ProfileScene(card: PlayerCard) {
+    val palette = scenePalette()
+    val landmarks = PROFILE_LANDMARKS.map { rememberLandmark((card.level - 1 + it).coerceAtLeast(1)) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val unit = maxWidth / SCENE_WIDTH
+        // The name stands on the ground, which keeps its height; the sky takes the rest.
+        val ground = maxHeight - SHEET_OVERLAP - NAME_GROUND
+        val sunY = ground * SUN_SHARE
+        val sun = minOf(70.dp, ground * SUN_SIZE)
+        SceneCanvas(Modifier.fillMaxSize()) {
+            val feet = ground / unit
+            drawSky(palette, Offset(SCENE_WIDTH / 2, sunY / unit), sun / unit)
+            drawTrees(palette.farGround, feet - 28f)
+            landmarks.forEachIndexed { index, landmark ->
+                drawLandmark(landmark, palette, LANDMARK_X[index], feet, LANDMARK_SCALE)
+            }
+            drawHill(palette.nearGround, feet)
+        }
+        FramedAvatar(
+            AvatarArt.of(card.avatar, card.userId),
+            sun * 2,
+            DeshTheme.colors.gold,
+            Modifier.align(Alignment.TopCenter).offset(y = sunY - sun),
+            frame = FrameArt.of(card.frame),
         )
-        Text(
-            "@${card.username}",
-            style = DeshTheme.typography.bodyMedium,
-            color = colors.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Tag(
-                text = stringResource(R.string.profile_level, localDigits(card.level)),
-                container = colors.primarySoft,
-                contentColor = colors.textBrand,
-                iconRes = DeshIcons.WorkspacePremiumFilled,
+        Column(
+            modifier = Modifier.align(Alignment.TopCenter).offset(y = ground + 10.dp).padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            FittingText(
+                card.displayName,
+                DeshTheme.typography.display,
+                Color.White,
+                Modifier.semantics { heading() },
+                maxLines = 1,
+                minSize = 22.sp,
+                textAlign = TextAlign.Center,
             )
-            localName(card.districtBn, card.districtEn)?.let { district ->
-                Tag(
-                    text = district,
-                    container = colors.coralSoft,
-                    contentColor = colors.coral,
-                    iconRes = DeshIcons.LocationOn,
-                )
-            }
+            Text(
+                listOfNotNull("@${card.username}", localName(card.districtBn, card.districtEn)).joinToString(", "),
+                style = DeshTheme.typography.bodyMedium,
+                color = DeshTheme.colors.onBrandMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        Row(Modifier.fillMaxWidth()) {
-            Stat(localGrouped(card.xp), stringResource(R.string.profile_stat_xp))
-            Stat(localDigits(card.streakCurrent), stringResource(R.string.profile_stat_streak))
-            Stat(localDigits(card.badges), stringResource(R.string.profile_stat_badges))
-            Stat(localDigits(card.offices), stringResource(R.string.profile_stat_offices))
-        }
-    }
-}
-
-@Composable
-private fun RowScope.Stat(value: String, label: String) {
-    Column(
-        modifier = Modifier.weight(1f).padding(vertical = 6.dp).semantics(mergeDescendants = true) {},
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(value, style = DeshTheme.typography.titleMedium, color = DeshTheme.colors.textPrimary, maxLines = 1)
-        Text(
-            label,
-            style = DeshTheme.typography.caption,
-            color = DeshTheme.colors.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -267,3 +404,15 @@ internal fun Context.shareText(text: String, chooserTitle: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     startActivity(Intent.createChooser(send, chooserTitle))
 }
+
+private const val BADGES_SHOWN = 4
+private val KiteCoral = Color(0xFFF27660)
+private val KiteBrand = Color(0xFF4326E8)
+private val SHEET_OVERLAP = 40.dp
+private val NAME_GROUND = 92.dp
+private const val SUN_SHARE = 0.56f
+private const val SUN_SIZE = 0.2f
+private const val LANDMARK_SCALE = 0.34f
+// Around the level the player is on, so the row changes as they get further.
+private val PROFILE_LANDMARKS = listOf(-1, 0, 1, 2)
+private val LANDMARK_X = floatArrayOf(58f, 132f, 280f, 356f)

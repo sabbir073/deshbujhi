@@ -3,10 +3,12 @@ package com.smartlab.deshbujhi.feature.home
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -14,78 +16,85 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshProgressBar
-import com.smartlab.deshbujhi.core.designsystem.component.IconTile
-import com.smartlab.deshbujhi.core.designsystem.component.Mascot
-import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Level
 
 private const val SECONDS_PER_MINUTE = 60
-private const val LOCKED_ART_ALPHA = 0.45f
 
 /** Asks before a round starts, because the timer cannot be paused once it runs. */
 @Composable
 internal fun StartRoundSheet(level: Level, round: Int, onStart: () -> Unit, onDismiss: () -> Unit) {
-    DeshBottomSheet(onDismiss) {
-        Mascot(MascotPose.Timer, 110.dp)
-        Text(
-            stringResource(R.string.home_start_title, localDigits(round)),
-            style = DeshTheme.typography.headline,
-            color = DeshTheme.colors.textPrimary,
-            textAlign = TextAlign.Center,
-        )
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            RuleRow(
-                DeshIcons.TimerFilled,
-                stringResource(R.string.home_start_rule_time, localDigits(level.timeLimitSeconds / SECONDS_PER_MINUTE)),
+    val colors = DeshTheme.colors
+    DeshBottomSheet(onDismiss, horizontalAlignment = Alignment.Start) {
+        Column {
+            Text(
+                stringResource(R.string.home_start_title, localDigits(round)),
+                style = DeshTheme.typography.display,
+                color = colors.textPrimary,
             )
-            RuleRow(
-                DeshIcons.Quiz,
-                stringResource(
-                    R.string.home_start_rule_pass,
-                    localDigits(level.questionsPerRound),
-                    localDigits(level.passMark),
-                ),
+            Text(
+                stringResource(R.string.home_start_level, level.titleBn, localDigits(level.number)),
+                style = DeshTheme.typography.bodyLarge,
+                color = colors.textSecondary,
             )
-            RuleRow(DeshIcons.Edit, stringResource(R.string.home_start_rule_change))
         }
-        DeshButton(stringResource(R.string.home_start_confirm), onStart, Modifier.fillMaxWidth())
-        DeshButton(
-            text = stringResource(R.string.home_start_later),
-            onClick = onDismiss,
-            modifier = Modifier.width(160.dp),
-            style = DeshButtonStyle.Ghost,
-            size = DeshButtonSize.Medium,
-        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RuleTile(DeshIcons.Quiz, localDigits(level.questionsPerRound), stringResource(R.string.home_start_questions))
+            RuleTile(
+                DeshIcons.TimerFilled,
+                stringResource(R.string.home_start_minutes, localDigits(level.timeLimitSeconds / SECONDS_PER_MINUTE)),
+                stringResource(R.string.home_start_time),
+            )
+            RuleTile(
+                DeshIcons.Check,
+                stringResource(R.string.home_start_right, localDigits(level.passMark)),
+                stringResource(R.string.home_start_to_pass),
+            )
+        }
+        Text(stringResource(R.string.home_start_note), style = DeshTheme.typography.bodyMedium, color = colors.textSecondary)
+        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            DeshButton(stringResource(R.string.home_start_confirm), onStart, Modifier.fillMaxWidth())
+            DeshButton(stringResource(R.string.home_start_later), onDismiss, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
+        }
     }
 }
 
 @Composable
-private fun RuleRow(@DrawableRes iconRes: Int, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        IconTile(
-            iconRes = iconRes,
-            container = DeshTheme.colors.primarySoft,
-            tint = DeshTheme.colors.textBrand,
-            size = 36.dp,
-            corner = 10.dp,
-            iconSize = 20.dp,
+private fun RowScope.RuleTile(@DrawableRes iconRes: Int, value: String, label: String) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .background(DeshTheme.colors.surface, Radius.lg)
+            .padding(horizontal = 6.dp, vertical = 12.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(painterResource(iconRes), null, tint = DeshTheme.colors.textBrand, modifier = Modifier.size(24.dp))
+        FittingText(value, DeshTheme.typography.titleLarge, DeshTheme.colors.textPrimary, maxLines = 1, minSize = 16.sp)
+        Text(
+            label,
+            style = DeshTheme.typography.bodySmall,
+            color = DeshTheme.colors.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
-        Text(text, style = DeshTheme.typography.bodyLarge, color = DeshTheme.colors.textPrimary)
     }
 }
 
@@ -95,24 +104,7 @@ internal fun NextLevelSheet(level: Level, onDismiss: () -> Unit) {
     val colors = DeshTheme.colors
     val total = level.rounds.size
     DeshBottomSheet(onDismiss) {
-        Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
-            TopicArt(level.number + 1, 104.dp, Modifier.alpha(if (level.passed) 1f else LOCKED_ART_ALPHA))
-            if (!level.passed) {
-                Box(
-                    Modifier
-                        .size(44.dp)
-                        .background(colors.surface, Radius.full),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painterResource(DeshIcons.LockFilled),
-                        contentDescription = null,
-                        tint = colors.textSecondary,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-        }
+        BannerScene(Modifier.fillMaxWidth().height(170.dp).clip(Radius.xl), level = level.number + 1)
         Text(stringResource(R.string.home_next_level), style = DeshTheme.typography.headline, color = colors.textPrimary)
         Text(
             text = if (level.passed) {

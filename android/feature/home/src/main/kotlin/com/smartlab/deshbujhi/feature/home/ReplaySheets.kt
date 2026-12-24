@@ -66,8 +66,8 @@ internal fun ReplayOrResetSheet(
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ChoiceCard(
                 iconRes = DeshIcons.Replay,
-                iconContainer = colors.surface,
-                iconTint = colors.primary,
+                iconContainer = colors.primarySoft,
+                iconTint = colors.textBrand,
                 title = stringResource(R.string.home_replay_round, localDigits(round)),
                 body = stringResource(R.string.home_replay_round_body, localDigits(level.questionsPerRound)),
                 selected = !resetChosen,
@@ -112,7 +112,7 @@ private fun ChoiceCard(
             .fillMaxWidth()
             .clip(shape)
             .background(if (selected) colors.primarySoft else colors.surface)
-            .border(if (selected) 2.dp else 1.5.dp, if (selected) colors.primary else colors.border, shape)
+            .then(if (selected) Modifier.border(2.dp, colors.primary, shape) else Modifier)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),

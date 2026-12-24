@@ -1,7 +1,6 @@
 package com.smartlab.deshbujhi.feature.social
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,7 +45,7 @@ import java.util.Locale
 /** The best score of a round, which the district averages are measured against. */
 private const val FULL_SCORE = 10f
 
-private val CardShape = RoundedCornerShape(16.dp)
+private val CardShape = RoundedCornerShape(20.dp)
 private val ComparisonShape = RoundedCornerShape(20.dp)
 
 /** A name in the language the app is shown in; null when there is no name. */
@@ -64,7 +63,6 @@ internal fun DistrictPicker(district: DistrictSummary?, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(CardShape)
             .background(colors.surface)
-            .border(2.dp, colors.border, CardShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -82,7 +80,7 @@ internal fun DistrictPicker(district: DistrictSummary?, onClick: () -> Unit) {
             if (district == null) {
                 Text(
                     stringResource(R.string.lb_no_district_body),
-                    style = DeshTheme.typography.caption,
+                    style = DeshTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
             }
@@ -126,7 +124,7 @@ internal fun DistrictComparison(districts: List<DistrictAverage>, selectedId: In
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.width(92.dp),
                 )
-                Box(Modifier.weight(1f).height(8.dp).background(colors.surfaceMuted, Radius.full)) {
+                Box(Modifier.weight(1f).height(12.dp).background(colors.surfaceMuted, Radius.full)) {
                     Box(
                         Modifier
                             .fillMaxWidth((district.average.toFloat() / FULL_SCORE).coerceIn(0f, 1f))
@@ -136,7 +134,7 @@ internal fun DistrictComparison(districts: List<DistrictAverage>, selectedId: In
                 }
                 Text(
                     stringResource(R.string.lb_average, localDigits(String.format(Locale.ROOT, "%.1f", district.average))),
-                    style = DeshTheme.typography.caption,
+                    style = DeshTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
             }
