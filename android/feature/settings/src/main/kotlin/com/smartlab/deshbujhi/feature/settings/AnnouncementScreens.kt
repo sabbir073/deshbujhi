@@ -1,8 +1,8 @@
 package com.smartlab.deshbujhi.feature.settings
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -27,10 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,22 +39,22 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.IconTile
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
-import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.StatePill
 import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Tag
-import com.smartlab.deshbujhi.core.designsystem.component.cssGradient
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.Announcement
 import com.smartlab.deshbujhi.core.model.AnnouncementAction
 import com.smartlab.deshbujhi.core.model.AnnouncementKind
@@ -144,7 +141,6 @@ private fun InboxRow(message: Announcement, english: Boolean, onClick: () -> Uni
         modifier = Modifier
             .fillMaxWidth()
             // A read message lies flat; only unread ones are raised.
-            .then(if (message.read) Modifier else Modifier.softShadow(shape))
             .clip(shape)
             .background(c.surface)
             .clickable(role = Role.Button, onClick = onClick)
@@ -154,9 +150,9 @@ private fun InboxRow(message: Announcement, english: Boolean, onClick: () -> Uni
     ) {
         IconTile(look.icon, look.container(), look.tint(), size = 44.dp, corner = 14.dp, iconSize = 24.dp)
         Column(Modifier.weight(1f)) {
-            Text(message.title(english), style = DeshTheme.typography.labelLarge, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(message.title(english), style = DeshTheme.typography.titleSmall, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(message.summary(english), style = DeshTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(relativeDay(message), style = DeshTheme.typography.caption, color = c.textTertiary)
+            Text(relativeDay(message), style = DeshTheme.typography.bodySmall, color = c.textSecondary)
         }
         if (!message.read) {
             Box(Modifier.size(10.dp).background(c.primary, CircleShape))
@@ -223,7 +219,7 @@ private fun Detail(message: Announcement, english: Boolean, onAction: (Announcem
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AnnouncementBanner(message.kind, Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(24.dp)), mascotSize = 160)
+            AnnouncementBanner(message.kind, Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(24.dp)), mascotSize = 130)
             Tag(
                 text = stringResource(look.label),
                 container = look.container(),
@@ -231,7 +227,7 @@ private fun Detail(message: Announcement, english: Boolean, onAction: (Announcem
                 iconRes = look.icon,
             )
             Text(message.title(english), style = DeshTheme.typography.headline, color = c.textPrimary)
-            Text(fullDate(message), style = DeshTheme.typography.caption, color = c.textTertiary)
+            Text(fullDate(message), style = DeshTheme.typography.bodySmall, color = c.textSecondary)
             Text(message.body(english), style = DeshTheme.typography.bodyLarge, color = c.textSecondary)
         }
         val action = message.action
@@ -273,24 +269,14 @@ internal fun AnnouncementKind.look(): KindLook = when (this) {
     AnnouncementKind.NEWS -> KindLook(DeshIcons.Campaign, R.string.inbox_kind_news, { DeshTheme.colors.coralSoft }, { DeshTheme.colors.coral })
 }
 
-private val EventDisc = Color(0xFFF42A41)
-
-/** The picture at the top of a message: a gradient in the colours of its kind, with the mascot. */
+/** The picture at the top of a message: a landscape with the light of its kind, and the mascot. */
 @Composable
 internal fun AnnouncementBanner(kind: AnnouncementKind, modifier: Modifier = Modifier, mascotSize: Int) {
-    val (from, to, pose) = when (kind) {
-        AnnouncementKind.EVENT -> Triple(Color(0xFF00835F), Color(0xFF003D2C), MascotPose.VictoryDay)
-        AnnouncementKind.LEVELS -> Triple(Color(0xFF6A4BFF), Color(0xFF2A1B7A), MascotPose.Book)
-        AnnouncementKind.MAINTENANCE -> Triple(Color(0xFFFFC233), Color(0xFFDE9A00), MascotPose.Sleep)
-        AnnouncementKind.NEWS -> Triple(Color(0xFFFF8A73), Color(0xFFE2543A), MascotPose.Wave)
+    val (light, pose) = when (kind) {
+        AnnouncementKind.EVENT -> ScenePalette.Day to MascotPose.Cheer
+        AnnouncementKind.LEVELS -> ScenePalette.Dusk to MascotPose.Book
+        AnnouncementKind.MAINTENANCE -> ScenePalette.Night to MascotPose.Sleep
+        AnnouncementKind.NEWS -> ScenePalette.Dawn to MascotPose.Wave
     }
-    Box(
-        modifier.drawBehind { drawRect(cssGradient(size, 155.0, from, to)) },
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        if (kind == AnnouncementKind.EVENT) {
-            Box(Modifier.align(Alignment.Center).offset(x = (-64).dp).size(140.dp).background(EventDisc, CircleShape))
-        }
-        Mascot(pose, mascotSize.dp, Modifier.offset(y = 8.dp))
-    }
+    BannerScene(modifier, scenePalette(light), pose = pose, poseSize = mascotSize.dp)
 }

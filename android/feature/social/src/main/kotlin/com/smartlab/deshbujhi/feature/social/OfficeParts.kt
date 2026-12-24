@@ -35,7 +35,6 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.component.topicBrush
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Office
@@ -98,7 +97,6 @@ private fun OfficeCell(office: Office, onClick: () -> Unit) {
         office,
         Modifier
             .fillMaxWidth()
-            .softShadow(CardShape, raised = true)
             .clip(CardShape)
             .background(DeshTheme.colors.surface)
             .clickable(role = Role.Button, onClick = onClick),

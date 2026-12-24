@@ -5,24 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -32,7 +24,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -45,11 +36,16 @@ import com.smartlab.deshbujhi.core.data.SocialRepository
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.LeagueEmblem
-import com.smartlab.deshbujhi.core.designsystem.component.cssGradient
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
+import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
+import com.smartlab.deshbujhi.core.designsystem.component.Mascot
+import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
+import com.smartlab.deshbujhi.core.designsystem.component.StatTile
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.LEAGUE_PROMOTE_PLACES
 import com.smartlab.deshbujhi.core.model.LEAGUE_TIERS
 import com.smartlab.deshbujhi.core.model.LeagueOutcome
@@ -137,65 +133,32 @@ private fun LeagueResultPage(result: LeagueResult, onDone: () -> Unit) {
         }
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .drawBehind {
-                drawRect(cssGradient(size, PAGE_GRADIENT_DEGREES, PageTop, PageBottom))
-                // The two soft circles of the design, placed on its 412 wide frame.
-                val unit = size.width / DESIGN_WIDTH
-                val tint = Color.White.copy(alpha = CIRCLE_ALPHA)
-                drawCircle(tint, 100f * unit, Offset(40f * unit, 200f * unit))
-                drawCircle(tint, 90f * unit, Offset(370f * unit, 150f * unit))
-            },
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(stringResource(R.string.league_result_label), style = DeshTheme.typography.labelLarge, color = colors.gold)
-            LeagueEmblem(180.dp)
-            Text(
-                title,
-                style = DeshTheme.typography.display,
-                color = Color.White,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                body,
-                style = DeshTheme.typography.bodyLarge,
-                color = Color.White,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 320.dp),
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ResultTile(place, stringResource(R.string.league_tile_place), Modifier.weight(1f))
-                ResultTile(localGrouped(result.xp.toLong()), stringResource(R.string.league_tile_xp), Modifier.weight(1f))
-                ResultTile("+" + localDigits(result.coins), stringResource(R.string.league_tile_coins), Modifier.weight(1f))
-            }
-            LeagueLadder(result.tierAfter)
-            Spacer(Modifier.weight(1f))
-            DeshButton(button, onDone, Modifier.fillMaxWidth(), style = DeshButtonStyle.Gold)
-        }
+    val (light, pose) = when (result.outcome) {
+        LeagueOutcome.PROMOTED -> ScenePalette.Dusk to MascotPose.Trophy
+        LeagueOutcome.STAYED -> ScenePalette.Dusk to MascotPose.Wave
+        LeagueOutcome.DEMOTED -> ScenePalette.Late to MascotPose.Sad
     }
-}
-
-@Composable
-private fun ResultTile(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .background(Color.White.copy(alpha = TILE_ALPHA), TileShape)
-            .padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    ScenePage(
+        sheetTop = 480.dp,
+        scene = {
+            LandscapeScene(level = null, palette = scenePalette(light), sunX = 206f, sunAbove = 160f, sunRadius = 120f, palmX = 376f)
+            Mascot(pose, 200.dp, Modifier.align(Alignment.BottomCenter).padding(bottom = 52.dp))
+        },
+        header = {
+            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp)) {
+                Text(stringResource(R.string.league_result_label), style = DeshTheme.typography.titleSmall, color = colors.gold)
+                FittingText(title, DeshTheme.typography.display, Color.White, Modifier.semantics { heading() })
+            }
+        },
+        footer = { DeshButton(button, onDone, Modifier.fillMaxWidth()) },
     ) {
-        Text(value, style = DeshTheme.typography.titleMedium, color = Color.White)
-        Text(label, style = DeshTheme.typography.caption, color = Color.White.copy(alpha = LABEL_ALPHA))
+        Text(body, style = DeshTheme.typography.bodyLarge, color = colors.textPrimary)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatTile(place, stringResource(R.string.league_tile_place), Modifier.weight(1f))
+            StatTile(localGrouped(result.xp.toLong()), stringResource(R.string.league_tile_xp), Modifier.weight(1f))
+            StatTile("+" + localDigits(result.coins), stringResource(R.string.league_tile_coins), Modifier.weight(1f))
+        }
+        LeagueLadder(result.tierAfter)
     }
 }
 
@@ -255,13 +218,4 @@ private val TierDots = listOf(BronzeDot, SilverDot, GoldDot, BlueDot, RubyDot)
 
 private val OtherDots = listOf(BronzeDot, SilverDot, BlueDot, RubyDot)
 
-private val PageTop = Color(0xFF6A4BFF)
-private val PageBottom = Color(0xFF2A1B7A)
-private val TileShape = RoundedCornerShape(18.dp)
-
-private const val PAGE_GRADIENT_DEGREES = 114.24
-private const val DESIGN_WIDTH = 412f
-private const val CIRCLE_ALPHA = 0.1f
-private const val TILE_ALPHA = 0.12f
-private const val LABEL_ALPHA = 0.8f
 private const val OTHER_DOT_ALPHA = 0.5f

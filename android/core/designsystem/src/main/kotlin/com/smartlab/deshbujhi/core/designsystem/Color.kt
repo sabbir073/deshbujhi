@@ -5,8 +5,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * The "Color" variable collection of the Figma file, with its Light and Dark modes.
- * Names follow the Figma variables (bg/canvas becomes [canvas], accent/gold becomes [gold]).
+ * The colours of design version 2, for light and dark mode.
+ * [canvas] is the page and every sheet, [surface] the tiles on it, [surfaceMuted] a pressed or soft tile.
  */
 @Immutable
 data class DeshColors(
@@ -40,72 +40,84 @@ data class DeshColors(
     val isDark: Boolean,
 )
 
-/** Dark ink used on gold surfaces in both modes. */
-val MascotInk = Color(0xFF23204A)
+/** The dark ink of the drawings. It is the same in both modes. */
+val Ink = Color(0xFF14103A)
+
+/** The same ink under its older name, for the mascot. */
+val MascotInk = Ink
 
 internal val LightDeshColors = DeshColors(
-    canvas = Color(0xFFF5F3FF),
-    surface = Color(0xFFFFFFFF),
-    surfaceMuted = Color(0xFFEEEBFB),
-    primary = Color(0xFF5B3DF5),
-    primaryStrong = Color(0xFF3B24B8),
-    primarySoft = Color(0xFFECE8FF),
-    hero = Color(0xFF2A1B7A),
-    goldSoft = Color(0xFFFFF4D6),
-    coralSoft = Color(0xFFFFE7E3),
-    successSoft = Color(0xFFDDF7EA),
-    dangerSoft = Color(0xFFFDE4E8),
-    infoSoft = Color(0xFFE0F2FF),
-    gold = Color(0xFFFFC233),
-    goldStrong = Color(0xFFDE9A00),
-    coral = Color(0xFFFF6B5B),
-    success = Color(0xFF1FB874),
-    successStrong = Color(0xFF12925A),
-    danger = Color(0xFFF0435A),
-    dangerStrong = Color(0xFFC42036),
-    info = Color(0xFF2FA8F5),
-    textPrimary = Color(0xFF1B1640),
-    textSecondary = Color(0xFF5E5A7A),
-    textTertiary = Color(0xFF9A97B0),
+    canvas = Color(0xFFFFFFFF),
+    surface = Color(0xFFF1EFFA),
+    surfaceMuted = Color(0xFFE2DDF6),
+    primary = Color(0xFF4326E8),
+    primaryStrong = Color(0xFF3118B8),
+    primarySoft = Color(0xFFE2DDF6),
+    hero = Color(0xFF24128C),
+    goldSoft = Color(0xFFFFF0C4),
+    coralSoft = Color(0xFFFFE5E0),
+    successSoft = Color(0xFFD9F5E7),
+    dangerSoft = Color(0xFFFFE5E0),
+    infoSoft = Color(0xFFE2DDF6),
+    gold = Color(0xFFFFC21F),
+    goldStrong = Color(0xFFE09F00),
+    coral = Color(0xFFC42F1D),
+    success = Color(0xFF08744A),
+    successStrong = Color(0xFF08744A),
+    danger = Color(0xFFC42F1D),
+    dangerStrong = Color(0xFFC42F1D),
+    info = Color(0xFF4326E8),
+    textPrimary = Color(0xFF14103A),
+    textSecondary = Color(0xFF5A5580),
+    textTertiary = Color(0xFF5A5580),
     textOnPrimary = Color(0xFFFFFFFF),
-    textBrand = Color(0xFF4B32D6),
-    border = Color(0xFFE6E2F5),
-    borderStrong = Color(0xFFCFC9EA),
+    textBrand = Color(0xFF4326E8),
+    border = Color(0xFFE2DDF6),
+    borderStrong = Color(0xFFD3CBF4),
     isDark = false,
 )
 
 internal val DarkDeshColors = DeshColors(
-    canvas = Color(0xFF120F2A),
-    surface = Color(0xFF1D1940),
-    surfaceMuted = Color(0xFF2A2557),
-    primary = Color(0xFF7C62FF),
-    primaryStrong = Color(0xFF4B32D6),
-    primarySoft = Color(0xFF2E2670),
-    hero = Color(0xFF231A63),
+    canvas = Color(0xFF0E0A2B),
+    surface = Color(0xFF1D1748),
+    surfaceMuted = Color(0xFF30276B),
+    primary = Color(0xFF5638FF),
+    primaryStrong = Color(0xFF4326E8),
+    primarySoft = Color(0xFF30276B),
+    hero = Color(0xFF170E57),
     goldSoft = Color(0xFF4A3A10),
-    coralSoft = Color(0xFF4A221D),
-    successSoft = Color(0xFF123D2B),
-    dangerSoft = Color(0xFF4A1822),
-    infoSoft = Color(0xFF11334D),
-    gold = Color(0xFFFFC94D),
-    goldStrong = Color(0xFFC98A00),
-    coral = Color(0xFFFF8070),
-    success = Color(0xFF2FCB86),
-    successStrong = Color(0xFF1B8A57),
-    danger = Color(0xFFFF5C70),
-    dangerStrong = Color(0xFFB52034),
-    info = Color(0xFF4DB5F7),
-    textPrimary = Color(0xFFF4F2FF),
-    textSecondary = Color(0xFFBDB8DC),
-    textTertiary = Color(0xFF7F7AA3),
+    coralSoft = Color(0xFF4B211C),
+    successSoft = Color(0xFF123F2E),
+    dangerSoft = Color(0xFF4B211C),
+    infoSoft = Color(0xFF30276B),
+    gold = Color(0xFFFFC21F),
+    goldStrong = Color(0xFFE09F00),
+    coral = Color(0xFFFF8372),
+    success = Color(0xFF3BD592),
+    successStrong = Color(0xFF3BD592),
+    danger = Color(0xFFFF8372),
+    dangerStrong = Color(0xFFFF8372),
+    info = Color(0xFFAFA2FF),
+    textPrimary = Color(0xFFF5F3FF),
+    textSecondary = Color(0xFFB8B2DC),
+    textTertiary = Color(0xFFB8B2DC),
     textOnPrimary = Color(0xFFFFFFFF),
-    textBrand = Color(0xFFB3A4FF),
-    border = Color(0xFF332D66),
-    borderStrong = Color(0xFF4A4385),
+    textBrand = Color(0xFFAFA2FF),
+    border = Color(0xFF30276B),
+    borderStrong = Color(0xFF3C3284),
     isDark = true,
 )
 
 internal val LocalDeshColors = staticCompositionLocalOf { LightDeshColors }
 
-/** Text on gold buttons and gold nodes: the light-mode ink in both modes, as gold stays bright. */
-val DeshColors.onGold: Color get() = Color(0xFF1B1640)
+/** Text on gold: the dark ink in both modes, as gold stays bright. */
+val DeshColors.onGold: Color get() = Ink
+
+/** The second line of text on the brand colour and on the sky. */
+val DeshColors.onBrandMuted: Color get() = if (isDark) Color(0xFFDCD6FF) else Color(0xFFD3CCFF)
+
+/** The part of a route line on the brand colour that is still ahead. */
+val DeshColors.lineOnBrand: Color get() = if (isDark) Color(0xFF8D7BFF) else Color(0xFF7E6BF7)
+
+/** Text and icons on [DeshColors.success] and [DeshColors.danger]. In dark mode those are light colours. */
+val DeshColors.onStatus: Color get() = if (isDark) Ink else Color.White

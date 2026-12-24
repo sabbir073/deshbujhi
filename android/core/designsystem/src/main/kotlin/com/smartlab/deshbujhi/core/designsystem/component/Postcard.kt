@@ -1,0 +1,161 @@
+package com.smartlab.deshbujhi.core.designsystem.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Ink
+import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+
+/** What is written on a postcard. */
+@Immutable
+data class PostcardText(
+    val title: String,
+    /** The line under the title, such as "Level 5 passed". */
+    val line: String,
+    val message: String,
+    val from: String,
+    val brand: String,
+    /** The line on the stamp under the picture of the player. */
+    val stamp: String? = null,
+    /** The word in the round postmark. */
+    val postmark: String? = null,
+)
+
+/**
+ * The postcard a passed level sends: its landmark at sunset on the front, the comment and a stamp
+ * under it. A special day puts its own picture on the front. The card leaves the app as a picture,
+ * so its colours are the same in both themes. The caller sets the size; the picture takes what is left.
+ */
+@Composable
+fun Postcard(
+    text: PostcardText,
+    avatar: AvatarArt,
+    modifier: Modifier = Modifier,
+    level: Int = 1,
+    event: EventArt? = null,
+) {
+    val type = DeshTheme.typography
+    Column(modifier.clip(Radius.xl).background(Color.White).semantics(mergeDescendants = true) {}) {
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            if (event != null) {
+                EventScene(event, Modifier.fillMaxSize())
+            } else {
+                BannerScene(Modifier.fillMaxSize(), ScenePalette.Dusk, level)
+                Mascot(MascotPose.Cheer, 84.dp, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 6.dp))
+            }
+            Column(Modifier.padding(horizontal = 24.dp, vertical = 18.dp)) {
+                FittingText(text.title, type.headline, Color.White, minSize = 20.sp)
+                Text(text.line, style = type.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = 18.dp, bottom = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "“${text.message}”",
+                    style = if (text.message.length > LONG_MESSAGE) type.titleSmall else type.titleMedium,
+                    color = Ink,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Column {
+                    if (text.from.isNotBlank()) {
+                        Text(text.from, style = type.labelMedium, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Text(text.brand, style = type.bodySmall, color = PostcardBrand)
+                }
+            }
+            Box(Modifier.padding(bottom = if (text.postmark != null) 26.dp else 0.dp)) {
+                Stamp(Modifier.align(Alignment.TopEnd)) {
+                    Column(
+                        Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Avatar(avatar, 64.dp)
+                        if (text.stamp != null) Text(text.stamp, style = type.labelSmall, color = Ink, maxLines = 1)
+                    }
+                }
+                if (text.postmark != null) {
+                    Postmark(text.postmark, Modifier.align(Alignment.BottomStart).offset(x = (-22).dp, y = 30.dp))
+                }
+            }
+        }
+    }
+}
+
+private const val LONG_MESSAGE = 60
+private val PostcardBrand = Color(0xFF4326E8)
+
+@Composable
+private fun Postmark(text: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(56.dp).border(2.dp, PostcardBrand, Radius.full).padding(5.dp).border(1.dp, PostcardBrand, Radius.full),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = DeshTheme.typography.labelSmall, color = PostcardBrand, maxLines = 1)
+    }
+}
+
+/** A postage stamp: a tile with a perforated edge. */
+@Composable
+fun Stamp(modifier: Modifier = Modifier, color: Color = DeshTheme.colors.gold, content: @Composable () -> Unit) {
+    Box(modifier.clip(StampShape()).background(color)) { content() }
+}
+
+/** A rectangle with half round holes along its edges, like a postage stamp. */
+class StampShape(private val hole: Dp = 3.dp, private val gap: Dp = 9.dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val radius = with(density) { hole.toPx() }
+        val step = with(density) { gap.toPx() }
+        val tile = Path().apply {
+            addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(radius)))
+        }
+        val holes = Path().apply {
+            fun row(length: Float, place: (Float) -> List<Offset>) {
+                // A whole number of holes, so both corners of an edge look the same.
+                val count = (length / step).toInt().coerceAtLeast(1)
+                repeat(count) { index ->
+                    place(length * (index + 0.5f) / count).forEach { addOval(Rect(it, radius)) }
+                }
+            }
+            row(size.width) { listOf(Offset(it, 0f), Offset(it, size.height)) }
+            row(size.height) { listOf(Offset(0f, it), Offset(size.width, it)) }
+        }
+        return Outline.Generic(Path.combine(PathOperation.Difference, tile, holes))
+    }
+}

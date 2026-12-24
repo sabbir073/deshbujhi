@@ -20,6 +20,14 @@ private val Context.appPrefsDataStore: DataStore<Preferences> by preferencesData
 
 data class FeelPrefs(val sound: Boolean?, val haptics: Boolean?, val theme: String?)
 
+data class SplashPrefs(
+    val version: String,
+    val imageUrl: String,
+    val background: String,
+    val lineBn: String,
+    val lineEn: String,
+)
+
 /** Small choices that belong to this install, not to the account. */
 @Singleton
 class AppPrefsStore @Inject constructor(
@@ -64,6 +72,33 @@ class AppPrefsStore @Inject constructor(
         context.appPrefsDataStore.edit { it[THEME] = theme }
     }
 
+    /** The opening screen saved for the next start: version, picture, colour and the two lines. */
+    suspend fun splash(): SplashPrefs? {
+        val prefs = read()
+        return SplashPrefs(
+            version = prefs[SPLASH_VERSION] ?: return null,
+            imageUrl = prefs[SPLASH_IMAGE] ?: return null,
+            background = prefs[SPLASH_BACKGROUND].orEmpty(),
+            lineBn = prefs[SPLASH_LINE_BN].orEmpty(),
+            lineEn = prefs[SPLASH_LINE_EN].orEmpty(),
+        )
+    }
+
+    /** Null goes back to the built-in opening screen. */
+    suspend fun saveSplash(splash: SplashPrefs?) {
+        context.appPrefsDataStore.edit { prefs ->
+            if (splash == null) {
+                listOf(SPLASH_VERSION, SPLASH_IMAGE, SPLASH_BACKGROUND, SPLASH_LINE_BN, SPLASH_LINE_EN).forEach { prefs.remove(it) }
+            } else {
+                prefs[SPLASH_VERSION] = splash.version
+                prefs[SPLASH_IMAGE] = splash.imageUrl
+                prefs[SPLASH_BACKGROUND] = splash.background
+                prefs[SPLASH_LINE_BN] = splash.lineBn
+                prefs[SPLASH_LINE_EN] = splash.lineEn
+            }
+        }
+    }
+
     private suspend fun read(): Preferences = context.appPrefsDataStore.data.first()
 
     private companion object {
@@ -73,6 +108,11 @@ class AppPrefsStore @Inject constructor(
         val REMINDER_MINUTE = intPreferencesKey("reminder_minute_of_day")
         val SOUND = booleanPreferencesKey("sound")
         val HAPTICS = booleanPreferencesKey("haptics")
+        val SPLASH_VERSION = stringPreferencesKey("splash_version")
+        val SPLASH_IMAGE = stringPreferencesKey("splash_image")
+        val SPLASH_BACKGROUND = stringPreferencesKey("splash_background")
+        val SPLASH_LINE_BN = stringPreferencesKey("splash_line_bn")
+        val SPLASH_LINE_EN = stringPreferencesKey("splash_line_en")
         val THEME = stringPreferencesKey("theme")
     }
 }

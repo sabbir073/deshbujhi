@@ -35,7 +35,6 @@ import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.model.District
@@ -63,7 +62,6 @@ internal fun DistrictPicker(district: DistrictSummary?, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(CardShape)
             .clip(CardShape)
             .background(colors.surface)
             .border(2.dp, colors.border, CardShape)
@@ -107,7 +105,6 @@ internal fun DistrictComparison(districts: List<DistrictAverage>, selectedId: In
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(ComparisonShape)
             .clip(ComparisonShape)
             .background(colors.surface)
             .padding(14.dp),

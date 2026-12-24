@@ -47,7 +47,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.model.Duel
@@ -250,7 +249,6 @@ private fun FriendRow(friend: Friend, onOpen: () -> Unit, onDuel: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(FriendRowShape)
             .clip(FriendRowShape)
             .background(colors.surface)
             .clickable(onClick = onOpen)

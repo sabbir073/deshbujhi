@@ -52,17 +52,23 @@ import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.AnswerTile
 import com.smartlab.deshbujhi.core.designsystem.component.AnswerTileState
-import com.smartlab.deshbujhi.core.designsystem.component.pressEdge
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
+import com.smartlab.deshbujhi.core.designsystem.component.answerTextColor
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.AnswerItem
 import com.smartlab.deshbujhi.core.model.Question
 import com.smartlab.deshbujhi.core.model.QuestionType
 
-private val TileGap = 14.dp
-private val OrderShape = RoundedCornerShape(20.dp)
-private val MatchShape = RoundedCornerShape(16.dp)
+private val TileGap = 10.dp
+private val OrderShape = RoundedCornerShape(22.dp)
+private val MatchShape = RoundedCornerShape(20.dp)
 private val TrueFalseCorner = 24.dp
+
+// They stand on a white disc in both themes once picked, so they do not turn light in dark mode.
+private val TrueGreen = Color(0xFF08744A)
+private val FalseRed = Color(0xFFC42F1D)
+
+// The gold of the theme is too light to carry the number of a pair in light mode.
+private val PairOchre = Color(0xFF8A5F00)
 
 /** The part of the round screen the player answers in; its shape follows the question type. */
 @Composable
@@ -97,8 +103,9 @@ private fun ChoiceList(items: List<AnswerItem>, selectedId: String?, enabled: Bo
     ) {
         items.forEachIndexed { index, item ->
             val isSelected = item.id == selectedId
+            val state = if (isSelected) AnswerTileState.Selected else AnswerTileState.Default
             AnswerTile(
-                state = if (isSelected) AnswerTileState.Selected else AnswerTileState.Default,
+                state = state,
                 badge = letters.getOrNull(index)?.toString().orEmpty(),
                 modifier = Modifier.selectable(
                     selected = isSelected,
@@ -112,7 +119,7 @@ private fun ChoiceList(items: List<AnswerItem>, selectedId: String?, enabled: Bo
                 Text(
                     item.text,
                     style = DeshTheme.typography.titleSmall,
-                    color = DeshTheme.colors.textPrimary,
+                    color = answerTextColor(state),
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -133,22 +140,12 @@ private fun TrueFalseRow(items: List<AnswerItem>, selectedId: String?, enabled: 
             val isSelected = item.id == selectedId
             // The server sends "true" first, so the first card carries the tick.
             val isTrue = index == 0
-            val edge = if (isSelected) 4.dp else 3.dp
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .padding(bottom = edge)
-                    .pressEdge(if (isSelected) colors.primaryStrong else colors.borderStrong, edge, TrueFalseCorner)
                     .clip(RoundedCornerShape(TrueFalseCorner))
                     .background(if (isSelected) colors.primary else colors.surface)
-                    .then(
-                        if (isSelected) {
-                            Modifier
-                        } else {
-                            Modifier.border(1.5.dp, colors.border, RoundedCornerShape(TrueFalseCorner))
-                        },
-                    )
                     .selectable(
                         selected = isSelected,
                         enabled = enabled,
@@ -162,13 +159,13 @@ private fun TrueFalseRow(items: List<AnswerItem>, selectedId: String?, enabled: 
                 Box(
                     Modifier
                         .size(56.dp)
-                        .background(if (isSelected) Color.White else colors.surfaceMuted, CircleShape),
+                        .background(if (isSelected) Color.White else colors.canvas, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painterResource(if (isTrue) DeshIcons.CheckCircleFilled else DeshIcons.CancelFilled),
                         contentDescription = null,
-                        tint = if (isTrue) colors.success else colors.danger,
+                        tint = if (isTrue) TrueGreen else FalseRed,
                         modifier = Modifier.size(34.dp),
                     )
                 }
@@ -211,13 +208,8 @@ private fun OrderList(items: List<AnswerItem>, selected: List<String>, enabled: 
                         .zIndex(if (dragging) 1f else 0f)
                         .graphicsLayer { translationY = if (dragging) dragOffset else 0f }
                         .onSizeChanged { heightPx = it.height }
-                        .softShadow(OrderShape, raised = dragging)
                         .background(colors.surface, OrderShape)
-                        .border(
-                            width = if (dragging) 2.dp else 1.5.dp,
-                            color = if (dragging) colors.primary else colors.border,
-                            shape = OrderShape,
-                        )
+                        .then(if (dragging) Modifier.border(2.dp, colors.primary, OrderShape) else Modifier)
                         .semantics(mergeDescendants = true) {
                             customActions = buildList {
                                 if (enabled && index > 0) {
@@ -294,12 +286,11 @@ private fun MatchColumns(
     val colors = DeshTheme.colors
     // Each pair gets its own colour, so the two halves read as one at a glance.
     val pairColors = listOf(
-        colors.infoSoft to colors.info,
-        colors.goldSoft to colors.goldStrong,
+        colors.primarySoft to colors.textBrand,
+        colors.goldSoft to if (colors.isDark) colors.gold else PairOchre,
         colors.successSoft to colors.success,
-        colors.primarySoft to colors.primary,
         colors.coralSoft to colors.coral,
-        colors.dangerSoft to colors.danger,
+        colors.surfaceMuted to colors.textSecondary,
     )
 
     // A pair gets the number of its place in the answer, shown on both of its halves.
@@ -316,18 +307,9 @@ private fun MatchColumns(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 60.dp)
-                            .then(if (waiting) Modifier.softShadow(MatchShape, raised = true) else Modifier)
                             .clip(MatchShape)
                             .background(pair?.first ?: colors.surface)
-                            .border(
-                                width = if (waiting || pair != null) 2.dp else 1.5.dp,
-                                color = when {
-                                    waiting -> colors.primary
-                                    pair != null -> pair.second
-                                    else -> colors.border
-                                },
-                                shape = MatchShape,
-                            )
+                            .then(if (waiting) Modifier.border(2.dp, colors.primary, MatchShape) else Modifier)
                             .semantics { this.selected = waiting || number != null }
                             .clickable(enabled = enabled, role = Role.Button) { onTap(item.id) }
                             .padding(12.dp),
@@ -343,14 +325,14 @@ private fun MatchColumns(
                         if (pair != null) {
                             Box(
                                 Modifier
-                                    .size(22.dp)
+                                    .size(26.dp)
                                     .background(pair.second, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     localDigits(number),
                                     style = DeshTheme.typography.labelSmall,
-                                    color = Color.White,
+                                    color = colors.canvas,
                                 )
                             }
                         }

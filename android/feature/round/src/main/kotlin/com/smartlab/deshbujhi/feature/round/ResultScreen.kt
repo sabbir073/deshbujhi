@@ -1,69 +1,61 @@
 package com.smartlab.deshbujhi.feature.round
 
-import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.offset
-import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
-import com.smartlab.deshbujhi.core.designsystem.component.DeshOverlayIconButton
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.LocalGameSounds
-import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
-import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
-import com.smartlab.deshbujhi.core.designsystem.component.Mascot
-import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
-import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
+import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
+import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.component.StarRow
-import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.RoundResult
 
 @Composable
@@ -143,6 +135,7 @@ private fun ResultUiState.Ready.shareCard(): ShareCardContent? {
         playerName = player?.displayName.orEmpty(),
         avatar = AvatarArt.of(player?.avatar, seed = player?.id.orEmpty()),
         levelNumber = result.levelNumber,
+        xp = player?.xpTotal,
         title = levelCommentTitle.orEmpty(),
         comment = comment,
     )
@@ -173,114 +166,138 @@ private fun ResultContent(
     val sounds = LocalGameSounds.current
     LaunchedEffect(Unit) { if (verdict == Verdict.Passed) sounds?.right() else sounds?.wrong() }
 
-    BoxWithConstraints(
-        modifier
-            .fillMaxSize()
-            .background(HeroBrush)
-            .drawBehind {
-                // The three soft circles that sit behind the result in the design.
-                val tint = Color.White.copy(alpha = DECO_ALPHA)
-                drawCircle(tint, 100.dp.toPx(), Offset(40.dp.toPx(), 180.dp.toPx()))
-                drawCircle(tint, 90.dp.toPx(), Offset(size.width - 42.dp.toPx(), 130.dp.toPx()))
-                drawCircle(tint, 70.dp.toPx(), Offset(size.width - 42.dp.toPx(), 590.dp.toPx()))
-            }
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-    ) {
-        // Fills the screen so the buttons rest at the bottom, and scrolls on a short screen.
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // The way back to the level, in the corner where every other screen has it.
-            DeshOverlayIconButton(
-                iconRes = DeshIcons.Close,
-                description = stringResource(R.string.result_back_to_level),
-                onClick = onBackToLevel,
-                modifier = Modifier.align(Alignment.Start).offset(x = (-8).dp, y = (-6).dp),
-            )
-            Text(
-                stringResource(
-                    R.string.round_header,
-                    localDigits(result.levelNumber),
-                    localDigits(result.roundNumber),
-                ),
-                style = DeshTheme.typography.labelMedium,
-                color = Color.White,
-                modifier = Modifier
-                    .background(Color.White.copy(alpha = TAG_ALPHA), Radius.full)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            )
-            Mascot(
-                pose = when {
-                    verdict == Verdict.Passed -> MascotPose.Cheer
-                    verdict == Verdict.Close -> MascotPose.Think
-                    else -> MascotPose.Sad
+    val dark = DeshTheme.colors.isDark
+    val passed = verdict == Verdict.Passed
+    // A pass is a new morning, whose light sky takes dark text. Anything else is still evening.
+    val onSky = if (passed && !dark) Ink else Color.White
+
+    ScenePage(
+        sheetTop = 600.dp,
+        modifier = modifier,
+        maxShare = RESULT_SCENE_SHARE,
+        darkHeader = onSky == Color.White,
+        scene = {
+            ScoreScene(
+                palette = if (passed) ScenePalette.Dawn else ScenePalette.Dusk,
+                pose = when (verdict) {
+                    Verdict.Passed -> MascotPose.Cheer
+                    Verdict.Close -> MascotPose.Think
+                    Verdict.Failed -> MascotPose.Sad
                 },
-                size = 170.dp,
+                level = result.levelNumber,
             )
-            Text(
-                stringResource(
+        },
+        header = {
+            ScoreHeader(
+                title = stringResource(R.string.round_header, localDigits(result.levelNumber), localDigits(result.roundNumber)),
+                closeLabel = stringResource(R.string.result_back_to_level),
+                onClose = onBackToLevel,
+                headline = stringResource(
                     when (verdict) {
                         Verdict.Passed -> R.string.result_passed_title
                         Verdict.Close -> R.string.result_close_title
                         Verdict.Failed -> R.string.result_failed_title
                     },
                 ),
-                style = DeshTheme.typography.display,
-                color = Color.White,
-                textAlign = TextAlign.Center,
+                score = localDigits("${result.correctCount}/${result.total}"),
+                color = onSky,
+                stars = result.stars,
             )
-            Text(
-                resultBody(state, verdict),
-                style = DeshTheme.typography.bodyLarge,
-                color = Color.White,
-                textAlign = TextAlign.Center,
-            )
-            ScoreCard(result, state.passMark)
-            RewardRow(result, state.streak)
-            if (state.shieldsUsed > 0) ShieldSavedNote(state.shieldsUsed)
-            // A level pass shows its badges on the celebration that follows.
-            if (!state.levelPassed) state.newBadges.forEach { NewBadgeRow(it) }
-
-            Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
-
+        },
+        footer = {
             when {
-                state.levelPassed -> DeshButton(
-                    text = stringResource(R.string.result_continue),
-                    onClick = onCelebrate,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = DeshButtonStyle.Gold,
-                )
+                state.levelPassed ->
+                    DeshButton(stringResource(R.string.result_continue), onCelebrate, Modifier.fillMaxWidth())
                 !result.passed -> DeshButton(
                     text = stringResource(R.string.result_play_again),
                     onClick = { onPlayRound(result.levelNumber, result.roundNumber) },
                     modifier = Modifier.fillMaxWidth(),
-                    style = DeshButtonStyle.Gold,
                 )
                 nextRound != null -> DeshButton(
-                    text = stringResource(R.string.result_next_round),
+                    text = stringResource(R.string.result_play_round, localDigits(nextRound)),
                     onClick = { onPlayRound(result.levelNumber, nextRound) },
                     modifier = Modifier.fillMaxWidth(),
-                    style = DeshButtonStyle.Gold,
                 )
-                else -> DeshButton(
-                    text = stringResource(R.string.result_back_to_level),
-                    onClick = onBackToLevel,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = DeshButtonStyle.Gold,
-                )
+                else -> DeshButton(stringResource(R.string.result_back_to_level), onBackToLevel, Modifier.fillMaxWidth())
             }
-            DeshButton(
-                text = stringResource(R.string.result_review),
-                onClick = onReview,
-                modifier = Modifier.fillMaxWidth(),
-                style = DeshButtonStyle.Neutral,
+            DeshButton(stringResource(R.string.result_review), onReview, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
+        },
+    ) {
+        RewardRow(result, state.streak)
+        Text(resultBody(state, verdict), style = DeshTheme.typography.bodyLarge, color = DeshTheme.colors.textPrimary)
+        Text(
+            listOfNotNull(
+                state.passMark?.let {
+                    stringResource(
+                        if (result.passed) R.string.result_needed_passed else R.string.result_needed_failed,
+                        localDigits("$it/${result.total}"),
+                    )
+                },
+                stringResource(R.string.result_time_taken, localDigits(clockTime(result.timeTakenSeconds))),
+            ).joinToString(" · "),
+            style = DeshTheme.typography.bodySmall,
+            color = DeshTheme.colors.textSecondary,
+        )
+        if (state.shieldsUsed > 0) ShieldSavedNote(state.shieldsUsed)
+        // A level pass shows its badges on the celebration that follows.
+        if (!state.levelPassed) state.newBadges.forEach { NewBadgeRow(it) }
+    }
+}
+
+/** The scene of a score: a sun as big as the score that stands on it, with the doyel in front. */
+@Composable
+internal fun BoxScope.ScoreScene(palette: ScenePalette, pose: MascotPose, level: Int? = null) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // The scene runs on 40dp under the sheet, and the sun stands in the middle of what is seen.
+        val seen = (maxHeight - 40.dp) / (maxWidth / SCENE_WIDTH)
+        Box(Modifier.fillMaxSize()) {
+            LandscapeScene(
+                level = level,
+                palette = scenePalette(palette),
+                sunX = SCENE_WIDTH / 2,
+                sunAbove = seen * (1 - SCORE_SUN),
+                sunRadius = (seen * SCORE_SUN_SIZE).coerceAtMost(148f),
+                landmarkX = 84f,
+                landmarkScale = 0.9f,
+                palmX = 384f,
+                pose = pose,
+                poseSize = 124.dp,
             )
         }
+    }
+}
+
+/** The bar, the headline and the score over a [ScoreScene]. */
+@Composable
+internal fun BoxScope.ScoreHeader(
+    title: String,
+    closeLabel: String,
+    onClose: () -> Unit,
+    headline: String?,
+    score: String,
+    color: Color,
+    stars: Int? = null,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        DeshTopBar(title, onClose, closeLabel, close = true, contentColor = color)
+        if (headline != null) {
+            FittingText(
+                headline,
+                DeshTheme.typography.hero,
+                color,
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp).semantics { heading() },
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+    // The score stands on the sun, whose middle is at the same share of the height.
+    Column(
+        modifier = Modifier.align(BiasAlignment(0f, 2 * SCORE_SUN - 1)).padding(horizontal = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (stars != null) StarRow(stars, starSize = 32.dp, earnedColor = Ink, emptyColor = Ink.copy(alpha = EMPTY_STAR_ALPHA))
+        FittingText(score, DeshTheme.typography.score, Ink, Modifier.semantics { heading() }, maxLines = 1, textAlign = TextAlign.Center)
     }
 }
 
@@ -302,58 +319,6 @@ private fun resultBody(state: ResultUiState.Ready, verdict: Verdict): String {
     }
 }
 
-@Composable
-private fun ScoreCard(result: RoundResult, passMark: Int?) {
-    val colors = DeshTheme.colors
-    val need = passMark?.let { localDigits("$it/${result.total}") }
-    SurfaceCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            ScoreRing(result)
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = when {
-                        result.passed && need != null -> stringResource(R.string.result_needed_passed, need)
-                        result.passed -> stringResource(R.string.result_score_passed)
-                        need != null -> stringResource(R.string.result_needed_failed, need)
-                        else -> stringResource(R.string.result_score_failed)
-                    },
-                    style = DeshTheme.typography.titleSmall,
-                    color = colors.textPrimary,
-                )
-                StarRow(result.stars, starSize = 22.dp)
-                Text(
-                    stringResource(R.string.result_time_taken, localDigits(clockTime(result.timeTakenSeconds))),
-                    style = DeshTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ScoreRing(result: RoundResult) {
-    val colors = DeshTheme.colors
-    val accent = if (result.passed) colors.success else colors.gold
-    val track = colors.surfaceMuted
-    val fraction = result.correctCount.toFloat() / result.total.coerceAtLeast(1)
-
-    Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val stroke = Stroke(width = 9.dp.toPx(), cap = StrokeCap.Round)
-            val inset = stroke.width / 2
-            val arcSize = Size(size.width - stroke.width, size.height - stroke.width)
-            drawArc(track, 0f, FULL_TURN, false, Offset(inset, inset), arcSize, style = stroke)
-            drawArc(accent, TOP_OF_RING, FULL_TURN * fraction, false, Offset(inset, inset), arcSize, style = stroke)
-        }
-        Text(
-            stringResource(R.string.result_score, localDigits(result.correctCount), localDigits(result.total)),
-            style = DeshTheme.typography.titleLarge,
-            color = colors.textPrimary,
-        )
-    }
-}
-
 /** Tells the player that shields covered the days they missed. */
 @Composable
 private fun ShieldSavedNote(shields: Int) {
@@ -366,7 +331,7 @@ private fun ShieldSavedNote(shields: Int) {
         Text(
             stringResource(R.string.result_shield_saved, localDigits(shields)),
             style = DeshTheme.typography.bodySmall,
-            color = Color.White,
+            color = DeshTheme.colors.textSecondary,
         )
     }
 }
@@ -377,7 +342,7 @@ private fun RewardRow(result: RoundResult, streak: Int?) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         RewardTile(
             DeshIcons.BoltFilled,
-            colors.gold,
+            colors.textBrand,
             "+" + localDigits(result.xpAwarded),
             stringResource(R.string.result_xp),
             Modifier.weight(1f),
@@ -385,7 +350,7 @@ private fun RewardRow(result: RoundResult, streak: Int?) {
         if (result.coinsAwarded > 0) {
             RewardTile(
                 DeshIcons.PaidFilled,
-                colors.gold,
+                colors.goldStrong,
                 "+" + localDigits(result.coinsAwarded),
                 stringResource(R.string.result_coins),
                 Modifier.weight(1f),
@@ -403,20 +368,25 @@ private fun RewardRow(result: RoundResult, streak: Int?) {
     }
 }
 
+/** What a round brought: an icon, the number and what it counts. */
 @Composable
 internal fun RewardTile(@DrawableRes iconRes: Int, tint: Color, value: String, label: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .background(Color.White.copy(alpha = REWARD_ALPHA), RoundedCornerShape(18.dp))
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Row(
+        modifier = modifier.semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(painterResource(iconRes), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-            Text(value, style = DeshTheme.typography.titleMedium, color = Color.White)
+        Icon(painterResource(iconRes), contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
+        Column {
+            Text(value, style = DeshTheme.typography.titleLarge, color = DeshTheme.colors.textPrimary, maxLines = 1)
+            Text(
+                label,
+                style = DeshTheme.typography.bodySmall,
+                color = DeshTheme.colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        Text(label, style = DeshTheme.typography.caption, color = Color.White)
     }
 }
 
@@ -425,8 +395,8 @@ internal fun clockTime(seconds: Int): String = "%d:%02d".format(seconds / 60, se
 
 // From seven in ten a failed round counts as a near miss.
 private const val CLOSE_SCORE_TENTHS = 7
-private const val FULL_TURN = 360f
-private const val TOP_OF_RING = -90f
-private const val DECO_ALPHA = 0.06f
-private const val TAG_ALPHA = 0.14f
-private const val REWARD_ALPHA = 0.12f
+private const val RESULT_SCENE_SHARE = 0.68f
+// Where the middle of the sun is and how big it is, as shares of the scene.
+private const val SCORE_SUN = 0.55f
+private const val SCORE_SUN_SIZE = 0.24f
+private const val EMPTY_STAR_ALPHA = 0.25f

@@ -60,7 +60,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.PairSide
 import android.content.ActivityNotFoundException
@@ -295,7 +294,6 @@ private fun ReviewRow(question: ReviewQuestion, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (right) Modifier.softShadow(RowShape) else Modifier)
             .clip(RowShape)
             .background(if (right) colors.surface else colors.dangerSoft)
             .then(if (right) Modifier else Modifier.border(1.5.dp, colors.danger, RowShape))

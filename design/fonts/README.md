@@ -1,21 +1,16 @@
 # Fonts
 
-The app bundles three open fonts (SIL Open Font License 1.1) from
-[google/fonts](https://github.com/google/fonts/tree/main/ofl):
+The app bundles one open font (SIL Open Font License 1.1): Anek Bangla from
+[google/fonts](https://github.com/google/fonts/tree/main/ofl/anekbangla). It is a
+variable font, so one file serves every weight from 500 to 800.
 
-| Font | Used for | Files in the app |
-|---|---|---|
-| Baloo Da 2 | display, titles, labels, numbers | `baloo_da_2.ttf` (variable, weights 700 to 800) |
-| Hind Siliguri | body text | regular, medium, semibold |
-| Nunito | Latin labels | bold |
-
-To keep the app small the fonts are cut down to Bengali, basic Latin and the
-punctuation the app uses. `subset.sh` does this with fonttools. Put the original
-files from google/fonts in `in/` next to the script and run:
+To keep the app small the font is cut down to Bengali, basic Latin and the symbols
+the app uses. `subset.sh` does this with fonttools. Put the original file in
+`in/AnekBangla.ttf` next to the script and run:
 
 ```sh
 docker run --rm -v "$PWD:/fonts" python:3.13-alpine sh /fonts/subset.sh
 ```
 
-Copy the files from `out/` to `android/core/designsystem/src/main/res/font/`.
-The originals are about 1.5 MB together, the subsets about 650 KB.
+Copy `out/anek_bangla.ttf` to `android/core/designsystem/src/main/res/font/`.
+The original is 1.3 MB, the subset about 400 KB.

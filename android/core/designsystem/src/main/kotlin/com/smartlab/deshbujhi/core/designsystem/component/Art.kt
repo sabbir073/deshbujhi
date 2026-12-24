@@ -36,10 +36,6 @@ enum class MascotPose(@DrawableRes internal val drawable: Int) {
     Trophy(R.drawable.mascot_trophy),
     Timer(R.drawable.mascot_timer),
     Shocked(R.drawable.mascot_shocked),
-    VictoryDay(R.drawable.mascot_victory_day),
-    Ekushe(R.drawable.mascot_ekushe),
-    IndependenceDay(R.drawable.mascot_independence_day),
-    Boishakh(R.drawable.mascot_boishakh),
 }
 
 /** The mascot is decoration: screen readers skip it and read the text beside it. */

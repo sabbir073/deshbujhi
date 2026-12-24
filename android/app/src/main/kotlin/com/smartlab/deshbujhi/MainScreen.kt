@@ -67,6 +67,7 @@ fun MainScreen(
     selected: Int,
     onSelect: (Int) -> Unit,
     onOpenLevel: (Int) -> Unit,
+    onPlayRound: (level: Int, round: Int) -> Unit,
     onOpenSignIn: () -> Unit,
     onOpenMistakes: () -> Unit,
     onOpenOffice: (key: String) -> Unit,
@@ -99,6 +100,9 @@ fun MainScreen(
                 when (selected) {
                     TAB_HOME -> HomeRoute(
                         onOpenLevel = onOpenLevel,
+                        onPlayRound = onPlayRound,
+                        onOpenProfile = { onSelect(TAB_PROFILE) },
+                        onOpenRank = { onSelect(TAB_RANK) },
                         onOpenSignIn = onOpenSignIn,
                         onOpenShop = onOpenShop,
                         onOpenStreak = onOpenStreak,

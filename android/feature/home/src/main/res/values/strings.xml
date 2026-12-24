@@ -32,7 +32,7 @@
     <string name="home_reset_failed">রিসেট করা যায়নি। আবার চেষ্টা করুন।</string>
 
     <string name="home_sign_in_title">অগ্রগতি সেভ করে রাখুন</string>
-    <string name="home_sign_in_body">এখন আপনার খেলা শুধু এই ফোনে আছে। সাইন ইন করলে ফোন বদলালেও সব থেকে যাবে।</string>
+    <string name="home_sign_in_body">সাইন ইন করলে ফোন বদলালেও সব থাকবে</string>
     <string name="home_sign_in_google">Google দিয়ে সাইন ইন</string>
     <string name="home_all_levels_passed_body">আপনি এখনকার সব লেভেল পাস করেছেন। নতুন লেভেল প্রকাশ হলেই জানিয়ে দেব।</string>
     <string name="home_round_play">খেলুন!</string>
@@ -45,7 +45,7 @@
     <string name="home_level_chip">লেভেল %1$s · %2$s</string>
     <string name="home_continue_waiting">রাউন্ড %1$s আপনার অপেক্ষায়</string>
     <string name="home_continue_next">দারুণ! এবার রাউন্ড %1$s</string>
-    <string name="home_continue_replay">সব রাউন্ড পাস! আবার খেলুন</string>
+    <string name="home_continue_replay">সব রাউন্ড পাস, আবার খেলুন</string>
     <string name="home_rounds_passed_long">%1$s/%2$s রাউন্ড পাস</string>
     <string name="home_continue">চালিয়ে যান</string>
     <string name="home_goal_title">আজকের লক্ষ্য: ১টি রাউন্ড</string>
@@ -101,11 +101,11 @@
         <item>শুক্র</item>
     </string-array>
     <string name="home_daily_title">আজকের চ্যালেঞ্জ</string>
-    <string name="home_daily_ready">%1$sটি প্রশ্ন · %2$s মিনিট · আজ একবারই</string>
+    <string name="home_daily_ready">%1$s প্রশ্ন, %2$s মিনিট, আজ একবারই</string>
     <string name="home_daily_running">চ্যালেঞ্জ চলছে, সময় যাচ্ছে!</string>
     <string name="home_daily_done">আজ খেলা হয়েছে। ফলাফল দেখুন</string>
-    <string name="home_event_last_day">আজ শেষ দিন</string>
-    <string name="home_event_days_left">আর %1$s দিন</string>
+    <string name="home_event_last_day">%1$s প্রশ্ন, আজ শেষ দিন</string>
+    <string name="home_event_days_left">%1$s প্রশ্ন, আর %2$s দিন</string>
     <string name="home_event_badge">সীমিত ব্যাজ জিতুন</string>
     <string name="home_event_play">খেলুন</string>
     <string name="home_level_round">লেভেল %1$s · রাউন্ড %2$s</string>
@@ -114,8 +114,14 @@
     <string name="home_explore">ঘুরে দেখো</string>
     <string name="home_go_shop">দোকান</string>
     <string name="home_go_streak">ধারা</string>
-    <string name="home_go_duel">ডুয়েল</string>
-    <string name="home_go_mistakes">আমার ভুল</string>
+    <string name="home_go_duel">দ্বৈরথ</string>
+    <string name="home_go_mistakes">ভুলগুলো</string>
     <string name="home_go_classes">ক্লাস</string>
-    <string name="home_go_offices">অফিস</string>
+    <string name="home_go_offices">দপ্তর</string>
+    <string name="home_play_round">রাউন্ড %1$s খেলুন</string>
+    <string name="home_today_left">লেভেল %1$s, আজ ১টি রাউন্ড বাকি</string>
+    <string name="home_today_done">লেভেল %1$s, আজকের লক্ষ্য পূরণ!</string>
+    <string name="home_all_levels_passed_short">সব লেভেল পাস করেছেন</string>
+    <string name="home_open_level">লেভেল %1$s খুলুন</string>
+    <string name="home_open_profile">প্রোফাইল, %1$s</string>
 </resources>

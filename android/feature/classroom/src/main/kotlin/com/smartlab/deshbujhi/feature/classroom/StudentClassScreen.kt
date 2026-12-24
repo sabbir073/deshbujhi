@@ -38,12 +38,12 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshProgressBar
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
+import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.LevelArt
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Tag
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.ClassWork
@@ -108,7 +108,7 @@ private fun Room(state: StudentClassUiState.Ready, onOpenLevel: (Int) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .classGradient(159.51)
+                .background(HeroBrush)
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -173,7 +173,6 @@ private fun WorkCard(work: ClassWork, locked: Boolean, myLevel: Int, onOpenLevel
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(shape)
             .background(c.surface, shape)
             .border(2.dp, c.gold, shape)
             .padding(16.dp),

@@ -32,7 +32,7 @@
     <string name="home_reset_failed">Could not reset. Please try again.</string>
 
     <string name="home_sign_in_title">Save your progress</string>
-    <string name="home_sign_in_body">Your game is only on this phone for now. Sign in and it stays with you on any phone.</string>
+    <string name="home_sign_in_body">Sign in and keep everything on any phone</string>
     <string name="home_sign_in_google">Sign in with Google</string>
     <string name="home_all_levels_passed_body">You have passed every level there is. We will tell you as soon as new levels are out.</string>
     <string name="home_round_play">Play!</string>
@@ -45,7 +45,7 @@
     <string name="home_level_chip">Level %1$s · %2$s</string>
     <string name="home_continue_waiting">Round %1$s is waiting for you</string>
     <string name="home_continue_next">Great! Now round %1$s</string>
-    <string name="home_continue_replay">All rounds passed! Play again</string>
+    <string name="home_continue_replay">All rounds passed, play again</string>
     <string name="home_rounds_passed_long">%1$s/%2$s rounds passed</string>
     <string name="home_continue">Continue</string>
     <string name="home_goal_title">Today\'s goal: 1 round</string>
@@ -101,11 +101,11 @@
         <item>Fri</item>
     </string-array>
     <string name="home_daily_title">Today\'s challenge</string>
-    <string name="home_daily_ready">%1$s questions · %2$s minutes · one try today</string>
+    <string name="home_daily_ready">%1$s questions, %2$s minutes, once a day</string>
     <string name="home_daily_running">Your challenge is running, the clock is ticking!</string>
     <string name="home_daily_done">Played today. See the result</string>
-    <string name="home_event_last_day">Last day today</string>
-    <string name="home_event_days_left">%1$s days left</string>
+    <string name="home_event_last_day">%1$s questions, last day today</string>
+    <string name="home_event_days_left">%1$s questions, %2$s days left</string>
     <string name="home_event_badge">Win a limited badge</string>
     <string name="home_event_play">Play</string>
     <string name="home_level_round">Level %1$s · Round %2$s</string>
@@ -118,4 +118,10 @@
     <string name="home_go_mistakes">Mistakes</string>
     <string name="home_go_classes">Classes</string>
     <string name="home_go_offices">Offices</string>
+    <string name="home_play_round">Play round %1$s</string>
+    <string name="home_today_left">Level %1$s, 1 round left today</string>
+    <string name="home_today_done">Level %1$s, today\'s goal is done!</string>
+    <string name="home_all_levels_passed_short">You passed every level</string>
+    <string name="home_open_level">Open level %1$s</string>
+    <string name="home_open_profile">Profile, %1$s</string>
 </resources>

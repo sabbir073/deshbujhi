@@ -38,6 +38,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSwitch
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTextField
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
@@ -155,7 +156,7 @@ private fun TeacherHero() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .classGradient(159.51)
+            .background(HeroBrush)
             .padding(18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

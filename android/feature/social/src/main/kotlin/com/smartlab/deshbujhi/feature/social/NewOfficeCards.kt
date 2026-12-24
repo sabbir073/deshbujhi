@@ -42,7 +42,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.model.Office
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -90,7 +89,6 @@ private fun NewOfficePopUp(office: Office, onOpen: () -> Unit, onLater: () -> Un
     Box(
         Modifier
             .widthIn(max = 348.dp)
-            .softShadow(PopUpShape, raised = true)
             .clip(PopUpShape)
             .background(colors.surface)
             .verticalScroll(rememberScrollState()),
@@ -106,7 +104,6 @@ private fun NewOfficePopUp(office: Office, onOpen: () -> Unit, onLater: () -> Un
                     Modifier
                         .rotate(CARD_TILT)
                         .width(176.dp)
-                        .softShadow(OfficeCardShape, raised = true)
                         .clip(OfficeCardShape)
                         .background(colors.surface),
                 )

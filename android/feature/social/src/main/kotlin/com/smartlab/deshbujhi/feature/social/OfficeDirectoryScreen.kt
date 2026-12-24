@@ -51,7 +51,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
 import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Office
@@ -246,7 +245,6 @@ private fun OfficeRow(office: Office, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(RowShape)
             .clip(RowShape)
             .background(colors.surface)
             .clickable(role = Role.Button, onClick = onClick)

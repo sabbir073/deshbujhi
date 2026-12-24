@@ -27,7 +27,7 @@ fun DeshSegmentedTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Un
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.surfaceMuted, Radius.full)
+            .background(colors.surface, Radius.full)
             .padding(4.dp)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -37,18 +37,17 @@ fun DeshSegmentedTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Un
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .then(if (isSelected) Modifier.softShadow(Radius.full) else Modifier)
                     .clip(Radius.full)
-                    .background(if (isSelected) colors.surface else Color.Transparent)
+                    .background(if (isSelected) colors.primary else Color.Transparent)
                     .selectable(isSelected, role = Role.Tab) { onSelect(index) }
                     // Narrow at the sides, so four labels still fit on a small phone.
-                    .padding(horizontal = 2.dp, vertical = 10.dp),
+                    .padding(horizontal = 2.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     label,
-                    style = DeshTheme.typography.labelLarge,
-                    color = if (isSelected) colors.textBrand else colors.textSecondary,
+                    style = DeshTheme.typography.labelMedium,
+                    color = if (isSelected) colors.textOnPrimary else colors.textSecondary,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,

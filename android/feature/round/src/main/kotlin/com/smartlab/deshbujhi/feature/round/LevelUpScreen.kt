@@ -7,20 +7,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,25 +21,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
+import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.Medal
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Badge
 
@@ -64,80 +54,89 @@ internal fun LevelUpContent(
     val colors = DeshTheme.colors
     val title = state.levelCommentTitle.orEmpty()
 
-    Box(modifier.fillMaxSize().background(HeroBrush)) {
-        // The design has a status bar of 36dp; on a taller one the confetti moves down with the content.
-        val statusBar = with(LocalDensity.current) { WindowInsets.safeDrawing.getTop(this).toDp() }
-        Confetti(topShift = (statusBar - DESIGN_STATUS_BAR).coerceAtLeast(0.dp), Modifier.fillMaxSize())
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = maxHeight)
-                    .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    stringResource(R.string.levelup_done, localDigits(result.levelNumber)),
-                    style = DeshTheme.typography.labelLarge,
-                    color = colors.gold,
+    Box(modifier) {
+        ScenePage(
+            sheetTop = 560.dp,
+            maxShare = SCENE_SHARE,
+            scene = {
+                LandscapeScene(
+                    level = result.levelNumber,
+                    sunX = 206f,
+                    sunAbove = 180f,
+                    sunRadius = 130f,
+                    landmarkX = 84f,
+                    palmX = 384f,
                 )
-                Mascot(MascotPose.Trophy, size = 200.dp)
-                if (title.isNotBlank()) {
-                    Text(stringResource(R.string.levelup_you_are), style = DeshTheme.typography.bodyLarge, color = Color.White)
+                Mascot(MascotPose.Trophy, 220.dp, Modifier.align(Alignment.BottomCenter).padding(bottom = 60.dp))
+                Confetti(Modifier.fillMaxSize())
+            },
+            header = {
+                Column(
+                    Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        stringResource(R.string.levelup_done, localDigits(result.levelNumber)),
+                        style = DeshTheme.typography.titleMedium,
+                        color = colors.gold,
+                    )
+                    if (title.isNotBlank()) {
+                        Text(stringResource(R.string.levelup_you_are), style = DeshTheme.typography.bodyLarge, color = Color.White)
+                    }
+                    FittingText(
+                        title.ifBlank { stringResource(R.string.levelup_fallback_title) },
+                        DeshTheme.typography.hero,
+                        Color.White,
+                        Modifier.semantics { heading() },
+                        textAlign = TextAlign.Center,
+                    )
                 }
-                Text(
-                    title.ifBlank { stringResource(R.string.levelup_fallback_title) },
-                    style = DeshTheme.typography.display,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() },
-                )
-                state.newBadges.forEach { NewBadgeRow(it) }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    // A replay that beat no best brings no points, and a tile of zero is no reward.
-                    if (result.xpAwarded > 0) {
-                        RewardTile(
-                            DeshIcons.BoltFilled,
-                            colors.gold,
-                            "+" + localDigits(result.xpAwarded),
-                            stringResource(R.string.result_xp),
-                            Modifier.weight(1f),
-                        )
-                    }
-                    if (result.coinsAwarded > 0) {
-                        RewardTile(
-                            DeshIcons.PaidFilled,
-                            colors.gold,
-                            "+" + localDigits(result.coinsAwarded),
-                            stringResource(R.string.result_coins),
-                            Modifier.weight(1f),
-                        )
-                    }
-                    if (state.newOfficeCards > 0) {
-                        RewardTile(
-                            DeshIcons.StyleFilled,
-                            colors.coral,
-                            "+" + localDigits(state.newOfficeCards),
-                            stringResource(R.string.levelup_office_cards),
-                            Modifier.weight(1f),
-                        )
-                    }
+            },
+            footer = { DeshButton(continueLabel, onContinue, Modifier.fillMaxWidth()) },
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // A replay that beat no best brings no points, and a tile of zero is no reward.
+                if (result.xpAwarded > 0) {
+                    RewardTile(
+                        DeshIcons.BoltFilled,
+                        colors.textBrand,
+                        "+" + localDigits(result.xpAwarded),
+                        stringResource(R.string.result_xp),
+                        Modifier.weight(1f),
+                    )
                 }
-                Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
-                DeshButton(continueLabel, onContinue, Modifier.fillMaxWidth(), style = DeshButtonStyle.Gold)
+                if (result.coinsAwarded > 0) {
+                    RewardTile(
+                        DeshIcons.PaidFilled,
+                        colors.goldStrong,
+                        "+" + localDigits(result.coinsAwarded),
+                        stringResource(R.string.result_coins),
+                        Modifier.weight(1f),
+                    )
+                }
+                if (state.newOfficeCards > 0) {
+                    RewardTile(
+                        DeshIcons.StyleFilled,
+                        colors.coral,
+                        "+" + localDigits(state.newOfficeCards),
+                        stringResource(R.string.levelup_office_cards),
+                        Modifier.weight(1f),
+                    )
+                }
             }
+            state.newBadges.forEach { NewBadgeRow(it) }
         }
     }
 }
 
-/** A badge the round has just earned, on the dark background of the result screens. */
+/** A badge the round has just earned. */
 @Composable
 internal fun NewBadgeRow(badge: Badge, modifier: Modifier = Modifier) {
     val english = LocalConfiguration.current.locales[0].language == "en"
     Row(
         modifier = modifier
-            .background(Color.White.copy(alpha = PANEL_ALPHA), RoundedCornerShape(20.dp))
+            .fillMaxWidth()
+            .background(DeshTheme.colors.surface, Radius.lg)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
@@ -145,11 +144,11 @@ internal fun NewBadgeRow(badge: Badge, modifier: Modifier = Modifier) {
     ) {
         Medal(badge.icon, badge.color, 48.dp)
         Column {
-            Text(stringResource(R.string.levelup_new_badge), style = DeshTheme.typography.caption, color = Color.White)
+            Text(stringResource(R.string.levelup_new_badge), style = DeshTheme.typography.bodySmall, color = DeshTheme.colors.textSecondary)
             Text(
                 if (english && badge.titleEn.isNotBlank()) badge.titleEn else badge.titleBn,
                 style = DeshTheme.typography.titleSmall,
-                color = Color.White,
+                color = DeshTheme.colors.textPrimary,
             )
         }
     }
@@ -197,28 +196,17 @@ private val Papers = listOf(
     Paper(32.7f, 437.6f, 25f, Lilac, 9.8f, 12.1f),
 )
 
-/** The glow behind the mascot and the confetti, which falls into place once. */
+/** Confetti that falls into place once. */
 @Composable
-private fun Confetti(topShift: Dp, modifier: Modifier = Modifier) {
+private fun Confetti(modifier: Modifier = Modifier) {
     val fall = remember { Animatable(0f) }
     LaunchedEffect(Unit) { fall.animateTo(1f, tween(FALL_MILLIS, easing = FastOutSlowInEasing)) }
 
     Canvas(modifier) {
         val unit = size.width / DESIGN_WIDTH
-        val shift = topShift.toPx()
-        val glowCentre = Offset(size.width / 2, GLOW_CENTRE_Y * unit + shift)
-        drawCircle(
-            Brush.radialGradient(
-                listOf(Gold.copy(alpha = GLOW_ALPHA), Color.Transparent),
-                center = glowCentre,
-                radius = GLOW_RADIUS * unit,
-            ),
-            radius = GLOW_RADIUS * unit,
-            center = glowCentre,
-        )
         val drop = (1f - fall.value) * FALL_DISTANCE * unit
         Papers.forEach { paper ->
-            val centre = Offset(paper.x * unit, paper.y * unit + shift - drop)
+            val centre = Offset(paper.x * unit, paper.y * unit - drop)
             val paperSize = Size(paper.width * unit, paper.height * unit)
             rotate(paper.turn, centre) {
                 drawRoundRect(
@@ -234,10 +222,6 @@ private fun Confetti(topShift: Dp, modifier: Modifier = Modifier) {
 }
 
 private const val DESIGN_WIDTH = 412f
-private val DESIGN_STATUS_BAR = 36.dp
-private const val GLOW_CENTRE_Y = 260f
-private const val GLOW_RADIUS = 150f
-private const val GLOW_ALPHA = 0.35f
 private const val FALL_MILLIS = 700
 private const val FALL_DISTANCE = 120f
-private const val PANEL_ALPHA = 0.12f
+private const val SCENE_SHARE = 0.64f

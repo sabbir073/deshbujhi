@@ -63,7 +63,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Friend
 import com.smartlab.deshbujhi.core.model.FriendCode
@@ -243,7 +242,6 @@ private fun ResultRow(player: Friend, sending: Boolean, onOpen: () -> Unit, onAd
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(AddCardShape)
             .clip(AddCardShape)
             .background(colors.surface)
             .clickable(onClick = onOpen)
@@ -295,7 +293,6 @@ private fun MyCodeCard(code: String?, onCopy: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(AddCardShape)
             .clip(AddCardShape)
             .background(colors.surface)
             .padding(20.dp),

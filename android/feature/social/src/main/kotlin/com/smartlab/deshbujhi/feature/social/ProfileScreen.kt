@@ -53,7 +53,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Tag
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.model.PlayerCard
@@ -137,7 +136,6 @@ private fun LinkCard(links: List<ProfileLink>) {
     Column(
         Modifier
             .fillMaxWidth()
-            .softShadow(CardShape)
             .clip(CardShape)
             .background(colors.surface)
             .padding(vertical = 4.dp),
@@ -200,7 +198,6 @@ private fun ProfileCard(card: PlayerCard) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(CardShape, raised = true)
             .clip(CardShape)
             .background(colors.surface)
             .padding(18.dp),

@@ -48,7 +48,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.StatePill
 import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 
 private val Faq = listOf(
     R.string.help_q_pass to R.string.help_a_pass,
@@ -161,7 +160,6 @@ private fun FaqCard(question: String, answer: String, expanded: Boolean, onToggl
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (expanded) Modifier.softShadow(shape) else Modifier)
             .clip(shape)
             .background(c.surface)
             .clickable(

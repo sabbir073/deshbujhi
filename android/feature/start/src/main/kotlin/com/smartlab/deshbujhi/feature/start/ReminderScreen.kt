@@ -56,7 +56,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localClockTime
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.ReminderSettings
@@ -219,7 +218,6 @@ private fun SampleNotification(time: String) {
         modifier = Modifier
             .padding(horizontal = 22.dp)
             .fillMaxWidth()
-            .softShadow(shape, raised = true)
             .background(colors.surface, shape)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,

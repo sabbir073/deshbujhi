@@ -56,7 +56,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSegmentedTabs
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.model.Leader
@@ -246,7 +245,6 @@ private fun InfoStrip(title: String, body: String, disc: Brush? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(RowShape)
             .clip(RowShape)
             .background(colors.surface)
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -417,7 +415,6 @@ private fun MyRow(me: Leader, board: Leaderboard) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(MyRowShape, raised = true)
             .clip(MyRowShape)
             .background(colors.primary)
             .padding(horizontal = 12.dp, vertical = 10.dp)

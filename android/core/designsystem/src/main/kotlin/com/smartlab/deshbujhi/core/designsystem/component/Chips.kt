@@ -1,7 +1,6 @@
 package com.smartlab.deshbujhi.core.designsystem.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -27,7 +26,7 @@ import com.smartlab.deshbujhi.core.designsystem.Radius
 /** What a [StatPill] counts; each kind has its own icon and colour. */
 enum class StatKind { Streak, Coins, Xp, Shield }
 
-/** The "Stat pill" of the design: a small white pill with a coloured icon and a number. */
+/** The "Stat pill" of the design: a small flat pill with a coloured icon and a number. */
 @Composable
 fun StatPill(
     kind: StatKind,
@@ -39,15 +38,14 @@ fun StatPill(
     val colors = DeshTheme.colors
     val (icon, tint) = when (kind) {
         StatKind.Streak -> DeshIcons.LocalFireDepartmentFilled to colors.coral
-        StatKind.Coins -> DeshIcons.PaidFilled to colors.gold
-        StatKind.Xp -> DeshIcons.BoltFilled to colors.primary
+        StatKind.Coins -> DeshIcons.PaidFilled to colors.goldStrong
+        StatKind.Xp -> DeshIcons.BoltFilled to colors.textBrand
         StatKind.Shield -> DeshIcons.ShieldFilled to colors.info
     }
     Row(
         modifier = modifier
             .clip(Radius.full)
             .background(colors.surface)
-            .border(1.5.dp, colors.border, Radius.full)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
             .semantics(mergeDescendants = true) { contentDescription = "$description $value" },
@@ -59,7 +57,7 @@ fun StatPill(
     }
 }
 
-/** A filter chip: filled indigo when selected, outlined white otherwise. */
+/** A filter chip: filled indigo when selected, a soft tile otherwise. */
 @Composable
 fun DeshChip(
     label: String,
@@ -71,13 +69,12 @@ fun DeshChip(
     Text(
         text = label,
         style = DeshTheme.typography.labelMedium,
-        color = if (selected) colors.textOnPrimary else colors.textSecondary,
+        color = if (selected) colors.textOnPrimary else colors.textPrimary,
         modifier = modifier
             .clip(Radius.full)
             .background(if (selected) colors.primary else colors.surface)
-            .then(if (selected) Modifier else Modifier.border(1.5.dp, colors.border, Radius.full))
             .clickable(role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 11.dp),
     )
 }
 
@@ -87,6 +84,7 @@ fun StarRow(
     earned: Int,
     modifier: Modifier = Modifier,
     starSize: Dp = 16.dp,
+    earnedColor: Color = DeshTheme.colors.gold,
     emptyColor: Color = DeshTheme.colors.borderStrong,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -94,7 +92,7 @@ fun StarRow(
             Icon(
                 painter = painterResource(DeshIcons.Star),
                 contentDescription = null,
-                tint = if (index < earned) DeshTheme.colors.gold else emptyColor,
+                tint = if (index < earned) earnedColor else emptyColor,
                 modifier = Modifier.size(starSize),
             )
         }

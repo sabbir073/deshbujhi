@@ -48,7 +48,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.component.topicBrush
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Office
@@ -139,7 +138,6 @@ private fun OfficeCard(office: Office) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .softShadow(HeroShape, raised = true)
                 .clip(HeroShape)
                 .background(topicBrush(office.levelNumber))
                 .padding(20.dp),
@@ -182,7 +180,6 @@ private fun Section(@DrawableRes iconRes: Int, tint: Color, title: String, lines
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(SectionShape)
             .clip(SectionShape)
             .background(colors.surface)
             .padding(16.dp),

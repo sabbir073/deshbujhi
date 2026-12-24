@@ -48,7 +48,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localClockTime
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.ReminderSettings
@@ -215,7 +214,6 @@ private fun MonthCard(calendar: StreakCalendar) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(CardShape)
             .clip(CardShape)
             .background(colors.surface)
             .padding(16.dp),
@@ -321,7 +319,6 @@ private fun InfoRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(CardShape)
             .clip(CardShape)
             .background(colors.surface)
             .clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick)

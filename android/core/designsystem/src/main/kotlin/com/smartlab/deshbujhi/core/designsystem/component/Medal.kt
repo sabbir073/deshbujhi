@@ -3,6 +3,7 @@ package com.smartlab.deshbujhi.core.designsystem.component
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Image
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -57,9 +58,9 @@ private fun medalPicture(key: String): Int = when (key) {
 @Composable
 fun Medal(icon: String, color: String, size: Dp, modifier: Modifier = Modifier, locked: Boolean = false) {
     // An event badge is a picture of its own; locked, it is the grey medal like any other.
-    val event = EventArt.ofBadge(icon)
+    val event = EventArt.badgeOf(icon)
     if (event != null && !locked) {
-        EventBadge(event, size, modifier)
+        Image(painterResource(event), contentDescription = null, modifier = modifier.size(size))
         return
     }
     val colors = DeshTheme.colors

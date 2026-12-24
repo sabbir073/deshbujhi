@@ -51,8 +51,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.FrameArt
 import com.smartlab.deshbujhi.core.designsystem.component.FrameRing
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.pressEdge
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.model.Shop
@@ -187,7 +185,6 @@ private fun ShieldPackRow(pack: ShopItem, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(ItemShape)
             .clip(ItemShape)
             .background(colors.surface)
             .then(if (pack.bestValue) Modifier.border(2.dp, colors.gold, ItemShape) else Modifier)
@@ -223,7 +220,6 @@ private fun ShieldPackRow(pack: ShopItem, onClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .padding(bottom = 4.dp)
-                .pressEdge(PriceEdge, 4.dp, PRICE_CORNER)
                 .background(colors.primary, Radius.full)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
                 .semantics { contentDescription = price },
@@ -244,7 +240,6 @@ private fun FrameCard(item: ShopItem, onClick: () -> Unit, modifier: Modifier = 
     val name = stringResource(frameName(art))
     Column(
         modifier = modifier
-            .softShadow(ItemShape)
             .clip(ItemShape)
             .background(colors.surface)
             .then(if (item.equipped) Modifier.border(2.dp, colors.primary, ItemShape) else Modifier)

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -21,7 +22,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -32,34 +32,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.Avatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.LevelArt
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
-import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
+import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MixedArt
-import com.smartlab.deshbujhi.core.designsystem.component.cssGradient
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.DuelLevel
 
 /**
@@ -208,34 +205,19 @@ private fun androidx.compose.foundation.layout.ColumnScope.Invite(
 
 @Composable
 private fun Hero(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(HeroShape)
-            .drawBehind { drawRect(cssGradient(size, HERO_GRADIENT_DEGREES, HeroFrom, HeroTo)) }
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            Modifier.size(64.dp).background(Color.White.copy(alpha = HERO_DISC_ALPHA), Radius.full),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(DeshIcons.Swords), null, tint = Color.White, modifier = Modifier.size(36.dp))
-        }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BannerScene(
+            Modifier.fillMaxWidth().height(150.dp).clip(Radius.xl),
+            palette = scenePalette(ScenePalette.Late),
+            pose = MascotPose.Cheer,
+        )
         Text(
             stringResource(R.string.duel_hero_title),
             style = DeshTheme.typography.headline,
-            color = Color.White,
-            textAlign = TextAlign.Center,
+            color = DeshTheme.colors.textPrimary,
             modifier = Modifier.semantics { heading() },
         )
-        Text(
-            stringResource(R.string.duel_hero_body),
-            style = DeshTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = HERO_BODY_ALPHA),
-            textAlign = TextAlign.Center,
-        )
+        Text(stringResource(R.string.duel_hero_body), style = DeshTheme.typography.bodyLarge, color = DeshTheme.colors.textSecondary)
     }
 }
 
@@ -243,7 +225,7 @@ private fun Hero(modifier: Modifier = Modifier) {
 private fun SectionTitle(text: String) {
     Text(
         text,
-        style = DeshTheme.typography.titleSmall,
+        style = DeshTheme.typography.titleMedium,
         color = DeshTheme.colors.textPrimary,
         modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
     )
@@ -267,7 +249,7 @@ private fun RivalFace(rival: DuelRival, selected: Boolean, onClick: () -> Unit) 
         Text(
             rival.name,
             style = DeshTheme.typography.labelMedium,
-            color = if (selected) colors.textBrand else colors.textSecondary,
+            color = if (selected) colors.textBrand else colors.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -280,10 +262,9 @@ private fun TopicRow(title: String, body: String, selected: Boolean, onClick: ()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (selected) Modifier.softShadow(TopicShape) else Modifier)
             .clip(TopicShape)
             .background(if (selected) colors.primarySoft else colors.surface)
-            .border(if (selected) 2.dp else 1.5.dp, if (selected) colors.primary else colors.border, TopicShape)
+            .then(if (selected) Modifier.border(2.dp, colors.primary, TopicShape) else Modifier)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -301,11 +282,4 @@ private fun TopicRow(title: String, body: String, selected: Boolean, onClick: ()
 private fun DuelLevel.title(): String =
     if (LocalConfiguration.current.locales[0].language == "en" && titleEn.isNotBlank()) titleEn else titleBn
 
-private val HeroShape = RoundedCornerShape(28.dp)
 private val TopicShape = RoundedCornerShape(20.dp)
-private val HeroFrom = Color(0xFFFF8A7A)
-private val HeroTo = Color(0xFFC42036)
-
-private const val HERO_GRADIENT_DEGREES = 153.69
-private const val HERO_DISC_ALPHA = 0.2f
-private const val HERO_BODY_ALPHA = 0.9f

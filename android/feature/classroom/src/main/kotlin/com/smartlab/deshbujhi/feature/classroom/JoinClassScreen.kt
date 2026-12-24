@@ -55,7 +55,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.scanQrCode
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.ClassCard
 
@@ -157,7 +156,6 @@ private fun ClassPreview(card: ClassCard) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(shape)
             .background(c.surface, shape)
             .border(1.5.dp, c.success, shape)
             .padding(16.dp),

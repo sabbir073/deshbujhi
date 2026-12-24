@@ -1,5 +1,7 @@
 package com.smartlab.deshbujhi.core.designsystem.component
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,12 +11,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,15 +38,23 @@ import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.onBrandMuted
+import com.smartlab.deshbujhi.core.designsystem.onGold
 
-private val TileShape = RoundedCornerShape(18.dp)
-private val TileCorner = 18.dp
+private val TileShape = RoundedCornerShape(22.dp)
+private val TileCorner = 22.dp
 
 /** The states of the Figma "Answer tile". The last three appear only after the round is marked. */
 enum class AnswerTileState { Default, Selected, Correct, Wrong, MissedCorrect }
 
+/** The colour of the text on an [AnswerTile]. */
+@Composable
+@ReadOnlyComposable
+fun answerTextColor(state: AnswerTileState): Color =
+    if (state == AnswerTileState.Selected) DeshTheme.colors.textOnPrimary else DeshTheme.colors.textPrimary
+
 /**
- * An answer option: a letter or number badge, the text, and after marking an icon,
+ * An answer option: a letter or number, the text, and after marking an icon,
  * so right and wrong never depend on colour alone.
  */
 @Composable
@@ -48,84 +62,60 @@ fun AnswerTile(
     state: AnswerTileState,
     modifier: Modifier = Modifier,
     badge: String? = null,
-    contentPadding: Dp = 12.dp,
+    contentPadding: Dp = 14.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     val c = DeshTheme.colors
-    val fill = when (state) {
-        AnswerTileState.Selected -> c.primarySoft
-        AnswerTileState.Correct -> c.successSoft
-        AnswerTileState.Wrong -> c.dangerSoft
-        else -> c.surface
-    }
-    val outline = when (state) {
-        AnswerTileState.Default -> c.border
-        AnswerTileState.Selected -> c.primary
-        AnswerTileState.Wrong -> c.danger
-        else -> c.success
-    }
-    // Only tiles the player can still press sit on an edge.
-    val edge = when (state) {
-        AnswerTileState.Default -> c.borderStrong to 3.dp
-        AnswerTileState.Selected -> c.primaryStrong to 4.dp
-        else -> null
-    }
+    val fill by animateColorAsState(
+        when (state) {
+            AnswerTileState.Selected -> c.primary
+            AnswerTileState.Correct -> c.successSoft
+            AnswerTileState.Wrong -> c.dangerSoft
+            else -> c.surface
+        },
+        tween(FILL_MILLIS),
+        label = "answer",
+    )
 
-    Box(modifier.then(if (edge != null) Modifier.padding(bottom = edge.second) else Modifier)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (edge != null) Modifier.pressEdge(edge.first, edge.second, TileCorner) else Modifier)
-                .clip(TileShape)
-                .background(fill)
-                .then(
-                    if (state == AnswerTileState.MissedCorrect) {
-                        Modifier.dashedBorder(outline, 2.dp, TileCorner)
-                    } else {
-                        Modifier.border(2.dp, outline, TileShape)
-                    },
-                )
-                .padding(horizontal = 14.dp, vertical = contentPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (badge != null) AnswerBadge(badge, state)
-            content()
-            when (state) {
-                AnswerTileState.Correct, AnswerTileState.MissedCorrect ->
-                    Icon(painterResource(DeshIcons.CheckCircleFilled), null, tint = c.success, modifier = Modifier.size(24.dp))
-                AnswerTileState.Wrong ->
-                    Icon(painterResource(DeshIcons.CancelFilled), null, tint = c.danger, modifier = Modifier.size(24.dp))
-                else -> Unit
-            }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 68.dp)
+            .clip(TileShape)
+            .background(fill)
+            .then(if (state == AnswerTileState.MissedCorrect) Modifier.dashedBorder(c.success, 2.dp, TileCorner) else Modifier)
+            .padding(horizontal = 20.dp, vertical = contentPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (badge != null) AnswerBadge(badge, state)
+        content()
+        when (state) {
+            AnswerTileState.Selected ->
+                Icon(painterResource(DeshIcons.Check), null, tint = c.textOnPrimary, modifier = Modifier.size(24.dp))
+            AnswerTileState.Correct, AnswerTileState.MissedCorrect ->
+                Icon(painterResource(DeshIcons.CheckCircleFilled), null, tint = c.success, modifier = Modifier.size(24.dp))
+            AnswerTileState.Wrong ->
+                Icon(painterResource(DeshIcons.CancelFilled), null, tint = c.danger, modifier = Modifier.size(24.dp))
+            AnswerTileState.Default -> Unit
         }
     }
 }
 
+/** The letter or number in front of an answer. */
 @Composable
 fun AnswerBadge(label: String, state: AnswerTileState, modifier: Modifier = Modifier) {
     val c = DeshTheme.colors
-    val fill = when (state) {
-        AnswerTileState.Selected -> c.primary
-        AnswerTileState.Correct -> c.success
+    val color = when (state) {
+        AnswerTileState.Selected -> c.onBrandMuted
+        AnswerTileState.Correct, AnswerTileState.MissedCorrect -> c.success
         AnswerTileState.Wrong -> c.danger
-        else -> c.surfaceMuted
+        AnswerTileState.Default -> c.textSecondary
     }
-    val filled = state == AnswerTileState.Selected || state == AnswerTileState.Correct || state == AnswerTileState.Wrong
-    Box(modifier.size(40.dp).background(fill, Radius.md), contentAlignment = Alignment.Center) {
-        Text(label, style = DeshTheme.typography.labelLarge, color = if (filled) c.textOnPrimary else c.textPrimary)
-    }
+    Text(label, style = DeshTheme.typography.titleSmall, color = color, modifier = modifier.widthIn(min = 20.dp))
 }
 
-/** Draws the flat "press" shadow of the design under a shape: the same shape, moved down. */
-fun Modifier.pressEdge(color: Color, height: Dp, corner: Dp): Modifier = drawBehind {
-    drawRoundRect(
-        color = color,
-        topLeft = Offset(0f, height.toPx()),
-        size = size,
-        cornerRadius = CornerRadius(corner.toPx()),
-    )
-}
+private const val FILL_MILLIS = 120
 
 fun Modifier.dashedBorder(color: Color, width: Dp, corner: Dp): Modifier = drawBehind {
     val stroke = width.toPx()
@@ -212,21 +202,20 @@ fun RoundNode(
 ) {
     val c = DeshTheme.colors
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val (fill, edge, icon) = when (state) {
-            RoundNodeState.Passed -> Triple(c.gold, c.goldStrong, DeshIcons.Check)
-            RoundNodeState.Open -> Triple(c.primary, c.primaryStrong, DeshIcons.Play)
-            RoundNodeState.Locked -> Triple(c.surfaceMuted, c.borderStrong, DeshIcons.Lock)
+        val (fill, icon) = when (state) {
+            RoundNodeState.Passed -> c.gold to DeshIcons.Check
+            RoundNodeState.Open -> c.primary to DeshIcons.Play
+            RoundNodeState.Locked -> c.surfaceMuted to DeshIcons.Lock
         }
         val tint = when (state) {
-            RoundNodeState.Passed -> c.textOnPrimary
+            RoundNodeState.Passed -> c.onGold
             RoundNodeState.Open -> c.textOnPrimary
             RoundNodeState.Locked -> c.textTertiary
         }
-        Box(Modifier.padding(bottom = 4.dp)) {
+        Box {
             Box(
                 modifier = Modifier
                     .size(84.dp)
-                    .pressEdge(edge, if (state == RoundNodeState.Locked) 3.dp else 4.dp, 42.dp)
                     .background(fill, Radius.full)
                     .then(if (state == RoundNodeState.Open) Modifier.border(6.dp, c.primarySoft, Radius.full) else Modifier),
                 contentAlignment = Alignment.Center,

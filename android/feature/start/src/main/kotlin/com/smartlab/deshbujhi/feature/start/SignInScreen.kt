@@ -47,7 +47,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.AppError
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -183,7 +182,6 @@ private fun SignInScreen(
             PicturePanel(PanelTint.Gold, 300.dp, gap = 10.dp) {
                 Row(
                     modifier = Modifier
-                        .softShadow(Radius.full, raised = true)
                         .background(colors.surface, Radius.full)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,

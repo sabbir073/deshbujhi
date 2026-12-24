@@ -8,31 +8,23 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -48,8 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -66,6 +56,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AnswerTile
 import com.smartlab.deshbujhi.core.designsystem.component.AnswerTileState
@@ -75,25 +66,26 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
-import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
 import com.smartlab.deshbujhi.core.designsystem.component.FramedAvatar
-import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
+import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
-import com.smartlab.deshbujhi.core.designsystem.component.Tag
-import com.smartlab.deshbujhi.core.designsystem.component.TimerPill
-import com.smartlab.deshbujhi.core.designsystem.component.TimerState
-import com.smartlab.deshbujhi.core.designsystem.component.cssGradient
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
+import com.smartlab.deshbujhi.core.designsystem.component.StatTile
+import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
+import com.smartlab.deshbujhi.core.designsystem.component.answerTextColor
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.onStatus
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.Duel
 import com.smartlab.deshbujhi.core.model.DuelOutcome
 import com.smartlab.deshbujhi.core.model.DuelSide
-import com.smartlab.deshbujhi.core.designsystem.component.DeshOverlayIconButton
 import com.smartlab.deshbujhi.core.model.DuelSideState
 import com.smartlab.deshbujhi.core.model.DuelState
 import kotlinx.coroutines.delay
@@ -119,12 +111,12 @@ fun DuelRoute(
     LaunchedEffect(rematch) { rematch?.let(onOpenDuel) }
 
     when (val s = state) {
-        DuelUiState.Loading -> PlainScreen(modifier) {
+        DuelUiState.Loading -> PlainPage(modifier) {
             DeshTopBar(stringResource(R.string.duel_title), onClose, stringResource(R.string.duel_close), close = true)
             LoadingScreen()
         }
 
-        is DuelUiState.Failed -> PlainScreen(modifier) {
+        is DuelUiState.Failed -> PlainPage(modifier) {
             DeshTopBar(stringResource(R.string.duel_title), onClose, stringResource(R.string.duel_close), close = true)
             DuelFailed(s.reason, onRetry = viewModel::load, onClose = onClose)
         }
@@ -138,18 +130,17 @@ fun DuelRoute(
             modifier = modifier,
         )
 
-        is DuelUiState.Playing -> PlainScreen(modifier) {
-            DuelPlaying(
-                state = s,
-                onAnswer = viewModel::answer,
-                onAnswerFailureShown = viewModel::answerFailureShown,
-                onLeave = onClose,
-            )
-        }
+        is DuelUiState.Playing -> DuelPlaying(
+            state = s,
+            onAnswer = viewModel::answer,
+            onAnswerFailureShown = viewModel::answerFailureShown,
+            onLeave = onClose,
+            modifier = modifier,
+        )
 
         is DuelUiState.Over ->
             if (s.duel.state == DuelState.EXPIRED) {
-                PlainScreen(modifier) {
+                PlainPage(modifier) {
                     DeshTopBar(stringResource(R.string.duel_title), onClose, stringResource(R.string.duel_close), close = true)
                     MessageScreen(
                         title = stringResource(R.string.duel_expired_title),
@@ -168,17 +159,6 @@ fun DuelRoute(
                 )
             }
     }
-}
-
-@Composable
-private fun PlainScreen(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(DeshTheme.colors.canvas)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-        content = content,
-    )
 }
 
 @Composable
@@ -247,129 +227,115 @@ private fun DuelWaiting(
     val linkCopied = stringResource(R.string.duel_link_copied)
     val copyLink = stringResource(R.string.duel_copy_link)
 
-    DuelPage(modifier, snackbar, onClose) {
-        Text(label, style = DeshTheme.typography.labelLarge, color = DeshTheme.colors.gold)
-        VersusRow(
-            duel = duel,
-            myLine = stringResource(if (duel.myTurn) R.string.duel_ready else R.string.duel_done),
-            rivalLine = stringResource(
-                when (duel.opponent.state) {
-                    DuelSideState.WAITING -> R.string.duel_waiting
-                    DuelSideState.PLAYING -> R.string.duel_playing
-                    DuelSideState.DONE -> R.string.duel_done
-                },
-            ),
-        )
-        Mascot(MascotPose.Timer, 150.dp)
-        Text(
-            body,
-            style = DeshTheme.typography.bodyLarge,
-            color = Color.White,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 320.dp),
-        )
-        Row(
-            modifier = Modifier
-                .clip(Radius.full)
-                .background(Color.White.copy(alpha = TILE_ALPHA))
-                .clickable(role = Role.Button, onClickLabel = copyLink) {
-                    context.copyText(Duel.link(duel.code))
-                    // Android 13 and later show their own note when something is copied.
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                        scope.launch { snackbar.showSnackbar(linkCopied) }
-                    }
-                }
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+    DuelPage(
+        title = label,
+        duel = duel,
+        myLine = stringResource(if (duel.myTurn) R.string.duel_ready else R.string.duel_done),
+        rivalLine = stringResource(
+            when (duel.opponent.state) {
+                DuelSideState.WAITING -> R.string.duel_waiting
+                DuelSideState.PLAYING -> R.string.duel_playing
+                DuelSideState.DONE -> R.string.duel_done
+            },
+        ),
+        snackbar = snackbar,
+        onClose = onClose,
+        modifier = modifier,
+        footer = {
+            if (duel.myTurn) {
+                DeshButton(stringResource(R.string.duel_play_now), onPlay, Modifier.fillMaxWidth(), enabled = !state.starting)
+            } else {
+                DeshButton(stringResource(R.string.duel_ok), onClose, Modifier.fillMaxWidth())
+            }
+        },
+    ) {
+        Text(body, style = DeshTheme.typography.bodyLarge, color = DeshTheme.colors.textPrimary)
+        SurfaceCard(
+            Modifier.fillMaxWidth().semantics { contentDescription = copyLink },
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+            onClick = {
+                context.copyText(Duel.link(duel.code))
+                // Android 13 and later show their own note when something is copied.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) scope.launch { snackbar.showSnackbar(linkCopied) }
+            },
         ) {
-            Icon(painterResource(DeshIcons.Link), null, tint = Color.White, modifier = Modifier.size(18.dp))
-            Text(Duel.shortLink(duel.code), style = DeshTheme.typography.latinLabel, color = Color.White)
-            Icon(painterResource(DeshIcons.ContentCopy), null, tint = DeshTheme.colors.gold, modifier = Modifier.size(18.dp))
-        }
-        Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
-        if (duel.myTurn) {
-            DeshButton(
-                stringResource(R.string.duel_play_now),
-                onPlay,
-                Modifier.fillMaxWidth(),
-                style = DeshButtonStyle.Gold,
-                enabled = !state.starting,
-            )
-        } else {
-            DeshButton(stringResource(R.string.duel_ok), onClose, Modifier.fillMaxWidth(), style = DeshButtonStyle.Gold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(painterResource(DeshIcons.Link), null, tint = DeshTheme.colors.textBrand, modifier = Modifier.size(22.dp))
+                Text(
+                    Duel.shortLink(duel.code),
+                    style = DeshTheme.typography.latinLabel,
+                    color = DeshTheme.colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(painterResource(DeshIcons.ContentCopy), null, tint = DeshTheme.colors.textBrand, modifier = Modifier.size(22.dp))
+            }
         }
     }
 }
 
-/** The purple page of the waiting and result screens, with the two soft circles of the design. */
+/** The page of the waiting and result screens: both players under the evening sky, the rest on the sheet. */
 @Composable
 private fun DuelPage(
-    modifier: Modifier,
+    title: String,
+    duel: Duel,
+    myLine: String,
+    rivalLine: String,
     snackbar: SnackbarHostState,
     onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    footer: @Composable ColumnScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    LightStatusBarIcons()
-    Box(
-        modifier
-            .fillMaxSize()
-            .drawBehind {
-                drawRect(cssGradient(size, PAGE_GRADIENT_DEGREES, PageTop, PageBottom))
-                // Placed on the 412 wide frame of the design.
-                val unit = size.width / DESIGN_WIDTH
-                val tint = Color.White.copy(alpha = CIRCLE_ALPHA)
-                drawCircle(tint, 100f * unit, Offset(40f * unit, 200f * unit))
-                drawCircle(tint, 90f * unit, Offset(370f * unit, 590f * unit))
+    Box(modifier) {
+        ScenePage(
+            sheetTop = 440.dp,
+            scene = {
+                LandscapeScene(level = null, palette = scenePalette(ScenePalette.Late), sunX = 206f, sunAbove = 170f, sunRadius = 90f, palmX = 384f)
             },
-    ) {
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = maxHeight)
-                    .padding(start = 24.dp, end = 24.dp, top = 64.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                content = content,
-            )
-            // Stays in its corner while the page scrolls, so there is always a way out.
-            DeshOverlayIconButton(
-                iconRes = DeshIcons.Close,
-                description = stringResource(R.string.duel_close),
-                onClick = onClose,
-                modifier = Modifier.padding(start = 16.dp, top = 10.dp),
-            )
-        }
+            header = {
+                Column(Modifier.fillMaxSize()) {
+                    DeshTopBar("", onClose, stringResource(R.string.duel_close), close = true, contentColor = Color.White)
+                    FittingText(
+                        title,
+                        DeshTheme.typography.display,
+                        Color.White,
+                        Modifier.fillMaxWidth().padding(horizontal = 24.dp).semantics { heading() },
+                        textAlign = TextAlign.Center,
+                    )
+                    Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+                        VersusRow(duel, myLine, rivalLine)
+                    }
+                }
+            },
+            footer = footer,
+            sheet = content,
+        )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
     }
 }
 
-/** The two players face to face: the player in a gold ring, the rival in a coral one. */
+/** The two players face to face: the player in a gold ring, the rival in a white one. */
 @Composable
 private fun VersusRow(duel: Duel, myLine: String, rivalLine: String) {
-    val colors = DeshTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
-        VersusSide(duel.me, stringResource(R.string.duel_you), myLine, ring = colors.gold)
-        Box(Modifier.padding(top = 14.dp).size(64.dp), contentAlignment = Alignment.TopCenter) {
-            // The darker disc below is the shadow of the design, drawn hard like a button's.
-            Box(Modifier.offset(y = 4.dp).size(64.dp).background(VersusShadow, Radius.full))
-            Box(Modifier.size(64.dp).background(colors.coral, Radius.full), contentAlignment = Alignment.Center) {
-                Text("VS", style = DeshTheme.typography.latinLabel, color = Color.White)
-            }
+        VersusSide(duel.me, stringResource(R.string.duel_you), myLine, ring = DeshTheme.colors.gold)
+        Box(Modifier.padding(top = 20.dp).size(56.dp).background(Ink, Radius.full), contentAlignment = Alignment.Center) {
+            Text("VS", style = DeshTheme.typography.latinLabel, color = Color.White)
         }
-        VersusSide(duel.opponent, duel.opponent.displayName, rivalLine, ring = colors.coral)
+        VersusSide(duel.opponent, duel.opponent.displayName, rivalLine, ring = Color.White)
     }
 }
 
 @Composable
 private fun VersusSide(side: DuelSide, name: String, line: String, ring: Color) {
     Column(
-        modifier = Modifier.widthIn(max = 120.dp).semantics(mergeDescendants = true) {},
+        modifier = Modifier.width(132.dp).semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -381,18 +347,25 @@ private fun VersusSide(side: DuelSide, name: String, line: String, ring: Color) 
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(line, style = DeshTheme.typography.bodySmall, color = Color.White.copy(alpha = LINE_ALPHA))
+        Text(
+            line,
+            style = DeshTheme.typography.labelSmall,
+            color = Color.White,
+            maxLines = 1,
+            modifier = Modifier.background(Ink, Radius.full).padding(horizontal = 12.dp, vertical = 4.dp),
+        )
     }
 }
 
 // ---- Play -----------------------------------------------------------------
 
 @Composable
-private fun ColumnScope.DuelPlaying(
+private fun DuelPlaying(
     state: DuelUiState.Playing,
     onAnswer: (String) -> Unit,
     onAnswerFailureShown: () -> Unit,
     onLeave: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -406,65 +379,44 @@ private fun ColumnScope.DuelPlaying(
         }
     }
 
-    val time = localDigits("%02d:%02d".format(state.secondsLeft / SECONDS_PER_MINUTE, state.secondsLeft % SECONDS_PER_MINUTE))
-    val timeDescription = stringResource(R.string.round_time_left, time)
     val duel = state.duel
-
-    Box(Modifier.weight(1f)) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                DeshIconButton(DeshIcons.Close, stringResource(R.string.duel_close), { confirmLeave = true }, outlined = true)
-                Spacer(Modifier.weight(1f))
-                TimerPill(
-                    time = time,
-                    fractionLeft = state.secondsLeft.toFloat() / duel.timeLimitSeconds.coerceAtLeast(1),
-                    state = when {
-                        state.secondsLeft <= LAST_SECONDS -> TimerState.LastMinute
-                        state.secondsLeft <= WARNING_SECONDS -> TimerState.Warning
-                        else -> TimerState.Calm
-                    },
-                    modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = timeDescription },
-                )
-            }
-            ProgressCard(duel)
-            QuestionCard(
-                number = state.index + 1,
-                total = state.questions.size,
-                prompt = state.question.prompt,
-            )
-            val letters = stringResource(R.string.round_option_letters)
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                state.question.items.forEachIndexed { index, item ->
-                    val locked = item.id == state.lockedItemId
-                    AnswerTile(
-                        state = if (locked) AnswerTileState.Selected else AnswerTileState.Default,
-                        badge = letters.getOrNull(index)?.toString().orEmpty(),
-                        modifier = Modifier.selectable(
-                            selected = locked,
-                            enabled = state.lockedItemId == null,
-                            role = Role.RadioButton,
-                            interactionSource = null,
-                            indication = null,
-                            onClick = { onAnswer(item.id) },
-                        ),
-                    ) {
-                        Text(
-                            item.text,
-                            style = DeshTheme.typography.titleSmall,
-                            color = DeshTheme.colors.textPrimary,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+    QuizPage(
+        title = stringResource(R.string.duel_with, duel.opponent.displayName),
+        closeLabel = stringResource(R.string.duel_close),
+        onClose = { confirmLeave = true },
+        route = QuizRoute(List(state.questions.size) { it < duel.me.marks.size }, state.index),
+        clock = QuizClock(state.secondsLeft, duel.timeLimitSeconds, LAST_SECONDS),
+        snackbar = snackbar,
+        modifier = modifier,
+    ) {
+        ProgressCard(duel)
+        QuestionText(state.question.prompt)
+        val letters = stringResource(R.string.round_option_letters)
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            state.question.items.forEachIndexed { index, item ->
+                val locked = item.id == state.lockedItemId
+                val tile = if (locked) AnswerTileState.Selected else AnswerTileState.Default
+                AnswerTile(
+                    state = tile,
+                    badge = letters.getOrNull(index)?.toString().orEmpty(),
+                    modifier = Modifier.selectable(
+                        selected = locked,
+                        enabled = state.lockedItemId == null,
+                        role = Role.RadioButton,
+                        interactionSource = null,
+                        indication = null,
+                        onClick = { onAnswer(item.id) },
+                    ),
+                ) {
+                    Text(
+                        item.text,
+                        style = DeshTheme.typography.titleSmall,
+                        color = answerTextColor(tile),
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 
     if (confirmLeave) {
@@ -500,7 +452,6 @@ private fun ProgressCard(duel: Duel) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(CardShape)
             .clip(CardShape)
             .background(DeshTheme.colors.surface)
             .padding(14.dp),
@@ -535,13 +486,13 @@ private fun ProgressRow(side: DuelSide, name: String, total: Int) {
             color = colors.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(44.dp),
+            modifier = Modifier.width(56.dp),
         )
         repeat(total) { index ->
             when (side.marks.getOrNull(index)) {
                 true -> MarkDot(colors.success, DeshIcons.Check)
                 false -> MarkDot(colors.danger, DeshIcons.Close)
-                null -> Box(Modifier.size(30.dp).background(colors.surfaceMuted, Radius.full))
+                null -> Box(Modifier.size(26.dp).background(colors.surfaceMuted, Radius.full))
             }
         }
     }
@@ -549,30 +500,8 @@ private fun ProgressRow(side: DuelSide, name: String, total: Int) {
 
 @Composable
 private fun MarkDot(color: Color, @DrawableRes iconRes: Int) {
-    Box(Modifier.size(30.dp).background(color, Radius.full), contentAlignment = Alignment.Center) {
-        Icon(painterResource(iconRes), null, tint = Color.White, modifier = Modifier.size(18.dp))
-    }
-}
-
-@Composable
-private fun QuestionCard(number: Int, total: Int, prompt: String) {
-    val colors = DeshTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .softShadow(CardShape)
-            .clip(CardShape)
-            .background(colors.surface)
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Tag(
-            text = stringResource(R.string.duel_question, localDigits(number), localDigits(total)),
-            container = colors.coralSoft,
-            contentColor = colors.coral,
-            iconRes = DeshIcons.Swords,
-        )
-        Text(prompt, style = DeshTheme.typography.titleLarge, color = colors.textPrimary)
+    Box(Modifier.size(26.dp).background(color, Radius.full), contentAlignment = Alignment.Center) {
+        Icon(painterResource(iconRes), null, tint = DeshTheme.colors.onStatus, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -613,49 +542,32 @@ private fun DuelResult(
     )
     val shareTitle = stringResource(R.string.duel_share)
 
-    DuelPage(modifier, snackbar, onClose) {
-        Icon(
-            painterResource(if (duel.outcome == DuelOutcome.WON) DeshIcons.CrownFilled else DeshIcons.Swords),
-            contentDescription = null,
-            tint = DeshTheme.colors.gold,
-            modifier = Modifier.size(48.dp),
-        )
-        Text(
-            title,
-            style = DeshTheme.typography.display,
-            color = Color.White,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
-        )
-        VersusRow(duel, myLine = scoreLine(duel.me, duel.questionCount), rivalLine = scoreLine(duel.opponent, duel.questionCount))
+    DuelPage(
+        title = title,
+        duel = duel,
+        myLine = scoreLine(duel.me, duel.questionCount),
+        rivalLine = scoreLine(duel.opponent, duel.questionCount),
+        snackbar = snackbar,
+        onClose = onClose,
+        modifier = modifier,
+        footer = {
+            DeshButton(stringResource(R.string.duel_rematch), onRematch, Modifier.fillMaxWidth(), enabled = !state.rematching)
+            DeshButton(
+                stringResource(R.string.duel_share),
+                { context.shareText(shareText, shareTitle) },
+                Modifier.fillMaxWidth(),
+                style = DeshButtonStyle.Neutral,
+            )
+        },
+    ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ResultTile(DeshIcons.BoltFilled, "+" + localDigits(duel.me.xp), stringResource(R.string.duel_tile_xp))
-            ResultTile(DeshIcons.PaidFilled, "+" + localDigits(duel.me.coins), stringResource(R.string.duel_tile_coins))
-            ResultTile(DeshIcons.Swords, record, stringResource(R.string.duel_tile_record))
+            StatTile("+" + localDigits(duel.me.xp), stringResource(R.string.duel_tile_xp), Modifier.weight(1f))
+            StatTile("+" + localDigits(duel.me.coins), stringResource(R.string.duel_tile_coins), Modifier.weight(1f))
+            StatTile(record, stringResource(R.string.duel_tile_record), Modifier.weight(1f))
         }
         if (duel.me.xp == 0 && duel.me.correctCount > 0) {
-            Text(
-                stringResource(R.string.duel_unpaid_note),
-                style = DeshTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = LINE_ALPHA),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 320.dp),
-            )
+            Text(stringResource(R.string.duel_unpaid_note), style = DeshTheme.typography.bodyMedium, color = DeshTheme.colors.textSecondary)
         }
-        Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
-        DeshButton(
-            stringResource(R.string.duel_rematch),
-            onRematch,
-            Modifier.fillMaxWidth(),
-            style = DeshButtonStyle.Gold,
-            enabled = !state.rematching,
-        )
-        DeshButton(
-            stringResource(R.string.duel_share),
-            { context.shareText(shareText, shareTitle) },
-            Modifier.fillMaxWidth(),
-            style = DeshButtonStyle.Neutral,
-        )
     }
 }
 
@@ -668,25 +580,6 @@ private fun scoreLine(side: DuelSide, total: Int): String = stringResource(
     localDigits("%d:%02d".format(side.seconds / SECONDS_PER_MINUTE, side.seconds % SECONDS_PER_MINUTE)),
 )
 
-@Composable
-private fun RowScope.ResultTile(@DrawableRes iconRes: Int, value: String, label: String) {
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .background(Color.White.copy(alpha = TILE_ALPHA), TileShape)
-            .padding(vertical = 12.dp)
-            .semantics(mergeDescendants = true) {},
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(painterResource(iconRes), null, tint = DeshTheme.colors.gold, modifier = Modifier.size(20.dp))
-            Text(value, style = DeshTheme.typography.titleMedium, color = Color.White)
-        }
-        Text(label, style = DeshTheme.typography.caption, color = Color.White.copy(alpha = LABEL_ALPHA))
-    }
-}
-
 private fun Context.copyText(text: String) {
     getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(text, text))
 }
@@ -697,18 +590,7 @@ private fun Context.shareText(text: String, chooserTitle: String) {
 }
 
 private val CardShape = RoundedCornerShape(20.dp)
-private val TileShape = RoundedCornerShape(18.dp)
-private val PageTop = Color(0xFF6A4BFF)
-private val PageBottom = Color(0xFF2A1B7A)
-private val VersusShadow = Color(0xFFC42036)
 
-private const val PAGE_GRADIENT_DEGREES = 114.24
-private const val DESIGN_WIDTH = 412f
-private const val CIRCLE_ALPHA = 0.1f
-private const val TILE_ALPHA = 0.12f
-private const val LABEL_ALPHA = 0.8f
-private const val LINE_ALPHA = 0.85f
 private const val SECONDS_PER_MINUTE = 60
-private const val WARNING_SECONDS = 90L
 private const val LAST_SECONDS = 20L
 private const val REFRESH_MILLIS = 15_000L

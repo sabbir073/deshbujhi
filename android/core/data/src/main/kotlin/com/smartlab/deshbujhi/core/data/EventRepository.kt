@@ -7,7 +7,6 @@ import com.smartlab.deshbujhi.core.model.Event
 import com.smartlab.deshbujhi.core.model.EventLeader
 import com.smartlab.deshbujhi.core.model.EventResult
 import com.smartlab.deshbujhi.core.model.EventStanding
-import com.smartlab.deshbujhi.core.model.EventTheme
 import com.smartlab.deshbujhi.core.model.RoundAttempt
 import com.smartlab.deshbujhi.core.network.PlayApi
 import com.smartlab.deshbujhi.core.network.ServerClock
@@ -64,7 +63,9 @@ class EventRepository @Inject internal constructor(
 
     private fun EventDto.toModel() = Event(
         key = key,
-        theme = EventTheme.of(theme),
+        theme = theme,
+        imageUrl = imageUrl?.takeIf(String::isNotBlank),
+        accent = accent,
         titleBn = titleBn,
         titleEn = titleEn,
         introBn = introBn,

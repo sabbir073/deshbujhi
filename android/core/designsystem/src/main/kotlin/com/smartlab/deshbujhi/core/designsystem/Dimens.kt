@@ -14,11 +14,12 @@ object Spacing {
     val xxl = 32.dp
 }
 
-/** Corner tokens from Figma (radius/sm to radius/full). */
+/** Corners: tiles are 20, cards 26, sheets 36, buttons fully round. */
 object Radius {
-    val sm = RoundedCornerShape(8.dp)
-    val md = RoundedCornerShape(12.dp)
-    val lg = RoundedCornerShape(16.dp)
-    val xl = RoundedCornerShape(24.dp)
+    val sm = RoundedCornerShape(10.dp)
+    val md = RoundedCornerShape(16.dp)
+    val lg = RoundedCornerShape(20.dp)
+    val xl = RoundedCornerShape(26.dp)
+    val sheet = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
     val full = CircleShape
 }

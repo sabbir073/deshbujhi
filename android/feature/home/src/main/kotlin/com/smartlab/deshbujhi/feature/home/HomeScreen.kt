@@ -1,94 +1,101 @@
 package com.smartlab.deshbujhi.feature.home
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
-import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.DeshProgressBar
-import com.smartlab.deshbujhi.core.designsystem.component.IconTile
-import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.EventArt
+import com.smartlab.deshbujhi.core.designsystem.component.EventBadge
+import com.smartlab.deshbujhi.core.designsystem.component.EventScene
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
+import com.smartlab.deshbujhi.core.designsystem.component.HomeSkeleton
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
-import com.smartlab.deshbujhi.core.designsystem.component.StatKind
-import com.smartlab.deshbujhi.core.designsystem.component.StatPill
-import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
-import com.smartlab.deshbujhi.core.designsystem.component.Tag
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
+import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
+import com.smartlab.deshbujhi.core.designsystem.component.pressScale
+import com.smartlab.deshbujhi.core.designsystem.lineOnBrand
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
-import com.smartlab.deshbujhi.core.model.Level
+import com.smartlab.deshbujhi.core.designsystem.onGold
+import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
+import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
+import com.smartlab.deshbujhi.core.designsystem.scene.StopState
+import com.smartlab.deshbujhi.core.designsystem.scene.drawLandscape
+import com.smartlab.deshbujhi.core.designsystem.scene.drawRouteStep
+import com.smartlab.deshbujhi.core.designsystem.scene.drawStop
+import com.smartlab.deshbujhi.core.designsystem.scene.rememberLandmark
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.Daily
 import com.smartlab.deshbujhi.core.model.DailyState
-import com.smartlab.deshbujhi.core.model.Player
-import com.smartlab.deshbujhi.core.designsystem.component.Alpona
-import com.smartlab.deshbujhi.core.designsystem.component.cssGradient
-import com.smartlab.deshbujhi.core.designsystem.component.EventArt
-import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
-import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
-import com.smartlab.deshbujhi.core.designsystem.component.HomeSkeleton
-import androidx.compose.foundation.shape.CircleShape
 import com.smartlab.deshbujhi.core.model.Event
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.horizontalScroll
+import com.smartlab.deshbujhi.core.model.Level
+import com.smartlab.deshbujhi.core.model.Player
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
-private val HeroShape = RoundedCornerShape(28.dp)
 @Composable
 fun HomeRoute(
     onOpenLevel: (level: Int) -> Unit,
+    onPlayRound: (level: Int, round: Int) -> Unit,
+    onOpenProfile: () -> Unit,
+    onOpenRank: () -> Unit,
     onOpenSignIn: () -> Unit,
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
@@ -103,13 +110,13 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var roundToStart by rememberSaveable { mutableStateOf<Int?>(null) }
 
     // Runs again when the player comes back from a round, so XP and rounds are fresh.
     LaunchedEffect(Unit) { viewModel.load() }
 
-    // An event paints the top of the screen under the status bar, so only the other states keep clear of it.
-    val themed = (state as? HomeUiState.Ready)?.event?.themedHome == true
-    val clear = if (themed) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars)
+    // The scene runs under the status bar, so only the other states keep clear of it.
+    val clear = if (state is HomeUiState.Ready) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars)
     Box(modifier.fillMaxSize().then(clear)) {
         when (val s = state) {
             HomeUiState.Loading -> HomeSkeleton()
@@ -123,551 +130,416 @@ fun HomeRoute(
 
             is HomeUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
 
-            is HomeUiState.Ready -> HomeContent(
-                state = s,
-                onOpenLevel = { onOpenLevel(s.level.number) },
-                onOpenSignIn = onOpenSignIn,
-                onOpenShop = onOpenShop,
-                onOpenStreak = onOpenStreak,
-                onOpenDaily = onOpenDaily,
-                onOpenEvent = onOpenEvent,
-                onOpenInbox = onOpenInbox,
-                shortcuts = listOf(
-                    Shortcut(R.string.home_go_shop, DeshIcons.PaidFilled, ShortcutTone.Gold, onOpenShop),
-                    Shortcut(R.string.home_go_streak, DeshIcons.LocalFireDepartmentFilled, ShortcutTone.Coral, onOpenStreak),
-                    Shortcut(R.string.home_go_duel, DeshIcons.Swords, ShortcutTone.Brand, onOpenDuels),
-                    Shortcut(R.string.home_go_mistakes, DeshIcons.Quiz, ShortcutTone.Info, onOpenMistakes),
-                    Shortcut(R.string.home_go_classes, DeshIcons.School, ShortcutTone.Success, onOpenClasses),
-                    Shortcut(R.string.home_go_offices, DeshIcons.AccountBalanceFilled, ShortcutTone.Brand, onOpenDirectory),
-                ),
-            )
+            is HomeUiState.Ready -> {
+                val openLevel = { onOpenLevel(s.level.number) }
+                HomeContent(
+                    state = s,
+                    onOpenLevel = openLevel,
+                    // The rounds are asked for by name; with none left the level shows them all.
+                    onPlay = { s.level.nextRound?.let { roundToStart = it.number } ?: openLevel() },
+                    onOpenDaily = onOpenDaily,
+                    onOpenEvent = onOpenEvent,
+                    onOpenSignIn = onOpenSignIn,
+                    header = {
+                        HomeHeader(
+                            player = s.player,
+                            unreadMessages = s.unreadMessages,
+                            onOpenProfile = onOpenProfile,
+                            onOpenStreak = onOpenStreak,
+                            onOpenShop = onOpenShop,
+                            onOpenRank = onOpenRank,
+                            onOpenInbox = onOpenInbox,
+                        )
+                    },
+                    shortcuts = listOf(
+                        Shortcut(R.string.home_go_shop, DeshIcons.PaidFilled, onOpenShop),
+                        Shortcut(R.string.home_go_duel, DeshIcons.Swords, onOpenDuels),
+                        Shortcut(R.string.home_go_mistakes, DeshIcons.Quiz, onOpenMistakes),
+                        Shortcut(R.string.home_go_classes, DeshIcons.School, onOpenClasses),
+                        Shortcut(R.string.home_go_offices, DeshIcons.AccountBalanceFilled, onOpenDirectory),
+                    ),
+                )
+                roundToStart?.let { round ->
+                    StartRoundSheet(
+                        level = s.level,
+                        round = round,
+                        onStart = {
+                            roundToStart = null
+                            onPlayRound(s.level.number, round)
+                        },
+                        onDismiss = { roundToStart = null },
+                    )
+                }
+            }
         }
     }
 }
 
 /** One labelled way from the home screen to another part of the app. */
-private class Shortcut(val label: Int, val icon: Int, val tone: ShortcutTone, val onOpen: () -> Unit)
-
-private enum class ShortcutTone { Gold, Coral, Brand, Info, Success }
-
-private const val SHORTCUTS_PER_ROW = 3
-
-/**
- * The parts of the app that are not a tab, each with its name under its icon, so nobody
- * has to guess what a bare icon opens.
- */
-@Composable
-private fun Shortcuts(shortcuts: List<Shortcut>) {
-    val colors = DeshTheme.colors
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            stringResource(R.string.home_explore),
-            style = DeshTheme.typography.titleSmall,
-            color = colors.textPrimary,
-            modifier = Modifier.semantics { heading() },
-        )
-        shortcuts.chunked(SHORTCUTS_PER_ROW).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { shortcut ->
-                    val (container, tint) = when (shortcut.tone) {
-                        ShortcutTone.Gold -> colors.goldSoft to colors.goldStrong
-                        ShortcutTone.Coral -> colors.coralSoft to colors.coral
-                        ShortcutTone.Brand -> colors.primarySoft to colors.textBrand
-                        ShortcutTone.Info -> colors.infoSoft to colors.info
-                        ShortcutTone.Success -> colors.successSoft to colors.success
-                    }
-                    SurfaceCard(
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 12.dp),
-                        onClick = shortcut.onOpen,
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            IconTile(shortcut.icon, container, tint, size = 44.dp, iconSize = 24.dp)
-                            Text(
-                                stringResource(shortcut.label),
-                                style = DeshTheme.typography.labelMedium,
-                                color = colors.textPrimary,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
+private class Shortcut(@param:StringRes val label: Int, @param:DrawableRes val icon: Int, val onOpen: () -> Unit)
 
 @Composable
 private fun HomeContent(
     state: HomeUiState.Ready,
     onOpenLevel: () -> Unit,
-    onOpenSignIn: () -> Unit,
-    onOpenShop: () -> Unit,
-    onOpenStreak: () -> Unit,
+    onPlay: () -> Unit,
     onOpenDaily: () -> Unit,
     onOpenEvent: () -> Unit,
-    onOpenInbox: () -> Unit,
+    onOpenSignIn: () -> Unit,
+    header: @Composable () -> Unit,
     shortcuts: List<Shortcut>,
 ) {
     val event = state.event
-    val art = event?.let { EventArt.of(it.theme.key) }
-    // The team can keep the home screen in its usual colours and show the event as a card only.
-    val backdrop = art.takeIf { event?.themedHome == true }
-    if (backdrop != null) LightStatusBarIcons()
-    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        if (backdrop != null) EventBackdrop(backdrop)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (backdrop != null) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
-                .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            PlayerHeader(state.player, event, state.unreadMessages, onOpenInbox)
-            StatRow(state.player, onOpenShop, onOpenStreak)
+    val art = remember(event) { event?.let { EventArt.of(it.theme, it.accent, it.imageUrl) } }
+    // The team can keep the home screen in its usual look and show the day as a card only.
+    val dressed = event?.takeIf { it.themedHome }
+    val next = state.level.nextRound?.number
 
-            if (event != null && art != null) EventCard(event, art, onOpenEvent)
-            if (state.allLevelsPassed) {
-                NewLevelsComing(onReplay = onOpenLevel)
-            } else if (event != null) {
-                CompactContinueCard(state.level, onContinue = onOpenLevel)
-                DailyGoalCard(state.player)
+    ScenePage(
+        sheetTop = if (event == null) SHEET_TOP else EVENT_SHEET_TOP,
+        scene = {
+            if (dressed != null && art != null) {
+                EventHomeScene(art, onOpenEvent)
             } else {
-                ContinueCard(state.level, state.player.playedToday, onContinue = onOpenLevel)
-                DailyGoalCard(state.player)
+                LevelScene(state.level, state.allLevelsPassed, onOpenLevel)
             }
-            state.daily?.let { DailyChallengeCard(it, onOpenDaily) }
-            Shortcuts(shortcuts)
-
-            if (state.canSignIn) {
-                SaveProgressCard(onSignIn = onOpenSignIn)
+        },
+        header = {
+            Column {
+                header()
+                if (dressed != null) {
+                    HomeTitle(local(dressed.greetingBn, dressed.greetingEn), local(dressed.titleBn, dressed.titleEn), onOpenEvent)
+                } else {
+                    LevelTitle(state, onOpenLevel)
+                }
             }
-        }
+        },
+        spacing = 10.dp,
+        sheetPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 16.dp),
+    ) {
+        if (event != null && art != null) EventCard(event, art, onOpenEvent)
+        DeshButton(
+            text = when {
+                state.allLevelsPassed -> stringResource(R.string.home_replay_levels)
+                next == null -> stringResource(R.string.home_continue_replay)
+                else -> stringResource(R.string.home_play_round, localDigits(next))
+            },
+            onClick = onPlay,
+            modifier = Modifier.fillMaxWidth(),
+            // Ink goes with the colour of any special day.
+            style = if (event != null) DeshButtonStyle.Strong else DeshButtonStyle.Primary,
+        )
+        state.daily?.let { DailyCard(it, onOpenDaily) }
+        Shortcuts(shortcuts)
+        if (state.canSignIn) SaveProgressCard(onOpenSignIn)
     }
 }
 
+// ---- Header -----------------------------------------------------------------
+
 @Composable
-private fun PlayerHeader(player: Player, event: Event?, unreadMessages: Boolean, onOpenInbox: () -> Unit) {
-    val themed = event?.themedHome == true
+private fun HomeHeader(
+    player: Player,
+    unreadMessages: Boolean,
+    onOpenProfile: () -> Unit,
+    onOpenStreak: () -> Unit,
+    onOpenShop: () -> Unit,
+    onOpenRank: () -> Unit,
+    onOpenInbox: () -> Unit,
+) {
+    val profile = stringResource(R.string.home_open_profile, player.displayName)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PlayerAvatar(AvatarArt.of(player.avatar, seed = player.id), 48.dp, player.frame)
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = event?.let { local(it.greetingBn, it.greetingEn) } ?: greeting(),
-                style = DeshTheme.typography.bodySmall,
-                color = if (themed) Color.White.copy(alpha = GREETING_ALPHA) else DeshTheme.colors.textSecondary,
-            )
-            Text(
-                player.displayName,
-                style = DeshTheme.typography.titleMedium,
-                color = if (themed) Color.White else DeshTheme.colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onOpenProfile)
+                .semantics { contentDescription = profile },
+            contentAlignment = Alignment.Center,
+        ) {
+            PlayerAvatar(AvatarArt.of(player.avatar, seed = player.id), 44.dp, player.frame)
         }
-        Box {
-            DeshIconButton(
-                iconRes = DeshIcons.Notifications,
-                description = stringResource(if (unreadMessages) R.string.home_inbox_unread else R.string.home_inbox),
-                onClick = onOpenInbox,
-            )
+        // Four equal places, so the numbers never push the bell off a narrow phone.
+        Row(Modifier.weight(1f).padding(start = 4.dp)) {
+            HeaderStat(DeshIcons.LocalFireDepartmentFilled, localDigits(player.streakCurrent), R.string.home_streak, onOpenStreak)
+            HeaderStat(DeshIcons.PaidFilled, localGrouped(player.coins.toLong()), R.string.home_coins, onOpenShop)
+            HeaderStat(DeshIcons.BoltFilled, localGrouped(player.xpTotal), R.string.home_xp, onOpenRank)
+            HeaderStat(DeshIcons.ShieldFilled, localDigits(player.shields), R.string.home_shields, onOpenShop)
+        }
+        val bell = stringResource(if (unreadMessages) R.string.home_inbox_unread else R.string.home_inbox)
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onOpenInbox)
+                .semantics { contentDescription = bell },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(DeshIcons.Notifications), contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
             if (unreadMessages) {
                 Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 9.dp, end = 10.dp)
-                        .size(8.dp)
-                        .background(DeshTheme.colors.danger, CircleShape),
+                    Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 11.dp).size(10.dp)
+                        .background(DeshTheme.colors.gold, CircleShape),
                 )
             }
         }
     }
 }
 
+/** A number of the player on the sky. It takes only the width it needs. */
 @Composable
-private fun greeting(): String {
-    val hour = remember { LocalTime.now().hour }
-    return stringResource(
-        when (hour) {
-            in MORNING -> R.string.home_greeting_morning
-            in NOON -> R.string.home_greeting_noon
-            in AFTERNOON -> R.string.home_greeting_afternoon
-            in EVENING -> R.string.home_greeting_evening
-            else -> R.string.home_greeting_night
-        },
+private fun RowScope.HeaderStat(@DrawableRes iconRes: Int, value: String, @StringRes name: Int, onClick: () -> Unit) {
+    val description = "${stringResource(name)}: $value"
+    Row(
+        modifier = Modifier
+            .weight(value.length + STAT_ICON_WEIGHT)
+            .height(48.dp)
+            .clip(Radius.full)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+    ) {
+        Icon(painterResource(iconRes), contentDescription = null, tint = DeshTheme.colors.gold, modifier = Modifier.size(19.dp))
+        FittingText(value, DeshTheme.typography.labelMedium, Color.White, maxLines = 1, minSize = 10.sp)
+    }
+}
+
+private const val STAT_ICON_WEIGHT = 2.4f
+
+@Composable
+private fun LevelTitle(state: HomeUiState.Ready, onOpen: () -> Unit) {
+    val level = state.level
+    if (state.allLevelsPassed) {
+        HomeTitle(stringResource(R.string.home_all_levels_passed_short), stringResource(R.string.home_all_levels_passed_title), onOpen)
+        return
+    }
+    val number = localDigits(level.number)
+    HomeTitle(
+        line = stringResource(if (state.player.playedToday) R.string.home_today_done else R.string.home_today_left, number),
+        title = local(level.titleBn, level.titleEn),
+        onOpen = onOpen,
     )
 }
 
-private val MORNING = 5..11
-private val NOON = 12..14
-private val AFTERNOON = 15..17
-private val EVENING = 18..20
-
 @Composable
-private fun StatRow(player: Player, onOpenShop: () -> Unit, onOpenStreak: () -> Unit) {
-    // On a narrow phone or with large text the four pills are wider than the screen.
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        StatPill(StatKind.Streak, localDigits(player.streakCurrent), stringResource(R.string.home_streak), onClick = onOpenStreak)
-        // Coins are spent in the shop, and shields come from it.
-        StatPill(StatKind.Coins, localGrouped(player.coins.toLong()), stringResource(R.string.home_coins), onClick = onOpenShop)
-        StatPill(StatKind.Xp, localGrouped(player.xpTotal), stringResource(R.string.home_xp))
-        StatPill(StatKind.Shield, localDigits(player.shields), stringResource(R.string.home_shields), onClick = onOpenShop)
-    }
-}
-
-/** The purple card that takes the player straight back to their level. */
-@Composable
-private fun ContinueCard(level: Level, playedToday: Boolean, onContinue: () -> Unit) {
-    val next = level.nextRound?.number
-    Box(
+private fun HomeTitle(line: String, title: String, onOpen: () -> Unit) {
+    Column(
         Modifier
             .fillMaxWidth()
-            .softShadow(HeroShape, raised = true)
-            .clip(HeroShape)
-            .background(HeroBrush),
+            .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onOpen)
+            .padding(start = 24.dp, end = 40.dp, top = 8.dp),
     ) {
-        HeroBubbles()
-        Mascot(MascotPose.Point, 150.dp, Modifier.align(Alignment.BottomEnd).offset(y = 8.dp))
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Tag(
-                text = stringResource(R.string.home_level_chip, localDigits(level.number), level.titleBn),
-                container = Color.White.copy(alpha = CHIP_ALPHA),
-                contentColor = Color.White,
-                iconRes = DeshIcons.WorkspacePremiumFilled,
-                iconTint = DeshTheme.colors.gold,
-            )
-            Text(
-                text = when {
-                    next == null -> stringResource(R.string.home_continue_replay)
-                    playedToday -> stringResource(R.string.home_continue_next, localDigits(next))
-                    else -> stringResource(R.string.home_continue_waiting, localDigits(next))
-                },
-                style = DeshTheme.typography.titleLarge,
-                color = Color.White,
-                modifier = Modifier.width(200.dp),
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DeshProgressBar(
-                    fraction = level.passedRounds.toFloat() / level.rounds.size.coerceAtLeast(1),
-                    modifier = Modifier.width(110.dp),
-                    track = Color.White.copy(alpha = TRACK_ALPHA),
-                )
-                Text(
-                    stringResource(
-                        R.string.home_rounds_passed_long,
-                        localDigits(level.passedRounds),
-                        localDigits(level.rounds.size),
-                    ),
-                    style = DeshTheme.typography.caption,
-                    color = Color.White,
-                )
-            }
-            DeshButton(
-                text = stringResource(R.string.home_continue),
-                onClick = onContinue,
-                modifier = Modifier.width(168.dp),
-                style = DeshButtonStyle.Gold,
-                size = DeshButtonSize.Medium,
-            )
-        }
+        Text(line, style = DeshTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        FittingText(title, DeshTheme.typography.hero, Color.White, Modifier.heightIn(max = 128.dp))
     }
 }
 
-/** The two faint circles that decorate a hero card. */
-@Composable
-internal fun HeroBubbles() {
-    Box(Modifier.offset(x = 250.dp, y = (-40).dp).size(140.dp).background(Color.White.copy(alpha = BUBBLE_ALPHA), Radius.full))
-    Box(Modifier.offset(x = (-30).dp, y = 150.dp).size(90.dp).background(Color.White.copy(alpha = BUBBLE_ALPHA), Radius.full))
-}
+// ---- Scene ------------------------------------------------------------------
 
-private const val CHIP_ALPHA = 0.16f
-private const val TRACK_ALPHA = 0.22f
-private const val BUBBLE_ALPHA = 0.08f
-
+/** The landmark of the level and the route to the next round. A tap anywhere opens the level. */
 @Composable
-private fun DailyGoalCard(player: Player) {
-    val colors = DeshTheme.colors
-    val done = player.playedToday
-    SurfaceCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (done) {
-                IconTile(DeshIcons.Check, colors.successSoft, colors.success)
-            } else {
-                IconTile(DeshIcons.LocalFireDepartmentFilled, colors.coralSoft, colors.coral)
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(if (done) R.string.home_goal_done_title else R.string.home_goal_title),
-                    style = DeshTheme.typography.titleSmall,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = if (done) {
-                        stringResource(R.string.home_goal_done_body, localDigits(player.streakCurrent))
-                    } else {
-                        stringResource(R.string.home_goal_body, localDigits(player.streakCurrent + 1))
-                    },
-                    style = DeshTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            }
-            Text(
-                localDigits(if (done) "1/1" else "0/1"),
-                style = DeshTheme.typography.titleMedium,
-                color = if (done) colors.success else colors.textTertiary,
+private fun BoxScope.LevelScene(level: Level, allLevelsPassed: Boolean, onOpen: () -> Unit) {
+    val palette = scenePalette()
+    val landmark = rememberLandmark(level.number)
+    val gold = DeshTheme.colors.gold
+    val coming = DeshTheme.colors.lineOnBrand
+    val description = stringResource(R.string.home_open_level, localDigits(level.number))
+    val passed = level.passedRounds
+    val ahead = (level.rounds.size - passed - 1).coerceIn(0, STOPS_AHEAD.size)
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onOpen)
+            .semantics { contentDescription = description },
+    ) {
+        val unit = maxWidth / SCENE_WIDTH
+        // Where the sheet starts, in the units of the scene: the scene runs on 40dp under it.
+        val sheet = (maxHeight - 40.dp) / unit
+        val route = sheet - 60f
+        SceneCanvas(Modifier.fillMaxSize()) {
+            drawLandscape(
+                palette = palette,
+                sun = Offset(292f, sheet - 190f),
+                sunRadius = (sheet * 0.19f).coerceAtMost(104f),
+                horizon = sheet - 82f,
+                landmark = landmark,
+                landmarkX = 118f,
+                landmarkScale = 0.95f,
+                palmX = 26f,
             )
+            drawRouteStep(coming, route, from = CURRENT_STOP)
+            drawRouteStep(gold, route, to = CURRENT_STOP, drop = 30f)
+            repeat(passed.coerceAtMost(STOPS_BEHIND.size)) {
+                drawStop(StopState.Done, Offset(STOPS_BEHIND[it], route + 30f), gold, palette.nearGround)
+            }
+            repeat(ahead) { drawStop(StopState.Coming, Offset(STOPS_AHEAD[it], route), coming, palette.nearGround) }
+            drawStop(StopState.Current, Offset(CURRENT_STOP, route), gold, palette.nearGround)
         }
+        Mascot(
+            if (allLevelsPassed) MascotPose.Trophy else MascotPose.Wave,
+            unit * DOYEL,
+            Modifier.offset(x = unit * (CURRENT_STOP - DOYEL / 2), y = unit * (route - DOYEL)),
+        )
     }
 }
+
+private const val CURRENT_STOP = 292f
+private const val DOYEL = 128f
+private val STOPS_BEHIND = floatArrayOf(106f, 38f)
+private val STOPS_AHEAD = floatArrayOf(348f, 388f)
+
+/** The picture of a special day in place of the level's scene. A calm day goes without the doyel. */
+@Composable
+private fun BoxScope.EventHomeScene(art: EventArt, onOpen: () -> Unit) {
+    EventScene(art, Modifier.fillMaxSize().clickable(interactionSource = null, indication = null, onClick = onOpen))
+    art.mascot?.let { Mascot(it, 116.dp, Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 42.dp)) }
+}
+
+// ---- Sheet ------------------------------------------------------------------
+
+/** A wide coloured card with a picture, two lines and an arrow. The whole card is the button. */
+@Composable
+private fun BannerCard(
+    title: String,
+    body: String,
+    container: Color,
+    content: Color,
+    onClick: () -> Unit,
+    trailingIcon: Int = DeshIcons.ChevronRight,
+    leading: @Composable () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressScale(interaction)
+            .clip(BannerShape)
+            .background(container)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
+            .heightIn(min = 62.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        leading()
+        Column(Modifier.weight(1f)) {
+            Text(title, style = DeshTheme.typography.titleSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(body, style = DeshTheme.typography.bodySmall, color = content, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(painterResource(trailingIcon), contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
+    }
+}
+
+private val BannerShape = RoundedCornerShape(24.dp)
 
 /** The way into the daily challenge: the same questions for every player, once a day. */
 @Composable
-private fun DailyChallengeCard(daily: Daily, onOpen: () -> Unit) {
+private fun DailyCard(daily: Daily, onOpen: () -> Unit) {
     val colors = DeshTheme.colors
-    SurfaceCard(Modifier.fillMaxWidth(), onClick = onOpen) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            IconTile(DeshIcons.BoltFilled, colors.goldSoft, colors.goldStrong)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.home_daily_title),
-                    style = DeshTheme.typography.titleSmall,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = when (daily.state) {
-                        DailyState.READY -> stringResource(
-                            R.string.home_daily_ready,
-                            localDigits(daily.questionCount),
-                            localDigits(daily.timeLimitSeconds / SECONDS_PER_MINUTE),
-                        )
-                        DailyState.RUNNING -> stringResource(R.string.home_daily_running)
-                        DailyState.DONE -> stringResource(R.string.home_daily_done)
-                    },
-                    style = DeshTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            }
-            Icon(
-                painterResource(if (daily.state == DailyState.DONE) DeshIcons.Check else DeshIcons.ChevronRight),
-                contentDescription = null,
-                tint = if (daily.state == DailyState.DONE) colors.success else colors.textTertiary,
-                modifier = Modifier.size(24.dp),
+    BannerCard(
+        title = stringResource(R.string.home_daily_title),
+        body = when (daily.state) {
+            DailyState.READY -> stringResource(
+                R.string.home_daily_ready,
+                localDigits(daily.questionCount),
+                localDigits(daily.timeLimitSeconds / SECONDS_PER_MINUTE),
             )
-        }
+            DailyState.RUNNING -> stringResource(R.string.home_daily_running)
+            DailyState.DONE -> stringResource(R.string.home_daily_done)
+        },
+        container = colors.gold,
+        content = colors.onGold,
+        onClick = onOpen,
+        trailingIcon = if (daily.state == DailyState.DONE) DeshIcons.Check else DeshIcons.ChevronRight,
+    ) {
+        Icon(painterResource(DeshIcons.BoltFilled), contentDescription = null, tint = colors.onGold, modifier = Modifier.size(30.dp))
     }
 }
 
 private const val SECONDS_PER_MINUTE = 60
 
-/** Shown to guests: their progress lives only on this phone until they sign in. */
-@Composable
-private fun SaveProgressCard(onSignIn: () -> Unit) {
-    val colors = DeshTheme.colors
-    SurfaceCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                IconTile(DeshIcons.ShieldFilled, colors.infoSoft, colors.info)
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.home_sign_in_title),
-                        style = DeshTheme.typography.titleSmall,
-                        color = colors.textPrimary,
-                    )
-                    Text(
-                        stringResource(R.string.home_sign_in_body),
-                        style = DeshTheme.typography.bodySmall,
-                        color = colors.textSecondary,
-                    )
-                }
-            }
-            DeshButton(
-                text = stringResource(R.string.home_sign_in_google),
-                onClick = onSignIn,
-                modifier = Modifier.fillMaxWidth(),
-                style = DeshButtonStyle.Neutral,
-                size = DeshButtonSize.Medium,
-                iconRes = DeshIcons.Google,
-                tintIcon = false,
-            )
-        }
-    }
-}
-
-/** What the player sees once every published level is passed. */
-@Composable
-private fun NewLevelsComing(onReplay: () -> Unit) {
-    val colors = DeshTheme.colors
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(330.dp)
-                .clip(RoundedCornerShape(36.dp))
-                .background(HeroBrush),
-            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Tag(
-                text = stringResource(R.string.home_new_levels_tag),
-                container = Color.White.copy(alpha = CHIP_ALPHA),
-                contentColor = Color.White,
-                iconRes = DeshIcons.Construction,
-                padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-            )
-            Mascot(MascotPose.Book, 210.dp)
-        }
-        Text(
-            stringResource(R.string.home_all_levels_passed_title),
-            style = DeshTheme.typography.headline,
-            color = colors.textPrimary,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            stringResource(R.string.home_all_levels_passed_body),
-            style = DeshTheme.typography.bodyLarge,
-            color = colors.textSecondary,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(0.dp))
-        DeshButton(
-            text = stringResource(R.string.home_replay_levels),
-            onClick = onReplay,
-            modifier = Modifier.fillMaxWidth(),
-            style = DeshButtonStyle.Neutral,
-        )
-    }
-}
-
-// ---- National-day events ----------------------------------------------------
-
-@Composable
-private fun local(bn: String, en: String): String =
-    if (LocalConfiguration.current.locales[0].language == "en" && en.isNotBlank()) en else bn
-
-/** The coloured top an event gives the home screen, drawn up under the status bar. */
-@Composable
-private fun EventBackdrop(art: EventArt) {
-    // The design measures from the top of a frame whose status bar is 36dp tall.
-    val statusBar = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
-    val shift = statusBar - DESIGN_STATUS_BAR
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(BACKDROP_HEIGHT + shift)
-            .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
-            .drawBehind { drawRect(art.brush(size, BACKDROP_DEGREES)) },
-    ) {
-        Box(Modifier.align(Alignment.TopEnd).offset(x = BACKDROP_DISC_OVERHANG, y = BACKDROP_DISC_TOP + shift)) {
-            Box(Modifier.size(BACKDROP_DISC).background(art.disc, Radius.full))
-            if (art.alpona) Alpona(BACKDROP_DISC, small = true)
-        }
-    }
-}
-
-/** The way into the event that runs today. */
+/** The way into the special day that runs now. */
 @Composable
 private fun EventCard(event: Event, art: EventArt, onOpen: () -> Unit) {
-    val colors = DeshTheme.colors
     val daysLeft = remember(event.date) { ChronoUnit.DAYS.between(LocalDate.now(Dhaka), event.date).coerceAtLeast(0) }
-    SurfaceCard(Modifier.fillMaxWidth(), shape = HeroShape, contentPadding = PaddingValues(18.dp), onClick = onOpen) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = if (daysLeft == 0L) {
-                        stringResource(R.string.home_event_last_day)
-                    } else {
-                        stringResource(R.string.home_event_days_left, localDigits(daysLeft.toInt()))
-                    },
-                    style = DeshTheme.typography.labelSmall,
-                    color = art.chipContent,
-                    modifier = Modifier.background(art.chipContainer, Radius.full).padding(horizontal = 10.dp, vertical = 4.dp),
-                )
-                Text(local(event.titleBn, event.titleEn), style = DeshTheme.typography.titleLarge, color = colors.textPrimary)
-                Text(
-                    stringResource(R.string.home_event_badge),
-                    style = DeshTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-                DeshButton(
-                    text = stringResource(R.string.home_event_play),
-                    onClick = onOpen,
-                    modifier = Modifier.width(120.dp),
-                    style = DeshButtonStyle.Success,
-                    size = DeshButtonSize.Medium,
-                )
-            }
-            Mascot(art.mascot, 120.dp)
-        }
-    }
-}
-
-/** The small way back to the level, used while an event holds the place of the big card. */
-@Composable
-private fun CompactContinueCard(level: Level, onContinue: () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
-    val round = level.nextRound?.number
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .softShadow(shape, raised = true)
-            .clip(shape)
-            .drawBehind { drawRect(cssGradient(size, CONTINUE_DEGREES, ContinueFrom, ContinueTo)) }
-            .clickable(role = Role.Button, onClick = onContinue)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    val questions = localDigits(event.questionCount)
+    BannerCard(
+        title = local(event.titleBn, event.titleEn),
+        body = if (daysLeft == 0L) {
+            stringResource(R.string.home_event_last_day, questions)
+        } else {
+            stringResource(R.string.home_event_days_left, questions, localDigits(daysLeft.toInt()))
+        },
+        container = art.accent,
+        content = art.onAccent,
+        onClick = onOpen,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = if (round == null) {
-                    stringResource(R.string.home_level_chip, localDigits(level.number), level.titleBn)
-                } else {
-                    stringResource(R.string.home_level_round, localDigits(level.number), localDigits(round))
-                },
-                style = DeshTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = GREETING_ALPHA),
-                maxLines = 1,
-            )
-            Text(
-                stringResource(if (round == null) R.string.home_continue_replay else R.string.home_continue),
-                style = DeshTheme.typography.titleMedium,
-                color = Color.White,
-            )
-        }
-        Box(Modifier.size(48.dp).background(DeshTheme.colors.gold, Radius.full), contentAlignment = Alignment.Center) {
-            Icon(painterResource(DeshIcons.PlayArrowFilled), contentDescription = null, tint = ContinueInk, modifier = Modifier.size(28.dp))
-        }
+        EventBadge(art, 56.dp)
     }
 }
 
 private val Dhaka = ZoneId.of("Asia/Dhaka")
-private val DESIGN_STATUS_BAR = 36.dp
-private val BACKDROP_HEIGHT = 300.dp
-private const val BACKDROP_DEGREES = 143.94
-private val BACKDROP_DISC = 150.dp
-private val BACKDROP_DISC_TOP = 40.dp
-private val BACKDROP_DISC_OVERHANG = 8.dp
-private const val CONTINUE_DEGREES = 167.3
-private val ContinueFrom = Color(0xFF6A4BFF)
-private val ContinueTo = Color(0xFF2A1B7A)
-private val ContinueInk = Color(0xFF1B1640)
-private const val GREETING_ALPHA = 0.85f
+
+/** The parts of the app that are not a tab, each with its name under its icon. */
+@Composable
+private fun Shortcuts(shortcuts: List<Shortcut>) {
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        shortcuts.forEach { shortcut ->
+            val interaction = remember { MutableInteractionSource() }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .pressScale(interaction)
+                    .clickable(interaction, indication = null, role = Role.Button, onClick = shortcut.onOpen),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().height(50.dp).background(DeshTheme.colors.surface, RoundedCornerShape(18.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painterResource(shortcut.icon),
+                        contentDescription = null,
+                        tint = DeshTheme.colors.textBrand,
+                        modifier = Modifier.size(25.dp),
+                    )
+                }
+                Text(
+                    stringResource(shortcut.label),
+                    style = DeshTheme.typography.labelSmall,
+                    color = DeshTheme.colors.textPrimary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+/** Shown to guests: their progress lives only on this phone until they sign in. */
+@Composable
+private fun SaveProgressCard(onSignIn: () -> Unit) {
+    val colors = DeshTheme.colors
+    BannerCard(
+        title = stringResource(R.string.home_sign_in_title),
+        body = stringResource(R.string.home_sign_in_body),
+        container = colors.surface,
+        content = colors.textPrimary,
+        onClick = onSignIn,
+    ) {
+        Icon(painterResource(DeshIcons.Google), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(28.dp))
+    }
+}
+
+@Composable
+internal fun local(bn: String, en: String): String =
+    if (LocalConfiguration.current.locales[0].language == "en" && en.isNotBlank()) en else bn
+
+private val SHEET_TOP = 546.dp
+private val EVENT_SHEET_TOP = 462.dp

@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -33,7 +32,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
-import com.smartlab.deshbujhi.core.designsystem.component.cssGradient
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.AppError
@@ -46,15 +44,6 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /** The teal of everything that belongs to a class. */
-internal val ClassTealTop = Color(0xFF2FC6B0)
-internal val ClassTealBottom = Color(0xFF0F7A78)
-
-/** The teal gradient behind the class hero cards, drawn at the angle of the design. */
-internal fun Modifier.classGradient(degrees: Double): Modifier = drawWithCache {
-    val brush = cssGradient(size, degrees, ClassTealTop, ClassTealBottom)
-    onDrawBehind { drawRect(brush) }
-}
-
 /** What went wrong in a way every class screen can tell the player. */
 enum class ClassProblem { OFFLINE, OTHER }
 

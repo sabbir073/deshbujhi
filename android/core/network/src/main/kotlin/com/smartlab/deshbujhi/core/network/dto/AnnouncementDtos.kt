@@ -31,4 +31,14 @@ data class AppStatusDto(
     val maintenance: Boolean = false,
     @SerialName("maintenance_message_bn") val maintenanceMessageBn: String? = null,
     @SerialName("maintenance_message_en") val maintenanceMessageEn: String? = null,
+    val splash: SplashDto? = null,
+)
+
+@Serializable
+data class SplashDto(
+    val version: String,
+    @SerialName("image_url") val imageUrl: String,
+    val background: String = "",
+    @SerialName("line_bn") val lineBn: String = "",
+    @SerialName("line_en") val lineEn: String = "",
 )

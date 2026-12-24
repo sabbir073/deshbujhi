@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -23,7 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -82,7 +83,7 @@ fun DeshTopBar(
         }
         Text(
             title,
-            style = DeshTheme.typography.titleMedium,
+            style = DeshTheme.typography.titleSmall,
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -112,7 +113,7 @@ fun DeshTabBar(
     ) {
         Text(
             title,
-            style = DeshTheme.typography.titleLarge,
+            style = DeshTheme.typography.headline,
             color = DeshTheme.colors.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -122,7 +123,7 @@ fun DeshTabBar(
     }
 }
 
-/** A round 44dp icon button on a white disc, as used in headers. */
+/** A round icon button on a soft disc, as used in headers. */
 @Composable
 fun DeshIconButton(
     @DrawableRes iconRes: Int,
@@ -131,18 +132,18 @@ fun DeshIconButton(
     modifier: Modifier = Modifier,
     container: Color = DeshTheme.colors.surface,
     tint: Color = DeshTheme.colors.textPrimary,
-    outlined: Boolean = true,
+    outlined: Boolean = false,
 ) {
     Box(
         modifier = modifier
-            .size(44.dp)
+            .size(48.dp)
             .clip(Radius.full)
             .background(container)
             .then(if (outlined) Modifier.border(1.5.dp, DeshTheme.colors.border, Radius.full) else Modifier)
             .clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(iconRes), contentDescription = description, tint = tint, modifier = Modifier.size(22.dp))
+        Icon(painterResource(iconRes), contentDescription = description, tint = tint, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -172,7 +173,10 @@ private const val OVERLAY_BUTTON_ALPHA = 0.18f
 
 data class NavTab(val label: String, @DrawableRes val icon: Int, @DrawableRes val selectedIcon: Int)
 
-/** The bottom bar with the four main tabs. The selected tab gets a soft pill and a filled icon. */
+/**
+ * The bottom bar with the four main tabs: a rounded tile that floats above the gesture area.
+ * The selected tab has the brand colour and a filled icon.
+ */
 @Composable
 fun DeshNavigationBar(
     tabs: List<NavTab>,
@@ -181,56 +185,50 @@ fun DeshNavigationBar(
     modifier: Modifier = Modifier,
 ) {
     val c = DeshTheme.colors
-    Column(modifier.fillMaxWidth().background(c.surface).navigationBarsPadding()) {
-        HorizontalDivider(color = c.border, thickness = 1.dp)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(79.dp)
-                .padding(horizontal = 12.dp)
-                .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            tabs.forEachIndexed { index, tab ->
-                val selected = index == selectedIndex
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .selectable(
-                            selected = selected,
-                            role = Role.Tab,
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = { onSelect(index) },
-                        ),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 60.dp, height = 32.dp)
-                            .background(if (selected) c.primarySoft else Color.Transparent, Radius.full),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painterResource(if (selected) tab.selectedIcon else tab.icon),
-                            contentDescription = null,
-                            tint = if (selected) c.textBrand else c.textSecondary,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                    Text(
-                        tab.label,
-                        style = DeshTheme.typography.labelSmall,
-                        color = if (selected) c.textBrand else c.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(c.canvas)
+            .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
+            .clip(NavShape)
+            .background(c.surface)
+            .heightIn(min = 72.dp)
+            .selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tabs.forEachIndexed { index, tab ->
+            val selected = index == selectedIndex
+            val interaction = remember { MutableInteractionSource() }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .selectable(
+                        selected = selected,
+                        role = Role.Tab,
+                        interactionSource = interaction,
+                        indication = null,
+                        onClick = { onSelect(index) },
                     )
-                }
+                    .pressScale(interaction)
+                    .padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                val color = if (selected) c.textBrand else c.textSecondary
+                Icon(
+                    painterResource(if (selected) tab.selectedIcon else tab.icon),
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(28.dp),
+                )
+                Text(tab.label, style = DeshTheme.typography.labelSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 }
+
+private val NavShape = RoundedCornerShape(28.dp)
 
 /** The 52 by 32 switch of the design. */
 @Composable
@@ -256,7 +254,7 @@ fun DeshSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
             Modifier
                 .offset(x = thumbStart)
                 .size(if (checked) 24.dp else 16.dp)
-                .background(if (checked) c.surface else c.textTertiary, Radius.full),
+                .background(if (checked) Color.White else c.textSecondary, Radius.full),
         )
     }
 }

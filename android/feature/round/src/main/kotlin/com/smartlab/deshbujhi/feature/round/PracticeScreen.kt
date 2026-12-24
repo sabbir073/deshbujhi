@@ -1,21 +1,14 @@
 package com.smartlab.deshbujhi.feature.round
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
-import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
+import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 
@@ -30,47 +23,23 @@ fun PracticeRoute(levelNumber: Int, onClose: () -> Unit, modifier: Modifier = Mo
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    Column(
-        modifier
-            .fillMaxSize()
-            .background(DeshTheme.colors.canvas)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-    ) {
-        when (val s = state) {
-            PracticeUiState.Loading -> {
-                DeshTopBar(
-                    title = stringResource(R.string.practice_title),
-                    onNavigate = onClose,
-                    navigateLabel = stringResource(R.string.review_close),
-                    close = true,
-                )
-                LoadingScreen()
-            }
+    when (val s = state) {
+        is PracticeUiState.Playing -> RoundContent(
+            state = s.round,
+            onGoTo = viewModel::goTo,
+            onPrevious = viewModel::previous,
+            onNext = viewModel::next,
+            onSelectOption = viewModel::selectOption,
+            onMoveStep = viewModel::moveOrderStep,
+            onTapMatchItem = viewModel::tapMatchItem,
+            onSubmit = viewModel::submit,
+            onSubmitFailureShown = viewModel::submitFailureShown,
+            onLeave = onClose,
+            modifier = modifier,
+        )
 
-            is PracticeUiState.Failed -> {
-                DeshTopBar(
-                    title = stringResource(R.string.practice_title),
-                    onNavigate = onClose,
-                    navigateLabel = stringResource(R.string.review_close),
-                    close = true,
-                )
-                PracticeFailed(s.reason, onRetry = viewModel::start, onClose = onClose)
-            }
-
-            is PracticeUiState.Playing -> RoundContent(
-                state = s.round,
-                onGoTo = viewModel::goTo,
-                onPrevious = viewModel::previous,
-                onNext = viewModel::next,
-                onSelectOption = viewModel::selectOption,
-                onMoveStep = viewModel::moveOrderStep,
-                onTapMatchItem = viewModel::tapMatchItem,
-                onSubmit = viewModel::submit,
-                onSubmitFailureShown = viewModel::submitFailureShown,
-                onLeave = onClose,
-            )
-
-            is PracticeUiState.Done -> ReviewPane(
+        is PracticeUiState.Done -> PlainPage(modifier) {
+            ReviewPane(
                 title = stringResource(R.string.practice_result_title),
                 summary = ReviewSummary(
                     correct = s.result.correctCount,
@@ -81,6 +50,16 @@ fun PracticeRoute(levelNumber: Int, onClose: () -> Unit, modifier: Modifier = Mo
                 questions = s.result.questions,
                 onClose = onClose,
             )
+        }
+
+        else -> PlainPage(modifier) {
+            DeshTopBar(
+                title = stringResource(R.string.practice_title),
+                onNavigate = onClose,
+                navigateLabel = stringResource(R.string.review_close),
+                close = true,
+            )
+            if (s is PracticeUiState.Failed) PracticeFailed(s.reason, onRetry = viewModel::start, onClose = onClose) else LoadingScreen()
         }
     }
 }

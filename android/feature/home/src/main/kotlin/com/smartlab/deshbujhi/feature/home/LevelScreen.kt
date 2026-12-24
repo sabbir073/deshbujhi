@@ -63,7 +63,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.RoundNodeState
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
 import com.smartlab.deshbujhi.core.designsystem.component.dashedBorder
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.Round
@@ -365,7 +364,6 @@ private fun ScoreTag(text: String, modifier: Modifier = Modifier) {
         style = DeshTheme.typography.labelSmall,
         color = DeshTheme.colors.textPrimary,
         modifier = modifier
-            .softShadow(Radius.full)
             .background(DeshTheme.colors.surface, Radius.full)
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )

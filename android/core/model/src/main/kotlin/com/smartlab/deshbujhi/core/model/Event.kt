@@ -2,20 +2,6 @@ package com.smartlab.deshbujhi.core.model
 
 import java.time.LocalDate
 
-/** The colours, the mascot and the pictures of a national-day event. The server names one by its key. */
-enum class EventTheme(val key: String) {
-    VICTORY_DAY("victory_day"),
-    EKUSHE("ekushe"),
-    INDEPENDENCE_DAY("independence_day"),
-    BOISHAKH("boishakh"),
-    ;
-
-    companion object {
-        /** A theme this version does not know is shown as Victory Day, the flag's own colours. */
-        fun of(key: String): EventTheme = entries.firstOrNull { it.key == key } ?: VICTORY_DAY
-    }
-}
-
 /** One row of an event's leaderboard. */
 data class EventLeader(
     val rank: Int,
@@ -31,10 +17,15 @@ data class EventLeader(
 /** The player's own place in an event. */
 data class EventStanding(val rank: Int, val score: Int)
 
-/** The national-day event that runs today. */
+/** The special day that runs today. The app knows no day by name: everything about it comes from the server. */
 data class Event(
     val key: String,
-    val theme: EventTheme,
+    /** One of the built-in looks, or "custom" for a day with its own picture. */
+    val theme: String,
+    /** The picture of the day, as a path on our server. Null for a day without one. */
+    val imageUrl: String?,
+    /** The main colour of the day, such as #006a4e. Blank when the look decides. */
+    val accent: String,
     val titleBn: String,
     val titleEn: String,
     val introBn: String,

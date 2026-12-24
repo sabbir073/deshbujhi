@@ -45,7 +45,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.QrCode
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.ClassCard
 import com.smartlab.deshbujhi.core.model.ClassCode
@@ -160,7 +159,7 @@ private fun Code(card: ClassCard, justCreated: Boolean, onGoToClass: () -> Unit)
             )
             CodeBoxes(code)
             val qrShape = RoundedCornerShape(24.dp)
-            Box(Modifier.softShadow(qrShape).background(c.surface, qrShape).padding(16.dp)) {
+            Box(Modifier.background(c.surface, qrShape).padding(16.dp)) {
                 QrCode(link, stringResource(R.string.class_code_qr), c.textPrimary, Modifier.size(140.dp))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

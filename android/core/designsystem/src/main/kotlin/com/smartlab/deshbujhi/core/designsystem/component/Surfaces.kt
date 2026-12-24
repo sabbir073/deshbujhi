@@ -1,8 +1,10 @@
 package com.smartlab.deshbujhi.core.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,34 +27,27 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 
-private val ShadowTint = Color(0xFF2A1B7A)
-
-/** The two soft shadows of the design: "elev/1" under cards, "elev/2" under hero cards. */
-fun Modifier.softShadow(shape: Shape, raised: Boolean = false): Modifier = shadow(
-    elevation = if (raised) 12.dp else 3.dp,
-    shape = shape,
-    ambientColor = ShadowTint.copy(alpha = if (raised) 0.35f else 0.25f),
-    spotColor = ShadowTint.copy(alpha = if (raised) 0.35f else 0.25f),
-)
-
-/** A white card with a soft shadow, the usual container of a row on a screen. */
+/** A flat tile, the usual container of a row on a screen. It shrinks a little while pressed when it opens something. */
 @Composable
 fun SurfaceCard(
     modifier: Modifier = Modifier,
@@ -62,12 +57,19 @@ fun SurfaceCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .softShadow(shape)
+            .then(if (onClick != null) Modifier.pressScale(interaction) else Modifier)
             .clip(shape)
             .background(color)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(interaction, LocalIndication.current, role = Role.Button, onClick = onClick)
+                } else {
+                    Modifier
+                },
+            )
             .padding(contentPadding),
     ) {
         content()
@@ -90,12 +92,42 @@ fun IconTile(
     }
 }
 
+/** A number and what it counts, as in the rows of tiles on profiles and before a quiz. */
+@Composable
+fun StatTile(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    container: Color = DeshTheme.colors.surface,
+    valueColor: Color = DeshTheme.colors.textPrimary,
+    labelColor: Color = DeshTheme.colors.textSecondary,
+    onClick: (() -> Unit)? = null,
+) {
+    SurfaceCard(
+        modifier.semantics(mergeDescendants = true) {},
+        color = container,
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 12.dp),
+        onClick = onClick,
+    ) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            FittingText(value, DeshTheme.typography.titleLarge, valueColor, maxLines = 1, minSize = 14.sp)
+            Text(
+                label,
+                style = DeshTheme.typography.bodySmall,
+                color = labelColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 @Composable
 fun DeshProgressBar(
     fraction: Float,
     modifier: Modifier = Modifier,
     height: Dp = 8.dp,
-    track: Color = DeshTheme.colors.surfaceMuted,
+    track: Color = DeshTheme.colors.borderStrong,
     color: Color = DeshTheme.colors.gold,
 ) {
     Box(modifier.height(height).clip(Radius.full).background(track)) {
@@ -131,7 +163,7 @@ fun Tag(
     }
 }
 
-/** The bottom sheet of the design: 28dp top corners, a short handle, content centred unless told otherwise. */
+/** The bottom sheet of the design: 36dp top corners, a short handle, content centred unless told otherwise. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeshBottomSheet(
@@ -144,8 +176,9 @@ fun DeshBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = DeshTheme.colors.surface,
+        shape = Radius.sheet,
+        containerColor = DeshTheme.colors.canvas,
+        scrimColor = SheetShade,
         dragHandle = {
             Box(
                 Modifier
@@ -169,7 +202,7 @@ fun DeshBottomSheet(
     }
 }
 
-/** The centred dialog of the design: a white card with 28dp corners and stacked content. */
+/** The centred dialog of the design: a card with 36dp corners and stacked content. */
 @Composable
 fun DeshDialog(
     onDismiss: () -> Unit,
@@ -184,8 +217,8 @@ fun DeshDialog(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(DeshTheme.colors.surface)
+                .clip(RoundedCornerShape(36.dp))
+                .background(DeshTheme.colors.canvas)
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -195,9 +228,8 @@ fun DeshDialog(
     }
 }
 
-private val HeroTop = Color(0xFF6A4BFF)
-private val HeroBottom = Color(0xFF2A1B7A)
+/** What lies between a sheet and the page under it. */
+private val SheetShade = Color(0x9E0E0A2B)
 
-/** The gradient of the purple hero cards and screens, from the top left to the bottom right. */
-val HeroBrush: Brush
-    get() = Brush.linearGradient(listOf(HeroTop, HeroBottom), start = Offset.Zero, end = Offset.Infinite)
+/** The flat brand colour behind full-screen moments. */
+val HeroBrush: Brush = SolidColor(Color(0xFF4326E8))

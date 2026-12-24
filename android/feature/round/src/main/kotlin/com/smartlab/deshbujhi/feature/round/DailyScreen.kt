@@ -1,29 +1,18 @@
 package com.smartlab.deshbujhi.feature.round
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -37,17 +26,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -58,33 +41,30 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
-import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
-import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshProgressBar
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
+import com.smartlab.deshbujhi.core.designsystem.component.StatTile
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
-import com.smartlab.deshbujhi.core.designsystem.component.Tag
-import com.smartlab.deshbujhi.core.designsystem.component.TimerPill
-import com.smartlab.deshbujhi.core.designsystem.component.TimerState
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.DailyQuestion
 import com.smartlab.deshbujhi.core.model.DailyResult
+import com.smartlab.deshbujhi.core.model.isAnsweredBy
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
 
 /** What the result of the daily challenge shows on top of itself. */
 private enum class DailyPane { Result, Answers, Share }
@@ -98,27 +78,25 @@ fun DailyRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Da
     when (val s = state) {
         is DailyUiState.Intro -> DailyIntro(s, onStart = viewModel::start, onStartFailureShown = viewModel::startFailureShown, onClose, modifier)
 
-        is DailyUiState.Playing -> Screen(modifier) {
-            DailyPlay(
-                state = s,
-                onSelectOption = viewModel::selectOption,
-                onNext = viewModel::next,
-                onSubmitFailureShown = viewModel::submitFailureShown,
-                onLeave = onClose,
-            )
-        }
+        is DailyUiState.Playing -> DailyPlay(
+            state = s,
+            onSelectOption = viewModel::selectOption,
+            onNext = viewModel::next,
+            onSubmitFailureShown = viewModel::submitFailureShown,
+            onLeave = onClose,
+            modifier = modifier,
+        )
 
         is DailyUiState.Done -> when (pane) {
-            DailyPane.Result -> Screen(modifier) {
-                DailyResultContent(
-                    result = s.result,
-                    onSeeAnswers = { pane = DailyPane.Answers },
-                    onShare = { pane = DailyPane.Share },
-                    onClose = onClose,
-                )
-            }
+            DailyPane.Result -> DailyResultContent(
+                result = s.result,
+                onSeeAnswers = { pane = DailyPane.Answers },
+                onShare = { pane = DailyPane.Share },
+                onClose = onClose,
+                modifier = modifier,
+            )
 
-            DailyPane.Answers -> Screen(modifier) {
+            DailyPane.Answers -> PlainPage(modifier) {
                 BackHandler { pane = DailyPane.Result }
                 ReviewPane(
                     title = stringResource(R.string.daily_review_title),
@@ -139,7 +117,7 @@ fun DailyRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Da
             }
         }
 
-        else -> Screen(modifier) {
+        else -> PlainPage(modifier) {
             DeshTopBar(
                 title = stringResource(R.string.daily_title),
                 onNavigate = onClose,
@@ -158,17 +136,6 @@ fun DailyRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Da
             }
         }
     }
-}
-
-@Composable
-private fun Screen(modifier: Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(DeshTheme.colors.canvas)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-        content = content,
-    )
 }
 
 @Composable
@@ -210,77 +177,34 @@ private fun DailyIntro(
         }
     }
 
-    Box(
-        modifier
-            .fillMaxSize()
-            .drawBehind {
-                drawRect(angledBrush(size, INTRO_GRADIENT_DEGREES))
-                // The two soft circles of the design, placed on its 412 wide frame.
-                val unit = size.width / DESIGN_WIDTH
-                val tint = Color.White.copy(alpha = CIRCLE_ALPHA)
-                drawCircle(tint, 100f * unit, Offset(360f * unit, 160f * unit))
-                drawCircle(tint, 90f * unit, Offset(20f * unit, 510f * unit))
-            },
-    ) {
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = maxHeight)
-                    .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.Start)
-                        .size(44.dp)
-                        .clip(Radius.full)
-                        .background(Color.White.copy(alpha = CLOSE_ALPHA))
-                        .clickable(role = Role.Button, onClick = onClose),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painterResource(DeshIcons.Close),
-                        contentDescription = stringResource(R.string.daily_close),
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp),
+    Box(modifier) {
+        ScenePage(
+            sheetTop = 560.dp,
+            maxShare = INTRO_SCENE_SHARE,
+            // The challenge has a golden sky of its own, so it never looks like a level round.
+            scene = { LandscapeScene(level = null, palette = scenePalette(DailySky), sunX = 206f, sunAbove = 190f, sunRadius = 148f, palmX = 372f) },
+            header = {
+                Column(Modifier.fillMaxSize()) {
+                    DeshTopBar(
+                        title = dayAndMonth(daily.date),
+                        onNavigate = onClose,
+                        navigateLabel = stringResource(R.string.daily_close),
+                        close = true,
+                        contentColor = Color.White,
                     )
-                }
-                Mascot(MascotPose.Point, size = 190.dp)
-                Tag(
-                    text = dayAndMonth(daily.date),
-                    container = Color.White.copy(alpha = CHIP_ALPHA),
-                    contentColor = Color.White,
-                    iconRes = DeshIcons.CalendarMonth,
-                    padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                )
-                Text(
-                    stringResource(R.string.daily_title),
-                    style = DeshTheme.typography.display,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    stringResource(R.string.daily_intro_body, localDigits(daily.questionCount)),
-                    style = DeshTheme.typography.bodyLarge,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(max = 320.dp),
-                )
-                SurfaceCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
-                    Row {
-                        InfoColumn(DeshIcons.Quiz, localDigits(daily.questionCount), stringResource(R.string.daily_info_questions))
-                        InfoColumn(
-                            DeshIcons.TimerFilled,
-                            stringResource(R.string.daily_minutes, localDigits(daily.timeLimitSeconds / SECONDS_PER_MINUTE)),
-                            stringResource(R.string.daily_info_time),
-                        )
-                        InfoColumn(DeshIcons.Group, localGrouped(daily.players.toLong()), stringResource(R.string.daily_info_played))
+                    Text(
+                        stringResource(R.string.daily_title),
+                        style = DeshTheme.typography.display,
+                        color = Color.White,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).semantics { heading() },
+                    )
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                        Mascot(MascotPose.Timer, size = 236.dp, modifier = Modifier.padding(bottom = 18.dp))
                     }
                 }
-                Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
+            },
+            footer = {
                 DeshButton(stringResource(R.string.daily_start), onStart, Modifier.fillMaxWidth(), enabled = !state.starting)
                 Text(
                     stringResource(
@@ -288,28 +212,29 @@ private fun DailyIntro(
                         localDigits((state.minutesToNext / MINUTES_PER_HOUR).toInt()),
                         localDigits((state.minutesToNext % MINUTES_PER_HOUR).toInt()),
                     ),
-                    style = DeshTheme.typography.caption,
-                    color = Color.White.copy(alpha = NOTE_ALPHA),
+                    style = DeshTheme.typography.bodySmall,
+                    color = DeshTheme.colors.textSecondary,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
+            },
+        ) {
+            Text(
+                stringResource(R.string.daily_intro_body, localDigits(daily.questionCount)),
+                style = DeshTheme.typography.bodyLarge,
+                color = DeshTheme.colors.textPrimary,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile(localDigits(daily.questionCount), stringResource(R.string.daily_info_questions), Modifier.weight(1f))
+                StatTile(
+                    stringResource(R.string.daily_minutes, localDigits(daily.timeLimitSeconds / SECONDS_PER_MINUTE)),
+                    stringResource(R.string.daily_info_time),
+                    Modifier.weight(1f),
+                )
+                StatTile(localGrouped(daily.players.toLong()), stringResource(R.string.daily_info_played), Modifier.weight(1f))
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
-    }
-}
-
-@Composable
-private fun androidx.compose.foundation.layout.RowScope.InfoColumn(@DrawableRes iconRes: Int, value: String, label: String) {
-    Column(
-        modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {},
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(painterResource(iconRes), null, tint = DeshTheme.colors.goldStrong, modifier = Modifier.size(18.dp))
-            Text(value, style = DeshTheme.typography.titleMedium, color = DeshTheme.colors.textPrimary)
-        }
-        Text(label, style = DeshTheme.typography.caption, color = DeshTheme.colors.textSecondary)
     }
 }
 
@@ -323,12 +248,13 @@ private fun dayAndMonth(date: LocalDate): String {
 // ---- Play -----------------------------------------------------------------
 
 @Composable
-private fun androidx.compose.foundation.layout.ColumnScope.DailyPlay(
+private fun DailyPlay(
     state: DailyUiState.Playing,
     onSelectOption: (String) -> Unit,
     onNext: () -> Unit,
     onSubmitFailureShown: () -> Unit,
     onLeave: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -342,35 +268,35 @@ private fun androidx.compose.foundation.layout.ColumnScope.DailyPlay(
         }
     }
 
-    Box(Modifier.weight(1f)) {
-        Column(Modifier.fillMaxSize()) {
-            DailyPlayBar(state, onClose = { confirmLeave = true })
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                DailyQuestionCard(state.question.prompt)
-                AnswerArea(
-                    question = state.question,
-                    selected = state.answers[state.question.id].orEmpty(),
-                    pendingMatchItem = null,
-                    enabled = !state.submitting,
-                    onSelectOption = onSelectOption,
-                    onMoveStep = { _, _ -> },
-                    onTapMatchItem = {},
-                )
-            }
+    val questions = state.attempt.questions
+    QuizPage(
+        title = stringResource(R.string.daily_title),
+        closeLabel = stringResource(R.string.daily_close),
+        onClose = { confirmLeave = true },
+        route = QuizRoute(questions.map { it.isAnsweredBy(state.answers[it.id]) }, state.index),
+        clock = QuizClock(state.secondsLeft, state.attempt.timeLimitSeconds, LAST_SECONDS),
+        snackbar = snackbar,
+        modifier = modifier,
+        footer = {
             DeshButton(
-                text = stringResource(if (state.isLastQuestion) R.string.round_submit else R.string.daily_next),
+                text = stringResource(if (state.isLastQuestion) R.string.round_submit else R.string.round_next_question),
                 onClick = onNext,
-                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 16.dp),
+                modifier = Modifier.weight(1f),
+                style = if (state.isLastQuestion) DeshButtonStyle.Primary else DeshButtonStyle.Strong,
                 enabled = !state.submitting,
             )
-        }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        },
+    ) {
+        QuestionText(state.question.prompt)
+        AnswerArea(
+            question = state.question,
+            selected = state.answers[state.question.id].orEmpty(),
+            pendingMatchItem = null,
+            enabled = !state.submitting,
+            onSelectOption = onSelectOption,
+            onMoveStep = { _, _ -> },
+            onTapMatchItem = {},
+        )
     }
 
     if (confirmLeave) {
@@ -400,136 +326,56 @@ private fun androidx.compose.foundation.layout.ColumnScope.DailyPlay(
     }
 }
 
-@Composable
-private fun DailyPlayBar(state: DailyUiState.Playing, onClose: () -> Unit) {
-    val total = state.attempt.questions.size
-    val time = localDigits(
-        "%02d:%02d".format(state.secondsLeft / SECONDS_PER_MINUTE, state.secondsLeft % SECONDS_PER_MINUTE),
-    )
-    val timeDescription = stringResource(R.string.round_time_left, time)
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DeshIconButton(DeshIcons.Close, stringResource(R.string.daily_close), onClose)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                stringResource(R.string.daily_header, localDigits(state.index + 1), localDigits(total)),
-                style = DeshTheme.typography.labelMedium,
-                color = DeshTheme.colors.textSecondary,
-            )
-            DeshProgressBar((state.index + 1f) / total, Modifier.width(170.dp))
-        }
-        TimerPill(
-            time = time,
-            fractionLeft = state.secondsLeft.toFloat() / state.attempt.timeLimitSeconds.coerceAtLeast(1),
-            state = when {
-                state.secondsLeft <= LAST_SECONDS -> TimerState.LastMinute
-                state.secondsLeft <= WARNING_SECONDS_DAILY -> TimerState.Warning
-                else -> TimerState.Calm
-            },
-            modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = timeDescription },
-        )
-    }
-}
-
-/** The question in the gold frame that sets the challenge apart from a level round. */
-@Composable
-private fun DailyQuestionCard(prompt: String) {
-    val colors = DeshTheme.colors
-    val shape = RoundedCornerShape(20.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .softShadow(shape)
-            .clip(shape)
-            .background(colors.surface)
-            .border(2.dp, colors.gold, shape)
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Tag(
-            text = stringResource(R.string.daily_tag),
-            container = colors.goldSoft,
-            contentColor = colors.goldStrong,
-            iconRes = DeshIcons.BoltFilled,
-        )
-        Text(prompt, style = DeshTheme.typography.titleLarge, color = colors.textPrimary)
-    }
-}
-
 // ---- Result ---------------------------------------------------------------
 
 @Composable
-private fun androidx.compose.foundation.layout.ColumnScope.DailyResultContent(
+private fun DailyResultContent(
     result: DailyResult,
     onSeeAnswers: () -> Unit,
     onShare: () -> Unit,
     onClose: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    DeshTopBar(
-        title = stringResource(R.string.daily_result_title),
-        onNavigate = onClose,
-        navigateLabel = stringResource(R.string.daily_close),
-        close = true,
-    )
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ScenePage(
+        sheetTop = 420.dp,
+        modifier = modifier,
+        scene = { ScoreScene(DailySky, MascotPose.Cheer) },
+        header = {
+            ScoreHeader(
+                title = stringResource(R.string.daily_result_title),
+                closeLabel = stringResource(R.string.daily_close),
+                onClose = onClose,
+                headline = null,
+                score = localDigits("${result.correctCount}/${result.total}"),
+                color = Color.White,
+            )
+        },
+        footer = {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                DeshButton(stringResource(R.string.daily_see_answers), onSeeAnswers, Modifier.weight(1f), style = DeshButtonStyle.Neutral)
+                DeshButton(stringResource(R.string.daily_share), onShare, Modifier.weight(1f))
+            }
+        },
     ) {
-        ScoreHero(result)
+        Text(
+            result.betterThanPercent
+                ?.let { stringResource(R.string.daily_better_than, localDigits(it)) }
+                ?: stringResource(R.string.daily_first),
+            style = DeshTheme.typography.titleLarge,
+            color = DeshTheme.colors.textPrimary,
+        )
+        Text(
+            stringResource(R.string.daily_players, localGrouped(result.players.toLong())),
+            style = DeshTheme.typography.bodyMedium,
+            color = DeshTheme.colors.textSecondary,
+        )
         Text(
             stringResource(R.string.daily_stats_title),
-            style = DeshTheme.typography.titleSmall,
+            style = DeshTheme.typography.titleMedium,
             color = DeshTheme.colors.textPrimary,
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
         )
         result.questions.forEach { StatRow(it) }
-    }
-    Row(
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DeshButton(stringResource(R.string.daily_see_answers), onSeeAnswers, Modifier.weight(1f), style = DeshButtonStyle.Neutral)
-        DeshButton(stringResource(R.string.daily_share), onShare, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun ScoreHero(result: DailyResult) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .drawBehind { drawRect(angledBrush(size, RESULT_GRADIENT_DEGREES)) }
-            .padding(18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-            Text(
-                localDigits("${result.correctCount}/${result.total}"),
-                style = DeshTheme.typography.display,
-                color = Color.White,
-            )
-            Text(
-                result.betterThanPercent
-                    ?.let { stringResource(R.string.daily_better_than, localDigits(it)) }
-                    ?: stringResource(R.string.daily_first),
-                style = DeshTheme.typography.labelLarge,
-                color = Color.White,
-            )
-            Text(
-                stringResource(R.string.daily_players, localGrouped(result.players.toLong())),
-                style = DeshTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = NOTE_ALPHA),
-            )
-        }
-        Mascot(MascotPose.Cheer, size = 100.dp)
     }
 }
 
@@ -576,37 +422,16 @@ private fun StatRow(stat: DailyQuestion) {
     }
 }
 
-/** The orange of the challenge as a CSS gradient of [degrees], which is how the design gives it. */
-private fun angledBrush(size: Size, degrees: Double): Brush {
-    val angle = Math.toRadians(degrees)
-    val across = sin(angle).toFloat()
-    val down = -cos(angle).toFloat()
-    val half = (abs(size.width * across) + abs(size.height * down)) / 2
-    val centre = Offset(size.width / 2, size.height / 2)
-    return Brush.linearGradient(
-        GRADIENT_START to DailyLight,
-        GRADIENT_END to DailyDeep,
-        start = Offset(centre.x - across * half, centre.y - down * half),
-        end = Offset(centre.x + across * half, centre.y + down * half),
-    )
-}
+/** The golden evening of the challenge. */
+private val DailySky = ScenePalette.Dusk.copy(
+    sky = listOf(Color(0xFFB2341D), Color(0xFFD9541E), Color(0xFFF07B22), Color(0xFFFFA63D), Color(0xFFFFD15C)),
+    farGround = Color(0xFF8C2A3C),
+    midGround = Color(0xFF4A1446),
+)
 
-// The challenge keeps its own orange in both themes, so it never looks like a level round.
-private val DailyLight = Color(0xFFFFB547)
-private val DailyDeep = Color(0xFFF06A1F)
-
-private const val INTRO_GRADIENT_DEGREES = 114.24
-private const val RESULT_GRADIENT_DEGREES = 159.5
-private const val GRADIENT_START = 0.143f
-private const val GRADIENT_END = 0.857f
-private const val DESIGN_WIDTH = 412f
-private const val CIRCLE_ALPHA = 0.1f
-private const val CLOSE_ALPHA = 0.18f
-private const val CHIP_ALPHA = 0.2f
-private const val NOTE_ALPHA = 0.85f
+private const val INTRO_SCENE_SHARE = 0.6f
 private const val SECONDS_PER_MINUTE = 60
 private const val MINUTES_PER_HOUR = 60
 private const val LAST_SECONDS = 30L
-private const val WARNING_SECONDS_DAILY = 60L
 private const val HALF = 50
 private const val PERCENT = 100f

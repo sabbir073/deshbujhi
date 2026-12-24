@@ -27,6 +27,8 @@ data class EventDto(
     @SerialName("intro_en") val introEn: String,
     @SerialName("greeting_bn") val greetingBn: String,
     @SerialName("greeting_en") val greetingEn: String,
+    @SerialName("image_url") val imageUrl: String? = null,
+    val accent: String = "",
     @SerialName("themed_home") val themedHome: Boolean = true,
     val date: String,
     @SerialName("ends_at") val endsAt: String,

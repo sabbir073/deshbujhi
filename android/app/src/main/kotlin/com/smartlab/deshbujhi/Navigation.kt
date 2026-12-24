@@ -255,6 +255,7 @@ fun DeshBujhiNavigation(
                     onSelect = { tab = it },
                     onOpenDuels = { backStack.add(DuelInvite(null)) },
                     onOpenLevel = { level -> backStack.add(Level(level)) },
+                    onPlayRound = { level, round -> backStack.add(newRound(level, round)) },
                     onOpenSignIn = { backStack.add(SignIn) },
                     onOpenMistakes = { backStack.add(Mistakes) },
                     onOpenOffice = { key -> backStack.add(OfficeCard(key)) },

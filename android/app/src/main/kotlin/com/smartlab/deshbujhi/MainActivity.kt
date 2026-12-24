@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -23,11 +24,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
+import com.smartlab.deshbujhi.core.data.PictureRepository
 import com.smartlab.deshbujhi.core.data.UsageTracker
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.GameSounds
 import com.smartlab.deshbujhi.core.designsystem.LocalGameSounds
 import com.smartlab.deshbujhi.core.designsystem.LocalHapticsEnabled
+import com.smartlab.deshbujhi.core.designsystem.component.LocalPictures
+import com.smartlab.deshbujhi.core.designsystem.component.PictureSource
 import com.smartlab.deshbujhi.core.model.AppLink
 import com.smartlab.deshbujhi.core.model.FeelSettings
 import com.smartlab.deshbujhi.core.model.ThemeChoice
@@ -51,6 +55,16 @@ class MainActivity : ComponentActivity() {
     private val appViewModel: AppViewModel by viewModels()
 
     @Inject lateinit var usage: UsageTracker
+
+    @Inject lateinit var pictures: PictureRepository
+
+    private val pictureSource by lazy {
+        object : PictureSource {
+            override fun inMemory(path: String): Bitmap? = pictures.inMemory(path)
+
+            override suspend fun load(path: String): Bitmap? = pictures.load(path)
+        }
+    }
 
     /** Android's own question whether the app may show notifications. The answer needs no handling. */
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -85,6 +99,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalHapticsEnabled provides feel.haptics,
                     LocalGameSounds provides sounds,
+                    LocalPictures provides pictureSource,
                 ) {
                     AppGate {
                         DeshBujhiNavigation(

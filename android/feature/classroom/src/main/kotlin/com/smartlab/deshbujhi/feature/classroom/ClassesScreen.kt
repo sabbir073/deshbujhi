@@ -41,6 +41,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
+import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
@@ -236,7 +237,7 @@ private fun ClassRow(card: ClassCard, line: String, onClick: () -> Unit) {
 @Composable
 internal fun ClassTile(modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).classGradient(135.0),
+        modifier = modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(HeroBrush),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(DeshIcons.School), contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))

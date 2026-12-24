@@ -52,8 +52,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.StatKind
 import com.smartlab.deshbujhi.core.designsystem.component.StatPill
 import com.smartlab.deshbujhi.core.designsystem.component.TimerPill
 import com.smartlab.deshbujhi.core.designsystem.component.TimerState
-import com.smartlab.deshbujhi.core.designsystem.component.pressEdge
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -168,7 +166,6 @@ private fun LearnPanel(height: Dp) {
     PicturePanel(PanelTint.Violet, height, gap = 24.dp) {
         Column(
             modifier = Modifier
-                .softShadow(cardShape, raised = true)
                 .background(colors.surface, cardShape)
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -240,7 +237,6 @@ private fun RewardsPanel(height: Dp) {
         Mascot(MascotPose.Trophy, 200.dp)
         Row(
             modifier = Modifier
-                .pressEdge(colors.primaryStrong, 4.dp, 999.dp)
                 .background(colors.primary, Radius.full)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,

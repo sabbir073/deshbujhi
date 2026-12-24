@@ -31,7 +31,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.IconTile
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Level
 
@@ -102,7 +101,6 @@ internal fun NextLevelSheet(level: Level, onDismiss: () -> Unit) {
                 Box(
                     Modifier
                         .size(44.dp)
-                        .softShadow(Radius.full, raised = true)
                         .background(colors.surface, Radius.full),
                     contentAlignment = Alignment.Center,
                 ) {

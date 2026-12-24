@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -51,7 +51,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSegmentedTabs
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import kotlinx.coroutines.launch
 
@@ -83,7 +82,7 @@ internal fun CommentRevealContent(
         ) {
             ShareCard(
                 card,
-                Modifier.fillMaxWidth().softShadow(ShareCardShape, raised = true).heightIn(min = 440.dp),
+                Modifier.fillMaxWidth().height(560.dp),
             )
             Text(
                 stringResource(R.string.comment_saved_hint),
@@ -142,13 +141,11 @@ internal fun ShareContent(card: ShareCardContent, onBack: () -> Unit, modifier: 
             ShareCard(
                 card,
                 shape
-                    .softShadow(ShareCardShape, raised = true)
                     // Draws the card into a layer as well, so the same pixels can leave as a picture.
                     .drawWithContent {
                         picture.record { this@drawWithContent.drawContent() }
                         drawLayer(picture)
                     },
-                tall = format == FORMAT_STORY,
             )
         }
         Row(

@@ -83,6 +83,7 @@ class AppGateViewModel @Inject constructor(
                 // A failed check never locks anyone out: the screens show their own "no internet".
                 if (_state.value is GateState.Maintenance) _state.value else GateState.Open
             }
+            if (_state.value == GateState.Open) appStatus.saveSplash()
         }
     }
 

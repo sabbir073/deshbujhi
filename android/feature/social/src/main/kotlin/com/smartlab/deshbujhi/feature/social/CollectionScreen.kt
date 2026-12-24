@@ -52,7 +52,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.Medal
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
-import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Badge
 import com.smartlab.deshbujhi.core.model.BadgeList
@@ -172,7 +171,6 @@ private fun BadgeProgress(earned: Int, total: Int, modifier: Modifier = Modifier
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .softShadow(CardShape)
             .clip(CardShape)
             .background(colors.surface)
             .padding(14.dp)
@@ -203,7 +201,6 @@ private fun BadgeCell(badge: Badge, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (badge.earned) Modifier.softShadow(CardShape) else Modifier)
             .clip(CardShape)
             .background(if (badge.earned) colors.surface else colors.surfaceMuted)
             .clickable(role = Role.Button, onClick = onClick)
