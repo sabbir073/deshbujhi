@@ -55,6 +55,14 @@ The API applies the database changes by itself when it starts. Check:
 
 To update later: `git pull`, then the same `up -d --build` command.
 
+### Sharing a server
+
+When another project on the server already holds ports 80 and 443, add `-f infra/compose.shared.yaml`
+after the two compose files and set `EDGE_BIND` in `infra/.env`, for example `172.17.0.1:8480`.
+Our Caddy then opens no public port and answers plain HTTP on that address. The web server in front
+keeps the certificates: give it one site for all our hostnames that passes every request on unchanged,
+for Caddy `reverse_proxy 172.17.0.1:8480`. Nothing else of the other project changes.
+
 ## 5. Google sign-in
 
 In Google Cloud Console, under the Web client, add to **Authorized JavaScript origins**:

@@ -1,0 +1,13 @@
+# For a server that already runs another project whose web server holds ports 80 and 443.
+# Added after compose.prod.yaml. Our Caddy then opens no public port: it answers plain HTTP
+# on one address inside the server, and the web server in front passes our hostnames to it
+# and keeps the HTTPS certificates. See docs/DEPLOY.md, "Sharing a server".
+#   docker compose -f infra/compose.yaml -f infra/compose.prod.yaml -f infra/compose.shared.yaml --env-file infra/.env up -d --build
+services:
+  caddy:
+    environment:
+      # Makes every site in Caddyfile.prod plain HTTP, so Caddy asks for no certificate.
+      SITE_SCHEME: "http://"
+    ports: !override
+      # Reachable only from the server itself and its containers, never from outside.
+      - "${EDGE_BIND:?set EDGE_BIND in infra/.env, such as 172.17.0.1:8480}:80"

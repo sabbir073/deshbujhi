@@ -1,7 +1,13 @@
 # Production: one domain with its hostnames, as in docs/ENGINEERING_PLAN.md section 1.
 # Caddy gets and renews the HTTPS certificates by itself. The names come from infra/.env.
+# SITE_SCHEME is empty here. On a shared server it is "http://" (infra/compose.shared.yaml):
+# the web server in front then holds the certificates and this one answers plain HTTP.
 {
 	email {$ACME_EMAIL}
+	# On a shared server the visitor's address arrives from the web server in front, inside Docker.
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 
 (common) {
@@ -15,7 +21,7 @@
 }
 
 # The public website, and the address the shared links live at.
-{$WEB_HOST}, {$LINK_HOST} {
+{$SITE_SCHEME:}{$WEB_HOST}, {$SITE_SCHEME:}{$LINK_HOST} {
 	import common
 	root * /srv/web
 
@@ -49,12 +55,12 @@
 	}
 }
 
-www.{$WEB_HOST} {
+{$SITE_SCHEME:}www.{$WEB_HOST} {
 	redir https://{$WEB_HOST}{uri} permanent
 }
 
 # The API of the app. The admin API is not offered here; the panel reaches it on its own address.
-{$API_HOST} {
+{$SITE_SCHEME:}{$API_HOST} {
 	import common
 	@admin path /admin/*
 	respond @admin 404
@@ -62,7 +68,7 @@ www.{$WEB_HOST} {
 }
 
 # The admin panel. Its API sits on the same address, so the session cookie stays first-party.
-{$ADMIN_HOST} {
+{$SITE_SCHEME:}{$ADMIN_HOST} {
 	import common
 	header X-Robots-Tag "noindex, nofollow"
 	handle /admin/v1/* {
@@ -74,14 +80,14 @@ www.{$WEB_HOST} {
 }
 
 # Pictures, resized by imgproxy. The addresses are signed and never change, so they cache for long.
-{$MEDIA_HOST} {
+{$SITE_SCHEME:}{$MEDIA_HOST} {
 	import common
 	header Cache-Control "public, max-age=31536000, immutable"
 	reverse_proxy imgproxy:8080
 }
 
 # GlitchTip, our tracker for crashes and errors. The app and the panel send their reports here.
-{$ERRORS_HOST} {
+{$SITE_SCHEME:}{$ERRORS_HOST} {
 	import common
 	header X-Robots-Tag "noindex, nofollow"
 	reverse_proxy glitchtip:8000
