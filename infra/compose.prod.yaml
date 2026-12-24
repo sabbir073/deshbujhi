@@ -29,7 +29,13 @@ services:
       GLITCHTIP_DOMAIN: https://${ERRORS_HOST:?set ERRORS_HOST in infra/.env}
 
   caddy:
-    # The website is built into the image, next to the production Caddyfile.
+    # The website is built into the image, next to the production Caddyfile. The image has a name
+    # of its own, so the build never takes over the tag of the official Caddy image, and the
+    # files that local development mounts over it are left out.
+    image: deshbujhi-caddy
+    volumes: !override
+      - caddydata:/data
+      - caddyconfig:/config
     build:
       context: ..
       dockerfile: infra/caddy/Dockerfile
