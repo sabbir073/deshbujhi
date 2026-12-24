@@ -120,3 +120,48 @@ Default easing: cubic-bezier(0.2, 0, 0, 1). Springs: damping 0.7, stiffness 380.
 | Postcard | Stamp drops from 1.6 to 1 in 220 ms with haptic, postmark fades in 80 ms later. |
 | Screen change | Shared-axis X 300 ms. Sheets slide 320 ms. |
 | Loading | Sun pulses 0.94 to 1 over 900 ms. No grey shimmer over the scene. |
+
+## 8. Special days: nothing fixed
+Figma page 18, rows "Special days" and "Admin panel". The app must not know any day by name. Everything comes from the server, and the old theme keys, fixed badge drawings and fixed doyel outfits go away. Existing events move over as ordinary rows.
+
+Fields of one special day:
+| Field | Notes |
+|---|---|
+| title, greeting, intro, share_line | Bangla required, English optional (falls back to Bangla) |
+| starts_at, ends_at | any length, Dhaka time. Drop the rule of one event per date; if two overlap, `sort_order` decides |
+| mood | `festive` or `calm`. Calm: no confetti, no sound, no doyel unless a front picture is uploaded |
+| background_image, focus_x, focus_y | optional, any size or shape. Focus 0 to 1 marks the point that must stay visible |
+| front_image | optional see-through PNG standing on the scene, bottom right, 136 dp high |
+| badge_image, badge_title | optional; without a picture the badge uses the background |
+| share_image | optional; without it the background is used |
+| main_color, shade_color, accent_color | suggested from the picture, editable |
+| text_on_image | `light` or `dark`, worked out by the server from the top 45 % of the cropped picture, editable |
+| questions | any number from 1 to 50, plus minutes and right answers needed for the badge |
+| show_home_look, show_home_card, show_splash, send_reminder | switches |
+| status | draft, scheduled, live, finished |
+
+Server work on upload: check type and size (JPG, PNG, WebP, up to 8 MB), strip metadata, save WebP at widths 720 and 1080 (target under 200 KB), return the address with a content hash so the phone can cache it for good. Refuse SVG.
+
+How the app draws it:
+- The picture fills the header, cropped around the focus point. Home header 0 to 560, page 0 to 470, question 0 to 320, result 0 to 620.
+- Text shade: a vertical gradient of `shade_color`, 75 % at the top to 0 at y 300. For dark text use the light shade colour at 60 %. The question header uses 72 % because small text sits there.
+- Home: sheet at y 462, special-day card 364 x 76 in `main_color` at y 484, then the round button in the ink tone, which goes with any colour. The rest of home stays where it is.
+- Buttons on special-day screens use `main_color`. If white on it is under 4.5 to 1, use #14103A text.
+- No picture, or it has not loaded: draw the normal sky with rings mixed from `shade_color`, `main_color`, `accent_color` and gold. Never an empty box or a spinner.
+- The badge is a stamp: picture inside a white perforated edge, 8 holes across and 10 down.
+
+## 9. Splash from the server
+Figma page 18, row "Splash".
+1. The Android 12 splash API can only show an icon on a plain colour. Keep it: #4326E8 with the doyel. It cannot change without an update.
+2. The first Compose frame shows the splash saved on the phone: picture, name colour, greeting, shade. It never waits for the network.
+3. After start-up the app asks the server for splashes in the next 14 days and saves the pictures ahead of time (Wi-Fi or mobile, under 200 KB each).
+4. Shown for 1.5 s by default (0.8 to 3 s allowed), or shorter if home is ready and the person taps.
+5. No valid splash, expired, or broken file: the normal scene.
+
+Fields: greeting (Bangla, English), background_image, focus_x, focus_y, name_color, greeting_color, shade_color, starts_at, ends_at, duration_ms, status. Text sizes: name 60 at y 84, greeting 34 at y 170, small line 15 at y 846. Shade 92 % at the top to 0 at y 360, and 90 % at the bottom from y 770, so any picture stays readable.
+
+## 10. Other shared parts on page 18
+- Profile: the avatar is the sun. Rings on the avatar centre (206, 196), avatar 120, ring 140. A bought frame changes the colour of the inner ring. The skyline shows the landmarks of the last four passed levels at scale 0.36 to 0.42 and grows as levels are passed.
+- Badges are stamps, levels are postcards, office cards have a ringed picture on top and text below. Locked: surface colour with a lock.
+- League result: the kite's height tells the story. Up y 170, stayed y 250, down y 330.
+- Pop-ups are sheets with radius 36 over a #0E0A2B shade at 62 %.
