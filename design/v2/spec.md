@@ -303,3 +303,95 @@ Main home, level, question, result, weekly rank and postcard are on page 17 (`79
 - [Error](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5901)
 - [Class, teacher](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5980)
 - [Delete account](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-6116)
+
+## 13. Living sky
+Figma page 19, rows 1 to 3: https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=104-23
+Files: `sky/sky.json` (all numbers and colours), `sky/season/`, `sky/doyel/`, `sky/homes/` (seven finished scenes), `sky/previews/` (all 56 skies and all seasons), `sky/reference_composer.js` (the script that drew them, for exact order and shapes; not app code).
+
+**It is drawn, not stored.** 4 times x 14 weathers x 6 seasons come from shared layers in Compose. Do not ship the preview pictures. Back to front:
+1. Sky fill and rings, colours from `sky_colours[time][weather]`.
+2. Stars at night, sun or moon. The moon shows the real phase, worked out on the phone.
+3. Back clouds. 4. Trees, season back layer, landmark. 5. Front clouds. 6. Hill, puddles, season front layer.
+7. Fog, dust, lightning, rain, hail, wind. 8. Route line, stops, doyel and its extra.
+
+**Where it shows:** home, level, profile and the loading screen. Nowhere else.
+**Never in a round.** In a question the sun is the timer, so the round keeps its own fixed sky from section 7: no weather, season, moon or real sun. Going in: clouds close over home in 350 ms, "round and 10 minutes" stays for 700 ms, clouds part in 350 ms onto the round sky with the sun high. Results, postcards, daily, duel and rank keep their own skies.
+**Order of importance:** special day with its own picture, then the real sky. On a special day without a picture, the special-day colours win.
+
+**Time of day**, from sunrise and sunset worked out on the phone for the district (no network needed):
+| Time | From | To |
+|---|---|---|
+| morning | 40 min before sunrise | halfway between sunrise and solar noon |
+| noon | then | 100 min before sunset |
+| evening | then | 40 min after sunset |
+| night | then | 40 min before sunrise |
+Blend colours and sun position over 20 minutes at each change, so afternoon has its own look.
+
+**Season** from the Bangla calendar on the phone: dates are in `sky.json`. On 14 January (Poush Sankranti) add `kites.svg`, unless it is raining or storming. Night uses the `_night` files.
+
+**Weather to layer**
+| Key | When |
+|---|---|
+| clear, partly_cloudy, cloudy, fog, drizzle, rain, heavy_rain, thunderstorm | straight from the weather code (light rain is drizzle) |
+| storm_wind | wind 14 m/s or more with rain or thunder |
+| windy | wind 10 m/s or more, dry |
+| heat | 36 °C or more, dry, not night |
+| cold_wave | 10 °C or less, dry |
+| haze, hail | only when the source reports them |
+| snow, sleet (players abroad) | cloudy |
+The more severe one wins. Limits are design choices and should be settings on the server.
+
+**Doyel extras:** taro leaf in rain, scarf at 18 °C or less, sunglasses in heat, shocked pose in thunder. Drawn over the doyel in home coordinates (doyel 156 wide at 214, 326). The leaf is a leaf on purpose: an umbrella is a party symbol.
+
+**Data and privacy**
+- Ask for approximate location only, once, on the screen in Figma, never in the background. The phone turns it into a district and sends only the district. Do not store or log coordinates.
+- Our server fetches weather for the 64 district centres and keeps it for up to an hour, respecting the source's expiry time. The phone asks our server at most every 30 minutes while the app is open.
+- Source: MET Norway allows commercial use with credit and asks apps to go through a server ([terms](https://docs.api.met.no/doc/TermsOfService), [licence](https://docs.api.met.no/doc/License)). Its rules require an identifying User-Agent with a contact; use the app's public contact. Open-Meteo's free service is for non-commercial use only ([terms](https://open-meteo.com/en/terms)), so do not use it with a shop in the app.
+- Not confirmed: whether MET Norway reports thunder for Bangladesh. Check on real data. It is not known to report haze or hail.
+- Show the credit line and time in the sky sheet, and in the sources screen.
+- This is decoration, not a warning service. Never word it as a safety alert.
+
+**When something is missing**
+| Missing | Shown |
+|---|---|
+| Location refused | the district chosen by hand or in the profile |
+| No district at all | Dhaka times, no temperature, chip shows only the time of day |
+| No internet, weather under 3 hours old | the saved weather |
+| No internet or older weather | clear sky for the right time, moon and season; chip has the no-signal icon |
+| Phone set to a wrong time | server time from the last contact |
+| Switched off in the sheet | the evening sky, always |
+Never a blank sky or a spinner.
+
+**Chip:** at the right edge, y 108, at most 108 wide, so use the short words in Figma. Touch area 48 dp. It opens the sky sheet. The rest of the sky still opens the level.
+**Title:** soft shadow #14103A at 35 %, blur 12, because the outer ring near the sun is light in the morning and evening.
+**Motion:** rain loops in 900 ms, clouds drift 12 dp in 20 s, fog 16 dp in 14 s, petals and leaves fall in 5 s. Lightning fades in and out over 400 ms, at most once in 20 s, and never flashes the whole screen. Run at 30 frames, only while home is visible. Stop on battery saver and with "remove animations", and show the still picture.
+**Accessibility:** TalkBack reads one line for the sky: "ঢাকা, সকাল, কুয়াশা, ১৬ ডিগ্রি".
+
+## 14. Map of light
+Figma page 19, row 4. File: `map/districts.json`: 64 paths on a 364 x 517 canvas, `id` equals `districts.id` in our database.
+- Light of a district = correct answers this month / goal, from 0 to 1. Goal = the larger of 300 and 15 x players active there in the last 30 days, fixed on the first of the month, so small districts can also be fully lit. Keep both numbers as settings.
+- What counts: correct answers from rounds and the daily challenge, checked on the server, once per question per player per day.
+- Five steps with one colour ramp, in the file. Never green against red, and never colours that look like an election map.
+- Resets on the first day of the month, Dhaka time. Past months stay viewable.
+- A player gives light to one district and can change it once a month. Players abroad choose one too. This is separate from the location used for the sky.
+- National days: a one-day whole-country goal, switched on with the special day in the admin panel.
+- After a round: the map opens with the added light, 2 rings grow from the district in 600 ms, then the colour changes. Only after the first round of the day; later rounds show one line on the result.
+- Tap a district: name tag and panel. Small districts need a touch area of at least 32 dp around the label point. Pinch to zoom up to 3x. TalkBack gets a list of districts sorted by name.
+- Show no player names on the map. Hide player counts under 5.
+- Words: say আলোকিত. Never জ্বলছে or জ্বালিয়েছি, which can read as burning.
+- Home: the daily challenge and the map are two cards of 177 x 62 side by side at y 642. The map card opens the map.
+- No internet: the last saved map with its time.
+- Credit in the sources screen: "District borders: geoBoundaries, CC BY 4.0". The source file had some upazilas in the wrong district; they are corrected here. It is a simplified picture, not a legal map.
+
+## 15. Round timer outside the app
+Figma page 19, row 5.
+- Shows only while a round runs and the app is not on screen. Remove it when the player returns, submits or the time ends.
+- Android 16 and later: a Live Update with `ProgressStyle`: ongoing, promoted, permission `POST_PROMOTED_NOTIFICATIONS`, a title, no custom layout, not colourised ([rules](https://developer.android.com/develop/ui/views/notifications/live-update)).
+- The clock counts down by itself: `setWhen(end)`, `setUsesChronometer(true)`, `setChronometerCountDown(true)`. This also gives the time in the status bar chip. Android draws the digits in the phone's language.
+- The bar shows questions, not time: 10 segments, gold for answered, with the doyel as the tracker icon. Android may freeze the app in the background, so a bar that followed time could stop and mislead. The clock cannot.
+- Android 15 and older: a normal ongoing notification with the same clock and text, no bar.
+- End: `setTimeoutAfter(time left)` removes it. Then one normal notification, "সূর্য ডুবে গেছে". Use an inexact alarm; do not ask for the exact alarm permission.
+- Never show a question or an answer on the lock screen. Silent channel, no sound or vibration.
+- Ask for notification permission only when the player first leaves a round, with the switch on that sheet. If refused, or Live Updates are off, the round works as before. If the player swipes it away, do not post it again in that round.
+- Google lists navigation, calls and deliveries as good uses and does not mention quizzes. A timed round the player started fits the written rules, but that is our reading, so the older notification must work well on its own.
+- Colours, corners and font on the lock screen belong to the phone. Figma shows a close guess.
