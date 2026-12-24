@@ -49,6 +49,22 @@ dupes = {t for t in texts if texts.count(t) > 1}
 if dupes:
     sys.exit("repeated questions: " + "; ".join(sorted(dupes)))
 
+# The live import refuses a question whose text is already in any level, so
+# compare against every other level's built files, not only this draft.
+import glob, unicodedata
+def norm(t): return " ".join(unicodedata.normalize("NFC", t).split())
+taken = {}
+for path in glob.glob(os.path.join(out_dir, "..", "*", "*.csv")):
+    folder = os.path.basename(os.path.dirname(path))
+    if folder == f"{level:02d}" or os.path.basename(path) not in ("questions.csv", "spare.csv"):
+        continue
+    with open(path, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            taken[norm(r["question"])] = folder
+clash = [f"{t} (level {taken[norm(t)]})" for t in texts if norm(t) in taken]
+if clash:
+    sys.exit("already in another level: " + "; ".join(clash))
+
 main = [x for x in Q if x[4] not in SPARE]
 spare = [x for x in Q if x[4] in SPARE]
 for name, items in (("questions", main), ("spare", spare)):
