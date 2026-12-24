@@ -18,6 +18,7 @@ const (
 type candidate struct {
 	id         uuid.UUID
 	difficulty int16
+	// subjectID is the question's topic, if it has one. Areas are not limited.
 	subjectID  *int32
 	factCardID *uuid.UUID
 	kind       store.QuestionType
@@ -26,7 +27,7 @@ type candidate struct {
 func candidatesOf(rows []store.PickQuestionsRow) []candidate {
 	out := make([]candidate, len(rows))
 	for i, row := range rows {
-		out[i] = candidate{id: row.ID, difficulty: row.Difficulty, subjectID: row.SubjectID, factCardID: row.FactCardID, kind: row.Type}
+		out[i] = candidate{id: row.ID, difficulty: row.Difficulty, subjectID: row.TopicID, factCardID: row.FactCardID, kind: row.Type}
 	}
 	return out
 }

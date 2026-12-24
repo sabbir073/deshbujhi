@@ -25,8 +25,11 @@ WHERE user_id = $1
 -- name: PickQuestions :many
 -- The candidates for a draw, best first: unseen questions, then ones answered wrong,
 -- then the ones seen longest ago. The draw then picks by the zone's difficulty mix.
-SELECT q.id, q.difficulty, q.subject_id, q.fact_card_id, q.type
+-- topic_id is the question's subject only when that is a topic under an area: a level is
+-- mostly about one area, so only topics are limited per round.
+SELECT q.id, q.difficulty, t.id AS topic_id, q.fact_card_id, q.type
 FROM questions q
+         LEFT JOIN subjects t ON t.id = q.subject_id AND t.parent_id IS NOT NULL
          LEFT JOIN user_seen_questions s ON s.question_id = q.id AND s.user_id = sqlc.arg(user_id)
 WHERE q.level_id = sqlc.arg(level_id)::int
   AND q.status = 'published'
