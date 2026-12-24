@@ -98,7 +98,7 @@ level,question,office,file
 2,দোকানদার পণ্যের গায়ে লেখা দামের চেয়ে বেশি টাকা চাইছেন। কোথায় অভিযোগ করবেন?,consumer_rights_dncrp,questions.csv
 2,পাসপোর্টের তথ্য জানতে পাসপোর্ট অধিদপ্তরের হটলাইন কোনটি?,passport_office,questions.csv
 2,পাসপোর্ট বাতায়নের নম্বর ____।,passport_office,questions.csv
-2,জাতীয় মানবাধিকার কমিশনে অভিযোগ জানানোর হটলাইন কোনটি?,nhrc,questions.csv
+2,রান্নাঘরে গ্যাসের চুলা থেকে আগুন ছড়িয়ে পড়ছে। ৯৯৯ ছাড়া সরাসরি ফায়ার সার্ভিসের কোন নম্বরে ফোন করবেন?,fire_service,questions.csv
 2,ফসলের রোগ নিয়ে পরামর্শ নিতে কৃষি কল সেন্টারের নম্বর কোনটি?,krishi_call_center_16123,questions.csv
 2,কৃষি কল সেন্টারের নম্বর ____।,krishi_call_center_16123,questions.csv
 2,ধানক্ষেতে পোকা লেগেছে। কৃষক কোন নম্বরে পরামর্শ নেবেন?,krishi_call_center_16123,questions.csv
