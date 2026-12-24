@@ -259,7 +259,7 @@ internal fun BoxScope.ScoreScene(palette: ScenePalette, pose: MascotPose, level:
                 sunRadius = (seen * SCORE_SUN_SIZE).coerceAtMost(148f),
                 landmarkX = 84f,
                 landmarkScale = 0.9f,
-                palmX = 384f,
+                palmX = 398f,
                 pose = pose,
                 poseSize = 124.dp,
             )
@@ -278,27 +278,29 @@ internal fun BoxScope.ScoreHeader(
     color: Color,
     stars: Int? = null,
 ) {
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         DeshTopBar(title, onClose, closeLabel, close = true, contentColor = color)
         if (headline != null) {
             FittingText(
                 headline,
-                DeshTheme.typography.hero,
+                DeshTheme.typography.display,
                 color,
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp).semantics { heading() },
                 maxLines = 1,
                 textAlign = TextAlign.Center,
             )
         }
+        if (stars != null) StarRow(stars, starSize = 32.dp, earnedColor = color, emptyColor = color.copy(alpha = EMPTY_STAR_ALPHA))
     }
     // The score stands on the sun, whose middle is at the same share of the height.
-    Column(
-        modifier = Modifier.align(BiasAlignment(0f, 2 * SCORE_SUN - 1)).padding(horizontal = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (stars != null) StarRow(stars, starSize = 32.dp, earnedColor = Ink, emptyColor = Ink.copy(alpha = EMPTY_STAR_ALPHA))
-        FittingText(score, DeshTheme.typography.score, Ink, Modifier.semantics { heading() }, maxLines = 1, textAlign = TextAlign.Center)
-    }
+    FittingText(
+        score,
+        DeshTheme.typography.score,
+        Ink,
+        Modifier.align(BiasAlignment(0f, 2 * SCORE_SUN - 1)).padding(top = 12.dp, start = 60.dp, end = 60.dp).semantics { heading() },
+        maxLines = 1,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable

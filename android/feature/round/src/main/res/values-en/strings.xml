@@ -261,4 +261,5 @@
     <string name="review_pill_right">Question %1$s, right</string>
     <string name="review_pill_wrong">Question %1$s, wrong</string>
     <string name="review_extra">%1$s: %2$s</string>
+    <string name="daily_tried">Good try! Have a look at the answers</string>
 </resources>

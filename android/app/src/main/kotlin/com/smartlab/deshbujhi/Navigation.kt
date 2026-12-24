@@ -442,13 +442,11 @@ fun DeshBujhiNavigation(
                 ReminderRoute(onDone = { backStack.removeLastOrNull() }, onBack = { backStack.removeLastOrNull() })
             }
             entry<Level> { key ->
-                WithMainTabs(tab, goToTab) {
-                    LevelRoute(
-                        levelNumber = key.number,
-                        onBack = { backStack.removeLastOrNull() },
-                        onPlayRound = { level, round -> backStack.add(newRound(level, round)) },
-                    )
-                }
+                LevelRoute(
+                    levelNumber = key.number,
+                    onBack = { backStack.removeLastOrNull() },
+                    onPlayRound = { level, round -> backStack.add(newRound(level, round)) },
+                )
             }
             entry<Round> { key ->
                 RoundRoute(

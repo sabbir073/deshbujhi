@@ -93,8 +93,8 @@ fun MainScreen(
     BackHandler(enabled = selected != TAB_HOME) { onSelect(TAB_HOME) }
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
-        // Home and the profile draw their own tops under the status bar; the other tabs start below it.
-        val sides = if (selected == TAB_PROFILE || selected == TAB_HOME) WindowInsetsSides.Horizontal else WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+        // The scenes of the other tabs run under the status bar; the collection starts below it.
+        val sides = if (selected == TAB_COLLECTION) WindowInsetsSides.Top + WindowInsetsSides.Horizontal else WindowInsetsSides.Horizontal
         Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(sides))) {
             tabStates.SaveableStateProvider(selected) {
                 when (selected) {

@@ -59,6 +59,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.paleSkyText
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.DailyQuestion
 import com.smartlab.deshbujhi.core.model.DailyResult
@@ -180,6 +181,7 @@ private fun DailyIntro(
     Box(modifier) {
         ScenePage(
             sheetTop = 560.dp,
+            darkHeader = DeshTheme.colors.isDark,
             maxShare = INTRO_SCENE_SHARE,
             // The challenge has a golden sky of its own, so it never looks like a level round.
             scene = { LandscapeScene(level = null, palette = scenePalette(DailySky), sunX = 206f, sunAbove = 190f, sunRadius = 148f, palmX = 372f) },
@@ -190,12 +192,12 @@ private fun DailyIntro(
                         onNavigate = onClose,
                         navigateLabel = stringResource(R.string.daily_close),
                         close = true,
-                        contentColor = Color.White,
+                        contentColor = paleSkyText,
                     )
                     Text(
                         stringResource(R.string.daily_title),
                         style = DeshTheme.typography.display,
-                        color = Color.White,
+                        color = paleSkyText,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).semantics { heading() },
                     )
@@ -339,6 +341,7 @@ private fun DailyResultContent(
     ScenePage(
         sheetTop = 420.dp,
         modifier = modifier,
+        darkHeader = DeshTheme.colors.isDark,
         scene = { ScoreScene(DailySky, MascotPose.Cheer) },
         header = {
             ScoreHeader(
@@ -347,7 +350,7 @@ private fun DailyResultContent(
                 onClose = onClose,
                 headline = null,
                 score = localDigits("${result.correctCount}/${result.total}"),
-                color = Color.White,
+                color = paleSkyText,
             )
         },
         footer = {
@@ -358,9 +361,11 @@ private fun DailyResultContent(
         },
     ) {
         Text(
-            result.betterThanPercent
-                ?.let { stringResource(R.string.daily_better_than, localDigits(it)) }
-                ?: stringResource(R.string.daily_first),
+            when (val percent = result.betterThanPercent) {
+                null -> stringResource(R.string.daily_first)
+                0 -> stringResource(R.string.daily_tried)
+                else -> stringResource(R.string.daily_better_than, localDigits(percent))
+            },
             style = DeshTheme.typography.titleLarge,
             color = DeshTheme.colors.textPrimary,
         )
@@ -424,9 +429,9 @@ private fun StatRow(stat: DailyQuestion) {
 
 /** The golden evening of the challenge. */
 private val DailySky = ScenePalette.Dusk.copy(
-    sky = listOf(Color(0xFFB2341D), Color(0xFFD9541E), Color(0xFFF07B22), Color(0xFFFFA63D), Color(0xFFFFD15C)),
-    farGround = Color(0xFF8C2A3C),
-    midGround = Color(0xFF4A1446),
+    sky = listOf(Color(0xFFFFC21F), Color(0xFFFFD45C), Color(0xFFFFE08A), Color(0xFFFFF0CC), Color(0xFFFFF0CC)),
+    farGround = Color(0xFFF2A20E),
+    midGround = Color(0xFFD98300),
 )
 
 private const val INTRO_SCENE_SHARE = 0.6f

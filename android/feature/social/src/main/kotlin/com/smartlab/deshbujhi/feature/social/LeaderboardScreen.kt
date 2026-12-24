@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -116,6 +119,7 @@ fun LeaderboardRoute(
     ScenePage(
         sheetTop = if (board != null && board.entries.isNotEmpty()) KITE_SCENE else LOW_SCENE,
         modifier = modifier,
+        maxShare = 0.66f,
         sheetPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp),
         spacing = 8.dp,
         scene = {
@@ -254,10 +258,13 @@ private fun BoxScope.Kites(board: Leaderboard, onOpenPlayer: (String) -> Unit) {
         // On a short phone the kites get smaller, so they never cover each other.
         val size = (sky / KITE_SCENE.value).coerceIn(0.62f, 1f)
         val brand = Color(0xFF4326E8)
+        // The first kite hangs just under the headline, however tall the status bar is.
+        val headline = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() / unit + HEADLINE_UNITS
+        val first = maxOf(0.44f, (headline + 74f * size) / sky)
         val places = listOf(
-            KitePlace(206f, 0.44f, 132f * size, DeshTheme.colors.gold, Coral),
-            KitePlace(78f, 0.53f, 110f * size, Peach, DeshTheme.colors.gold),
-            KitePlace(334f, 0.57f, 110f * size, Mint, Color.White),
+            KitePlace(206f, first, 132f * size, DeshTheme.colors.gold, Coral),
+            KitePlace(78f, first + 0.09f, 110f * size, Peach, DeshTheme.colors.gold),
+            KitePlace(334f, first + 0.13f, 110f * size, Mint, Color.White),
         )
         top.forEachIndexed { index, leader ->
             LeaderKite(leader, leader.displayName, leader.kiteValue(board.scope), places[index], unit, sky, onClick = { onOpenPlayer(leader.userId) })
@@ -480,6 +487,7 @@ private fun EmptyBoard(body: String) {
 }
 
 private const val KITES = 3
+private const val HEADLINE_UNITS = 100f
 private const val MILLIS_PER_DAY = 24 * 60 * 60 * 1000L
 private val KITE_SCENE = 500.dp
 private val LOW_SCENE = 260.dp

@@ -50,6 +50,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.paleSkyText
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -209,7 +210,7 @@ private fun SampleAnswer(text: String, chosen: Boolean, modifier: Modifier) {
 private fun SampleRound() {
     val colors = DeshTheme.colors
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.start_sample_timer), style = DeshTheme.typography.timer, color = Color.White)
+        Text(stringResource(R.string.start_sample_timer), style = DeshTheme.typography.timer, color = paleSkyText)
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             repeat(SAMPLE_ROUND_QUESTIONS) { index ->
                 val right = index < SAMPLE_ROUND_QUESTIONS - 1

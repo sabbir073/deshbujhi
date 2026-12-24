@@ -43,6 +43,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.paleSkyText
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.AppError
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -182,11 +183,11 @@ private fun SignInScreen(
             },
             header = {
                 Column {
-                    DeshTopBar("", onClose, stringResource(R.string.start_close), close = true, contentColor = Color.White)
+                    DeshTopBar("", onClose, stringResource(R.string.start_close), close = true, contentColor = paleSkyText)
                     FittingText(
                         stringResource(R.string.start_sign_in_progress, localDigits(state.level)),
                         style = DeshTheme.typography.display,
-                        color = Color.White,
+                        color = paleSkyText,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                     )
                 }

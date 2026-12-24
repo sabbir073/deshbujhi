@@ -40,10 +40,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -75,8 +75,8 @@ import com.smartlab.deshbujhi.core.designsystem.scene.drawPalm
 import com.smartlab.deshbujhi.core.designsystem.scene.drawSky
 import com.smartlab.deshbujhi.core.designsystem.scene.drawTrees
 import com.smartlab.deshbujhi.core.designsystem.scene.rememberLandmark
-import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.sceneHeight
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.Round
 import com.smartlab.deshbujhi.core.model.RoundStatus
@@ -276,7 +276,10 @@ private fun LevelScene(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+                .padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
+                // A dark edge, so the button stands apart from the golden road behind it.
+                .background(Ink, Radius.full)
+                .padding(4.dp),
             style = DeshButtonStyle.Gold,
         )
     }
@@ -407,4 +410,4 @@ private val StopAhead = Color(0xFF3A1E93)
 private const val STOP_RADIUS = 28f
 private const val DOYEL = 96f
 private const val LANDMARK_SCALE = 0.62f
-private val LABEL_HEIGHT = 56.dp
+private val LABEL_HEIGHT = 76.dp

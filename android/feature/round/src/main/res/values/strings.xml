@@ -261,4 +261,5 @@
     <string name="review_pill_right">%1$s নম্বর প্রশ্ন, ঠিক</string>
     <string name="review_pill_wrong">%1$s নম্বর প্রশ্ন, ভুল</string>
     <string name="review_extra">%1$s: %2$s</string>
+    <string name="daily_tried">ভালো চেষ্টা! উত্তরগুলো দেখে নিন</string>
 </resources>

@@ -103,6 +103,11 @@ data class ScenePalette(
     }
 }
 
+/** The words on a pale sky such as [ScenePalette.Dawn]: dark, and white once dark mode turns it into night. */
+val paleSkyText: Color
+    @Composable @ReadOnlyComposable
+    get() = if (DeshTheme.colors.isDark) Color.White else Ink
+
 /** [light] in light mode, the night sky in dark mode. */
 @Composable
 @ReadOnlyComposable

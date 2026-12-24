@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -29,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -81,7 +83,8 @@ fun ScenePage(
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val top = minOf(sheetTop, maxHeight * maxShare).coerceAtLeast(minOf(sheetTop, MIN_SCENE))
             val pageHeight = maxHeight
-            Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            val scroll = rememberScrollState()
+            Box(Modifier.fillMaxSize().verticalScroll(scroll)) {
                 Box(Modifier.fillMaxWidth().height(top + SHEET_OVERLAP), content = scene)
                 Box(
                     Modifier.fillMaxWidth().height(top).windowInsetsPadding(WindowInsets.statusBars),
@@ -101,6 +104,7 @@ fun ScenePage(
                     )
                 }
             }
+            StatusBarShade(if (darkHeader) DeshTheme.colors.hero else canvas) { scroll.value }
         }
         if (footer != null) {
             Column(
@@ -116,6 +120,18 @@ fun ScenePage(
 }
 
 private val MIN_SCENE = 260.dp
+
+/** Keeps the clock and the icons of the phone readable once the page has scrolled under them. */
+@Composable
+private fun StatusBarShade(color: Color, scrolled: () -> Int) {
+    Spacer(
+        Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).drawBehind {
+            drawRect(color, alpha = (scrolled() / SHADE_AFTER.toPx()).coerceIn(0f, 1f))
+        },
+    )
+}
+
+private val SHADE_AFTER = 32.dp
 
 /**
  * The scene of an ordinary page: the sun over the trees, the landmark of [level] on a hill, a palm,
