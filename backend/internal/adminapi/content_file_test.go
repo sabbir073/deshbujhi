@@ -2,6 +2,7 @@ package adminapi
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -31,8 +32,23 @@ func TestContentLevel(t *testing.T) {
 	if _, err := env.db.Exec(context.Background(), string(sources)); err != nil {
 		t.Fatalf("sources.sql: %v", err)
 	}
-	level := LevelInput{TitleBn: "লেভেল", TitleEn: "Level", Difficulty: 1, Topic: Mixed}
-	expect(t, editor.do(t, http.MethodPost, "/admin/v1/levels", level), http.StatusCreated, "")
+	var meta struct {
+		Number   int      `json:"number"`
+		Comments []string `json:"comments"`
+	}
+	if raw, err := os.ReadFile(filepath.Join(dir, "level.json")); err != nil {
+		t.Fatal(err)
+	} else if err := json.Unmarshal(raw, &meta); err != nil {
+		t.Fatalf("level.json: %v", err)
+	}
+	if len(meta.Comments) != 5 {
+		t.Errorf("level.json has %d level-up comments, want 5", len(meta.Comments))
+	}
+	// The rows name their level by number, so the levels before it must exist too.
+	for range meta.Number {
+		level := LevelInput{TitleBn: "লেভেল", TitleEn: "Level", Difficulty: 1, Topic: Mixed}
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/levels", level), http.StatusCreated, "")
+	}
 
 	var upload QuestionImport
 	res := editor.upload(t, "/admin/v1/question-imports", "questions.csv", questions)

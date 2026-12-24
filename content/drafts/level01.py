@@ -670,3 +670,20 @@ SPARE_PROMPTS = [
 SUBJECT_BY_SOURCE = {"admin": "geography", "country": "geography", "census": "geography",
                      "genocide": "liberation_war", "intellect": "liberation_war", "soudho": "liberation_war"}
 SUBJECT_BY_REF = {"অনুচ্ছেদ ৪৮": "constitution", "অনুচ্ছেদ ৬৫": "constitution"}
+
+LEVEL = {
+    "number": 1,
+    "title_bn": "জাতীয় প্রতীক ও পরিচয়",
+    "title_en": "National symbols and identity",
+    "description_bn": "পতাকা, সংগীত, প্রতীক, জাতীয় দিবস আর সংবিধানের প্রথম অনুচ্ছেদগুলো: বাংলাদেশকে চেনার প্রথম ধাপ।",
+    "topic": "state",
+    "subject": "identity",
+    "checked": "2026-12-24",
+    "comments": [
+        "পতাকা থেকে প্রতীক, দেশের পরিচয় এখন আপনার মুখস্থ!",
+        "লাল-সবুজের সত্যিকারের বন্ধু আপনি।",
+        "জাতীয় পরিচয়ের পরীক্ষায় পুরো নম্বর, অভিনন্দন!",
+        "দোয়েল খুশি: আপনি দেশকে চিনতে শুরু করেছেন।",
+        "প্রথম ধাপ পার! এবার আরও গভীরে চলুন।",
+    ],
+}
