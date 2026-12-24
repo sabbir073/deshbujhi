@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="200dp"
+    android:viewportWidth="320"
+    android:viewportHeight="200">
+    <group android:translateX="160" android:translateY="184">
+        <path android:name="b0" android:fillColor="#43209F" android:pathData="M-150 -46L-132 -80L-68 -80L-50 -46L-55 -46L-71 -75L-129 -75L-145 -46ZM-50 -46L-32 -80L32 -80L50 -46L45 -46L29 -75L-29 -75L-45 -46ZM50 -46L68 -80L132 -80L150 -46L145 -46L129 -75L71 -75L55 -46ZM-133.4 -76.6L-101.4 -44.6L-98.6 -47.4L-130.6 -79.4ZM-69.4 -79.4L-101.4 -47.4L-98.6 -44.6L-66.6 -76.6ZM-114.5 -46L-114.5 -78L-117.5 -78L-117.5 -46ZM-82.5 -46L-82.5 -78L-85.5 -78L-85.5 -46ZM-33.4 -76.6L-1.4 -44.6L1.4 -47.4L-30.6 -79.4ZM30.6 -79.4L-1.4 -47.4L1.4 -44.6L33.4 -76.6ZM-14.5 -46L-14.5 -78L-17.5 -78L-17.5 -46ZM17.5 -46L17.5 -78L14.5 -78L14.5 -46ZM66.6 -76.6L98.6 -44.6L101.4 -47.4L69.4 -79.4ZM130.6 -79.4L98.6 -47.4L101.4 -44.6L133.4 -76.6ZM85.5 -46L85.5 -78L82.5 -78L82.5 -46ZM117.5 -46L117.5 -78L114.5 -78L114.5 -46Z"/>
+        <path android:name="c1" android:fillColor="#14103A" android:pathData="M-156 -48H156V-39H-156Z"/>
+        <path android:name="a2" android:fillColor="#2C148F" android:pathData="M-159 -39L-141 -39L-137 4L-163 4ZM-59 -39L-41 -39L-37 4L-63 4ZM41 -39L59 -39L63 4L37 4ZM141 -39L159 -39L163 4L137 4Z"/>
+        <path android:name="l3" android:fillColor="#FFD98A" android:pathData="M-101 -60H21A3 3 0 0 1 24 -57V-51A3 3 0 0 1 21 -48H-101A3 3 0 0 1 -104 -51V-57A3 3 0 0 1 -101 -60Z"/>
+        <path android:name="c4" android:fillColor="#14103A" android:pathData="M-98 -57H-90V-52H-98ZM-83 -57H-75V-52H-83ZM-68 -57H-60V-52H-68ZM-53 -57H-45V-52H-53ZM-38 -57H-30V-52H-38ZM-23 -57H-15V-52H-23ZM-8 -57H0V-52H-8ZM7 -57H15V-52H7Z"/>
+        <path android:name="l5" android:fillColor="#FFD98A" android:pathData="M-118.5 6H-77.5A1.5 1.5 0 0 1 -76 7.5V7.5A1.5 1.5 0 0 1 -77.5 9H-118.5A1.5 1.5 0 0 1 -120 7.5V7.5A1.5 1.5 0 0 1 -118.5 6ZM-38.5 10H18.5A1.5 1.5 0 0 1 20 11.5V11.5A1.5 1.5 0 0 1 18.5 13H-38.5A1.5 1.5 0 0 1 -40 11.5V11.5A1.5 1.5 0 0 1 -38.5 10ZM51.5 6H84.5A1.5 1.5 0 0 1 86 7.5V7.5A1.5 1.5 0 0 1 84.5 9H51.5A1.5 1.5 0 0 1 50 7.5V7.5A1.5 1.5 0 0 1 51.5 6Z"/>
+    </group>
+</vector>
