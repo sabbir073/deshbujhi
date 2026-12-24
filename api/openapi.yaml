@@ -297,6 +297,30 @@ paths:
               schema:
                 $ref: "#/components/schemas/AppStatus"
 
+  /v1/media/{mediaId}:
+    get:
+      operationId: getMedia
+      tags: [system]
+      summary: A picture the team uploaded
+      description: Works without signing in. A picture never changes, so it can be kept for good.
+      parameters:
+        - name: mediaId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The picture.
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/Problem"
+
   /v1/announcements:
     get:
       operationId: listAnnouncements
@@ -2093,6 +2117,29 @@ components:
         maintenance_message_en:
           type: string
           nullable: true
+        splash:
+          $ref: "#/components/schemas/Splash"
+
+    Splash:
+      type: object
+      description: >
+        The opening screen the team set. It is left out while the built-in one is used.
+        The app keeps the picture on the phone and shows it from the next start on.
+      required: [version, image_url, background, line_bn, line_en]
+      properties:
+        version:
+          type: string
+          description: Changes whenever the team saves the opening screen.
+        image_url:
+          type: string
+          description: Where the picture is served, as a path on the API host.
+        background:
+          type: string
+          description: The colour behind the picture, such as #3d1fe0.
+        line_bn:
+          type: string
+        line_en:
+          type: string
 
     ClassCard:
       type: object
@@ -3635,6 +3682,7 @@ components:
       required:
         - key
         - theme
+        - accent
         - title_bn
         - title_en
         - intro_bn
@@ -3655,7 +3703,14 @@ components:
           type: string
         theme:
           type: string
-          description: Key of the colours and pictures drawn into the app, such as victory_day.
+          description: Key of the colours and pictures drawn into the app, such as victory_day. Custom means the picture of image_url.
+        image_url:
+          type: string
+          nullable: true
+          description: The uploaded picture of the day, as a path on the API host.
+        accent:
+          type: string
+          description: The colour a custom event wears, such as #1f7a4d, or empty.
         title_bn:
           type: string
         title_en:

@@ -309,6 +309,69 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/media:
+    post:
+      operationId: adminUploadMedia
+      tags: [settings]
+      summary: Upload a picture for a special day or the opening screen
+      description: >
+        Takes one PNG, JPEG or WebP picture of at most 900 KB.
+        422 invalid_media says in a sentence why the file cannot be used.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: The saved picture.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Media"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/splash:
+    get:
+      operationId: adminGetSplash
+      tags: [settings]
+      summary: The opening screen players see when the app starts
+      responses:
+        "200":
+          description: The opening screen as it is saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Splash"
+        default:
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: adminSaveSplash
+      tags: [settings]
+      summary: Change the opening screen without an app update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Splash"
+      responses:
+        "200":
+          description: The opening screen as it is saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Splash"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /admin/v1/sources:
     get:
       operationId: adminListSources
@@ -4010,11 +4073,52 @@ components:
           items:
             $ref: "#/components/schemas/AdminAnnouncement"
 
+    Media:
+      type: object
+      required: [id, url]
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          description: Where the picture is served, as a path on the API host.
+
+    Splash:
+      type: object
+      required: [enabled, image_id, background, line_bn, line_en]
+      properties:
+        enabled:
+          type: boolean
+          description: False shows the opening screen that is built into the app.
+        image_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The uploaded picture. An enabled opening screen needs one.
+        image_url:
+          type: string
+          nullable: true
+          readOnly: true
+        background:
+          type: string
+          pattern: "^#[0-9a-f]{6}$"
+          description: The colour behind the picture.
+        line_bn:
+          type: string
+          maxLength: 60
+          description: A short line under the picture. It may be empty.
+        line_en:
+          type: string
+          maxLength: 60
+
     EventTheme:
       type: string
-      description: The colours, mascot pose and share card of an event. The app has these four drawn into it.
-      enum: [victory_day, ekushe, independence_day, boishakh]
-      x-enum-varnames: [ThemeVictoryDay, ThemeEkushe, ThemeIndependenceDay, ThemeBoishakh]
+      description: >
+        The look of an event. Four are drawn into the app. Custom is any other day:
+        the app shows the uploaded picture in the chosen colour.
+      enum: [victory_day, ekushe, independence_day, boishakh, custom]
+      x-enum-varnames: [ThemeVictoryDay, ThemeEkushe, ThemeIndependenceDay, ThemeBoishakh, ThemeCustom]
 
     EventStatus:
       type: string
@@ -4061,6 +4165,15 @@ components:
           type: string
           format: date
           description: The last day of the event, usually the national day itself. It ends at midnight.
+        image_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The uploaded picture of the day. A custom event needs one.
+        accent:
+          type: string
+          pattern: "^(#[0-9a-f]{6})?$"
+          description: The colour a custom event wears, such as #1f7a4d. Empty for the colours of the app.
 
     NewEvent:
       allOf:
@@ -4101,6 +4214,10 @@ components:
           properties:
             key:
               type: string
+            image_url:
+              type: string
+              nullable: true
+              description: Where the uploaded picture is served, as a path on the API host.
             badge_key:
               type: string
             badge_title_bn:

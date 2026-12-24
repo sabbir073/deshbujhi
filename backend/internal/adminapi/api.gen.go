@@ -170,6 +170,7 @@ func (e EventStatus) Valid() bool {
 // Defines values for EventTheme.
 const (
 	ThemeBoishakh        EventTheme = "boishakh"
+	ThemeCustom          EventTheme = "custom"
 	ThemeEkushe          EventTheme = "ekushe"
 	ThemeIndependenceDay EventTheme = "independence_day"
 	ThemeVictoryDay      EventTheme = "victory_day"
@@ -179,6 +180,8 @@ const (
 func (e EventTheme) Valid() bool {
 	switch e {
 	case ThemeBoishakh:
+		return true
+	case ThemeCustom:
 		return true
 	case ThemeEkushe:
 		return true
@@ -737,8 +740,10 @@ type AdminAnnouncement struct {
 
 // AdminEvent defines model for AdminEvent.
 type AdminEvent struct {
-	BadgeKey     string `json:"badge_key"`
-	BadgeTitleBn string `json:"badge_title_bn"`
+	// Accent The colour a custom event wears, such as
+	Accent       *string `json:"accent,omitempty"`
+	BadgeKey     string  `json:"badge_key"`
+	BadgeTitleBn string  `json:"badge_title_bn"`
 
 	// Day The last day of the event, usually the national day itself. It ends at midnight.
 	Day openapi_types.Date `json:"day"`
@@ -746,9 +751,15 @@ type AdminEvent struct {
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
-	IntroBn    string `json:"intro_bn"`
-	IntroEn    string `json:"intro_en"`
-	Key        string `json:"key"`
+
+	// ImageId The uploaded picture of the day. A custom event needs one.
+	ImageId *openapi_types.UUID `json:"image_id"`
+
+	// ImageUrl Where the uploaded picture is served, as a path on the API host.
+	ImageUrl *string `json:"image_url"`
+	IntroBn  string  `json:"intro_bn"`
+	IntroEn  string  `json:"intro_en"`
+	Key      string  `json:"key"`
 
 	// Players How many players finished the quiz at least once.
 	Players int `json:"players"`
@@ -762,7 +773,7 @@ type AdminEvent struct {
 	// Status A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
 	Status EventStatus `json:"status"`
 
-	// Theme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+	// Theme The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
 	Theme      EventTheme `json:"theme"`
 	ThemedHome bool       `json:"themed_home"`
 	TitleBn    string     `json:"title_bn"`
@@ -1085,7 +1096,9 @@ type EventBadge struct {
 
 // EventInput defines model for EventInput.
 type EventInput struct {
-	BadgeKey string `json:"badge_key"`
+	// Accent The colour a custom event wears, such as
+	Accent   *string `json:"accent,omitempty"`
+	BadgeKey string  `json:"badge_key"`
 
 	// Day The last day of the event, usually the national day itself. It ends at midnight.
 	Day openapi_types.Date `json:"day"`
@@ -1093,8 +1106,11 @@ type EventInput struct {
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
-	IntroBn    string `json:"intro_bn"`
-	IntroEn    string `json:"intro_en"`
+
+	// ImageId The uploaded picture of the day. A custom event needs one.
+	ImageId *openapi_types.UUID `json:"image_id"`
+	IntroBn string              `json:"intro_bn"`
+	IntroEn string              `json:"intro_en"`
 
 	// Published False keeps the event a draft that no player sees.
 	Published bool `json:"published"`
@@ -1102,7 +1118,7 @@ type EventInput struct {
 	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
 	StartsOn openapi_types.Date `json:"starts_on"`
 
-	// Theme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+	// Theme The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
 	Theme EventTheme `json:"theme"`
 
 	// ThemedHome The home screen wears the colours of the event while it runs.
@@ -1116,25 +1132,31 @@ type EventStatus string
 
 // EventTexts defines model for EventTexts.
 type EventTexts struct {
+	// Accent The colour a custom event wears, such as
+	Accent *string `json:"accent,omitempty"`
+
 	// Day The last day of the event, usually the national day itself. It ends at midnight.
 	Day openapi_types.Date `json:"day"`
 
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
-	IntroBn    string `json:"intro_bn"`
-	IntroEn    string `json:"intro_en"`
+
+	// ImageId The uploaded picture of the day. A custom event needs one.
+	ImageId *openapi_types.UUID `json:"image_id"`
+	IntroBn string              `json:"intro_bn"`
+	IntroEn string              `json:"intro_en"`
 
 	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
 	StartsOn openapi_types.Date `json:"starts_on"`
 
-	// Theme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+	// Theme The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
 	Theme   EventTheme `json:"theme"`
 	TitleBn string     `json:"title_bn"`
 	TitleEn string     `json:"title_en"`
 }
 
-// EventTheme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+// EventTheme The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
 type EventTheme string
 
 // FairPlay defines model for FairPlay.
@@ -1334,6 +1356,14 @@ type MaintenanceSettings struct {
 	MessageEn string `json:"message_en"`
 }
 
+// Media defines model for Media.
+type Media struct {
+	Id openapi_types.UUID `json:"id"`
+
+	// Url Where the picture is served, as a path on the API host.
+	Url string `json:"url"`
+}
+
 // Member defines model for Member.
 type Member struct {
 	Email string             `json:"email"`
@@ -1373,6 +1403,9 @@ type MemberUpdate struct {
 
 // NewEvent defines model for NewEvent.
 type NewEvent struct {
+	// Accent The colour a custom event wears, such as
+	Accent *string `json:"accent,omitempty"`
+
 	// BadgeTitleBn The name of the limited badge the event gives, such as বিজয় দিবস ২০২৭.
 	BadgeTitleBn string `json:"badge_title_bn"`
 	BadgeTitleEn string `json:"badge_title_en"`
@@ -1383,13 +1416,16 @@ type NewEvent struct {
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
-	IntroBn    string `json:"intro_bn"`
-	IntroEn    string `json:"intro_en"`
+
+	// ImageId The uploaded picture of the day. A custom event needs one.
+	ImageId *openapi_types.UUID `json:"image_id"`
+	IntroBn string              `json:"intro_bn"`
+	IntroEn string              `json:"intro_en"`
 
 	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
 	StartsOn openapi_types.Date `json:"starts_on"`
 
-	// Theme The colours, mascot pose and share card of an event. The app has these four drawn into it.
+	// Theme The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
 	Theme   EventTheme `json:"theme"`
 	TitleBn string     `json:"title_bn"`
 	TitleEn string     `json:"title_en"`
@@ -2181,6 +2217,23 @@ type SourceList struct {
 // SourceStatus check_due: nobody compared the source with its questions for 30 days. changed: the source was found changed and its questions wait for a recheck.
 type SourceStatus string
 
+// Splash defines model for Splash.
+type Splash struct {
+	// Background The colour behind the picture.
+	Background string `json:"background"`
+
+	// Enabled False shows the opening screen that is built into the app.
+	Enabled bool `json:"enabled"`
+
+	// ImageId The uploaded picture. An enabled opening screen needs one.
+	ImageId  *openapi_types.UUID `json:"image_id"`
+	ImageUrl *string             `json:"image_url"`
+
+	// LineBn A short line under the picture. It may be empty.
+	LineBn string `json:"line_bn"`
+	LineEn string `json:"line_en"`
+}
+
 // TeacherMessage defines model for TeacherMessage.
 type TeacherMessage struct {
 	BodyBn  string `json:"body_bn"`
@@ -2301,6 +2354,11 @@ type AdminListDailyCandidatesParams struct {
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 }
 
+// AdminUploadMediaMultipartBody defines body for AdminUploadMedia for multipart/form-data ContentType.
+type AdminUploadMediaMultipartBody struct {
+	File openapi_types.File `json:"file"`
+}
+
 // AdminListPlayersParams defines parameters for AdminListPlayers.
 type AdminListPlayersParams struct {
 	// Search Part of a name, a username or an e-mail address.
@@ -2418,6 +2476,9 @@ type AdminAddLevelCommentJSONRequestBody = LevelCommentInput
 // AdminUpdateLevelCommentJSONRequestBody defines body for AdminUpdateLevelComment for application/json ContentType.
 type AdminUpdateLevelCommentJSONRequestBody = LevelCommentInput
 
+// AdminUploadMediaMultipartRequestBody defines body for AdminUploadMedia for multipart/form-data ContentType.
+type AdminUploadMediaMultipartRequestBody AdminUploadMediaMultipartBody
+
 // AdminCreateOfficeJSONRequestBody defines body for AdminCreateOffice for application/json ContentType.
 type AdminCreateOfficeJSONRequestBody = OfficeInput
 
@@ -2477,6 +2538,9 @@ type AdminUpdateSourceJSONRequestBody = SourceInput
 
 // AdminMarkSourceChangedJSONRequestBody defines body for AdminMarkSourceChanged for application/json ContentType.
 type AdminMarkSourceChangedJSONRequestBody = SourceChangedRequest
+
+// AdminSaveSplashJSONRequestBody defines body for AdminSaveSplash for application/json ContentType.
+type AdminSaveSplashJSONRequestBody = Splash
 
 // AdminInviteMemberJSONRequestBody defines body for AdminInviteMember for application/json ContentType.
 type AdminInviteMemberJSONRequestBody = InviteRequest
@@ -2627,6 +2691,9 @@ type ServerInterface interface {
 	// AdminPublishLevel Open the level to players
 	// (POST /admin/v1/levels/{levelId}/publish)
 	AdminPublishLevel(w http.ResponseWriter, r *http.Request, levelId LevelId)
+	// AdminUploadMedia Upload a picture for a special day or the opening screen
+	// (POST /admin/v1/media)
+	AdminUploadMedia(w http.ResponseWriter, r *http.Request)
 	// AdminListOffices The offices of the directory
 	// (GET /admin/v1/offices)
 	AdminListOffices(w http.ResponseWriter, r *http.Request)
@@ -2777,6 +2844,12 @@ type ServerInterface interface {
 	// AdminMarkSourceChecked Record that the source was read today and still says what the questions say
 	// (POST /admin/v1/sources/{sourceId}/checked)
 	AdminMarkSourceChecked(w http.ResponseWriter, r *http.Request, sourceId SourceId)
+	// AdminGetSplash The opening screen players see when the app starts
+	// (GET /admin/v1/splash)
+	AdminGetSplash(w http.ResponseWriter, r *http.Request)
+	// AdminSaveSplash Change the opening screen without an app update
+	// (PUT /admin/v1/splash)
+	AdminSaveSplash(w http.ResponseWriter, r *http.Request)
 	// AdminListTeam Every team member and invitation
 	// (GET /admin/v1/team)
 	AdminListTeam(w http.ResponseWriter, r *http.Request)
@@ -3064,6 +3137,12 @@ func (_ Unimplemented) AdminUpdateLevelComment(w http.ResponseWriter, r *http.Re
 // AdminPublishLevel Open the level to players
 // (POST /admin/v1/levels/{levelId}/publish)
 func (_ Unimplemented) AdminPublishLevel(w http.ResponseWriter, r *http.Request, levelId LevelId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminUploadMedia Upload a picture for a special day or the opening screen
+// (POST /admin/v1/media)
+func (_ Unimplemented) AdminUploadMedia(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3364,6 +3443,18 @@ func (_ Unimplemented) AdminMarkSourceChanged(w http.ResponseWriter, r *http.Req
 // AdminMarkSourceChecked Record that the source was read today and still says what the questions say
 // (POST /admin/v1/sources/{sourceId}/checked)
 func (_ Unimplemented) AdminMarkSourceChecked(w http.ResponseWriter, r *http.Request, sourceId SourceId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminGetSplash The opening screen players see when the app starts
+// (GET /admin/v1/splash)
+func (_ Unimplemented) AdminGetSplash(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminSaveSplash Change the opening screen without an app update
+// (PUT /admin/v1/splash)
+func (_ Unimplemented) AdminSaveSplash(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -4340,6 +4431,20 @@ func (siw *ServerInterfaceWrapper) AdminPublishLevel(w http.ResponseWriter, r *h
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminPublishLevel(w, r, levelId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminUploadMedia operation middleware
+func (siw *ServerInterfaceWrapper) AdminUploadMedia(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminUploadMedia(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -5716,6 +5821,34 @@ func (siw *ServerInterfaceWrapper) AdminMarkSourceChecked(w http.ResponseWriter,
 	handler.ServeHTTP(w, r)
 }
 
+// AdminGetSplash operation middleware
+func (siw *ServerInterfaceWrapper) AdminGetSplash(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminGetSplash(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminSaveSplash operation middleware
+func (siw *ServerInterfaceWrapper) AdminSaveSplash(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminSaveSplash(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AdminListTeam operation middleware
 func (siw *ServerInterfaceWrapper) AdminListTeam(w http.ResponseWriter, r *http.Request) {
 
@@ -5986,6 +6119,15 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/admin/v1/settings", wrapper.AdminSaveSettings)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/media", wrapper.AdminUploadMedia)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/splash", wrapper.AdminGetSplash)
+	})
+	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/admin/v1/splash", wrapper.AdminSaveSplash)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/admin/v1/sources", wrapper.AdminListSources)

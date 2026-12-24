@@ -32,7 +32,7 @@ export default function EventsPage() {
 
   return (
     <>
-      <PageHeader title="Banners & special days" subtitle="Home banners and national-day events">
+      <PageHeader title="Special days" subtitle="Any day of the year, with its own picture, colour and quiz">
         {canWrite && (
           <Button icon="add" className="h-[38px]" onClick={() => setAdding(true)}>
             New event
@@ -56,7 +56,7 @@ export default function EventsPage() {
               </thead>
               <tbody>
                 {items.map((item) => {
-                  const look = themeLook(item.theme);
+                  const look = themeLook(item.theme, item.accent);
                   const status = eventStatus(item.status);
                   const isOpen = item.key === open?.key;
                   return (
@@ -103,7 +103,7 @@ export default function EventsPage() {
           </div>
 
           {shown && (
-            <HomePreview look={themeLook(shown.theme)} title={shown.title_bn.trim()} greeting={shown.greeting_bn.trim()} themed={shown.themed_home} />
+            <HomePreview look={themeLook(shown.theme, shown.accent)} title={shown.title_bn.trim()} greeting={shown.greeting_bn.trim()} themed={shown.themed_home} />
           )}
         </div>
       )}

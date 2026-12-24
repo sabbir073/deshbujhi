@@ -14,6 +14,8 @@ SELECT e.key,
        b.title_bn                                                                                     AS badge_title_bn,
        e.is_active,
        e.themed_home,
+       e.image_id,
+       e.accent,
        (SELECT count(*) FROM questions q WHERE q.event_key = e.key AND q.status = 'published' AND NOT q.pulled)::int AS questions,
        (SELECT count(*) FROM event_scores s WHERE s.event_key = e.key)::int                           AS players
 FROM events e
@@ -52,9 +54,9 @@ VALUES (sqlc.arg(key), sqlc.arg(title_bn), sqlc.arg(title_en), sqlc.arg(descript
         (SELECT COALESCE(max(sort_order), 190) + 10 FROM badges WHERE is_limited));
 
 -- name: AdminInsertEvent :exec
-INSERT INTO events (key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home)
+INSERT INTO events (key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent)
 VALUES (sqlc.arg(key), sqlc.arg(theme), sqlc.arg(title_bn), sqlc.arg(title_en), sqlc.arg(intro_bn), sqlc.arg(intro_en),
-        sqlc.arg(greeting_bn), sqlc.arg(greeting_en), sqlc.arg(day), sqlc.arg(starts_on), sqlc.arg(badge_key), false, true);
+        sqlc.arg(greeting_bn), sqlc.arg(greeting_en), sqlc.arg(day), sqlc.arg(starts_on), sqlc.arg(badge_key), false, true, sqlc.narg(image_id), sqlc.arg(accent));
 
 -- name: AdminUpdateEvent :exec
 UPDATE events
@@ -69,5 +71,7 @@ SET theme       = sqlc.arg(theme),
     starts_on   = sqlc.arg(starts_on),
     badge_key   = sqlc.arg(badge_key),
     is_active   = sqlc.arg(is_active),
-    themed_home = sqlc.arg(themed_home)
+    themed_home = sqlc.arg(themed_home),
+    image_id    = sqlc.narg(image_id),
+    accent      = sqlc.arg(accent)
 WHERE key = sqlc.arg(key);

@@ -7,6 +7,9 @@ type AdminEvent = Schemas["AdminEvent"];
 type EventInput = Schemas["EventInput"];
 export type EventTheme = Schemas["EventTheme"];
 
+/** The colour a custom day wears until the member picks one: the purple of the app. */
+export const defaultAccent = "#4326e8";
+
 /** The look of an event as the app draws it. The colours are the app's own, so the preview shows the real thing. */
 export type ThemeLook = {
   value: EventTheme;
@@ -81,10 +84,25 @@ export const themes: ThemeLook[] = [
     chipText: "#c0141c",
     calm: false,
   },
+  {
+    value: "custom",
+    name: "Any other day (your own picture)",
+    colours: "Own picture",
+    tone: "primary",
+    pose: "Your own picture",
+    from: defaultAccent,
+    to: "#14103a",
+    chip: "#eeebfb",
+    chipText: defaultAccent,
+    calm: false,
+  },
 ];
 
-export function themeLook(theme: EventTheme): ThemeLook {
-  return themes.find((look) => look.value === theme) ?? themes[0]!;
+/** The look of an event. A custom day wears the colour the member chose for it. */
+export function themeLook(theme: EventTheme, accent?: string): ThemeLook {
+  const look = themes.find((item) => item.value === theme) ?? themes[0]!;
+  if (theme !== "custom" || !accent) return look;
+  return { ...look, from: accent, chipText: accent };
 }
 
 /** "Themed (green + red)" */
@@ -147,14 +165,20 @@ export function toForm(event: AdminEvent): EventForm {
     day: event.day,
     badge_key: event.badge_key,
     themed_home: event.themed_home,
+    image_id: event.image_id ?? null,
+    accent: event.accent ?? "",
   };
 }
 
 const texts = ["title_bn", "title_en", "intro_bn", "intro_en", "greeting_bn", "greeting_en"] as const;
 
 /** An event can be saved when every text is there and it does not end before it starts. */
-export function formIsComplete(form: Pick<EventForm, (typeof texts)[number] | "starts_on" | "day">): boolean {
-  return texts.every((name) => form[name].trim() !== "") && form.starts_on !== "" && form.day !== "" && form.starts_on <= form.day;
+export function formIsComplete(form: Pick<EventForm, (typeof texts)[number] | "starts_on" | "day" | "theme" | "image_id">): boolean {
+  // A day the app has no drawing for needs a picture of its own.
+  const hasItsPicture = form.theme !== "custom" || Boolean(form.image_id);
+  return (
+    hasItsPicture && texts.every((name) => form[name].trim() !== "") && form.starts_on !== "" && form.day !== "" && form.starts_on <= form.day
+  );
 }
 
 export function formChanged(form: EventForm, event: AdminEvent): boolean {

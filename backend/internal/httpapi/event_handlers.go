@@ -28,6 +28,7 @@ func (s *Server) GetEvent(w http.ResponseWriter, r *http.Request) {
 	out := Event{
 		Key:              event.Key,
 		Theme:            event.Theme,
+		Accent:           event.Accent,
 		TitleBn:          event.TitleBn,
 		TitleEn:          event.TitleEn,
 		IntroBn:          event.IntroBn,
@@ -43,6 +44,10 @@ func (s *Server) GetEvent(w http.ResponseWriter, r *http.Request) {
 		Players:          event.Players,
 		Badge:            toBadges([]game.Badge{event.Badge})[0],
 		Leaders:          leaders,
+	}
+	if event.ImageID != nil {
+		url := mediaPath + event.ImageID.String()
+		out.ImageUrl = &url
 	}
 	if event.Me != nil {
 		out.Me = &EventStanding{Rank: event.Me.Rank, Score: event.Me.Score}

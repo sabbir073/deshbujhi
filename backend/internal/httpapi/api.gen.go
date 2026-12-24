@@ -383,6 +383,9 @@ type AppStatus struct {
 
 	// MinVersion The lowest app version code the server still works with. An older app must update.
 	MinVersion int `json:"min_version"`
+
+	// Splash The opening screen the team set. It is left out while the built-in one is used. The app keeps the picture on the phone and shows it from the next start on.
+	Splash *Splash `json:"splash,omitempty"`
 }
 
 // AreaType defines model for AreaType.
@@ -761,7 +764,9 @@ type DuelTopics struct {
 
 // Event defines model for Event.
 type Event struct {
-	Badge Badge `json:"badge"`
+	// Accent The colour a custom event wears, such as
+	Accent string `json:"accent"`
+	Badge  Badge  `json:"badge"`
 
 	// BadgeScore The score that earns the limited badge.
 	BadgeScore int `json:"badge_score"`
@@ -773,9 +778,12 @@ type Event struct {
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
-	IntroBn    string `json:"intro_bn"`
-	IntroEn    string `json:"intro_en"`
-	Key        string `json:"key"`
+
+	// ImageUrl The uploaded picture of the day, as a path on the API host.
+	ImageUrl *string `json:"image_url"`
+	IntroBn  string  `json:"intro_bn"`
+	IntroEn  string  `json:"intro_en"`
+	Key      string  `json:"key"`
 
 	// Leaders The top of the event leaderboard.
 	Leaders []EventLeader  `json:"leaders"`
@@ -785,7 +793,7 @@ type Event struct {
 	Players       int `json:"players"`
 	QuestionCount int `json:"question_count"`
 
-	// Theme Key of the colours and pictures drawn into the app, such as victory_day.
+	// Theme Key of the colours and pictures drawn into the app, such as victory_day. Custom means the picture of image_url.
 	Theme string `json:"theme"`
 
 	// ThemedHome True when the home screen wears the colours of the event while it runs.
@@ -1364,6 +1372,20 @@ type ShopItem struct {
 // ShopItemKind defines model for ShopItemKind.
 type ShopItemKind string
 
+// Splash The opening screen the team set. It is left out while the built-in one is used. The app keeps the picture on the phone and shows it from the next start on.
+type Splash struct {
+	// Background The colour behind the picture, such as
+	Background string `json:"background"`
+
+	// ImageUrl Where the picture is served, as a path on the API host.
+	ImageUrl string `json:"image_url"`
+	LineBn   string `json:"line_bn"`
+	LineEn   string `json:"line_en"`
+
+	// Version Changes whenever the team saves the opening screen.
+	Version string `json:"version"`
+}
+
 // StreakCalendar defines model for StreakCalendar.
 type StreakCalendar struct {
 	// Days The marked days, oldest first. A day with nothing to show is left out.
@@ -1711,6 +1733,9 @@ type ServerInterface interface {
 	// UpdateMe Change the player's own profile
 	// (PATCH /v1/me)
 	UpdateMe(w http.ResponseWriter, r *http.Request)
+	// GetMedia A picture the team uploaded
+	// (GET /v1/media/{mediaId})
+	GetMedia(w http.ResponseWriter, r *http.Request, mediaId openapi_types.UUID)
 	// ListMistakes Questions the player got wrong and has not learned yet
 	// (GET /v1/mistakes)
 	ListMistakes(w http.ResponseWriter, r *http.Request)
@@ -2094,6 +2119,12 @@ func (_ Unimplemented) GetMe(w http.ResponseWriter, r *http.Request) {
 // UpdateMe Change the player's own profile
 // (PATCH /v1/me)
 func (_ Unimplemented) UpdateMe(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetMedia A picture the team uploaded
+// (GET /v1/media/{mediaId})
+func (_ Unimplemented) GetMedia(w http.ResponseWriter, r *http.Request, mediaId openapi_types.UUID) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3304,6 +3335,32 @@ func (siw *ServerInterfaceWrapper) UpdateMe(w http.ResponseWriter, r *http.Reque
 	handler.ServeHTTP(w, r)
 }
 
+// GetMedia operation middleware
+func (siw *ServerInterfaceWrapper) GetMedia(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "mediaId" -------------
+	var mediaId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mediaId", chi.URLParam(r, "mediaId"), &mediaId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "mediaId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMedia(w, r, mediaId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListMistakes operation middleware
 func (siw *ServerInterfaceWrapper) ListMistakes(w http.ResponseWriter, r *http.Request) {
 
@@ -3785,6 +3842,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/app/status", wrapper.GetAppStatus)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/media/{mediaId}", wrapper.GetMedia)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/announcements", wrapper.ListAnnouncements)

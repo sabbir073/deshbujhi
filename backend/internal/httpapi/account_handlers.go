@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
@@ -16,6 +18,10 @@ import (
 const (
 	configMinAppVersion = "min_app_version"
 	configMaintenance   = "maintenance"
+	configSplash        = "splash"
+
+	// mediaPath is where uploaded pictures are served.
+	mediaPath = "/v1/media/"
 )
 
 func (s *Server) DeleteMe(w http.ResponseWriter, r *http.Request) {
@@ -82,6 +88,21 @@ func (s *Server) GetAppStatus(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, "load app config", err)
 		return
 	}
+	if raw, err := q.GetAppConfig(r.Context(), configSplash); err == nil {
+		var splash splashConfig
+		if json.Unmarshal(raw, &splash) == nil && splash.Enabled && splash.ImageID != nil {
+			status.Splash = &Splash{
+				Version:    splash.Version,
+				ImageUrl:   mediaPath + splash.ImageID.String(),
+				Background: splash.Background,
+				LineBn:     splash.LineBn,
+				LineEn:     splash.LineEn,
+			}
+		}
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		s.internalError(w, r, "load app config", err)
+		return
+	}
 	writeJSON(w, http.StatusOK, status)
 }
 
@@ -120,4 +141,32 @@ func (s *Server) MarkAnnouncementRead(w http.ResponseWriter, r *http.Request, an
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// splashConfig is the opening screen the admin panel saved.
+type splashConfig struct {
+	Enabled    bool       `json:"enabled"`
+	ImageID    *uuid.UUID `json:"image_id"`
+	Background string     `json:"background"`
+	LineBn     string     `json:"line_bn"`
+	LineEn     string     `json:"line_en"`
+	Version    string     `json:"version"`
+}
+
+func (s *Server) GetMedia(w http.ResponseWriter, r *http.Request, mediaId openapi_types.UUID) {
+	media, err := store.New(s.db).GetMedia(r.Context(), mediaId)
+	if errors.Is(err, pgx.ErrNoRows) {
+		writeProblem(w, http.StatusNotFound, "not_found", "")
+		return
+	}
+	if err != nil {
+		s.internalError(w, r, "load media", err)
+		return
+	}
+	// A picture never changes under its id, so phones and caches may keep it for good.
+	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	w.Header().Set("Content-Type", media.ContentType)
+	w.Header().Set("Content-Length", strconv.Itoa(len(media.Bytes)))
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(media.Bytes)
 }

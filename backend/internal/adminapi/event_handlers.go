@@ -19,6 +19,8 @@ const (
 	eventIntroMax    = 200
 	eventGreetingMax = 40
 	eventBadgeMax    = 40
+	// A key is at most 40 letters, and the year takes five of them.
+	eventKeyNameMax = 35
 )
 
 var (
@@ -35,7 +37,8 @@ func short(text string, max int) (string, bool) {
 }
 
 // cleanEventTexts trims what the form sent and checks it: every text is there and fits,
-// the theme is one the app can draw, and the event does not end before it starts.
+// the theme is one the app can draw or a custom one with its picture, and the event does
+// not end before it starts.
 func cleanEventTexts(in EventTexts) (EventTexts, error) {
 	out := in
 	fits := true
@@ -51,11 +54,20 @@ func cleanEventTexts(in EventTexts) (EventTexts, error) {
 	check(&out.GreetingBn, eventGreetingMax)
 	check(&out.GreetingEn, eventGreetingMax)
 
+	accent := ""
+	if in.Accent != nil {
+		accent = strings.ToLower(strings.TrimSpace(*in.Accent))
+	}
+	out.Accent = &accent
 	switch in.Theme {
 	case ThemeVictoryDay, ThemeEkushe, ThemeIndependenceDay, ThemeBoishakh:
+	case ThemeCustom:
+		// A day the app has no drawing for needs a picture of its own.
+		fits = fits && in.ImageId != nil
 	default:
 		fits = false
 	}
+	fits = fits && (accent == "" || hexColour.MatchString(accent))
 	if !fits || in.StartsOn.After(in.Day.Time) {
 		return out, errInvalidEvent
 	}
@@ -91,6 +103,9 @@ func (s *Server) toAdminEvent(row store.AdminListEventsRow) AdminEvent {
 		BadgeKey:     row.BadgeKey,
 		BadgeTitleBn: row.BadgeTitleBn,
 		ThemedHome:   row.ThemedHome,
+		ImageId:      row.ImageID,
+		ImageUrl:     mediaURLOrNil(row.ImageID),
+		Accent:       &row.Accent,
 		Status:       eventStatus(row.IsActive, row.StartsOn, row.Day, game.DhakaDay(s.now())),
 		Questions:    int(row.Questions),
 		Players:      int(row.Players),
@@ -147,6 +162,38 @@ func dayIsFree(ctx context.Context, q *store.Queries, day time.Time, exceptKey s
 	return errEventDayTaken
 }
 
+// eventKey names a new event. A day drawn into the app is its theme and year, so there is
+// one a year. Any other day is named after its English title: "Teachers Day" in 2027
+// becomes teachers_day_2027.
+func eventKey(texts EventTexts) string {
+	name := string(texts.Theme)
+	if texts.Theme == ThemeCustom {
+		name = strings.Trim(notKeyLetters.ReplaceAllString(strings.ToLower(texts.TitleEn), "_"), "_")
+		if runes := []rune(name); len(runes) > eventKeyNameMax {
+			name = strings.Trim(string(runes[:eventKeyNameMax]), "_")
+		}
+		if name == "" {
+			name = "day"
+		}
+	}
+	return fmt.Sprintf("%s_%d", name, texts.Day.Year())
+}
+
+// pictureIsKnown makes sure the picture an event points at was really uploaded.
+func pictureIsKnown(ctx context.Context, q *store.Queries, id *openapi_types.UUID) error {
+	if id == nil {
+		return nil
+	}
+	known, err := q.MediaExists(ctx, *id)
+	if err != nil {
+		return err
+	}
+	if !known {
+		return errInvalidEvent
+	}
+	return nil
+}
+
 func (s *Server) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
 	current, ok := allow(w, r, Messaging)
 	if !ok {
@@ -159,6 +206,7 @@ func (s *Server) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
 	texts, err := cleanEventTexts(EventTexts{
 		Theme: req.Theme, TitleBn: req.TitleBn, TitleEn: req.TitleEn, IntroBn: req.IntroBn, IntroEn: req.IntroEn,
 		GreetingBn: req.GreetingBn, GreetingEn: req.GreetingEn, StartsOn: req.StartsOn, Day: req.Day,
+		ImageId: req.ImageId, Accent: req.Accent,
 	})
 	badgeBn, okBn := short(req.BadgeTitleBn, eventBadgeMax)
 	badgeEn, okEn := short(req.BadgeTitleEn, eventBadgeMax)
@@ -170,7 +218,7 @@ func (s *Server) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// One event of a kind a year: victory_day_2027. Its badge carries the same key.
-	key := fmt.Sprintf("%s_%d", texts.Theme, texts.Day.Year())
+	key := eventKey(texts)
 	err = s.inTx(r.Context(), func(q *store.Queries) error {
 		if _, err := q.AdminLockEvent(r.Context(), key); err == nil {
 			return errEventExists
@@ -178,6 +226,9 @@ func (s *Server) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		if err := dayIsFree(r.Context(), q, texts.Day.Time, key); err != nil {
+			return err
+		}
+		if err := pictureIsKnown(r.Context(), q, texts.ImageId); err != nil {
 			return err
 		}
 		err := q.AdminInsertEventBadge(r.Context(), store.AdminInsertEventBadgeParams{
@@ -203,6 +254,8 @@ func (s *Server) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
 			Day:        texts.Day.Time,
 			StartsOn:   texts.StartsOn.Time,
 			BadgeKey:   key,
+			ImageID:    texts.ImageId,
+			Accent:     *texts.Accent,
 		})
 		if err != nil {
 			return err
@@ -229,6 +282,7 @@ func (s *Server) AdminUpdateEvent(w http.ResponseWriter, r *http.Request, eventK
 	texts, err := cleanEventTexts(EventTexts{
 		Theme: req.Theme, TitleBn: req.TitleBn, TitleEn: req.TitleEn, IntroBn: req.IntroBn, IntroEn: req.IntroEn,
 		GreetingBn: req.GreetingBn, GreetingEn: req.GreetingEn, StartsOn: req.StartsOn, Day: req.Day,
+		ImageId: req.ImageId, Accent: req.Accent,
 	})
 	if s.refused(w, r, "read event", err) {
 		return
@@ -250,6 +304,9 @@ func (s *Server) AdminUpdateEvent(w http.ResponseWriter, r *http.Request, eventK
 		if err := dayIsFree(r.Context(), q, texts.Day.Time, eventKey); err != nil {
 			return err
 		}
+		if err := pictureIsKnown(r.Context(), q, texts.ImageId); err != nil {
+			return err
+		}
 		err = q.AdminUpdateEvent(r.Context(), store.AdminUpdateEventParams{
 			Key:        eventKey,
 			Theme:      string(texts.Theme),
@@ -264,6 +321,8 @@ func (s *Server) AdminUpdateEvent(w http.ResponseWriter, r *http.Request, eventK
 			BadgeKey:   req.BadgeKey,
 			IsActive:   req.Published,
 			ThemedHome: req.ThemedHome,
+			ImageID:    texts.ImageId,
+			Accent:     *texts.Accent,
 		})
 		if err != nil {
 			return err

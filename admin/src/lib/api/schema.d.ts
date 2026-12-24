@@ -267,6 +267,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a picture for a special day or the opening screen
+         * @description Takes one PNG, JPEG or WebP picture of at most 900 KB. 422 invalid_media says in a sentence why the file cannot be used.
+         */
+        post: operations["adminUploadMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/splash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The opening screen players see when the app starts */
+        get: operations["adminGetSplash"];
+        /** Change the opening screen without an app update */
+        put: operations["adminSaveSplash"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/sources": {
         parameters: {
             query?: never;
@@ -2485,11 +2523,32 @@ export interface components {
         AnnouncementAdminList: {
             items: components["schemas"]["AdminAnnouncement"][];
         };
+        Media: {
+            /** Format: uuid */
+            id: string;
+            /** @description Where the picture is served, as a path on the API host. */
+            url: string;
+        };
+        Splash: {
+            /** @description False shows the opening screen that is built into the app. */
+            enabled: boolean;
+            /**
+             * Format: uuid
+             * @description The uploaded picture. An enabled opening screen needs one.
+             */
+            image_id: string | null;
+            readonly image_url?: string | null;
+            /** @description The colour behind the picture. */
+            background: string;
+            /** @description A short line under the picture. It may be empty. */
+            line_bn: string;
+            line_en: string;
+        };
         /**
-         * @description The colours, mascot pose and share card of an event. The app has these four drawn into it.
+         * @description The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
          * @enum {string}
          */
-        EventTheme: "victory_day" | "ekushe" | "independence_day" | "boishakh";
+        EventTheme: "victory_day" | "ekushe" | "independence_day" | "boishakh" | "custom";
         /**
          * @description A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
          * @enum {string}
@@ -2514,6 +2573,13 @@ export interface components {
              * @description The last day of the event, usually the national day itself. It ends at midnight.
              */
             day: string;
+            /**
+             * Format: uuid
+             * @description The uploaded picture of the day. A custom event needs one.
+             */
+            image_id?: string | null;
+            /** @description The colour a custom event wears, such as */
+            accent?: string;
         };
         NewEvent: components["schemas"]["EventTexts"] & {
             /** @description The name of the limited badge the event gives, such as বিজয় দিবস ২০২৭. */
@@ -2529,6 +2595,8 @@ export interface components {
         };
         AdminEvent: components["schemas"]["EventTexts"] & {
             key: string;
+            /** @description Where the uploaded picture is served, as a path on the API host. */
+            image_url?: string | null;
             badge_key: string;
             badge_title_bn: string;
             themed_home: boolean;
@@ -3108,6 +3176,80 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Settings"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminUploadMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The saved picture. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Media"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminGetSplash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The opening screen as it is saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Splash"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminSaveSplash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Splash"];
+            };
+        };
+        responses: {
+            /** @description The opening screen as it is saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Splash"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

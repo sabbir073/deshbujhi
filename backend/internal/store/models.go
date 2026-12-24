@@ -1022,6 +1022,8 @@ type Event struct {
 	BadgeKey   string
 	IsActive   bool
 	ThemedHome bool
+	ImageID    *uuid.UUID
+	Accent     string
 }
 
 type EventAttempt struct {
@@ -1105,6 +1107,13 @@ type LevelComment struct {
 	IsActive  bool
 	CreatedAt time.Time
 	TitleBn   string
+}
+
+type Medium struct {
+	ID          uuid.UUID
+	ContentType string
+	Bytes       []byte
+	CreatedAt   time.Time
 }
 
 type Office struct {

@@ -45,8 +45,12 @@ type EventLeader struct {
 
 // Event is the running national-day event as one player sees it.
 type Event struct {
-	Key        string
-	Theme      string
+	Key   string
+	Theme string
+	// ImageID is the uploaded picture of a day the app has no drawing for.
+	ImageID *uuid.UUID
+	// Accent is the colour such a day wears, or empty.
+	Accent     string
 	TitleBn    string
 	TitleEn    string
 	IntroBn    string
@@ -109,6 +113,8 @@ func (s *Service) CurrentEvent(ctx context.Context, userID uuid.UUID) (Event, er
 	event := Event{
 		Key:        row.Key,
 		Theme:      row.Theme,
+		ImageID:    row.ImageID,
+		Accent:     row.Accent,
 		TitleBn:    row.TitleBn,
 		TitleEn:    row.TitleEn,
 		IntroBn:    row.IntroBn,

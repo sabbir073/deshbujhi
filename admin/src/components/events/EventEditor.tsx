@@ -7,10 +7,11 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
+import { PictureField } from "@/components/ui/PictureField";
 import { Switch } from "@/components/ui/Switch";
 import { useSaveEvent } from "@/lib/api/events";
 import type { AdminEvent, EventBadge } from "@/lib/api/events";
-import { formChanged, formIsComplete, questionsNeeded, quizLine, shareCard, themeLook, themes, toForm } from "@/lib/events";
+import { defaultAccent, formChanged, formIsComplete, questionsNeeded, quizLine, shareCard, themeLook, themes, toForm } from "@/lib/events";
 import type { EventForm, EventTheme } from "@/lib/events";
 import { errorMessage } from "@/lib/messages";
 
@@ -29,7 +30,7 @@ type Props = {
 export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrite, onChange }: Props) {
   const save = useSaveEvent(event.key);
   const [form, setForm] = useState<EventForm>(() => toForm(event));
-  const look = themeLook(form.theme);
+  const look = themeLook(form.theme, form.accent);
   const published = event.status !== "draft";
   const complete = formIsComplete(form);
   const changed = formChanged(form, event);
@@ -84,7 +85,7 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
             </option>
           ))}
         </SelectField>
-        <SelectField label="Mascot outfit" disabled={!canWrite} value={form.theme} onChange={(e) => change({ theme: e.target.value as EventTheme })}>
+        <SelectField label="Look" disabled={!canWrite} value={form.theme} onChange={(e) => change({ theme: e.target.value as EventTheme })}>
           {themes.map((theme) => (
             <option key={theme.value} value={theme.value}>
               {theme.pose}
@@ -94,6 +95,25 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
         <SelectField label="Share card" disabled value="themed">
           <option value="themed">{shareCard(look)}</option>
         </SelectField>
+      </div>
+
+      <div className="grid grid-cols-[minmax(0,1fr)_170px] items-start gap-3">
+        <PictureField
+          label={form.theme === "custom" ? "Picture of the day" : "Picture of the day (optional)"}
+          hint="Shown at the top of the home screen and the quiz. Any size works."
+          url={form.image_id === event.image_id ? event.image_url : undefined}
+          disabled={!canWrite}
+          onPicked={(media) => change({ image_id: media.id })}
+          onCleared={() => change({ image_id: null })}
+        />
+        <TextField
+          label="Colour of the day"
+          type="color"
+          disabled={!canWrite}
+          value={form.accent || defaultAccent}
+          onChange={(e) => change({ accent: e.target.value.toLowerCase() })}
+          hint="Buttons and the card wear it"
+        />
       </div>
 
       <div className="flex items-center gap-2.5 text-sm leading-5 text-ink">

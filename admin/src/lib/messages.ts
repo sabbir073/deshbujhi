@@ -65,6 +65,8 @@ const messages: Record<string, string> = {
   event_not_found: "This event is no longer there.",
   event_exists: "This national day already has an event in that year. Open it from the list instead.",
   event_day_taken: "Another event ends on the same day. The app shows one event at a time.",
+  invalid_media: "This picture cannot be used.",
+  invalid_splash: "Upload a picture and pick a colour before turning the opening screen on.",
   invalid_event: "Fill in every text, pick a limited badge, and make sure the event does not end before it starts.",
   push_not_found: "This push is no longer there. Refresh the page.",
   push_already_sent: "This push already went out, so it can no longer be cancelled.",
@@ -102,7 +104,7 @@ export function errorMessage(error: unknown): string {
     return `Check ${settingsFields[error.detail] ?? "the settings"}.`;
   }
   // For these the API says in a sentence what to fix.
-  if ((error.code === "question_incomplete" || error.code === "invalid_question" || error.code === "invalid_import_file" || error.code === "draft_incomplete") && error.detail) {
+  if ((error.code === "question_incomplete" || error.code === "invalid_question" || error.code === "invalid_import_file" || error.code === "invalid_media" || error.code === "draft_incomplete") && error.detail) {
     return error.detail;
   }
   return messages[error.code] ?? "Something went wrong on the server. Try again.";

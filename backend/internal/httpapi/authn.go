@@ -27,7 +27,9 @@ var optionalAuthRoutes = map[string]bool{
 
 func (s *Server) authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if publicRoutes[r.Method+" "+r.URL.Path] {
+		// An uploaded picture is shown on the opening screen, before anyone has signed in.
+		isMedia := r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, mediaPath)
+		if isMedia || publicRoutes[r.Method+" "+r.URL.Path] {
 			next.ServeHTTP(w, r)
 			return
 		}

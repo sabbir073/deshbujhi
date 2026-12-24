@@ -7,14 +7,15 @@ import { Button } from "@/components/ui/Button";
 import { Dialog, DialogActions } from "@/components/ui/Dialog";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
+import { PictureField } from "@/components/ui/PictureField";
 import { useCreateEvent } from "@/lib/api/events";
 import type { AdminEvent, NewEvent } from "@/lib/api/events";
-import { formIsComplete, themes } from "@/lib/events";
+import { defaultAccent, formIsComplete, themes } from "@/lib/events";
 import type { EventTheme } from "@/lib/events";
 import { errorMessage } from "@/lib/messages";
 
 const empty: NewEvent = {
-  theme: "victory_day",
+  theme: "custom",
   title_bn: "",
   title_en: "",
   intro_bn: "",
@@ -25,6 +26,8 @@ const empty: NewEvent = {
   day: "",
   badge_title_bn: "",
   badge_title_en: "",
+  image_id: null,
+  accent: "",
 };
 
 /** Adds an event as a draft. It gets a limited badge of its own, named here. */
@@ -46,7 +49,7 @@ export function NewEventDialog({ onClose, onCreated }: { onClose: () => void; on
     <Dialog open wide onClose={onClose} title="New event" description="It is saved as a draft. Players see it once it is scheduled and has its questions.">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div className="grid grid-cols-3 gap-3">
-          <SelectField label="Look" value={form.theme} onChange={(e) => change({ theme: e.target.value as EventTheme })}>
+          <SelectField label="Kind of day" value={form.theme} onChange={(e) => change({ theme: e.target.value as EventTheme })}>
             {themes.map((theme) => (
               <option key={theme.value} value={theme.value}>
                 {theme.name}
@@ -55,6 +58,21 @@ export function NewEventDialog({ onClose, onCreated }: { onClose: () => void; on
           </SelectField>
           <TextField label="Starts" type="date" value={form.starts_on} max={form.day || undefined} onChange={(e) => change({ starts_on: e.target.value })} />
           <TextField label="Ends" type="date" value={form.day} min={form.starts_on || undefined} onChange={(e) => change({ day: e.target.value })} />
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_170px] items-start gap-3">
+          <PictureField
+            label={form.theme === "custom" ? "Picture of the day" : "Picture of the day (optional)"}
+            hint="Shown at the top of the home screen and the quiz. Any size works."
+            onPicked={(media) => change({ image_id: media.id })}
+            onCleared={() => change({ image_id: null })}
+          />
+          <TextField
+            label="Colour of the day"
+            type="color"
+            value={form.accent || defaultAccent}
+            onChange={(e) => change({ accent: e.target.value.toLowerCase() })}
+            hint="Buttons and the card wear it"
+          />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <TextField label="Name (Bangla)" lang="bn" maxLength={60} value={form.title_bn} onChange={(e) => change({ title_bn: e.target.value })} />

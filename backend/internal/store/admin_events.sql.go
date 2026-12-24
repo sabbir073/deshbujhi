@@ -8,6 +8,8 @@ package store
 import (
 	"context"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 const adminEventOnDay = `-- name: AdminEventOnDay :one
@@ -31,9 +33,9 @@ func (q *Queries) AdminEventOnDay(ctx context.Context, arg AdminEventOnDayParams
 }
 
 const adminInsertEvent = `-- name: AdminInsertEvent :exec
-INSERT INTO events (key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home)
+INSERT INTO events (key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent)
 VALUES ($1, $2, $3, $4, $5, $6,
-        $7, $8, $9, $10, $11, false, true)
+        $7, $8, $9, $10, $11, false, true, $12, $13)
 `
 
 type AdminInsertEventParams struct {
@@ -48,6 +50,8 @@ type AdminInsertEventParams struct {
 	Day        time.Time
 	StartsOn   time.Time
 	BadgeKey   string
+	ImageID    *uuid.UUID
+	Accent     string
 }
 
 func (q *Queries) AdminInsertEvent(ctx context.Context, arg AdminInsertEventParams) error {
@@ -63,6 +67,8 @@ func (q *Queries) AdminInsertEvent(ctx context.Context, arg AdminInsertEventPara
 		arg.Day,
 		arg.StartsOn,
 		arg.BadgeKey,
+		arg.ImageID,
+		arg.Accent,
 	)
 	return err
 }
@@ -155,6 +161,8 @@ SELECT e.key,
        b.title_bn                                                                                     AS badge_title_bn,
        e.is_active,
        e.themed_home,
+       e.image_id,
+       e.accent,
        (SELECT count(*) FROM questions q WHERE q.event_key = e.key AND q.status = 'published' AND NOT q.pulled)::int AS questions,
        (SELECT count(*) FROM event_scores s WHERE s.event_key = e.key)::int                           AS players
 FROM events e
@@ -179,6 +187,8 @@ type AdminListEventsRow struct {
 	BadgeTitleBn string
 	IsActive     bool
 	ThemedHome   bool
+	ImageID      *uuid.UUID
+	Accent       string
 	Questions    int32
 	Players      int32
 }
@@ -208,6 +218,8 @@ func (q *Queries) AdminListEvents(ctx context.Context, eventKey *string) ([]Admi
 			&i.BadgeTitleBn,
 			&i.IsActive,
 			&i.ThemedHome,
+			&i.ImageID,
+			&i.Accent,
 			&i.Questions,
 			&i.Players,
 		); err != nil {
@@ -222,7 +234,7 @@ func (q *Queries) AdminListEvents(ctx context.Context, eventKey *string) ([]Admi
 }
 
 const adminLockEvent = `-- name: AdminLockEvent :one
-SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home
+SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent
 FROM events
 WHERE key = $1 FOR UPDATE
 `
@@ -244,6 +256,8 @@ func (q *Queries) AdminLockEvent(ctx context.Context, key string) (Event, error)
 		&i.BadgeKey,
 		&i.IsActive,
 		&i.ThemedHome,
+		&i.ImageID,
+		&i.Accent,
 	)
 	return i, err
 }
@@ -261,8 +275,10 @@ SET theme       = $1,
     starts_on   = $9,
     badge_key   = $10,
     is_active   = $11,
-    themed_home = $12
-WHERE key = $13
+    themed_home = $12,
+    image_id    = $13,
+    accent      = $14
+WHERE key = $15
 `
 
 type AdminUpdateEventParams struct {
@@ -278,6 +294,8 @@ type AdminUpdateEventParams struct {
 	BadgeKey   string
 	IsActive   bool
 	ThemedHome bool
+	ImageID    *uuid.UUID
+	Accent     string
 	Key        string
 }
 
@@ -295,6 +313,8 @@ func (q *Queries) AdminUpdateEvent(ctx context.Context, arg AdminUpdateEventPara
 		arg.BadgeKey,
 		arg.IsActive,
 		arg.ThemedHome,
+		arg.ImageID,
+		arg.Accent,
 		arg.Key,
 	)
 	return err
