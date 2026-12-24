@@ -24,8 +24,8 @@ SOURCES = {
     "const": ("গণপ্রজাতন্ত্রী বাংলাদেশের সংবিধান", "https://bdlaws.minlaw.gov.bd/act-957.html", "act", 1),
     "cra": ("ভোক্তা-অধিকার সংরক্ষণ আইন, ২০০৯", "https://bdlaws.minlaw.gov.bd/act-1014.html", "act", 1),
     "dncrp": ("জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তর", "https://dncrp.portal.gov.bd", "website", 1),
-    "ds_consumer": ("ভোক্তা অধিদপ্তরে কীভাবে অভিযোগ করবেন (দ্য ডেইলি স্টার বাংলা)", "https://bangla.thedailystar.net/life-living/news-720126", "website", 3),
-    "rti": ("সরকারের কাছে তথ্য চাইবেন যেভাবে (বিডিনিউজ২৪)", "https://bdnews24.com/bangladesh/how-to-seek-information-from-the-government", "website", 3),
+    "ds_consumer": ("ভোক্তা অধিদপ্তরে কীভাবে অভিযোগ করবেন (দ্য ডেইলি স্টার বাংলা)", "https://bangla.thedailystar.net/life-living/news-720126", "news", 3),
+    "rti": ("সরকারের কাছে তথ্য চাইবেন যেভাবে (বিডিনিউজ২৪)", "https://bdnews24.com/bangladesh/how-to-seek-information-from-the-government", "news", 3),
     "infocom": ("তথ্য কমিশন", "https://infocom.gov.bd", "website", 1),
     "legalaid": ("সরকারি আইনি সহায়তা হটলাইন ১৬৪৩০ (ইউএনডিপি বাংলাদেশ)", "https://www.undp.org/bangladesh/stories/legal-aid-made-easy-during-lockdown-through-16430-hotline", "report", 2),
     "nlaso": ("জাতীয় আইনগত সহায়তা প্রদান সংস্থা", "https://nlaso.gov.bd", "website", 1),
@@ -186,7 +186,7 @@ q("number",3,"rti",X,"একটি ৩০ পৃষ্ঠার নথির ফ
 SOURCES["child"] = ("বাল্যবিবাহ নিরোধ আইন, ২০১৭", "https://bdlaws.minlaw.gov.bd/act-1207.html", "act", 1)
 SOURCES["disab"] = ("প্রতিবন্ধী ব্যক্তির অধিকার ও সুরক্ষা আইন, ২০১৩", "https://bdlaws.minlaw.gov.bd/act-details-1126.html", "act", 1)
 SOURCES["dv"] = ("পারিবারিক সহিংসতা (প্রতিরোধ ও সুরক্ষা) আইন, ২০১০", "https://bdlaws.minlaw.gov.bd/act-details-1063.html", "act", 1)
-SOURCES["ds_women"] = ("নির্যাতনের শিকার নারীরা কোথায় যাবেন? (দ্য ডেইলি স্টার বাংলা)", "https://bangla.thedailystar.net/news/bangladesh/news-717421", "website", 2)
+SOURCES["ds_women"] = ("নির্যাতনের শিকার নারীরা কোথায় যাবেন? (দ্য ডেইলি স্টার বাংলা)", "https://bangla.thedailystar.net/news/bangladesh/news-717421", "news", 2)
 for _k in ("child", "disab", "dv", "ds_women"):
     SUBJECT_BY_SOURCE[_k] = "courts_laws"
 

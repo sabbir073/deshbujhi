@@ -22,11 +22,11 @@ SELECT 'জাতীয় ভোক্তা-অধিকার সংরক্
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তর');
 
 INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
-SELECT 'ভোক্তা অধিদপ্তরে কীভাবে অভিযোগ করবেন (দ্য ডেইলি স্টার বাংলা)', 'https://bangla.thedailystar.net/life-living/news-720126', 'website', 3, DATE '2026-12-24'
+SELECT 'ভোক্তা অধিদপ্তরে কীভাবে অভিযোগ করবেন (দ্য ডেইলি স্টার বাংলা)', 'https://bangla.thedailystar.net/life-living/news-720126', 'news', 3, DATE '2026-12-24'
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'ভোক্তা অধিদপ্তরে কীভাবে অভিযোগ করবেন (দ্য ডেইলি স্টার বাংলা)');
 
 INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
-SELECT 'নির্যাতনের শিকার নারীরা কোথায় যাবেন? (দ্য ডেইলি স্টার বাংলা)', 'https://bangla.thedailystar.net/news/bangladesh/news-717421', 'website', 2, DATE '2026-12-24'
+SELECT 'নির্যাতনের শিকার নারীরা কোথায় যাবেন? (দ্য ডেইলি স্টার বাংলা)', 'https://bangla.thedailystar.net/news/bangladesh/news-717421', 'news', 2, DATE '2026-12-24'
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'নির্যাতনের শিকার নারীরা কোথায় যাবেন? (দ্য ডেইলি স্টার বাংলা)');
 
 INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
@@ -54,5 +54,5 @@ SELECT 'জাতীয় আইনগত সহায়তা প্রদা
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'জাতীয় আইনগত সহায়তা প্রদান সংস্থা');
 
 INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
-SELECT 'সরকারের কাছে তথ্য চাইবেন যেভাবে (বিডিনিউজ২৪)', 'https://bdnews24.com/bangladesh/how-to-seek-information-from-the-government', 'website', 3, DATE '2026-12-24'
+SELECT 'সরকারের কাছে তথ্য চাইবেন যেভাবে (বিডিনিউজ২৪)', 'https://bdnews24.com/bangladesh/how-to-seek-information-from-the-government', 'news', 3, DATE '2026-12-24'
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'সরকারের কাছে তথ্য চাইবেন যেভাবে (বিডিনিউজ২৪)');
