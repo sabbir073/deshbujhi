@@ -65,6 +65,12 @@ clash = [f"{t} (level {taken[norm(t)]})" for t in texts if norm(t) in taken]
 if clash:
     sys.exit("already in another level: " + "; ".join(clash))
 
+for kind, _, _, _, text, options, _, _ in Q:
+    if kind == "match":
+        sides = list(zip(*(o.split(" = ", 1) for o in options)))
+        if any(len(set(s)) < len(s) for s in sides):
+            sys.exit("match pairs repeat a side: " + text)
+
 main = [x for x in Q if x[4] not in SPARE]
 spare = [x for x in Q if x[4] in SPARE]
 for name, items in (("questions", main), ("spare", spare)):
