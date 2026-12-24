@@ -1,13 +1,12 @@
 package com.smartlab.deshbujhi.feature.classroom
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -31,10 +29,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +54,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.LevelArt
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
+import com.smartlab.deshbujhi.core.designsystem.component.SectionHeader
+import com.smartlab.deshbujhi.core.designsystem.component.StatTile
 import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
@@ -220,13 +218,12 @@ private fun Report(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(localDigits(report.card.students), R.string.class_stat_students, c.primarySoft, c.textBrand)
-            StatTile(localDigits(report.playedThisWeek), R.string.class_stat_played, c.successSoft, c.successStrong)
+            StatTile(localDigits(report.card.students), stringResource(R.string.class_stat_students), Modifier.weight(1f))
+            StatTile(localDigits(report.playedThisWeek), stringResource(R.string.class_stat_played), Modifier.weight(1f))
             StatTile(
                 localDigits(String.format(Locale.ROOT, "%.1f", report.averageScore)),
-                R.string.class_stat_average,
-                c.goldSoft,
-                c.goldStrong,
+                stringResource(R.string.class_stat_average),
+                Modifier.weight(1f),
             )
         }
 
@@ -236,22 +233,12 @@ private fun Report(
         }
         MostMissed(report.mostMissed)
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.class_students),
-                style = DeshTheme.typography.titleSmall,
-                color = c.textPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            if (report.students.size > STUDENTS_SHOWN) {
-                Text(
-                    stringResource(if (showAll) R.string.class_students_less else R.string.class_students_all),
-                    style = DeshTheme.typography.labelMedium,
-                    color = c.textBrand,
-                    modifier = Modifier.clickable(role = Role.Button) { showAll = !showAll }.padding(vertical = 6.dp),
-                )
-            }
-        }
+        SectionHeader(
+            stringResource(R.string.class_students),
+            action = stringResource(if (showAll) R.string.class_students_less else R.string.class_students_all)
+                .takeIf { report.students.size > STUDENTS_SHOWN },
+            onAction = { showAll = !showAll },
+        )
         if (report.students.isEmpty()) {
             SurfaceCard(Modifier.fillMaxWidth(), onClick = onShowCode) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -286,26 +273,6 @@ private fun Report(
     }
 }
 
-@Composable
-private fun RowScope.StatTile(number: String, labelRes: Int, container: Color, content: Color) {
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .background(container, RoundedCornerShape(16.dp))
-            .padding(horizontal = 6.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(number, style = DeshTheme.typography.headline, color = content, maxLines = 1)
-        Text(
-            stringResource(labelRes),
-            style = DeshTheme.typography.caption,
-            color = DeshTheme.colors.textSecondary,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-        )
-    }
-}
-
 /** The level the class works on and how many have passed it; a tap sets new work. */
 @Composable
 private fun WorkCard(work: ClassWork?, students: Int, onSetWork: () -> Unit) {
@@ -314,7 +281,7 @@ private fun WorkCard(work: ClassWork?, students: Int, onSetWork: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (work == null) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.class_work_none), style = DeshTheme.typography.labelLarge, color = c.textPrimary)
+                    Text(stringResource(R.string.class_work_none), style = DeshTheme.typography.titleSmall, color = c.textPrimary)
                     Text(stringResource(R.string.class_work_none_body), style = DeshTheme.typography.caption, color = c.textSecondary)
                 }
                 RowChevron()
@@ -354,7 +321,7 @@ private fun WorkCard(work: ClassWork?, students: Int, onSetWork: () -> Unit) {
 private fun MostMissed(questions: List<MissedQuestion>) {
     val c = DeshTheme.colors
     val english = isEnglish()
-    SurfaceCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+    SurfaceCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(painterResource(DeshIcons.BarChart), contentDescription = null, tint = c.coral, modifier = Modifier.size(20.dp))

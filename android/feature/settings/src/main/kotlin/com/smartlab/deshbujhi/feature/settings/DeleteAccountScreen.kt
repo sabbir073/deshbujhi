@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,12 +40,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
-import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 
 /**
  * The last step before an account is deleted: what goes, how long it can still
@@ -82,14 +85,18 @@ fun DeleteAccountRoute(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Mascot(MascotPose.Sad, 130.dp)
-            Text(stringResource(R.string.delete_headline), style = DeshTheme.typography.headline, color = c.textPrimary, textAlign = TextAlign.Center)
+            BannerScene(
+                Modifier.fillMaxWidth().height(170.dp).clip(Radius.xl),
+                palette = scenePalette(ScenePalette.Late),
+                pose = MascotPose.Sad,
+                poseSize = 120.dp,
+            )
+            Text(stringResource(R.string.delete_headline), style = DeshTheme.typography.headline, color = c.textPrimary, modifier = Modifier.fillMaxWidth())
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(c.dangerSoft, RoundedCornerShape(20.dp))
-                    .border(1.5.dp, c.danger, RoundedCornerShape(20.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -105,7 +112,7 @@ fun DeleteAccountRoute(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(c.infoSoft, RoundedCornerShape(16.dp))
+                    .background(c.surface, RoundedCornerShape(20.dp))
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -149,7 +156,7 @@ fun DeleteAccountRoute(
                 style = DeshButtonStyle.Danger,
                 enabled = confirmed && !state.deleting,
             )
-            DeshButton(stringResource(R.string.delete_cancel), onBack, style = DeshButtonStyle.Ghost, size = DeshButtonSize.Medium)
+            DeshButton(stringResource(R.string.delete_cancel), onBack, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
         }
     }
 }

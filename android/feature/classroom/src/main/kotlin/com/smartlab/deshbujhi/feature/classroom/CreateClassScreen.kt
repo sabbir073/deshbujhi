@@ -23,8 +23,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -38,8 +36,6 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSwitch
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTextField
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
-import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
@@ -74,7 +70,11 @@ fun CreateClassRoute(
                 .padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            TeacherHero()
+            ClassHero(
+                title = stringResource(R.string.class_create_hero_title),
+                line = stringResource(R.string.class_create_hero_tag),
+                pose = MascotPose.Book,
+            )
             DeshTextField(
                 value = state.name,
                 onValueChange = viewModel::setName,
@@ -113,13 +113,13 @@ fun CreateClassRoute(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(c.surface, RoundedCornerShape(16.dp))
+                    .background(c.surface, RoundedCornerShape(20.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.class_create_board), style = DeshTheme.typography.labelLarge, color = c.textPrimary)
+                    Text(stringResource(R.string.class_create_board), style = DeshTheme.typography.titleSmall, color = c.textPrimary)
                     Text(stringResource(R.string.class_create_board_body), style = DeshTheme.typography.caption, color = c.textSecondary)
                 }
                 DeshSwitch(state.showBoard, viewModel::setShowBoard)
@@ -147,24 +147,5 @@ fun CreateClassRoute(
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
             enabled = state.canCreate,
         )
-    }
-}
-
-@Composable
-private fun TeacherHero() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(HeroBrush)
-            .padding(18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.class_create_hero_tag), style = DeshTheme.typography.labelMedium, color = Color.White)
-            Text(stringResource(R.string.class_create_hero_title), style = DeshTheme.typography.titleMedium, color = Color.White)
-        }
-        Mascot(MascotPose.Book, 100.dp)
     }
 }

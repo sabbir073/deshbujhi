@@ -2,19 +2,15 @@
 <resources>
     <string name="settings_title">সেটিংস</string>
     <string name="settings_back">ফিরে যান</string>
-    <string name="settings_section_account">অ্যাকাউন্ট</string>
     <string name="settings_section_play">খেলা</string>
     <string name="settings_section_look">দেখা</string>
     <string name="settings_section_other">অন্যান্য</string>
     <string name="settings_google">Google অ্যাকাউন্ট</string>
-    <string name="settings_google_guest">সাইন ইন করা নেই</string>
     <string name="settings_reminder">রিমাইন্ডার</string>
     <string name="settings_reminder_daily">প্রতিদিন %1$s</string>
     <string name="settings_reminder_off">বন্ধ</string>
     <string name="settings_sound">শব্দ</string>
-    <string name="settings_sound_body">সঠিক ও ভুলের শব্দ</string>
     <string name="settings_haptics">কম্পন</string>
-    <string name="settings_haptics_body">বোতাম চাপলে হালকা কম্পন</string>
     <string name="settings_language">ভাষা</string>
     <string name="settings_language_bn">বাংলা</string>
     <string name="settings_language_en">English</string>
@@ -24,7 +20,6 @@
     <string name="settings_theme_light">হালকা</string>
     <string name="settings_theme_dark">গাঢ়</string>
     <string name="settings_sources">সূত্র ও দায়মুক্তি</string>
-    <string name="settings_sources_body">প্রশ্নের তথ্য কোথা থেকে</string>
     <string name="legal_privacy">গোপনীয়তা নীতি</string>
     <string name="legal_terms">ব্যবহারের শর্ত</string>
     <string name="settings_help">সাহায্য ও প্রশ্নোত্তর</string>
@@ -118,5 +113,6 @@
     <string name="gate_maintenance_action">ঠিক আছে</string>
     <string name="gate_maintenance_body">রক্ষণাবেক্ষণ চলছে। একটু পরে আবার খুলবে, তখন যেখানে ছিলেন সেখান থেকেই খেলবেন।</string>
     <string name="settings_classes">আমার ক্লাস</string>
-    <string name="settings_classes_body">ক্লাসে যোগ দিন, ক্লাস খুলুন বা ছাড়ুন</string>
+    <string name="settings_saved">Google দিয়ে সেভ করা আছে</string>
+    <string name="settings_guest_hint">অগ্রগতি সেভ করতে সাইন ইন করুন</string>
 </resources>

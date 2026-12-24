@@ -43,9 +43,6 @@ data class DeshColors(
 /** The dark ink of the drawings. It is the same in both modes. */
 val Ink = Color(0xFF14103A)
 
-/** The same ink under its older name, for the mascot. */
-val MascotInk = Ink
-
 internal val LightDeshColors = DeshColors(
     canvas = Color(0xFFFFFFFF),
     surface = Color(0xFFF1EFFA),

@@ -1,7 +1,6 @@
 package com.smartlab.deshbujhi.feature.classroom
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,8 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,22 +30,22 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshProgressBar
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.designsystem.component.LevelArt
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.SectionHeader
 import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.model.ClassWork
-
-private const val HERO_LINE_ALPHA = 0.85f
 
 /** "আমার ক্লাস": the class a player studies in, with this week's work, the teacher's note and the board. */
 @Composable
@@ -104,21 +101,11 @@ private fun Room(state: StudentClassUiState.Ready, onOpenLevel: (Int) -> Unit) {
             .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(HeroBrush)
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(room.card.name, style = DeshTheme.typography.titleLarge, color = Color.White)
-            Text(
-                stringResource(R.string.class_hero_line, room.card.teacherName, localDigits(room.card.students)),
-                style = DeshTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = HERO_LINE_ALPHA),
-            )
-        }
+        ClassHero(
+            title = room.card.name,
+            line = stringResource(R.string.class_hero_line, room.card.teacherName, localDigits(room.card.students)),
+            pose = MascotPose.Book,
+        )
 
         val work = room.work
         if (work != null) {
@@ -136,16 +123,16 @@ private fun Room(state: StudentClassUiState.Ready, onOpenLevel: (Int) -> Unit) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(c.infoSoft, RoundedCornerShape(16.dp))
+                    .background(c.surface, RoundedCornerShape(20.dp))
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(painterResource(DeshIcons.Campaign), contentDescription = null, tint = c.info, modifier = Modifier.size(20.dp))
+                Icon(painterResource(DeshIcons.Campaign), contentDescription = null, tint = c.textBrand, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.class_note, room.note), style = DeshTheme.typography.bodySmall, color = c.textPrimary)
             }
         }
 
-        Text(stringResource(R.string.class_board), style = DeshTheme.typography.titleSmall, color = c.textPrimary)
+        SectionHeader(stringResource(R.string.class_board))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (student in room.board) {
                 val mine = student.userId == state.myId
@@ -165,16 +152,14 @@ private fun Room(state: StudentClassUiState.Ready, onOpenLevel: (Int) -> Unit) {
     }
 }
 
-/** This week's work, framed in gold: the level, how far the player is, and the way into it. */
+/** This week's work: the level, how far the player is, and the way into it. */
 @Composable
 private fun WorkCard(work: ClassWork, locked: Boolean, myLevel: Int, onOpenLevel: (Int) -> Unit) {
     val c = DeshTheme.colors
-    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.surface, shape)
-            .border(2.dp, c.gold, shape)
+            .background(c.surface, Radius.xl)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -185,14 +170,14 @@ private fun WorkCard(work: ClassWork, locked: Boolean, myLevel: Int, onOpenLevel
                 color = c.textPrimary,
                 modifier = Modifier.weight(1f),
             )
-            Tag(dueText(work.dueOn), container = c.goldSoft, contentColor = c.goldStrong)
+            Tag(dueText(work.dueOn), container = c.gold, contentColor = c.onGold)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LevelArt(work.levelNumber, 56.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(R.string.class_work_student, localDigits(work.levelNumber), work.title(isEnglish())),
-                    style = DeshTheme.typography.labelLarge,
+                    style = DeshTheme.typography.titleSmall,
                     color = c.textPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

@@ -1,16 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lb_title">লিডারবোর্ড</string>
     <string name="lb_tab_weekly">সাপ্তাহিক</string>
     <string name="lb_tab_all_time">সর্বকালের</string>
     <string name="lb_tab_district">জেলা</string>
     <string name="lb_week_title">এই সপ্তাহের সেরা</string>
-    <string name="lb_week_days_left">নতুন সপ্তাহ শুরু %1$s দিন পরে</string>
-    <string name="lb_week_last_day">আজ সপ্তাহের শেষ দিন</string>
     <string name="lb_all_time_title">সর্বকালের সেরা</string>
     <string name="lb_all_time_body">সর্বোচ্চ লেভেল, তারপর মোট তারা</string>
-    <string name="lb_xp">%1$s XP</string>
-    <string name="lb_level">লেভেল %1$s</string>
     <string name="lb_level_short">লে. %1$s</string>
     <string name="lb_you">আপনি</string>
     <string name="lb_me_next">আরও %1$s XP হলে এক ধাপ উপরে</string>
@@ -36,9 +31,7 @@
     <string name="profile_level">লেভেল %1$s</string>
     <string name="profile_stat_xp">এক্সপি</string>
     <string name="profile_stat_streak">দিনের ধারা</string>
-    <string name="profile_edit">প্রোফাইল এডিট</string>
     <string name="profile_share">প্রোফাইল শেয়ার</string>
-    <string name="profile_latest_comment">সর্বশেষ মন্তব্য কার্ড · লেভেল %1$s</string>
     <string name="profile_share_text">আমি "দেশ বুঝি" খেলছি: লেভেল %1$s, %2$s XP। তুমিও খেলে দেখো, দেশটা কতটা বোঝো!</string>
     <string name="profile_share_chooser">প্রোফাইল শেয়ার করুন</string>
     <string name="col_title">সংগ্রহ</string>
@@ -60,13 +53,11 @@
     <string name="col_close">ঠিক আছে</string>
     <string name="col_comments_empty_title">এখনও কোনো পোস্টকার্ড নেই</string>
     <string name="col_comments_empty_body">একটি লেভেল পাস করলেই প্রথম পোস্টকার্ডটি পাবেন।</string>
-    <string name="col_comment_label">লেভেল %1$s · %2$s · %3$s</string>
     <string name="profile_stat_badges">ব্যাজ</string>
     <string name="col_share">শেয়ার করুন</string>
     <string name="col_badge_open_note">সবসময় জেতা যায়</string>
     <string name="profile_stat_offices">অফিস কার্ড</string>
     <string name="office_count">%1$s/%2$sটি কার্ড</string>
-    <string name="office_directory">ডিরেক্টরি</string>
     <string name="office_locked_hint">লেভেল খেলে খুলুন</string>
     <string name="office_locked_spoken">তালাবদ্ধ কার্ড, লেভেল খেলে খুলুন</string>
     <string name="office_rarity_special">বিশেষ</string>
@@ -237,7 +228,6 @@
     <string name="social_brand">দেশ বুঝি</string>
     <string name="postcard_postmark">পাস</string>
     <string name="office_directory_body">কোন কাজে কোন অফিস, খুঁজে নিন</string>
-    <string name="office_cards_won">%1$sটি কার্ড</string>
     <string name="office_call">%1$s নম্বরে কল করুন</string>
     <string name="office_share_text">%1$s: %2$s</string>
     <string name="shop_only_play">কয়েন শুধু খেলে পাওয়া যায়, টাকা দিয়ে কেনা যায় না।</string>

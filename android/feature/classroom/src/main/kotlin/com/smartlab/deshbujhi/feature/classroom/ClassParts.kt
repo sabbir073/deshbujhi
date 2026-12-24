@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -29,11 +30,11 @@ import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.Avatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.ClassCode
 import com.smartlab.deshbujhi.core.model.ClassStudent
@@ -43,7 +44,6 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** The teal of everything that belongs to a class. */
 /** What went wrong in a way every class screen can tell the player. */
 enum class ClassProblem { OFFLINE, OTHER }
 
@@ -56,7 +56,7 @@ internal fun ClassProblem.text(): String = stringResource(
 
 /**
  * The six boxes of a class code. With [active] the box that is typed next
- * shows a caret, and empty boxes get the quiet border of an input.
+ * has a frame and shows a caret.
  */
 @Composable
 internal fun CodeBoxes(code: String, modifier: Modifier = Modifier, active: Boolean = false) {
@@ -66,13 +66,13 @@ internal fun CodeBoxes(code: String, modifier: Modifier = Modifier, active: Bool
         repeat(ClassCode.LENGTH) { index ->
             val letter = code.getOrNull(index)
             val isNext = active && index == code.length
-            val shape = RoundedCornerShape(14.dp)
+            val shape = RoundedCornerShape(16.dp)
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .height(60.dp)
                     .background(c.surface, shape)
-                    .border(2.dp, if (!active || isNext) c.primary else c.borderStrong, shape),
+                    .then(if (isNext) Modifier.border(2.dp, c.primary, shape) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 when {
@@ -101,13 +101,14 @@ internal fun StudentRow(
     onClick: (() -> Unit)? = null,
 ) {
     val c = DeshTheme.colors
-    val shape = RoundedCornerShape(16.dp)
+    val ink = if (highlighted) c.onGold else c.textPrimary
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(if (highlighted) c.primarySoft else c.surface, shape)
+            .clip(RoundedCornerShape(20.dp))
+            .background(if (highlighted) c.gold else c.surface)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -115,21 +116,21 @@ internal fun StudentRow(
             Text(
                 rank,
                 style = DeshTheme.typography.labelLarge,
-                color = if (highlighted) c.textBrand else c.textSecondary,
+                color = if (highlighted) c.onGold else c.textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(22.dp),
             )
         }
-        Avatar(AvatarArt.of(student.avatar, student.userId), 36.dp)
+        Avatar(AvatarArt.of(student.avatar, student.userId), 40.dp)
         Text(
             name,
-            style = DeshTheme.typography.labelLarge,
-            color = c.textPrimary,
+            style = DeshTheme.typography.titleSmall,
+            color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Text(figure, style = DeshTheme.typography.labelMedium, color = figureColor)
+        Text(figure, style = DeshTheme.typography.labelMedium, color = if (highlighted) c.onGold else figureColor)
     }
 }
 
@@ -154,7 +155,7 @@ internal fun ConfirmDialog(
             Modifier.fillMaxWidth(),
             style = if (danger) DeshButtonStyle.Danger else DeshButtonStyle.Primary,
         )
-        DeshButton(stringResource(R.string.class_cancel), onDismiss, style = DeshButtonStyle.Ghost, size = DeshButtonSize.Medium)
+        DeshButton(stringResource(R.string.class_cancel), onDismiss, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
     }
 }
 

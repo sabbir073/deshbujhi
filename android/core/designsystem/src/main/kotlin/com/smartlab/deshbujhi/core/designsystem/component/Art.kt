@@ -178,12 +178,6 @@ fun PlayerAvatar(art: AvatarArt, size: Dp, frame: String?, modifier: Modifier = 
 private const val FRAME_RING_FRACTION = 0.07f
 private const val SHOP_RING_FRACTION = 0.14f
 
-/** The shield of a league, drawn on the dark page of the league result. */
-@Composable
-fun LeagueEmblem(size: Dp, modifier: Modifier = Modifier) {
-    Image(painterResource(R.drawable.league_emblem), contentDescription = null, modifier = modifier.size(size))
-}
-
 /** The picture for questions mixed from several levels. */
 @Composable
 fun MixedArt(size: Dp, modifier: Modifier = Modifier) {

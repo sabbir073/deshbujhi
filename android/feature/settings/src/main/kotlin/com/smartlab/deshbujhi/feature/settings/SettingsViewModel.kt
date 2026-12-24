@@ -6,6 +6,7 @@ import com.smartlab.deshbujhi.core.data.AnnouncementRepository
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.FeelSettings
+import com.smartlab.deshbujhi.core.model.Player
 import com.smartlab.deshbujhi.core.model.ReminderSettings
 import com.smartlab.deshbujhi.core.model.ThemeChoice
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +18,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class SettingsUiState(
+    /** Null until the player has been read from the phone. */
+    val player: Player? = null,
     val isGuest: Boolean = true,
     /** The Google address of the account; null for a guest. */
     val email: String? = null,
@@ -41,7 +44,7 @@ class SettingsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             session.player.collect { player ->
-                _state.update { it.copy(isGuest = player?.isGuest ?: true, email = player?.email) }
+                _state.update { it.copy(player = player, isGuest = player?.isGuest ?: true, email = player?.email) }
             }
         }
         viewModelScope.launch {

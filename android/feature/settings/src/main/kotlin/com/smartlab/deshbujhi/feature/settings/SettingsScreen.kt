@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,13 +32,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.component.Avatar
+import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
@@ -48,9 +55,11 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
+import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localClockTime
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.model.ThemeChoice
 
 /** The language codes the app can be shown in. */
@@ -95,27 +104,14 @@ fun SettingsRoute(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Section(R.string.settings_section_account) {
-                DeshListRow(
-                    iconRes = DeshIcons.Person,
-                    title = stringResource(R.string.settings_google),
-                    subtitle = state.email?.let(::maskEmail) ?: stringResource(R.string.settings_google_guest),
-                    onClick = { sheet = Sheet.Account },
-                ) { RowChevron() }
-                DeshListRow(
-                    iconRes = DeshIcons.School,
-                    title = stringResource(R.string.settings_classes),
-                    subtitle = stringResource(R.string.settings_classes_body),
-                    onClick = onOpenClasses,
-                ) { RowChevron() }
-            }
+            AccountCard(state, onClick = { sheet = Sheet.Account })
             Section(R.string.settings_section_play) {
                 val reminder = state.reminder
                 DeshListRow(
-                    iconRes = DeshIcons.Notifications,
+                    iconRes = DeshIcons.Schedule,
                     title = stringResource(R.string.settings_reminder),
                     subtitle = when {
                         reminder == null -> null
@@ -124,28 +120,30 @@ fun SettingsRoute(
                     },
                     onClick = onOpenReminder,
                 ) { RowChevron() }
-                ToggleRow(DeshIcons.VolumeUp, R.string.settings_sound, R.string.settings_sound_body, state.feel.sound, viewModel::setSound)
-                ToggleRow(DeshIcons.MobileVibrate, R.string.settings_haptics, R.string.settings_haptics_body, state.feel.haptics, viewModel::setHaptics)
+                ToggleRow(DeshIcons.VolumeUp, R.string.settings_sound, state.feel.sound, viewModel::setSound)
+                ToggleRow(DeshIcons.MobileVibrate, R.string.settings_haptics, state.feel.haptics, viewModel::setHaptics)
             }
             Section(R.string.settings_section_look) {
                 DeshListRow(
                     iconRes = DeshIcons.Language,
                     title = stringResource(R.string.settings_language),
-                    subtitle = stringResource(if (english) R.string.settings_language_en else R.string.settings_language_bn),
                     onClick = { sheet = Sheet.Language },
-                ) { RowChevron() }
+                ) { RowValue(stringResource(if (english) R.string.settings_language_en else R.string.settings_language_bn)) }
                 DeshListRow(
                     iconRes = DeshIcons.Visibility,
                     title = stringResource(R.string.settings_theme),
-                    subtitle = stringResource(state.feel.theme.label()),
                     onClick = { sheet = Sheet.Theme },
-                ) { RowChevron() }
+                ) { RowValue(stringResource(state.feel.theme.label())) }
             }
             Section(R.string.settings_section_other) {
                 DeshListRow(
+                    iconRes = DeshIcons.School,
+                    title = stringResource(R.string.settings_classes),
+                    onClick = onOpenClasses,
+                ) { RowChevron() }
+                DeshListRow(
                     iconRes = DeshIcons.Gavel,
                     title = stringResource(R.string.settings_sources),
-                    subtitle = stringResource(R.string.settings_sources_body),
                     onClick = onOpenSources,
                 ) { RowChevron() }
                 DeshListRow(
@@ -163,6 +161,26 @@ fun SettingsRoute(
                     title = stringResource(R.string.legal_terms),
                     onClick = { onOpenLegal(LegalText.Terms) },
                 ) { RowChevron() }
+            }
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (!state.isGuest) {
+                    // The sheet explains what signing out does before it happens.
+                    DeshButton(
+                        stringResource(R.string.account_sign_out),
+                        { sheet = Sheet.Account },
+                        Modifier.weight(1f),
+                        style = DeshButtonStyle.Neutral,
+                        size = DeshButtonSize.Medium,
+                    )
+                }
+                DeshButton(
+                    stringResource(R.string.account_delete),
+                    onDeleteAccount,
+                    Modifier.weight(1f),
+                    style = DeshButtonStyle.Neutral,
+                    size = DeshButtonSize.Medium,
+                    contentColor = DeshTheme.colors.dangerStrong,
+                )
             }
             Text(
                 stringResource(R.string.settings_version, localDigits(appVersionName())),
@@ -183,10 +201,6 @@ fun SettingsRoute(
                 onSignIn()
             },
             onSignOut = viewModel::signOut,
-            onDelete = {
-                sheet = null
-                onDeleteAccount()
-            },
         )
         Sheet.Language -> ChoiceSheet(
             title = stringResource(R.string.settings_language),
@@ -229,37 +243,59 @@ private fun appVersionName(): String {
     return runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
 }
 
-/** A labelled group of rows on one white card. */
+/** Who is playing and whether the progress is saved with Google. It opens the account sheet. */
+@Composable
+private fun AccountCard(state: SettingsUiState, onClick: () -> Unit) {
+    val c = DeshTheme.colors
+    val player = state.player
+    SurfaceCard(Modifier.fillMaxWidth(), shape = Radius.xl, color = c.gold, contentPadding = PaddingValues(16.dp), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Avatar(AvatarArt.of(player?.avatar, player?.id.orEmpty()), 52.dp)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    player?.displayName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.account_guest_title),
+                    style = DeshTheme.typography.titleMedium,
+                    color = c.onGold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    stringResource(if (state.isGuest) R.string.settings_guest_hint else R.string.settings_saved),
+                    style = DeshTheme.typography.bodySmall,
+                    color = c.onGold,
+                )
+            }
+            Icon(painterResource(DeshIcons.ChevronRight), contentDescription = null, tint = c.onGold, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+/** A labelled group of rows on one tile. */
 @Composable
 private fun Section(label: Int, rows: @Composable () -> Unit) {
     Text(
         stringResource(label),
-        style = DeshTheme.typography.labelMedium,
-        color = DeshTheme.colors.textBrand,
-        modifier = Modifier.padding(top = 4.dp),
+        style = DeshTheme.typography.labelSmall,
+        color = DeshTheme.colors.textSecondary,
+        modifier = Modifier.padding(start = 8.dp, top = 12.dp).semantics { heading() },
     )
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(DeshTheme.colors.surface)
-            .padding(vertical = 4.dp),
-    ) {
+    Column(Modifier.fillMaxWidth().clip(Radius.xl).background(DeshTheme.colors.surface).padding(vertical = 4.dp)) {
         rows()
     }
 }
 
 @Composable
-private fun ToggleRow(icon: Int, title: Int, body: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
-    DeshListRow(
-        iconRes = icon,
-        title = stringResource(title),
-        subtitle = stringResource(body),
-        onClick = { onChange(!checked) },
-    ) {
+private fun ToggleRow(icon: Int, title: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+    DeshListRow(iconRes = icon, title = stringResource(title), onClick = { onChange(!checked) }) {
         // The whole row toggles, so the switch itself only shows the state.
         DeshSwitch(checked, onCheckedChange = null)
     }
+}
+
+/** The current choice of a row that opens a list. */
+@Composable
+private fun RowValue(text: String) {
+    Text(text, style = DeshTheme.typography.labelMedium, color = DeshTheme.colors.textSecondary)
 }
 
 @Composable
@@ -268,7 +304,6 @@ private fun AccountSheet(
     onDismiss: () -> Unit,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
-    onDelete: () -> Unit,
 ) {
     val c = DeshTheme.colors
     DeshBottomSheet(onDismiss) {
@@ -308,13 +343,6 @@ private fun AccountSheet(
                 enabled = !state.signingOut,
             )
         }
-        DeshButton(
-            stringResource(R.string.account_delete),
-            onDelete,
-            style = DeshButtonStyle.Ghost,
-            size = DeshButtonSize.Medium,
-            contentColor = c.dangerStrong,
-        )
     }
 }
 

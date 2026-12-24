@@ -39,6 +39,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
@@ -140,7 +142,6 @@ private fun InboxRow(message: Announcement, english: Boolean, onClick: () -> Uni
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // A read message lies flat; only unread ones are raised.
             .clip(shape)
             .background(c.surface)
             .clickable(role = Role.Button, onClick = onClick)
@@ -219,7 +220,7 @@ private fun Detail(message: Announcement, english: Boolean, onAction: (Announcem
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AnnouncementBanner(message.kind, Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(24.dp)), mascotSize = 130)
+            AnnouncementBanner(message.kind, Modifier.fillMaxWidth().height(180.dp).clip(Radius.xl), mascotSize = 130)
             Tag(
                 text = stringResource(look.label),
                 container = look.container(),
@@ -265,7 +266,7 @@ internal class KindLook(
 internal fun AnnouncementKind.look(): KindLook = when (this) {
     AnnouncementKind.EVENT -> KindLook(DeshIcons.Flag, R.string.inbox_kind_event, { DeshTheme.colors.successSoft }, { DeshTheme.colors.successStrong })
     AnnouncementKind.LEVELS -> KindLook(DeshIcons.MenuBook, R.string.inbox_kind_levels, { DeshTheme.colors.primarySoft }, { DeshTheme.colors.textBrand })
-    AnnouncementKind.MAINTENANCE -> KindLook(DeshIcons.Construction, R.string.inbox_kind_maintenance, { DeshTheme.colors.goldSoft }, { DeshTheme.colors.goldStrong })
+    AnnouncementKind.MAINTENANCE -> KindLook(DeshIcons.Construction, R.string.inbox_kind_maintenance, { DeshTheme.colors.gold }, { DeshTheme.colors.onGold })
     AnnouncementKind.NEWS -> KindLook(DeshIcons.Campaign, R.string.inbox_kind_news, { DeshTheme.colors.coralSoft }, { DeshTheme.colors.coral })
 }
 

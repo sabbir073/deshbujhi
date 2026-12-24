@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -26,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -36,15 +38,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.ClassRepository
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
-import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.QrCode
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.ClassCard
 import com.smartlab.deshbujhi.core.model.ClassCode
@@ -144,7 +148,13 @@ private fun Code(card: ClassCard, justCreated: Boolean, onGoToClass: () -> Unit)
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Mascot(if (justCreated) MascotPose.Cheer else MascotPose.Point, 130.dp)
+            BannerScene(
+                Modifier.fillMaxWidth().height(180.dp).clip(Radius.xl),
+                palette = scenePalette(ScenePalette.Day),
+                level = 1,
+                pose = if (justCreated) MascotPose.Cheer else MascotPose.Point,
+                poseSize = 120.dp,
+            )
             Text(
                 stringResource(if (justCreated) R.string.class_code_created else R.string.class_code_heading),
                 style = DeshTheme.typography.headline,
@@ -172,15 +182,13 @@ private fun Code(card: ClassCard, justCreated: Boolean, onGoToClass: () -> Unit)
                     Modifier.weight(1f),
                     style = DeshButtonStyle.Neutral,
                 )
-                DeshButton(shareTitle, { context.shareText(shareText, shareTitle) }, Modifier.weight(1f))
+                DeshButton(shareTitle, { context.shareText(shareText, shareTitle) }, Modifier.weight(1f), style = DeshButtonStyle.Neutral)
             }
         }
         DeshButton(
             stringResource(R.string.class_code_go),
             onGoToClass,
-            Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp, bottom = 16.dp),
-            style = DeshButtonStyle.Ghost,
-            size = DeshButtonSize.Medium,
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
         )
     }
 }

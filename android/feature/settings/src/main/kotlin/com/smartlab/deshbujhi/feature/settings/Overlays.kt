@@ -9,16 +9,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,13 +40,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
-import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.StatePill
 import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
+import com.smartlab.deshbujhi.core.designsystem.component.StateSky
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Announcement
@@ -92,7 +85,7 @@ private fun PopupCard(message: Announcement, onClose: () -> Unit, onAction: (Ann
                 .padding(horizontal = 32.dp)
                 .widthIn(max = 348.dp)
                 .clip(RoundedCornerShape(28.dp))
-                .background(c.surface)
+                .background(c.canvas)
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -124,13 +117,13 @@ private fun PopupCard(message: Announcement, onClose: () -> Unit, onAction: (Ann
             }
             Column(
                 modifier = Modifier.padding(horizontal = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 val action = message.action
                 if (action != null) {
                     DeshButton(stringResource(action.label()), { onAction(action) }, Modifier.fillMaxWidth())
-                    DeshButton(stringResource(R.string.popup_later), onClose, style = DeshButtonStyle.Ghost, size = DeshButtonSize.Medium)
+                    DeshButton(stringResource(R.string.popup_later), onClose, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
                 } else {
                     DeshButton(stringResource(R.string.popup_ok), onClose, Modifier.fillMaxWidth())
                 }
@@ -165,45 +158,40 @@ fun AppGate(
 private fun UpdateRequired() {
     val context = LocalContext.current
     val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
-    LightStatusBarIcons()
     BackHandler { /* There is nothing to go back to until the app is updated. */ }
-    Box(Modifier.fillMaxSize().background(HeroBrush)) {
-        Box(Modifier.offset(x = (-80).dp, y = 120.dp).size(200.dp).background(Color.White.copy(alpha = 0.06f), CircleShape))
-        Box(Modifier.align(Alignment.CenterEnd).offset(x = 70.dp, y = 150.dp).size(180.dp).background(Color.White.copy(alpha = 0.06f), CircleShape))
-        StateScreen(
-            pose = MascotPose.Point,
-            title = stringResource(R.string.gate_update_title),
-            message = stringResource(R.string.gate_update_body),
-            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-            pill = StatePill(DeshIcons.SystemUpdateAlt, stringResource(R.string.gate_update_pill, localDigits(version))),
-            actionLabel = stringResource(R.string.gate_update_action),
-            onAction = {
-                // The store page of this very app; a debug build has no page, so the suffix is dropped.
-                val appId = context.packageName.removeSuffix(".debug")
-                val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appId")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                try {
-                    context.startActivity(store)
-                } catch (_: ActivityNotFoundException) {
-                    val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$appId"))
-                    runCatching { context.startActivity(web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                }
-            },
-            onHero = true,
-        )
-    }
+    StateScreen(
+        pose = MascotPose.Point,
+        title = stringResource(R.string.gate_update_title),
+        message = stringResource(R.string.gate_update_body),
+        sky = StateSky.Dusk,
+        pill = StatePill(DeshIcons.SystemUpdateAlt, stringResource(R.string.gate_update_pill, localDigits(version))),
+        actionLabel = stringResource(R.string.gate_update_action),
+        onAction = {
+            // The store page of this very app; a debug build has no page, so the suffix is dropped.
+            val appId = context.packageName.removeSuffix(".debug")
+            val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appId")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                context.startActivity(store)
+            } catch (_: ActivityNotFoundException) {
+                val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$appId"))
+                runCatching { context.startActivity(web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+        },
+        edgeToEdge = true,
+    )
 }
 
 @Composable
 private fun Maintenance(state: GateState.Maintenance, onRetry: () -> Unit) {
     val custom = (state.messageEn.takeIf { isEnglish() } ?: state.messageBn)?.takeIf { it.isNotBlank() }
-    Box(Modifier.fillMaxSize().background(DeshTheme.colors.canvas).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        StateScreen(
-            pose = MascotPose.Sleep,
-            title = stringResource(R.string.gate_maintenance_title),
-            message = custom ?: stringResource(R.string.gate_maintenance_body),
-            pill = StatePill(DeshIcons.Construction, stringResource(R.string.gate_maintenance_pill)),
-            actionLabel = stringResource(R.string.gate_maintenance_action),
-            onAction = onRetry,
-        )
-    }
+    StateScreen(
+        pose = MascotPose.Sleep,
+        sky = StateSky.Night,
+        title = stringResource(R.string.gate_maintenance_title),
+        message = custom ?: stringResource(R.string.gate_maintenance_body),
+        pill = StatePill(DeshIcons.Construction, stringResource(R.string.gate_maintenance_pill)),
+        actionLabel = stringResource(R.string.gate_maintenance_action),
+        onAction = onRetry,
+        edgeToEdge = true,
+    )
 }

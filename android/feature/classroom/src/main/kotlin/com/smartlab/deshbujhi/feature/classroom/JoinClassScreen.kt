@@ -1,8 +1,6 @@
 package com.smartlab.deshbujhi.feature.classroom
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,12 +13,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,15 +24,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -53,6 +46,8 @@ import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.Avatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.scanQrCode
 import com.smartlab.deshbujhi.core.designsystem.localDigits
@@ -94,7 +89,7 @@ fun JoinClassRoute(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(R.string.class_join_prompt), style = DeshTheme.typography.titleMedium, color = c.textPrimary, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.class_join_prompt), style = DeshTheme.typography.titleMedium, color = c.textPrimary, modifier = Modifier.fillMaxWidth())
 
             // The boxes are the face of one text field, so the keyboard, paste and screen readers work as usual.
             val fieldLabel = stringResource(R.string.class_join_field)
@@ -116,18 +111,13 @@ fun JoinClassRoute(
                 decorationBox = { CodeBoxes(state.code, active = true) },
             )
 
-            Row(
-                modifier = Modifier
-                    .clip(Radius.full)
-                    .background(c.primarySoft)
-                    .clickable(role = Role.Button) { context.scanQrCode(viewModel::scanned, viewModel::scanFailed) }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(painterResource(DeshIcons.QrCode2), contentDescription = null, tint = c.textBrand, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.class_join_scan), style = DeshTheme.typography.labelLarge, color = c.textBrand)
-            }
+            DeshButton(
+                stringResource(R.string.class_join_scan),
+                { context.scanQrCode(viewModel::scanned, viewModel::scanFailed) },
+                style = DeshButtonStyle.Neutral,
+                size = DeshButtonSize.Medium,
+                iconRes = DeshIcons.QrCode2,
+            )
 
             state.preview?.let { ClassPreview(it) }
             state.notice?.let { notice ->
@@ -148,16 +138,14 @@ fun JoinClassRoute(
     }
 }
 
-/** The class behind the code, framed in green: found, and ready to join. */
+/** The class behind the code: found, and ready to join. */
 @Composable
 private fun ClassPreview(card: ClassCard) {
     val c = DeshTheme.colors
-    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.surface, shape)
-            .border(1.5.dp, c.success, shape)
+            .background(c.successSoft, Radius.xl)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

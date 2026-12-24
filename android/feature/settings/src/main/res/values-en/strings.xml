@@ -2,19 +2,15 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
-    <string name="settings_section_account">Account</string>
     <string name="settings_section_play">Game</string>
     <string name="settings_section_look">Display</string>
     <string name="settings_section_other">Other</string>
     <string name="settings_google">Google account</string>
-    <string name="settings_google_guest">Not signed in</string>
     <string name="settings_reminder">Reminder</string>
     <string name="settings_reminder_daily">Every day at %1$s</string>
     <string name="settings_reminder_off">Off</string>
     <string name="settings_sound">Sound</string>
-    <string name="settings_sound_body">Sounds for right and wrong</string>
     <string name="settings_haptics">Vibration</string>
-    <string name="settings_haptics_body">A light tick when you press a button</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_bn">বাংলা</string>
     <string name="settings_language_en">English</string>
@@ -24,7 +20,6 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_sources">Sources and disclaimer</string>
-    <string name="settings_sources_body">Where the questions come from</string>
     <string name="legal_privacy">Privacy policy</string>
     <string name="legal_terms">Terms of use</string>
     <string name="settings_help">Help and FAQ</string>
@@ -116,5 +111,6 @@
     <string name="gate_maintenance_action">OK</string>
     <string name="gate_maintenance_body">Maintenance is under way. We will be back soon, and you can carry on where you left off.</string>
     <string name="settings_classes">My class</string>
-    <string name="settings_classes_body">Join, open or leave a class</string>
+    <string name="settings_saved">Saved with Google</string>
+    <string name="settings_guest_hint">Sign in to save your progress</string>
 </resources>

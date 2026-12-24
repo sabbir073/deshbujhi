@@ -4,25 +4,15 @@
     <string name="home_coins">Coins</string>
     <string name="home_xp">XP</string>
     <string name="home_level_number">Level %1$s</string>
-    <string name="home_rounds_passed">%1$s/%2$s passed</string>
     <string name="home_round_number">Round %1$s</string>
     <string name="home_round_locked">Locked</string>
-    <string name="home_round_best">%1$s/%2$s</string>
     <string name="home_reset">Reset</string>
-    <string name="home_level_passed">Level passed!</string>
     <string name="home_all_levels_passed_title">New levels are coming!</string>
     <string name="home_no_levels_title">Levels are being made</string>
     <string name="home_no_levels_body">The first level is not published yet. Please check again a little later.</string>
-    <string name="home_offline_title">No internet</string>
-    <string name="home_offline_body">Check your connection and try again.</string>
-    <string name="home_error_title">Something went wrong</string>
-    <string name="home_error_body">Please try again in a moment.</string>
     <string name="home_retry">Try again</string>
 
     <string name="home_start_title">Start round %1$s?</string>
-    <string name="home_start_rule_time">%1$s minutes, the timer does not stop</string>
-    <string name="home_start_rule_pass">%1$s questions, %2$s right to pass</string>
-    <string name="home_start_rule_change">You can change answers until you submit</string>
     <string name="home_start_confirm">Start</string>
     <string name="home_start_later">Later</string>
 
@@ -33,31 +23,12 @@
 
     <string name="home_sign_in_title">Save your progress</string>
     <string name="home_sign_in_body">Sign in and keep everything on any phone</string>
-    <string name="home_sign_in_google">Sign in with Google</string>
-    <string name="home_all_levels_passed_body">You have passed every level there is. We will tell you as soon as new levels are out.</string>
     <string name="home_round_play">Play!</string>
-    <string name="home_greeting_morning">Good morning ☀️</string>
-    <string name="home_greeting_noon">Good day</string>
-    <string name="home_greeting_afternoon">Good afternoon</string>
-    <string name="home_greeting_evening">Good evening 👋</string>
-    <string name="home_greeting_night">Good night 🌙</string>
     <string name="home_shields">Streak shields</string>
-    <string name="home_level_chip">Level %1$s · %2$s</string>
-    <string name="home_continue_waiting">Round %1$s is waiting for you</string>
-    <string name="home_continue_next">Great! Now round %1$s</string>
     <string name="home_continue_replay">All rounds passed, play again</string>
-    <string name="home_rounds_passed_long">%1$s/%2$s rounds passed</string>
-    <string name="home_continue">Continue</string>
-    <string name="home_goal_title">Today\'s goal: 1 round</string>
-    <string name="home_goal_body">Play to take your streak to %1$s days</string>
-    <string name="home_goal_done_title">Today\'s goal is done!</string>
-    <string name="home_goal_done_body">Your streak is now %1$s days. Great!</string>
-    <string name="home_new_levels_tag">In the works</string>
     <string name="home_replay_levels">Replay earlier rounds</string>
     <string name="home_back">Back</string>
     <string name="home_next_level">Next level</string>
-    <string name="home_next_level_hint">Opens when you pass %1$s rounds</string>
-    <string name="home_next_level_open">It is open! Start from Home</string>
     <string name="home_next_level_body">It opens when you pass all %2$s rounds of level %1$s. Only %3$s to go!</string>
     <string name="home_next_level_open_body">You passed every round of this level. The next level is open.</string>
     <string name="home_ok">OK</string>
@@ -85,11 +56,9 @@
     <string name="streak_shields">Streak shields: %1$s</string>
     <string name="streak_shields_body">One is used by itself on a day you miss</string>
     <string name="streak_shields_none">A shield keeps your streak on a day you miss</string>
-    <string name="streak_buy_shields">Buy shields</string>
     <string name="streak_reminder">Reminder</string>
     <string name="streak_reminder_at">Every day at %1$s</string>
     <string name="streak_reminder_off">Turned off</string>
-    <string name="streak_change_reminder">Change the reminder</string>
     <!-- The week runs from Saturday to Friday. -->
     <string-array name="streak_weekdays">
         <item>Sat</item>
@@ -106,14 +75,9 @@
     <string name="home_daily_done">Played today. See the result</string>
     <string name="home_event_last_day">%1$s questions, last day today</string>
     <string name="home_event_days_left">%1$s questions, %2$s days left</string>
-    <string name="home_event_badge">Win a limited badge</string>
-    <string name="home_event_play">Play</string>
-    <string name="home_level_round">Level %1$s · Round %2$s</string>
     <string name="home_inbox">Messages</string>
     <string name="home_inbox_unread">Messages, some unread</string>
-    <string name="home_explore">Explore</string>
     <string name="home_go_shop">Shop</string>
-    <string name="home_go_streak">Streak</string>
     <string name="home_go_duel">Duel</string>
     <string name="home_go_mistakes">Mistakes</string>
     <string name="home_go_classes">Classes</string>

@@ -93,36 +93,6 @@ fun DeshTopBar(
     }
 }
 
-/**
- * The top bar of the main tabs: the same height as [DeshTopBar], but with no way back,
- * because a tab is left through the bottom bar. The title starts at the edge of the content.
- */
-@Composable
-fun DeshTabBar(
-    title: String,
-    modifier: Modifier = Modifier,
-    actions: @Composable RowScope.() -> Unit = {},
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .padding(horizontal = 24.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            title,
-            style = DeshTheme.typography.headline,
-            color = DeshTheme.colors.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        actions()
-    }
-}
-
 /** A round icon button on a soft disc, as used in headers. */
 @Composable
 fun DeshIconButton(
@@ -144,29 +114,6 @@ fun DeshIconButton(
         Icon(painterResource(iconRes), contentDescription = description, tint = tint, modifier = Modifier.size(24.dp))
     }
 }
-
-/**
- * The way out of a screen that is painted in colour from edge to edge: a see-through
- * disc in the top corner, where the back arrow of the other screens is.
- */
-@Composable
-fun DeshOverlayIconButton(
-    @DrawableRes iconRes: Int,
-    description: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    DeshIconButton(
-        iconRes = iconRes,
-        description = description,
-        onClick = onClick,
-        modifier = modifier,
-        container = Color.White.copy(alpha = OVERLAY_BUTTON_ALPHA),
-        tint = Color.White,
-    )
-}
-
-private const val OVERLAY_BUTTON_ALPHA = 0.18f
 
 data class NavTab(val label: String, @DrawableRes val icon: Int, @DrawableRes val selectedIcon: Int)
 

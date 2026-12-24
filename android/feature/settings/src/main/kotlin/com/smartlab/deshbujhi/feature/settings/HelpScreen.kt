@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -45,6 +45,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.IconTile
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.StatePill
 import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
@@ -130,7 +131,6 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
         modifier = modifier
             .fillMaxWidth()
             .background(c.surface, Radius.full)
-            .border(1.5.dp, c.border, Radius.full)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -170,7 +170,7 @@ private fun FaqCard(question: String, answer: String, expanded: Boolean, onToggl
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(question, style = DeshTheme.typography.labelLarge, color = c.textPrimary, modifier = Modifier.weight(1f))
+            Text(question, style = DeshTheme.typography.titleSmall, color = c.textPrimary, modifier = Modifier.weight(1f))
             Icon(
                 painterResource(if (expanded) DeshIcons.Remove else DeshIcons.Add),
                 contentDescription = null,
@@ -191,14 +191,14 @@ private fun WriteToUs(onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(c.primarySoft)
+            .background(c.primary)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(painterResource(DeshIcons.Mail), contentDescription = null, tint = c.textBrand, modifier = Modifier.size(22.dp))
-        Text(stringResource(R.string.help_more), style = DeshTheme.typography.labelLarge, color = c.textBrand)
+        IconTile(DeshIcons.Mail, container = Color.White.copy(alpha = 0.18f), tint = Color.White)
+        Text(stringResource(R.string.help_more), style = DeshTheme.typography.titleSmall, color = c.textOnPrimary)
     }
 }
 

@@ -7,36 +7,38 @@ import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.IconTile
-import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
+import com.smartlab.deshbujhi.core.designsystem.onGold
 
 /** Where the questions come from, and what the game does not claim to be. */
 @Composable
@@ -57,16 +59,10 @@ fun SourcesRoute(onBack: () -> Unit) {
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().background(c.primarySoft, RoundedCornerShape(20.dp)).padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.sources_promise_title), style = DeshTheme.typography.titleSmall, color = c.textPrimary)
-                    Text(stringResource(R.string.sources_promise_body), style = DeshTheme.typography.bodySmall, color = c.textSecondary)
-                }
-                Mascot(MascotPose.Book, 90.dp)
+            BannerScene(Modifier.fillMaxWidth().height(180.dp).clip(Radius.xl), level = 1, pose = MascotPose.Book, poseSize = 116.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.sources_promise_title), style = DeshTheme.typography.titleMedium, color = c.textPrimary)
+                Text(stringResource(R.string.sources_promise_body), style = DeshTheme.typography.bodyMedium, color = c.textSecondary)
             }
             for (source in OfficialSources) {
                 SourceRow(source, onOpen = { context.openOfficialSite(source.address) })
@@ -74,24 +70,23 @@ fun SourcesRoute(onBack: () -> Unit) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(c.goldSoft, RoundedCornerShape(20.dp))
-                    .border(1.5.dp, c.gold, RoundedCornerShape(20.dp))
+                    .background(c.gold, Radius.xl)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(painterResource(DeshIcons.Info), contentDescription = null, tint = c.goldStrong, modifier = Modifier.size(20.dp))
-                    Text(stringResource(R.string.sources_disclaimer), style = DeshTheme.typography.titleSmall, color = c.textPrimary)
+                    Icon(painterResource(DeshIcons.Info), contentDescription = null, tint = c.onGold, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.sources_disclaimer), style = DeshTheme.typography.titleSmall, color = c.onGold)
                 }
                 for (line in listOf(R.string.sources_disclaimer_game, R.string.sources_disclaimer_change, R.string.sources_disclaimer_independent)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(
                             painterResource(DeshIcons.Check),
                             contentDescription = null,
-                            tint = c.goldStrong,
+                            tint = c.onGold,
                             modifier = Modifier.padding(top = 2.dp).size(16.dp),
                         )
-                        Text(stringResource(line), style = DeshTheme.typography.bodySmall, color = c.textPrimary)
+                        Text(stringResource(line), style = DeshTheme.typography.bodySmall, color = c.onGold)
                     }
                 }
             }
@@ -113,9 +108,9 @@ private fun SourceRow(source: OfficialSource, onOpen: () -> Unit) {
     val c = DeshTheme.colors
     SurfaceCard(Modifier.fillMaxWidth(), onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconTile(source.icon, c.surfaceMuted, c.textBrand, size = 40.dp, corner = 12.dp, iconSize = 22.dp)
+            IconTile(source.icon)
             Column(Modifier.weight(1f)) {
-                Text(stringResource(source.title), style = DeshTheme.typography.labelLarge, color = c.textPrimary)
+                Text(stringResource(source.title), style = DeshTheme.typography.titleSmall, color = c.textPrimary)
                 Text(stringResource(source.body), style = DeshTheme.typography.caption, color = c.textSecondary)
                 Text(source.address, style = DeshTheme.typography.caption, color = c.textBrand)
             }

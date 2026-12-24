@@ -2,7 +2,6 @@
 <resources>
     <string name="class_title">আমার ক্লাস</string>
     <string name="class_back">ফিরে যান</string>
-    <string name="class_retry">আবার চেষ্টা করুন</string>
     <string name="class_problem_offline">ইন্টারনেট নেই। আবার চেষ্টা করুন।</string>
     <string name="class_problem_other">কাজটি হয়নি। আবার চেষ্টা করুন।</string>
     <string name="class_students_count">%1$s জন শিক্ষার্থী</string>

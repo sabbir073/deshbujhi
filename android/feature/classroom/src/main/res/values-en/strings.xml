@@ -2,7 +2,6 @@
 <resources>
     <string name="class_title">My class</string>
     <string name="class_back">Back</string>
-    <string name="class_retry">Try again</string>
     <string name="class_problem_offline">No internet. Please try again.</string>
     <string name="class_problem_other">That did not work. Please try again.</string>
     <string name="class_students_count">%1$s students</string>

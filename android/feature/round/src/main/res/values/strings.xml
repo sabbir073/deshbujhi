@@ -6,10 +6,6 @@
     <string name="round_time_left">বাকি সময় %1$s</string>
     <string name="round_go_to_question">প্রশ্ন %1$s</string>
     <string name="round_last_minute">শেষ ১ মিনিট! %1$sটি প্রশ্নের উত্তর বাকি</string>
-    <string name="round_hint_choice">একটি সঠিক উত্তর বাছুন</string>
-    <string name="round_hint_true_false">সত্য না মিথ্যা?</string>
-    <string name="round_hint_order">সঠিক ক্রমে সাজান</string>
-    <string name="round_hint_match">জোড়া মেলান</string>
     <string name="round_option_letters" translatable="false">কখগঘঙচ</string>
     <string name="round_move_up">উপরে নিন</string>
     <string name="round_move_down">নিচে নিন</string>
@@ -32,8 +28,6 @@
     <string name="round_leave_confirm">ছেড়ে যান</string>
 
     <string name="round_submit_failed">জমা দেওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
-    <string name="round_error_offline_title">ইন্টারনেট নেই</string>
-    <string name="round_error_offline_body">সংযোগ ঠিক আছে কি না দেখে আবার চেষ্টা করুন।</string>
     <string name="round_error_busy_title">অন্য একটি রাউন্ড চলছে</string>
     <string name="round_error_busy_body">আগে সেই রাউন্ডটি শেষ করুন, তারপর এটি খেলুন।</string>
     <string name="round_error_title">রাউন্ড শুরু করা যায়নি</string>
@@ -48,34 +42,24 @@
     <string name="result_close_title">প্রায় হয়ে গেছে!</string>
     <string name="result_failed_title">হাল ছাড়বেন না!</string>
     <string name="result_failed_body">নতুন প্রশ্ন নিয়ে আবার চেষ্টা করুন। আপনি পারবেন।</string>
-    <string name="result_score">%1$s/%2$s</string>
-    <string name="result_score_passed">পাস!</string>
-    <string name="result_score_failed">এবার পাস হয়নি</string>
     <string name="result_time_taken">সময় লেগেছে %1$s</string>
-    <string name="result_error_title">ফলাফল আনা যায়নি</string>
     <string name="result_xp">এক্সপি</string>
     <string name="result_coins">কয়েন</string>
     <string name="result_streak">দিনের ধারা</string>
-    <string name="result_next_round">পরের রাউন্ড</string>
     <string name="result_play_again">আবার খেলুন</string>
     <string name="result_review">উত্তর ও ব্যাখ্যা দেখুন</string>
     <string name="result_back_to_level">লেভেলে ফিরুন</string>
 
     <string name="review_title">উত্তর পর্যালোচনা</string>
     <string name="review_close">বন্ধ করুন</string>
-    <string name="review_correct">ঠিক</string>
-    <string name="review_wrong">ভুল</string>
     <string name="review_time">সময়</string>
     <string name="review_not_answered">উত্তর দেওয়া হয়নি</string>
     <string name="review_your_answer">আপনার উত্তর</string>
-    <string name="review_right_answer">সঠিক উত্তর</string>
     <string name="review_right_order">সঠিক ক্রম</string>
     <string name="review_right_pairs">সঠিক জোড়া</string>
     <string name="review_why">কেন?</string>
     <string name="review_source">সূত্র</string>
     <string name="review_source_open">সূত্র খুলুন</string>
-    <string name="round_hint_changeable">জমা দেওয়ার আগে যেকোনো উত্তর বদলানো যাবে</string>
-    <string name="round_hint_tap_other">উত্তর বদলাতে অন্যটিতে ট্যাপ করুন</string>
     <string name="round_hint_drag">টেনে ধরে উপর-নিচ করুন</string>
     <string name="round_hint_pair">বাঁ দিকে একটি, তারপর ডান দিকে একটি</string>
     <string name="round_tag_scenario">পরিস্থিতি বুঝে উত্তর দিন</string>
@@ -130,7 +114,6 @@
     <string name="comment_share">শেয়ার করুন</string>
     <string name="comment_next_level">পরের লেভেলে যান</string>
     <string name="share_brand">দেশ বুঝি</string>
-    <string name="share_call">আপনি কতটা দেশ বোঝেন? খেলুন</string>
     <string name="share_title">শেয়ার করুন</string>
     <string name="share_back">ফিরে যান</string>
     <string name="share_square">বর্গাকার</string>
@@ -153,9 +136,6 @@
     <string name="daily_start">শুরু করুন</string>
     <string name="daily_next_in">নতুন চ্যালেঞ্জ আসবে %1$s ঘণ্টা %2$s মিনিটে</string>
     <string name="daily_close">বন্ধ করুন</string>
-    <string name="daily_header">দৈনিক চ্যালেঞ্জ · %1$s/%2$s</string>
-    <string name="daily_tag">আজকের প্রশ্ন</string>
-    <string name="daily_next">পরের</string>
     <string name="daily_result_title">আজকের ফলাফল</string>
     <string name="daily_better_than">%1$s%% খেলোয়াড়ের চেয়ে ভালো!</string>
     <string name="daily_first">আজ আপনিই প্রথম খেললেন!</string>
@@ -190,8 +170,6 @@
     <string name="event_play_again">আবার খেলুন</string>
     <string name="event_start_calm">কুইজ শুরু করুন</string>
     <string name="event_info_questions">প্রশ্ন</string>
-    <string name="event_info_badge_count">%1$sটি</string>
-    <string name="event_info_badge">স্মারক ব্যাজ</string>
     <string name="event_info_played">খেলেছে</string>
     <string name="event_start_failed">কুইজ শুরু করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="event_none_title">এখন কোনো ইভেন্ট চলছে না</string>
@@ -238,7 +216,6 @@
     <string name="duel_copy_link">লিংক কপি করুন</string>
     <string name="duel_link_copied">লিংক কপি হয়েছে</string>
     <string name="duel_start_failed">ডুয়েল শুরু করা যায়নি। আবার চেষ্টা করুন।</string>
-    <string name="duel_question">প্রশ্ন %1$s/%2$s</string>
     <string name="duel_answer_failed">উত্তর পাঠানো যায়নি। আবার চাপুন।</string>
     <string name="duel_marks">%1$s: %2$sটি ঠিক, %3$sটি ভুল</string>
     <string name="duel_leave_title">ডুয়েল ছেড়ে যাবেন?</string>

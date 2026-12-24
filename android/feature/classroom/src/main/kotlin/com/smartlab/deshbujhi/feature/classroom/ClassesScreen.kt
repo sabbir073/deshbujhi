@@ -2,8 +2,8 @@ package com.smartlab.deshbujhi.feature.classroom
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,9 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,18 +31,22 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
+import com.smartlab.deshbujhi.core.designsystem.component.IconTile
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
+import com.smartlab.deshbujhi.core.designsystem.component.SectionHeader
 import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.onBrandMuted
 import com.smartlab.deshbujhi.core.model.ClassCard
 
 private enum class HubDialog { SignIn, Leave }
@@ -195,9 +194,8 @@ private fun ClassList(
                 DeshButton(
                     stringResource(R.string.class_hub_create),
                     onCreate,
-                    style = if (joined == null) DeshButtonStyle.Ghost else DeshButtonStyle.Primary,
-                    size = if (joined == null) DeshButtonSize.Medium else DeshButtonSize.Large,
-                    modifier = if (joined == null) Modifier else Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth(),
+                    style = if (joined == null) DeshButtonStyle.Neutral else DeshButtonStyle.Primary,
                 )
             }
         }
@@ -205,20 +203,13 @@ private fun ClassList(
 }
 
 @Composable
-private fun SectionTitle(textRes: Int) {
-    Text(
-        stringResource(textRes),
-        style = DeshTheme.typography.titleSmall,
-        color = DeshTheme.colors.textPrimary,
-        modifier = Modifier.padding(top = 4.dp),
-    )
-}
+private fun SectionTitle(textRes: Int) = SectionHeader(stringResource(textRes))
 
-/** A class as a card: the teal school tile, its name and a line about it. */
+/** A class as a card: the school tile, its name and a line about it. */
 @Composable
 private fun ClassRow(card: ClassCard, line: String, onClick: () -> Unit) {
     val c = DeshTheme.colors
-    SurfaceCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), onClick = onClick) {
+    SurfaceCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ClassTile()
             Column(Modifier.weight(1f)) {
@@ -233,13 +224,23 @@ private fun ClassRow(card: ClassCard, line: String, onClick: () -> Unit) {
     }
 }
 
-/** The 48dp teal tile with the school icon that stands for a class. */
+/** The tile with the school icon that stands for a class. */
 @Composable
-internal fun ClassTile(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(HeroBrush),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(DeshIcons.School), contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
+internal fun ClassTile() {
+    IconTile(DeshIcons.School, container = DeshTheme.colors.primary, tint = DeshTheme.colors.textOnPrimary)
+}
+
+/** The coloured tile at the top of a class page, with the doyel beside the words. */
+@Composable
+internal fun ClassHero(title: String, line: String, pose: MascotPose) {
+    val c = DeshTheme.colors
+    SurfaceCard(Modifier.fillMaxWidth(), shape = Radius.xl, color = c.primary, contentPadding = PaddingValues(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = DeshTheme.typography.titleLarge, color = c.textOnPrimary)
+                Text(line, style = DeshTheme.typography.bodySmall, color = c.onBrandMuted)
+            }
+            Mascot(pose, 92.dp)
+        }
     }
 }

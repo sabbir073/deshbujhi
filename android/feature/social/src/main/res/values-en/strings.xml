@@ -1,16 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lb_title">Leaderboard</string>
     <string name="lb_tab_weekly">Weekly</string>
     <string name="lb_tab_all_time">All-time</string>
     <string name="lb_tab_district">District</string>
     <string name="lb_week_title">Best of this week</string>
-    <string name="lb_week_days_left">A new week starts in %1$s days</string>
-    <string name="lb_week_last_day">Today is the last day of the week</string>
     <string name="lb_all_time_title">Best of all time</string>
     <string name="lb_all_time_body">Highest level, then total stars</string>
-    <string name="lb_xp">%1$s XP</string>
-    <string name="lb_level">Level %1$s</string>
     <string name="lb_level_short">Lv. %1$s</string>
     <string name="lb_you">You</string>
     <string name="lb_me_next">%1$s more XP to move up a place</string>
@@ -36,9 +31,7 @@
     <string name="profile_level">Level %1$s</string>
     <string name="profile_stat_xp">XP</string>
     <string name="profile_stat_streak">Day streak</string>
-    <string name="profile_edit">Edit profile</string>
     <string name="profile_share">Share profile</string>
-    <string name="profile_latest_comment">Latest comment card · Level %1$s</string>
     <string name="profile_share_text">I am playing Desh Bujhi: level %1$s, %2$s XP. Try it and see how well you know the country!</string>
     <string name="profile_share_chooser">Share your profile</string>
     <string name="col_title">Collection</string>
@@ -60,13 +53,11 @@
     <string name="col_close">OK</string>
     <string name="col_comments_empty_title">No postcards yet</string>
     <string name="col_comments_empty_body">Pass a level to get your first postcard.</string>
-    <string name="col_comment_label">Level %1$s · %2$s · %3$s</string>
     <string name="profile_stat_badges">Badges</string>
     <string name="col_share">Share</string>
     <string name="col_badge_open_note">Can always be won</string>
     <string name="profile_stat_offices">Office cards</string>
     <string name="office_count">%1$s of %2$s cards</string>
-    <string name="office_directory">Directory</string>
     <string name="office_locked_hint">Play levels to unlock</string>
     <string name="office_locked_spoken">Locked card, play levels to unlock</string>
     <string name="office_rarity_special">Special</string>
@@ -237,7 +228,6 @@
     <string name="social_brand">Desh Bujhi</string>
     <string name="postcard_postmark">PASS</string>
     <string name="office_directory_body">Find the right office for the job</string>
-    <string name="office_cards_won">%1$s cards</string>
     <string name="office_call">Call %1$s</string>
     <string name="office_share_text">%1$s: %2$s</string>
     <string name="shop_only_play">Coins are won by playing. They cannot be bought with money.</string>
