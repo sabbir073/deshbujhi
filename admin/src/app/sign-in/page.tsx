@@ -32,7 +32,7 @@ export default function SignInPage() {
         {/* The mascot holding a book, placed in its 96 px frame as in the design. */}
         <div aria-hidden className="relative size-24">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small local drawing; the image optimiser adds nothing */}
-          <img src={asset("/icons/mascot_book.svg")} alt="" className="absolute top-[19.4%] right-[18.59%] bottom-[2.5%] left-[13.78%] size-auto" />
+          <img src={asset("/icons/mascot_book.svg")} alt="" className="absolute top-[19.4%] left-[13.78%] h-[78.1%] w-[67.63%]" />
         </div>
         <h1 className="mt-[18px] font-display text-[28px] leading-[34px] font-bold text-ink">দেশ বুঝি Admin</h1>
 
