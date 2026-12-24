@@ -1120,7 +1120,10 @@ type Office struct {
 
 	// EarnedAt Null until the player wins the card.
 	EarnedAt *time.Time `json:"earned_at"`
-	Key      string     `json:"key"`
+
+	// Hotline The number to call, as the team wrote it. Empty for an office without a hotline.
+	Hotline string `json:"hotline"`
+	Key     string `json:"key"`
 
 	// LevelNumber The level whose pass wins the card; its topic decides the picture.
 	LevelNumber int          `json:"level_number"`

@@ -3,9 +3,11 @@ package com.smartlab.deshbujhi.feature.social
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.CollectionRepository
+import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.BadgeList
 import com.smartlab.deshbujhi.core.model.OfficeList
+import com.smartlab.deshbujhi.core.model.Player
 import com.smartlab.deshbujhi.core.model.WonComment
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -16,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class CollectionTab { BADGES, OFFICES, COMMENTS }
+enum class CollectionTab { POSTCARDS, BADGES, OFFICES }
 
 /** One list of the collection as it loads. */
 sealed interface Shelf<out T> {
@@ -28,7 +30,7 @@ sealed interface Shelf<out T> {
 }
 
 data class CollectionUiState(
-    val tab: CollectionTab = CollectionTab.BADGES,
+    val tab: CollectionTab = CollectionTab.POSTCARDS,
     val badges: Shelf<BadgeList> = Shelf.Loading,
     val offices: Shelf<OfficeList> = Shelf.Loading,
     val comments: Shelf<List<WonComment>> = Shelf.Loading,
@@ -38,10 +40,14 @@ data class CollectionUiState(
 @HiltViewModel
 class CollectionViewModel @Inject constructor(
     private val collection: CollectionRepository,
+    session: SessionRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CollectionUiState())
     val state: StateFlow<CollectionUiState> = _state.asStateFlow()
+
+    /** Whose picture is on the stamp of a postcard. */
+    val player: StateFlow<Player?> = session.player
 
     private var badgesJob: Job? = null
     private var officesJob: Job? = null

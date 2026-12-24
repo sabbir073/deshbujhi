@@ -1,7 +1,6 @@
 package com.smartlab.deshbujhi.feature.social
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,21 +11,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
@@ -49,38 +44,20 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FrameArt
 import com.smartlab.deshbujhi.core.designsystem.component.FrameRing
+import com.smartlab.deshbujhi.core.designsystem.component.FramedAvatar
+import com.smartlab.deshbujhi.core.designsystem.component.IconTile
+import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.model.Shop
 import com.smartlab.deshbujhi.core.model.ShopItem
 import com.smartlab.deshbujhi.core.model.ShopItemKind
 
-private val BalanceShape = RoundedCornerShape(24.dp)
-private val ItemShape = RoundedCornerShape(20.dp)
-private val IconShape = RoundedCornerShape(16.dp)
-private val PriceEdge = Color(0xFF3B24B8)
-private val BalanceTop = Color(0xFF6A4BFF)
-private val BalanceBottom = Color(0xFF2A1B7A)
-
-/**
- * The gradient of the balance card. The design turns it 161 degrees, so on this wide card
- * it runs almost from top to bottom, as a CSS gradient of that angle would.
- */
-private fun balanceBrush(size: Size): Brush {
-    val angle = Math.toRadians(BALANCE_GRADIENT_DEGREES)
-    val across = kotlin.math.sin(angle).toFloat()
-    val down = -kotlin.math.cos(angle).toFloat()
-    val half = (kotlin.math.abs(size.width * across) + kotlin.math.abs(size.height * down)) / 2
-    val centre = Offset(size.width / 2, size.height / 2)
-    return Brush.linearGradient(
-        BALANCE_GRADIENT_START to BalanceTop,
-        BALANCE_GRADIENT_END to BalanceBottom,
-        start = Offset(centre.x - across * half, centre.y - down * half),
-        end = Offset(centre.x + across * half, centre.y + down * half),
-    )
-}
+private val ItemShape = RoundedCornerShape(24.dp)
 
 /** The coin shop: streak shields and profile frames, bought with the coins won in the game. */
 @Composable
@@ -92,10 +69,13 @@ fun ShopRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
 
-    Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas).safeDrawingPadding()) {
-        DeshTopBar(stringResource(R.string.shop_title), onBack, stringResource(R.string.office_back))
-        ShelfContent(state.shop, viewModel::load) { shop ->
-            ShopContent(shop, onPick = viewModel::pick)
+    val shelf = state.shop
+    if (shelf is Shelf.Ready) {
+        ShopContent(shelf.value, onBack, onPick = viewModel::pick, modifier)
+    } else {
+        Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas).safeDrawingPadding()) {
+            DeshTopBar(stringResource(R.string.shop_title), onBack, stringResource(R.string.office_back))
+            ShelfContent(shelf, viewModel::load) {}
         }
     }
 
@@ -108,29 +88,39 @@ fun ShopRoute(
 }
 
 @Composable
-private fun ShopContent(shop: Shop, onPick: (ShopItem) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+private fun ShopContent(shop: Shop, onBack: () -> Unit, onPick: (ShopItem) -> Unit, modifier: Modifier) {
+    ScenePage(
+        sheetTop = 280.dp,
+        modifier = modifier,
+        scene = { LandscapeScene(level = null, sunX = 330f, sunAbove = 130f, sunRadius = 58f, pose = MascotPose.Wave) },
+        header = {
+            Column {
+                DeshTopBar(stringResource(R.string.shop_title), onBack, stringResource(R.string.office_back), contentColor = Color.White)
+                Balance(shop.coins)
+            }
+        },
     ) {
-        Balance(shop.coins)
         if (shop.shieldPacks.isNotEmpty()) {
             SectionTitle(stringResource(R.string.shop_section_shields))
-            shop.shieldPacks.forEach { pack -> ShieldPackRow(pack, onClick = { onPick(pack) }) }
+            shop.shieldPacks.forEach { pack -> ShieldPackRow(pack, affordable = pack.price <= shop.coins, onClick = { onPick(pack) }) }
         }
         if (shop.frames.isNotEmpty()) {
             SectionTitle(stringResource(R.string.shop_section_frames))
             // Three frames share a row, as the design lays them out.
             shop.frames.chunked(FRAMES_PER_ROW).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { frame -> FrameCard(frame, onClick = { onPick(frame) }, Modifier.weight(1f)) }
                     repeat(FRAMES_PER_ROW - row.size) { Box(Modifier.weight(1f)) }
                 }
             }
         }
+        Text(
+            stringResource(R.string.shop_only_play),
+            style = DeshTheme.typography.bodyMedium,
+            color = DeshTheme.colors.textSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        )
     }
 }
 
@@ -146,40 +136,19 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun Balance(coins: Int) {
+    val label = stringResource(R.string.shop_your_coins)
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(BalanceShape)
-            .drawBehind { drawRect(balanceBrush(size)) }
-            .padding(18.dp),
+        Modifier.padding(start = 24.dp).semantics(mergeDescendants = true) { contentDescription = label },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
-            Modifier.weight(1f).semantics(mergeDescendants = true) {},
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                stringResource(R.string.shop_your_coins),
-                style = DeshTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = LABEL_ALPHA),
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(
-                    painterResource(DeshIcons.PaidFilled),
-                    contentDescription = null,
-                    tint = DeshTheme.colors.gold,
-                    modifier = Modifier.size(28.dp),
-                )
-                Text(localGrouped(coins.toLong()), style = DeshTheme.typography.display, color = Color.White, maxLines = 1)
-            }
-        }
-        Mascot(MascotPose.Default, size = 90.dp)
+        Icon(painterResource(DeshIcons.PaidFilled), null, tint = DeshTheme.colors.gold, modifier = Modifier.size(40.dp))
+        Text(localGrouped(coins.toLong()), style = DeshTheme.typography.hero, color = Color.White, maxLines = 1)
     }
 }
 
 @Composable
-private fun ShieldPackRow(pack: ShopItem, onClick: () -> Unit) {
+private fun ShieldPackRow(pack: ShopItem, affordable: Boolean, onClick: () -> Unit) {
     val colors = DeshTheme.colors
     val price = stringResource(R.string.shop_price_description, localDigits(pack.price))
     Row(
@@ -187,16 +156,13 @@ private fun ShieldPackRow(pack: ShopItem, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(ItemShape)
             .background(colors.surface)
-            .then(if (pack.bestValue) Modifier.border(2.dp, colors.gold, ItemShape) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(14.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(56.dp).background(colors.infoSoft, IconShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(DeshIcons.ShieldFilled), null, tint = colors.info, modifier = Modifier.size(32.dp))
-        }
+        IconTile(DeshIcons.ShieldFilled, tint = colors.goldStrong)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 stringResource(R.string.shop_shield_pack, localDigits(pack.quantity)),
@@ -212,22 +178,22 @@ private fun ShieldPackRow(pack: ShopItem, onClick: () -> Unit) {
                     else -> stringResource(R.string.shop_shield_many_body, localDigits(pack.quantity))
                 },
                 style = DeshTheme.typography.bodySmall,
-                color = if (pack.bestValue) colors.goldStrong else colors.textSecondary,
+                color = if (pack.bestValue) colors.textBrand else colors.textSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         Row(
             modifier = Modifier
-                .padding(bottom = 4.dp)
-                .background(colors.primary, Radius.full)
+                .background(if (affordable) colors.gold else colors.surfaceMuted, Radius.full)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
                 .semantics { contentDescription = price },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Icon(painterResource(DeshIcons.PaidFilled), null, tint = colors.gold, modifier = Modifier.size(18.dp))
-            Text(localDigits(pack.price), style = DeshTheme.typography.labelLarge, color = colors.textOnPrimary)
+            val content = if (affordable) colors.onGold else colors.textSecondary
+            Icon(painterResource(DeshIcons.PaidFilled), null, tint = content, modifier = Modifier.size(20.dp))
+            Text(localDigits(pack.price), style = DeshTheme.typography.labelMedium, color = content)
         }
     }
 }
@@ -242,14 +208,13 @@ private fun FrameCard(item: ShopItem, onClick: () -> Unit, modifier: Modifier = 
         modifier = modifier
             .clip(ItemShape)
             .background(colors.surface)
-            .then(if (item.equipped) Modifier.border(2.dp, colors.primary, ItemShape) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(12.dp)
             .semantics(mergeDescendants = true) { contentDescription = name },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FrameRing(art, 64.dp)
+        FramedAvatar(AvatarArt.of(null, art.key), 84.dp, Color.Transparent, frame = art)
         when {
             item.equipped -> Text(
                 stringResource(R.string.shop_wearing),
@@ -290,9 +255,7 @@ private fun BuyDialog(item: ShopItem, shop: Shop, onBuy: () -> Unit, onDismiss: 
         if (frame != null) {
             FrameRing(frame, 64.dp)
         } else {
-            Box(Modifier.size(56.dp).background(colors.infoSoft, IconShape), contentAlignment = Alignment.Center) {
-                Icon(painterResource(DeshIcons.ShieldFilled), null, tint = colors.info, modifier = Modifier.size(32.dp))
-            }
+            IconTile(DeshIcons.ShieldFilled, tint = colors.goldStrong)
         }
         Text(
             stringResource(R.string.shop_buy_title, name),
@@ -354,8 +317,3 @@ private fun NoticeDialog(notice: ShopNotice, onDismiss: () -> Unit) {
 }
 
 private const val FRAMES_PER_ROW = 3
-private const val LABEL_ALPHA = 0.8f
-private const val BALANCE_GRADIENT_DEGREES = 160.9
-private const val BALANCE_GRADIENT_START = 0.143f
-private const val BALANCE_GRADIENT_END = 0.857f
-private val PRICE_CORNER = 999.dp

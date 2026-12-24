@@ -251,4 +251,6 @@
         <item>বৃহঃ</item>
         <item>শুক্র</item>
     </string-array>
+    <string name="postcard_line">%1$s, লেভেল %2$s পাস</string>
+    <string name="postcard_share_text">দেশ বুঝি অ্যাপে "%2$s" লেভেল পাস করে এই পোস্টকার্ড জিতেছি: %1$s</string>
 </resources>

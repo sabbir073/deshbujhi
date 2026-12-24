@@ -251,4 +251,6 @@
         <item>Thu</item>
         <item>Fri</item>
     </string-array>
+    <string name="postcard_line">%1$s, level %2$s passed</string>
+    <string name="postcard_share_text">I passed the level "%2$s" on Desh Bujhi and won this postcard: %1$s</string>
 </resources>

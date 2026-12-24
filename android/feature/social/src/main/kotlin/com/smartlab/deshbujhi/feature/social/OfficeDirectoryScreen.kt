@@ -1,10 +1,6 @@
 package com.smartlab.deshbujhi.feature.social
 
-import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
-import com.smartlab.deshbujhi.core.designsystem.component.StatePill
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -47,10 +43,13 @@ import com.smartlab.deshbujhi.core.data.CollectionRepository
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
-import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
+import com.smartlab.deshbujhi.core.designsystem.component.StatePill
+import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Office
@@ -175,12 +174,11 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
             Row(
                 modifier = Modifier
                     .background(colors.surface, Radius.full)
-                    .border(2.dp, colors.primary, Radius.full)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(painterResource(DeshIcons.Search), null, tint = colors.primary, modifier = Modifier.size(22.dp))
+                Icon(painterResource(DeshIcons.Search), null, tint = colors.textBrand, modifier = Modifier.size(22.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) {
                         Text(
@@ -252,11 +250,11 @@ private fun OfficeRow(office: Office, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TopicArt(office.levelNumber, 52.dp)
+        BannerScene(Modifier.size(56.dp).clip(Radius.md), palette = officePalette(office.levelNumber), level = office.levelNumber)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 localName(office.nameBn, office.nameEn).orEmpty(),
-                style = DeshTheme.typography.labelLarge,
+                style = DeshTheme.typography.titleSmall,
                 color = colors.textPrimary,
             )
             Text(
@@ -268,7 +266,7 @@ private fun OfficeRow(office: Office, onClick: () -> Unit) {
                 Icon(painterResource(DeshIcons.LocationOn), null, tint = colors.coral, modifier = Modifier.size(14.dp))
                 Text(
                     localName(office.reachBn, office.reachEn).orEmpty(),
-                    style = DeshTheme.typography.caption,
+                    style = DeshTheme.typography.bodySmall,
                     color = colors.coral,
                 )
             }

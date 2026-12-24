@@ -3464,6 +3464,7 @@ components:
         - source_title_bn
         - source_title_en
         - source_url
+        - hotline
         - earned_at
       properties:
         key:
@@ -3525,6 +3526,9 @@ components:
         source_url:
           type: string
           description: Empty when the source is not online.
+        hotline:
+          type: string
+          description: The number to call, as the team wrote it. Empty for an office without a hotline.
         earned_at:
           type: string
           format: date-time

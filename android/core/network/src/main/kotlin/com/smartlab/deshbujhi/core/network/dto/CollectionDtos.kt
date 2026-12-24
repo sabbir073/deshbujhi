@@ -52,6 +52,7 @@ data class OfficeDto(
     @SerialName("source_title_bn") val sourceTitleBn: String,
     @SerialName("source_title_en") val sourceTitleEn: String,
     @SerialName("source_url") val sourceUrl: String,
+    val hotline: String = "",
     @SerialName("earned_at") val earnedAt: String? = null,
 )
 

@@ -1,54 +1,63 @@
 package com.smartlab.deshbujhi.feature.social
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.smartlab.deshbujhi.core.designsystem.DeshIcons
-import com.smartlab.deshbujhi.core.designsystem.DeshTheme
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.Postcard
+import com.smartlab.deshbujhi.core.designsystem.component.PostcardText
+import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.model.Player
+import com.smartlab.deshbujhi.core.model.WonComment
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val CommentShape = RoundedCornerShape(22.dp)
-
-/** A comment card as it is shown in lists: the level it came from, its title and what it says. */
+/** A won postcard at full size, over the page it was opened from. */
 @Composable
-internal fun CommentBanner(label: String, title: String, text: String, modifier: Modifier = Modifier) {
-    val gold = DeshTheme.colors.gold
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CommentShape)
-            .background(HeroBrush)
-            .padding(16.dp)
-            .semantics(mergeDescendants = true) {},
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(DeshIcons.StyleFilled), null, tint = gold, modifier = Modifier.size(16.dp))
-            Text(label, style = DeshTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f))
+internal fun PostcardDialog(comment: WonComment, player: Player?, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val level = localName(comment.levelTitleBn, comment.levelTitleEn).orEmpty()
+    val chooserTitle = stringResource(R.string.col_share)
+    val shareText = stringResource(R.string.postcard_share_text, comment.title, level)
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        ) {
+            Postcard(
+                PostcardText(
+                    title = comment.title,
+                    line = stringResource(R.string.postcard_line, level, localDigits(comment.levelNumber)),
+                    message = comment.text,
+                    from = listOfNotNull(player?.displayName, localDigits(shortDate(comment.passedAtEpochMillis, locale))).joinToString(", "),
+                    brand = stringResource(R.string.social_brand),
+                    postmark = stringResource(R.string.postcard_postmark),
+                ),
+                AvatarArt.of(player?.avatar, player?.id.orEmpty()),
+                Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 560.dp),
+                level = comment.levelNumber,
+            )
+            DeshButton(chooserTitle, { context.shareText(shareText, chooserTitle) }, Modifier.fillMaxWidth(), style = DeshButtonStyle.Gold)
+            DeshButton(stringResource(R.string.office_close), onDismiss, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
         }
-        if (title.isNotBlank()) {
-            Text(title, style = DeshTheme.typography.titleLarge, color = gold)
-        }
-        Text(text, style = DeshTheme.typography.bodyMedium, color = Color.White)
     }
 }
 

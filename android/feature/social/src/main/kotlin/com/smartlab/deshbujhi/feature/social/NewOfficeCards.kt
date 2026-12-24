@@ -38,10 +38,10 @@ import com.smartlab.deshbujhi.core.data.RewardInbox
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.HeroBrush
 import com.smartlab.deshbujhi.core.model.Office
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -98,7 +98,8 @@ private fun NewOfficePopUp(office: Office, onOpen: () -> Unit, onLater: () -> Un
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.fillMaxWidth().height(248.dp).background(HeroBrush), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {
+                BannerScene(Modifier.matchParentSize())
                 OfficeFace(
                     office,
                     Modifier

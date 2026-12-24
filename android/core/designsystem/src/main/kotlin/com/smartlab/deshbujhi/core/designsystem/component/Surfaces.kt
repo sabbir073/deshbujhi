@@ -81,8 +81,8 @@ fun SurfaceCard(
 @Composable
 fun IconTile(
     @DrawableRes iconRes: Int,
-    container: Color,
-    tint: Color,
+    container: Color = DeshTheme.colors.surfaceMuted,
+    tint: Color = DeshTheme.colors.textBrand,
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
     corner: Dp = 14.dp,

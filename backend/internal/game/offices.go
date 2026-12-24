@@ -33,6 +33,7 @@ type Office struct {
 	SourceBn    string
 	SourceEn    string
 	SourceURL   string
+	Hotline     string
 	// EarnedAt is nil until the player wins the card.
 	EarnedAt *time.Time
 }
@@ -78,6 +79,7 @@ func listOffices(ctx context.Context, q *store.Queries, userID uuid.UUID) (Offic
 			SourceBn:    row.SourceTitleBn,
 			SourceEn:    row.SourceTitleEn,
 			SourceURL:   row.SourceUrl,
+			Hotline:     row.Hotline,
 			EarnedAt:    row.EarnedAt,
 		})
 	}

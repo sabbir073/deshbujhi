@@ -88,6 +88,7 @@ SELECT o.key,
        o.source_title_bn,
        o.source_title_en,
        o.source_url,
+       o.hotline,
        uo.earned_at
 FROM offices o
          LEFT JOIN user_offices uo ON uo.office_key = o.key AND uo.user_id = $1
@@ -116,6 +117,7 @@ type ListOfficesRow struct {
 	SourceTitleBn string
 	SourceTitleEn string
 	SourceUrl     string
+	Hotline       string
 	EarnedAt      *time.Time
 }
 
@@ -150,6 +152,7 @@ func (q *Queries) ListOffices(ctx context.Context, userID uuid.UUID) ([]ListOffi
 			&i.SourceTitleBn,
 			&i.SourceTitleEn,
 			&i.SourceUrl,
+			&i.Hotline,
 			&i.EarnedAt,
 		); err != nil {
 			return nil, err

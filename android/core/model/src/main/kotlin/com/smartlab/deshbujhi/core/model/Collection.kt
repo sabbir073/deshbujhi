@@ -59,6 +59,8 @@ data class Office(
     val sourceTitleEn: String,
     /** Empty when the source is not online. */
     val sourceUrl: String,
+    /** The number to call, empty for an office without a hotline. */
+    val hotline: String,
     /** Null until the player wins the card. */
     val earnedAtEpochMillis: Long?,
 ) {

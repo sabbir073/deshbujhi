@@ -2,6 +2,7 @@ package com.smartlab.deshbujhi.feature.social
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,13 +12,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,11 +29,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,23 +43,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
-import com.smartlab.deshbujhi.core.designsystem.component.DeshProgressBar
-import com.smartlab.deshbujhi.core.designsystem.component.DeshSegmentedTabs
-import com.smartlab.deshbujhi.core.designsystem.component.DeshTabBar
+import com.smartlab.deshbujhi.core.designsystem.component.BadgeStamp
+import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
+import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
-import com.smartlab.deshbujhi.core.designsystem.component.Medal
-import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
-import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
+import com.smartlab.deshbujhi.core.designsystem.component.PostcardTile
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Badge
 import com.smartlab.deshbujhi.core.model.BadgeList
 import com.smartlab.deshbujhi.core.model.WonComment
 
 private const val BADGE_COLUMNS = 3
-
-private val CardShape = RoundedCornerShape(20.dp)
+private const val POSTCARD_COLUMNS = 2
 
 /** The Collection tab: badges, office cards and comment cards, with the mistakes list one tap away. */
 @Composable
@@ -71,49 +69,62 @@ fun CollectionRoute(
     viewModel: CollectionViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val player by viewModel.player.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
 
     // The key of the badge whose sheet is open; the badge itself is read from the fresh list.
     var openBadge by rememberSaveable { mutableStateOf<String?>(null) }
 
-    Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
-        DeshTabBar(stringResource(R.string.col_title)) {
+    // The key of the level whose postcard is open.
+    var openPostcard by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas).padding(horizontal = 24.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            FittingText(
+                stringResource(R.string.col_title),
+                DeshTheme.typography.display,
+                DeshTheme.colors.textPrimary,
+                Modifier.weight(1f).semantics { heading() },
+                maxLines = 1,
+            )
             MistakesButton(onOpenMistakes)
         }
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 8.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            DeshSegmentedTabs(
-                labels = listOf(
-                    stringResource(R.string.col_tab_badges),
-                    stringResource(R.string.col_tab_offices),
-                    stringResource(R.string.col_tab_comments),
-                ),
-                selected = state.tab.ordinal,
-                onSelect = { viewModel.select(CollectionTab.entries[it]) },
-            )
-            when (state.tab) {
-                CollectionTab.BADGES -> ShelfContent(state.badges, viewModel::load) { badges ->
-                    BadgeGrid(badges, onOpen = { openBadge = it.key })
+            CollectionTab.entries.forEach { tab ->
+                val label = when (tab) {
+                    CollectionTab.POSTCARDS -> R.string.col_tab_comments
+                    CollectionTab.BADGES -> R.string.col_tab_badges
+                    CollectionTab.OFFICES -> R.string.col_tab_offices
                 }
-                CollectionTab.OFFICES -> ShelfContent(state.offices, viewModel::load) { offices ->
-                    OfficeGrid(offices, onOpen = { onOpenOffice(it.key) }, onOpenDirectory = onOpenDirectory)
-                }
-                CollectionTab.COMMENTS -> ShelfContent(state.comments, viewModel::load) { comments ->
-                    if (comments.isEmpty()) {
-                        EmptyShelf(
-                            title = stringResource(R.string.col_comments_empty_title),
-                            body = stringResource(R.string.col_comments_empty_body),
-                        )
-                    } else {
-                        CommentList(comments)
-                    }
+                DeshChip(stringResource(label), selected = tab == state.tab, onClick = { viewModel.select(tab) })
+            }
+        }
+        when (state.tab) {
+            CollectionTab.BADGES -> ShelfContent(state.badges, viewModel::load) { badges ->
+                BadgeGrid(badges, onOpen = { openBadge = it.key })
+            }
+            CollectionTab.OFFICES -> ShelfContent(state.offices, viewModel::load) { offices ->
+                OfficeGrid(offices, onOpen = { onOpenOffice(it.key) }, onOpenDirectory = onOpenDirectory)
+            }
+            CollectionTab.POSTCARDS -> ShelfContent(state.comments, viewModel::load) { comments ->
+                if (comments.isEmpty()) {
+                    EmptyShelf(
+                        title = stringResource(R.string.col_comments_empty_title),
+                        body = stringResource(R.string.col_comments_empty_body),
+                    )
+                } else {
+                    PostcardGrid(comments, onOpen = { openPostcard = it.levelNumber })
                 }
             }
         }
     }
 
+    (state.comments as? Shelf.Ready)?.value?.firstOrNull { it.levelNumber == openPostcard }?.let { comment ->
+        PostcardDialog(comment, player, onDismiss = { openPostcard = null })
+    }
     val badge = (state.badges as? Shelf.Ready)?.value?.items?.firstOrNull { it.key == openBadge }
     if (badge != null) {
         BadgeSheet(badge, onDismiss = { openBadge = null })
@@ -127,7 +138,7 @@ private fun MistakesButton(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .clip(Radius.full)
-            .background(colors.primarySoft)
+            .background(colors.surface)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -156,39 +167,15 @@ private fun BadgeGrid(badges: BadgeList, onOpen: (Badge) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "progress", span = { GridItemSpan(maxLineSpan) }) {
-            // The grid's own gap and this make the 14dp the design leaves under the progress card.
-            BadgeProgress(badges.earned, badges.items.size, Modifier.padding(bottom = 2.dp))
+            Text(
+                stringResource(R.string.col_badges_earned, localDigits(badges.earned)),
+                style = DeshTheme.typography.titleSmall,
+                color = DeshTheme.colors.textPrimary,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
         items(badges.items, key = { it.key }) { badge ->
             BadgeCell(badge, onClick = { onOpen(badge) })
-        }
-    }
-}
-
-@Composable
-private fun BadgeProgress(earned: Int, total: Int, modifier: Modifier = Modifier) {
-    val colors = DeshTheme.colors
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(colors.surface)
-            .padding(14.dp)
-            .semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(painterResource(DeshIcons.TrophyFilled), null, tint = colors.gold, modifier = Modifier.size(32.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                stringResource(R.string.col_badges_earned, localDigits(earned)),
-                style = DeshTheme.typography.titleSmall,
-                color = colors.textPrimary,
-            )
-            DeshProgressBar(
-                fraction = if (total == 0) 0f else earned.toFloat() / total,
-                modifier = Modifier.fillMaxWidth().padding(end = 26.dp),
-            )
         }
     }
 }
@@ -201,21 +188,18 @@ private fun BadgeCell(badge: Badge, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .background(if (badge.earned) colors.surface else colors.surfaceMuted)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(12.dp)
+            .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = spoken },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Medal(badge.icon, badge.color, 60.dp, locked = !badge.earned)
+        BadgeStamp(badge.icon, badge.color, Modifier.fillMaxWidth(), locked = !badge.earned)
         Text(
             title,
             style = DeshTheme.typography.labelSmall,
-            color = if (badge.earned) colors.textPrimary else colors.textTertiary,
+            color = if (badge.earned) colors.textPrimary else colors.textSecondary,
             textAlign = TextAlign.Center,
-            // Always two lines high, so every card in a row has the same height.
+            // Always two lines high, so every stamp in a row has the same height.
             minLines = 2,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -223,23 +207,21 @@ private fun BadgeCell(badge: Badge, onClick: () -> Unit) {
     }
 }
 
+/** The postcards of the passed levels, the newest first as the server sends them. */
 @Composable
-private fun CommentList(comments: List<WonComment>) {
-    val locale = LocalConfiguration.current.locales[0]
-    LazyColumn(
+private fun PostcardGrid(comments: List<WonComment>, onOpen: (WonComment) -> Unit) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(POSTCARD_COLUMNS),
         contentPadding = PaddingValues(bottom = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(comments, key = { it.levelNumber }) { comment ->
-            CommentBanner(
-                label = stringResource(
-                    R.string.col_comment_label,
-                    localDigits(comment.levelNumber),
-                    localName(comment.levelTitleBn, comment.levelTitleEn).orEmpty(),
-                    localDigits(shortDate(comment.passedAtEpochMillis, locale)),
-                ),
-                title = comment.title,
-                text = comment.text,
+            PostcardTile(
+                comment.levelNumber,
+                localName(comment.levelTitleBn, comment.levelTitleEn).orEmpty(),
+                Modifier.fillMaxWidth(),
+                onClick = { onOpen(comment) },
             )
         }
     }

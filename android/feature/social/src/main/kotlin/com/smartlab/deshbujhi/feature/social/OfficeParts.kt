@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -22,21 +23,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
-import com.smartlab.deshbujhi.core.designsystem.component.Tag
-import com.smartlab.deshbujhi.core.designsystem.component.TopicArt
-import com.smartlab.deshbujhi.core.designsystem.component.topicBrush
+import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
+import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.onGold
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.Office
 import com.smartlab.deshbujhi.core.model.OfficeList
 import com.smartlab.deshbujhi.core.model.OfficeRarity
@@ -46,13 +50,9 @@ private const val OFFICE_COLUMNS = 2
 internal val OfficeCardShape = RoundedCornerShape(20.dp)
 private val CardShape = OfficeCardShape
 
-// The label of the big card sits on gold or white in both themes, so it keeps the dark ink of the light theme.
-private val InkOnGold = Color(0xFF1B1640)
-
 /** The office cards tab: how many cards are won, the way to the directory, and the cards. */
 @Composable
 internal fun OfficeGrid(offices: OfficeList, onOpen: (Office) -> Unit, onOpenDirectory: () -> Unit) {
-    val colors = DeshTheme.colors
     LazyVerticalGrid(
         columns = GridCells.Fixed(OFFICE_COLUMNS),
         // Room under the last row for the shadows of the cards.
@@ -61,32 +61,35 @@ internal fun OfficeGrid(offices: OfficeList, onOpen: (Office) -> Unit, onOpenDir
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                DirectoryCard(onOpenDirectory)
                 Text(
                     stringResource(R.string.office_count, localDigits(offices.owned), localDigits(offices.items.size)),
                     style = DeshTheme.typography.titleSmall,
-                    color = colors.textPrimary,
-                    modifier = Modifier.weight(1f),
+                    color = DeshTheme.colors.textPrimary,
                 )
-                Row(
-                    modifier = Modifier
-                        .clip(Radius.full)
-                        .clickable(role = Role.Button, onClick = onOpenDirectory)
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(painterResource(DeshIcons.Search), null, tint = colors.textBrand, modifier = Modifier.size(18.dp))
-                    Text(
-                        stringResource(R.string.office_directory),
-                        style = DeshTheme.typography.labelLarge,
-                        color = colors.textBrand,
-                    )
-                }
             }
         }
         items(offices.items, key = { it.key }) { office ->
             if (office.owned) OfficeCell(office, onClick = { onOpen(office) }) else LockedOfficeCell()
+        }
+    }
+}
+
+/** The way to the directory, where every office can be found by the job it does. */
+@Composable
+private fun DirectoryCard(onClick: () -> Unit) {
+    val colors = DeshTheme.colors
+    SurfaceCard(Modifier.fillMaxWidth(), color = colors.gold, contentPadding = PaddingValues(12.dp), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(44.dp).background(Ink, Radius.md), contentAlignment = Alignment.Center) {
+                Icon(painterResource(DeshIcons.AccountBalanceFilled), null, tint = colors.gold, modifier = Modifier.size(24.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.office_directory_title), style = DeshTheme.typography.titleSmall, color = colors.onGold)
+                Text(stringResource(R.string.office_directory_body), style = DeshTheme.typography.bodyMedium, color = colors.onGold)
+            }
+            Icon(painterResource(DeshIcons.ChevronRight), null, tint = colors.onGold, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -108,21 +111,17 @@ private fun OfficeCell(office: Office, onClick: () -> Unit) {
 internal fun OfficeFace(office: Office, modifier: Modifier = Modifier) {
     val colors = DeshTheme.colors
     Column(modifier) {
-        Box(
-            modifier = Modifier.fillMaxWidth().height(104.dp).background(topicBrush(office.levelNumber)),
-            contentAlignment = Alignment.Center,
-        ) {
-            TopicArt(office.levelNumber, 84.dp)
-        }
+        BannerScene(Modifier.fillMaxWidth().height(110.dp), palette = officePalette(office.levelNumber), level = office.levelNumber)
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 localName(office.nameBn, office.nameEn).orEmpty(),
-                style = DeshTheme.typography.labelLarge,
+                style = DeshTheme.typography.titleSmall,
                 color = colors.textPrimary,
+                minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            RarityTag(office.rarity)
+            RarityLine(office.rarity)
         }
     }
 }
@@ -135,56 +134,44 @@ private fun LockedOfficeCell() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 186.dp)
             .clip(CardShape)
             .background(colors.surface)
+            .padding(12.dp)
             .semantics(mergeDescendants = true) { contentDescription = spoken },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().height(104.dp).background(colors.surfaceMuted),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(DeshIcons.LockFilled), null, tint = colors.textTertiary, modifier = Modifier.size(34.dp))
-        }
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("???", style = DeshTheme.typography.labelLarge, color = colors.textTertiary)
-            Text(
-                stringResource(R.string.office_locked_hint),
-                style = DeshTheme.typography.caption,
-                color = colors.textTertiary,
-            )
-        }
+        Icon(painterResource(DeshIcons.LockFilled), null, tint = colors.textSecondary, modifier = Modifier.size(32.dp))
+        Text(
+            stringResource(R.string.office_locked_hint),
+            style = DeshTheme.typography.labelSmall,
+            color = colors.textSecondary,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
+/** How rare a card is, in words and in colour. */
 @Composable
-private fun RarityTag(rarity: OfficeRarity) {
-    val colors = DeshTheme.colors
-    val (label, container, content) = when (rarity) {
-        OfficeRarity.SPECIAL -> Triple(R.string.office_rarity_special, colors.goldSoft, colors.goldStrong)
-        OfficeRarity.RARE -> Triple(R.string.office_rarity_rare, colors.infoSoft, colors.info)
-        OfficeRarity.COMMON -> Triple(R.string.office_rarity_common, colors.surfaceMuted, colors.textSecondary)
+internal fun RarityLine(rarity: OfficeRarity, modifier: Modifier = Modifier, long: Boolean = false) {
+    val label = when (rarity) {
+        OfficeRarity.SPECIAL -> if (long) R.string.office_card_special else R.string.office_rarity_special
+        OfficeRarity.RARE -> if (long) R.string.office_card_rare else R.string.office_rarity_rare
+        OfficeRarity.COMMON -> if (long) R.string.office_card_common else R.string.office_rarity_common
     }
     Text(
         stringResource(label),
-        style = DeshTheme.typography.caption,
-        color = content,
-        modifier = Modifier.background(container, Radius.full).padding(horizontal = 8.dp, vertical = 2.dp),
+        style = if (long) DeshTheme.typography.labelMedium else DeshTheme.typography.labelSmall,
+        color = if (rarity == OfficeRarity.SPECIAL) DeshTheme.colors.coral else DeshTheme.colors.textBrand,
+        modifier = modifier,
     )
 }
 
-/** The label on the big card of the office's own screen: gold for a rare or special card. */
+/** The light over an office, which changes from level to level so the cards differ. */
 @Composable
-internal fun RarityBadge(rarity: OfficeRarity, modifier: Modifier = Modifier) {
-    val label = when (rarity) {
-        OfficeRarity.SPECIAL -> R.string.office_card_special
-        OfficeRarity.RARE -> R.string.office_card_rare
-        OfficeRarity.COMMON -> R.string.office_card_common
-    }
-    Tag(
-        text = stringResource(label),
-        container = if (rarity == OfficeRarity.COMMON) Color.White else DeshTheme.colors.gold,
-        contentColor = InkOnGold,
-        modifier = modifier,
-        iconRes = DeshIcons.StarFilled.takeIf { rarity == OfficeRarity.SPECIAL },
-    )
+internal fun officePalette(levelNumber: Int): ScenePalette = when (levelNumber.mod(3)) {
+    1 -> scenePalette()
+    2 -> scenePalette(ScenePalette.Dawn)
+    else -> scenePalette(ScenePalette.Late)
 }

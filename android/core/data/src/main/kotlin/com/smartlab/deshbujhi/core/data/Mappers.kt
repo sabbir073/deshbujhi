@@ -182,5 +182,6 @@ internal fun OfficeDto.toModel() = Office(
     sourceTitleBn = sourceTitleBn,
     sourceTitleEn = sourceTitleEn,
     sourceUrl = sourceUrl,
+    hotline = hotline,
     earnedAtEpochMillis = earnedAt?.let { Instant.parse(it).toEpochMilli() },
 )

@@ -87,6 +87,7 @@ func toOffices(offices []game.Office) []Office {
 			SourceTitleBn: o.SourceBn,
 			SourceTitleEn: o.SourceEn,
 			SourceUrl:     o.SourceURL,
+			Hotline:       o.Hotline,
 			EarnedAt:      o.EarnedAt,
 		})
 	}

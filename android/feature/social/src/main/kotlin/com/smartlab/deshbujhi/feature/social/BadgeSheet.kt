@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,14 +25,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.component.BadgeStamp
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.Medal
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.Badge
 
-private val FactShape = RoundedCornerShape(14.dp)
+private val FactShape = RoundedCornerShape(20.dp)
 
 /** What a badge is for, when it was earned, how rare it is, and a way to show it off. */
 @Composable
@@ -44,7 +45,7 @@ internal fun BadgeSheet(badge: Badge, onDismiss: () -> Unit) {
     val chooserTitle = stringResource(R.string.col_share)
 
     DeshBottomSheet(onDismiss) {
-        Medal(badge.icon, badge.color, 120.dp, locked = !badge.earned)
+        BadgeStamp(badge.icon, badge.color, Modifier.width(132.dp), locked = !badge.earned)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 title,
@@ -101,15 +102,15 @@ private fun RowScope.Fact(value: String, label: String) {
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .background(colors.primarySoft, FactShape)
+            .background(colors.surface, FactShape)
             .padding(vertical = 10.dp, horizontal = 4.dp)
             .semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(value, style = DeshTheme.typography.titleSmall, color = colors.textBrand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value, style = DeshTheme.typography.titleSmall, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             label,
-            style = DeshTheme.typography.caption,
+            style = DeshTheme.typography.bodySmall,
             color = colors.textSecondary,
             textAlign = TextAlign.Center,
             maxLines = 2,
