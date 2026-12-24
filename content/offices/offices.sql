@@ -855,7 +855,7 @@ VALUES ('nhrc',
         'জাতীয় মানবাধিকার কমিশন',
         'National Human Rights Commission',
         'https://nhrc.org.bd',
-        '',
+        '১৬১০৮',
         true,
         1520)
 ON CONFLICT (key) DO NOTHING;
