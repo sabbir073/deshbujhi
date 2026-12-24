@@ -6,6 +6,10 @@ SELECT 'বাংলাদেশ ব্যাংকের হটলাইন ১
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'বাংলাদেশ ব্যাংকের হটলাইন ১৬২৩৬ (ইউএনবি)');
 
 INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
+SELECT 'চাইল্ড হেল্পলাইন ১০৯৮ (সমাজসেবা অধিদপ্তর)', 'https://www.dss.gov.bd', 'website', 1, DATE '2026-12-24'
+WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'চাইল্ড হেল্পলাইন ১০৯৮ (সমাজসেবা অধিদপ্তর)');
+
+INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
 SELECT '৯৯৯ জরুরি সেবার আনুষ্ঠানিক উদ্বোধন (বিডিনিউজ২৪)', 'https://bdnews24.com/bangladesh/bangladesh-officially-launches-999-emergency-helpline', 'news', 3, DATE '2026-12-24'
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = '৯৯৯ জরুরি সেবার আনুষ্ঠানিক উদ্বোধন (বিডিনিউজ২৪)');
 
@@ -14,8 +18,16 @@ SELECT '৯৯৯-এ সাত কোটির বেশি কল (ঢাক�
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = '৯৯৯-এ সাত কোটির বেশি কল (ঢাকা ট্রিবিউন, জুন ২০২৬)');
 
 INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
+SELECT 'ই-পাসপোর্ট অনলাইন আবেদন (ইমিগ্রেশন ও পাসপোর্ট অধিদপ্তর)', 'https://www.epassport.gov.bd', 'website', 1, DATE '2026-12-24'
+WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'ই-পাসপোর্ট অনলাইন আবেদন (ইমিগ্রেশন ও পাসপোর্ট অধিদপ্তর)');
+
+INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
 SELECT 'ফায়ার সার্ভিসের নতুন হটলাইন ১০২ (দ্য বিজনেস স্ট্যান্ডার্ড)', 'https://www.tbsnews.net/bangladesh/fire-service-launches-3-digit-hotline-number-102-870521', 'news', 3, DATE '2026-12-24'
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'ফায়ার সার্ভিসের নতুন হটলাইন ১০২ (দ্য বিজনেস স্ট্যান্ডার্ড)');
+
+INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
+SELECT 'ফায়ার সার্ভিস ও সিভিল ডিফেন্স অধিদপ্তর', 'https://fireservice.gov.bd', 'website', 1, DATE '2026-12-24'
+WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'ফায়ার সার্ভিস ও সিভিল ডিফেন্স অধিদপ্তর');
 
 INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
 SELECT 'গ্যাসের গন্ধ পেলে করণীয়: রাজউকের বিজ্ঞপ্তি (দেশ রূপান্তর)', 'https://www.deshrupantor.com/494493', 'news', 3, DATE '2026-12-24'
