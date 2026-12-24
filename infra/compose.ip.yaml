@@ -1,0 +1,51 @@
+# A server without a domain yet, shared with another project that holds ports 80 and 443.
+# The app's API answers on http://<SERVER_IP>:8480 and the admin panel on https://<SERVER_IP>:8443.
+# See docs/DEPLOY.md, "Before there is a domain".
+#   docker compose -f infra/compose.yaml -f infra/compose.ip.yaml --env-file infra/.env up -d --build
+services:
+  api:
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-staging}
+      # Google sign-in needs a domain. Until then the panel signs in by e-mail alone,
+      # behind the password that Caddy asks for (infra/secrets/admin-gate.caddy).
+      ADMIN_DEV_LOGIN: "true"
+
+  admin:
+    build:
+      context: ..
+      dockerfile: admin/Dockerfile
+      args:
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ""
+        NEXT_PUBLIC_DEV_LOGIN: "true"
+        NEXT_PUBLIC_ENVIRONMENT: ${ADMIN_ENVIRONMENT_NAME:-Staging}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # The error tracker waits for a domain.
+  glitchtip:
+    profiles: ["errors"]
+  glitchtip-db:
+    profiles: ["errors"]
+
+  caddy:
+    environment:
+      SERVER_IP: ${SERVER_IP:?set SERVER_IP in infra/.env}
+    volumes: !override
+      - ./caddy/Caddyfile.ip:/etc/caddy/Caddyfile:ro
+      - ./secrets/admin-gate.caddy:/etc/caddy/admin-gate.caddy:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    ports:
+      - "8480:8480"
+      - "8443:8443"
+    depends_on:
+      admin:
+        condition: service_started

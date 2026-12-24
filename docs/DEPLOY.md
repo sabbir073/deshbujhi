@@ -55,6 +55,15 @@ The API applies the database changes by itself when it starts. Check:
 
 To update later: `git pull`, then the same `up -d --build` command.
 
+### Before there is a domain
+
+Until DNS exists, `infra/compose.ip.yaml` replaces `compose.prod.yaml`. Set `SERVER_IP` in `infra/.env`
+and write `infra/secrets/admin-gate.caddy` with one line, `basic_auth { <name> <hash> }`, where the hash
+comes from `docker run --rm caddy:2-alpine caddy hash-password`. The API then answers on
+`http://<SERVER_IP>:8480` and the admin panel on `https://<SERVER_IP>:8443` with a self-signed
+certificate. The panel signs in by e-mail alone behind that password, because Google sign-in needs a
+domain. Open both ports in the cloud firewall. The website and the error tracker wait for the domain.
+
 ### Sharing a server
 
 When another project on the server already holds ports 80 and 443, add `-f infra/compose.shared.yaml`

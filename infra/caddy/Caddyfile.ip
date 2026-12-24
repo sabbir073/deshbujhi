@@ -1,0 +1,49 @@
+# A server without a domain yet: everything answers on the server's IP address, on two ports.
+# Used by infra/compose.ip.yaml. Move to Caddyfile.prod as soon as there is a domain.
+{
+	# No domain, so no public certificate can be asked for.
+	auto_https disable_redirects
+	skip_install_trust
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# The API of the app, over plain HTTP. The admin API is not offered here.
+http://:8480 {
+	import common
+	@admin path /admin/*
+	respond @admin 404
+
+	handle /media/* {
+		uri strip_prefix /media
+		reverse_proxy imgproxy:8080
+	}
+	handle {
+		reverse_proxy api:8080
+	}
+}
+
+# The admin panel, over HTTPS with a certificate Caddy signs itself: the browser warns once.
+# Google sign-in does not work on a bare IP address, so the panel signs in by e-mail alone
+# (ADMIN_DEV_LOGIN). The password asked for here is therefore the real lock on the door.
+https://{$SERVER_IP}:8443 {
+	import common
+	tls internal
+	header X-Robots-Tag "noindex, nofollow"
+	# One line: basic_auth { <name> <bcrypt hash> }. Written on the server, never in Git.
+	import /etc/caddy/admin-gate.caddy
+
+	handle /admin/v1/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		reverse_proxy admin:3000
+	}
+}
