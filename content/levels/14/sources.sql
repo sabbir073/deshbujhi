@@ -52,3 +52,7 @@ WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'পয়লা বৈ
 INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
 SELECT 'বাংলাদেশি পাসপোর্ট (উইকিপিডিয়া)', 'https://en.wikipedia.org/wiki/Bangladeshi_passport', 'other', 3, DATE '2026-12-24'
 WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'বাংলাদেশি পাসপোর্ট (উইকিপিডিয়া)');
+
+INSERT INTO sources (title_bn, url, kind, tier, last_checked_on)
+SELECT 'ই-পাসপোর্ট ফি (ইমিগ্রেশন ও পাসপোর্ট অধিদপ্তর)', 'https://www.epassport.gov.bd/instructions/passport-fees', 'website', 1, DATE '2026-12-24'
+WHERE NOT EXISTS (SELECT 1 FROM sources WHERE title_bn = 'ই-পাসপোর্ট ফি (ইমিগ্রেশন ও পাসপোর্ট অধিদপ্তর)');
