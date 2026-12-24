@@ -165,3 +165,141 @@ Fields: greeting (Bangla, English), background_image, focus_x, focus_y, name_col
 - Badges are stamps, levels are postcards, office cards have a ringed picture on top and text below. Locked: surface colour with a lock.
 - League result: the kite's height tells the story. Up y 170, stayed y 250, down y 330.
 - Pop-ups are sheets with radius 36 over a #0E0A2B shade at 62 %.
+
+## 11. Rounds, daily, duel, class and states
+- Fill the gap uses the multiple-choice layout, with the blank as an underlined space in the question.
+- Put in order: drag handle on the right, and up and down actions for screen readers. Match the pairs: tap one side, then the other.
+- Answers can change until the player submits. The timer keeps running when the player leaves; nothing on screen promises a pause.
+- Text over the sun or its rings is ink, never white. The large result number is ink.
+- The daily challenge uses the gold sky with ink text, so it never looks like a normal round.
+- Duel: the screen splits on a slanted gold line, player in brand, opponent in #DB4A3A. A title that crosses the line sits on an ink pill.
+- Class: the teacher sees where students go wrong first, then the students.
+- Full-screen states: scene 0 to 560, sheet at y 520, title 32, text 19, buttons at y 736 and 806. Empty states: picture card 364 x 270 at y 196, title at y 492, text at y 540.
+- Loading: the normal scene, no spinner. The sun's rings breathe between 100 % and 104 % over 1.6 s. With reduced motion they stay still. Show it only after 300 ms.
+- A failed load never clears what is already on the phone. Show the saved content first, and the offline screen only when there is nothing to show.
+- Google button: use Google's official mark and sign-in button rules. The Figma button shows only its place and size.
+- Names, points, dates, percentages and sample questions in Figma are placeholders. Question text always comes from the server.
+- The sources screen says a reviewer has checked every question. Show that sentence only once it is true on the live server.
+
+## 12. Screen index
+Main home, level, question, result, weekly rank and postcard are on page 17 (`79:23`). Everything else is on page 18:
+
+### Profile and collection
+- [My profile](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=87-23)
+- [Profile, dark](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=87-360)
+- [Profile, guest](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=88-336)
+- [Another player's profile](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=88-461)
+- [Edit profile](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=88-649)
+- [Badges](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=88-787)
+- [Badge detail](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=88-923)
+- [Postcards](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-679)
+- [Office cards](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-855)
+- [Office card detail](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-958)
+- [Office directory](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-1030)
+- [Shop](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-1094)
+
+### Rank and friends
+- Rank, this week, page 17
+- [Rank, all time](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-1252)
+- [Rank, my district](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-1424)
+- [League, moved up](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-1569)
+- [League, stayed](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-1673)
+- [League, moved down](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-1774)
+- [Friends](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-1880)
+- [Add a friend](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=89-2035)
+
+### Special days and splash
+- [Home, Victory Day](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=91-1378)
+- [Home, light picture](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=91-1517)
+- [Home, calm day](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=91-1657)
+- [Home, no picture](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=91-1766)
+- [Special-day page](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=91-1926)
+- [Special-day question](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=91-2010)
+- [Special-day result](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=91-2095)
+- [Special-day share card](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=91-2150)
+- [Splash, normal](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=93-1805)
+- [Splash, uploaded](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=93-1889)
+- [Splash, calm](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=93-1921)
+- [First frame](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=93-1937)
+- [Admin, special-day editor](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=93-1989)
+- [Admin, special-day list](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=93-2464)
+- [Admin, splash editor](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=93-2599)
+
+### Start
+- [Onboarding 1](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=94-2238)
+- [Onboarding 2](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=94-2331)
+- [Onboarding 3](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=94-2416)
+- [Save progress with Google](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=94-2536)
+- [Profile setup](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=94-2628)
+- [Daily reminder](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=94-2776)
+
+### Playing a round
+- [Start a round](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=95-2556)
+- [Home, today's round done](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=95-2703)
+- [Home, waiting for the next level](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=95-2911)
+- [Picture question](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=95-3029)
+- [Put in order](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=95-3163)
+- [Match pairs](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=95-3291)
+- [True or false](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=95-3414)
+- [Submit?](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-2992)
+- [Time is up](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-3132)
+- [Leave the round?](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-3247)
+
+### After a round
+- [Not passed yet](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-3360)
+- [Answer review](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-3466)
+- [Answer explained](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-3535)
+- [Report a question](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-3621)
+- [Play again or reset](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-3685)
+- [Reset the level?](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-3812)
+- [My mistakes](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=96-3964)
+
+### Rewards and daily
+- [Level passed](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=97-3610)
+- [Share a postcard](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=97-3753)
+- [New office card](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=97-3857)
+- [Daily challenge](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=97-4004)
+- [Daily question](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=97-4129)
+- [Daily result](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=97-4224)
+- [Streak](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=97-4327)
+
+### Duel and class
+- [Duel, invite](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=98-3998)
+- [Duel, waiting](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=98-4151)
+- [Duel, question](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=98-4209)
+- [Duel, result](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=98-4277)
+- [Class, create](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=98-4378)
+- [Class, code](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=98-4552)
+- [Class, join](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=98-4617)
+- [Class, teacher](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=98-4683)
+- [Class, student](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=98-4819)
+
+### Messages and settings
+- [Messages](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=99-4487)
+- [Message, open](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=99-4540)
+- [Message as a pop-up](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=99-4563)
+- [Settings](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=99-4744)
+- [Help](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=99-4858)
+- [Sources and disclaimer](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=99-4925)
+- [Delete account](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=99-4966)
+
+### States
+- [Offline](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-4750)
+- [Loading](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-4829)
+- [Error](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-4887)
+- [Update required](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-4966)
+- [Maintenance](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5043)
+- [No messages](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5125)
+- [No friends](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5197)
+- [No mistakes](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5263)
+- [Class with no students](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5334)
+- [No search results](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5409)
+
+### Night samples
+- [Settings](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5495)
+- [Friends](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5609)
+- [Messages](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5764)
+- [Answer explained](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5817)
+- [Error](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5901)
+- [Class, teacher](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-5980)
+- [Delete account](https://www.figma.com/design/7zd8fabovfiMcSn49wLYRB?node-id=100-6116)
