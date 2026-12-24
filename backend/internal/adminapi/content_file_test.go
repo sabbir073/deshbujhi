@@ -2,10 +2,12 @@ package adminapi
 
 import (
 	"context"
+	"encoding/csv"
 	"encoding/json"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -69,4 +71,91 @@ func TestContentLevel(t *testing.T) {
 		t.Errorf("saved %d questions, %d with a subject, of %d ready", saved, withSubject, upload.Ready)
 	}
 	t.Logf("%d rows read, %d saved", upload.RowsRead, saved)
+}
+
+// TestContentOffices loads the whole question bank, then the office cards and the links
+// from content/offices, the way they go onto a live server. Every card must save unchanged
+// through the admin panel, and every link must find its question.
+// Run it with CONTENT_DIR set to the content folder, such as ../../../content.
+func TestContentOffices(t *testing.T) {
+	dir := os.Getenv("CONTENT_DIR")
+	if dir == "" {
+		t.Skip("CONTENT_DIR is not set")
+	}
+	read := func(path ...string) string {
+		raw, err := os.ReadFile(filepath.Join(append([]string{dir}, path...)...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	ctx := context.Background()
+	env := newTestEnv(t, Options{})
+	env.addMember(t, "editor", "editor")
+	editor := env.signIn(t, "editor")
+
+	levels, err := filepath.Glob(filepath.Join(dir, "levels", "[0-9][0-9]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range levels {
+		level := LevelInput{TitleBn: "লেভেল", TitleEn: "Level", Difficulty: 1, Topic: Mixed}
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/levels", level), http.StatusCreated, "")
+	}
+	for _, level := range levels {
+		name := filepath.Base(level)
+		env.exec(t, read("levels", name, "sources.sql"))
+		var upload QuestionImport
+		res := editor.upload(t, "/admin/v1/question-imports", "questions.csv", []byte(read("levels", name, "questions.csv")))
+		expect(t, res, http.StatusCreated, "")
+		res.decode(t, &upload)
+		if len(upload.Problems) > 0 {
+			t.Fatalf("level %s: %d rows refused, first: %+v", name, len(upload.Problems), upload.Problems[0])
+		}
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/question-imports/"+upload.Id.String()+"/commit", nil), http.StatusOK, "")
+	}
+
+	// A second run of offices.sql leaves the cards as they are.
+	offices := read("offices", "offices.sql")
+	env.exec(t, offices)
+	env.exec(t, offices)
+	var list OfficeList
+	editor.do(t, http.MethodGet, "/admin/v1/offices", nil).decode(t, &list)
+	for _, item := range list.Items {
+		var o Office
+		editor.do(t, http.MethodGet, "/admin/v1/offices/"+item.Key, nil).decode(t, &o)
+		input := OfficeInput{
+			NameBn: o.NameBn, NameEn: o.NameEn, SummaryBn: o.SummaryBn, SummaryEn: o.SummaryEn, Hotline: o.Hotline,
+			Area: o.Area, ReachBn: o.ReachBn, ReachEn: o.ReachEn, LevelNumber: o.LevelNumber, Rarity: o.Rarity,
+			DoesBn: o.DoesBn, DoesEn: o.DoesEn, DoesNotBn: o.DoesNotBn, DoesNotEn: o.DoesNotEn,
+			ConfusedWithBn: o.ConfusedWithBn, ConfusedWithEn: o.ConfusedWithEn,
+			WhenTitleBn: o.WhenTitleBn, WhenTitleEn: o.WhenTitleEn, WhenBn: o.WhenBn, WhenEn: o.WhenEn,
+			SourceTitleBn: o.SourceTitleBn, SourceTitleEn: o.SourceTitleEn, SourceUrl: o.SourceUrl, Live: o.Live,
+		}
+		expect(t, editor.do(t, http.MethodPut, "/admin/v1/offices/"+item.Key, input), http.StatusOK, "")
+	}
+
+	// Spare questions are not loaded here, so only the links to the main questions can match.
+	want := 0
+	rows, err := csv.NewReader(strings.NewReader(read("offices", "question_offices.csv"))).ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows[1:] {
+		if row[3] == "questions.csv" {
+			want++
+		}
+	}
+	links := read("offices", "question_offices.sql")
+	for range 2 {
+		env.exec(t, links)
+		var linked int
+		if err := env.db.QueryRow(ctx, `SELECT count(*) FROM questions WHERE office_key IS NOT NULL`).Scan(&linked); err != nil {
+			t.Fatal(err)
+		}
+		if linked != want {
+			t.Fatalf("%d questions linked to an office, want %d", linked, want)
+		}
+	}
+	t.Logf("%d offices saved, %d questions linked", len(list.Items), want)
 }

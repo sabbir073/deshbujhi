@@ -1,0 +1,1176 @@
+level,question,office,file
+1,বাংলাদেশের আইনসভার (সংসদের) নাম কী?,parliament,questions.csv
+1,জাতীয় সংসদে সরাসরি ভোটে নির্বাচিত আসন কয়টি?,parliament,questions.csv
+1,জাতীয় সংসদে নারীদের জন্য সংরক্ষিত আসন কয়টি?,parliament,questions.csv
+1,"নারীরা শুধু সংরক্ষিত আসনেই সংসদ সদস্য হতে পারেন, সাধারণ ৩০০ আসনে নয়।",parliament,questions.csv
+1,সংবিধান অনুযায়ী রাষ্ট্রপতিকে কারা নির্বাচিত করেন?,parliament,questions.csv
+1,জাতীয় সংসদ ভবন ঢাকার কোন এলাকায়?,parliament,questions.csv
+1,জাতীয় সংসদ ভবনের স্থপতি কে?,parliament,questions.csv
+1,"কোন স্থাপনার স্থপতি কে, মেলাও।",parliament,questions.csv
+1,"কোন স্থাপনা কোথায়, মেলাও।",parliament,questions.csv
+1,কোন স্থাপনাটি ঢাকা শহরের ভেতরে নয়?,parliament,questions.csv
+1,কোন সালে জাতীয় সংসদ ২৫ মার্চকে গণহত্যা দিবস হিসেবে পালনের প্রস্তাব পাস করে?,parliament,questions.csv
+1,২০২২ সালের জনশুমারি অনুযায়ী বাংলাদেশের জনসংখ্যা প্রায় কত?,statistics_bureau,questions.csv
+1,বাংলাদেশের সংসদের নাম ____।,parliament,questions.csv
+1,জাতীয় সংসদ আইন প্রণয়ন করে।,parliament,questions.csv
+1,সংবিধান অনুযায়ী আইন প্রণয়নের ক্ষমতা কার?,parliament,questions.csv
+1,জাতীয় সংসদ ভবন ঢাকায় অবস্থিত।,parliament,questions.csv
+1,বাংলাদেশে সর্বশেষ জনশুমারি কোন সালে হয়?,statistics_bureau,questions.csv
+1,জাতীয় সংসদ ভবনের নির্মাণ কোন সালে শেষ হয়?,parliament,spare.csv
+1,জাতীয় সংসদ ভবনের নির্মাণকাজ কোন সালে শুরু হয়?,parliament,spare.csv
+2,বাংলাদেশে জাতীয় জরুরি সেবার নম্বর কোনটি?,emergency_999,questions.csv
+2,জাতীয় জরুরি সেবা পেতে ____ নম্বরে ফোন করতে হয়।,emergency_999,questions.csv
+2,৯৯৯ নম্বরে কল করতে কোনো টাকা লাগে না।,emergency_999,questions.csv
+2,৯৯৯ নম্বরে কল করতে মোবাইলে ব্যালান্স থাকতে হয়।,emergency_999,questions.csv
+2,৯৯৯ নম্বরে ফোন করে কোন তিনটি সেবা পাওয়া যায়?,emergency_999,questions.csv
+2,কোন সেবাটি ৯৯৯-এর তিনটি মূল সেবার মধ্যে নেই?,emergency_999,questions.csv
+2,৯৯৯ জরুরি সেবা কারা পরিচালনা করে?,emergency_999,questions.csv
+2,৯৯৯ জরুরি সেবা আনুষ্ঠানিকভাবে কোন সালে চালু হয়?,emergency_999,questions.csv
+2,৯৯৯ জরুরি সেবা আনুষ্ঠানিকভাবে কোন তারিখে চালু হয়?,emergency_999,questions.csv
+2,আনুষ্ঠানিক উদ্বোধনের আগে ৯৯৯-এর পরীক্ষামূলক কার্যক্রম কোথায় চালু হয়েছিল?,emergency_999,questions.csv
+2,আনুষ্ঠানিক উদ্বোধনের আগে ৯৯৯ কিছুদিন পরীক্ষামূলকভাবে চালু ছিল।,emergency_999,questions.csv
+2,৯৯৯-এর কল সেন্টার কোন শহরে অবস্থিত?,emergency_999,questions.csv
+2,৯৯৯ নম্বরে মোবাইল ও ল্যান্ডফোন দুই জায়গা থেকেই কল করা যায়।,emergency_999,questions.csv
+2,২০২৬ সালের জুন পর্যন্ত ৯৯৯ নম্বরে আনুমানিক কত কল এসেছে?,emergency_999,questions.csv
+2,রাস্তায় দুর্ঘটনায় কেউ গুরুতর আহত হলে অ্যাম্বুলেন্সের জন্য ৯৯৯-এ ফোন করা যায়।,emergency_999,questions.csv
+2,৯৯৯ শুধু ঢাকা শহরের মানুষের জন্য।,emergency_999,questions.csv
+2,বাড়িতে ডাকাত পড়লে প্রথমে কোন নম্বরে ফোন করবেন?,emergency_999,questions.csv
+2,চোখের সামনে কাউকে মারধর করা হচ্ছে। দ্রুত পুলিশ ডাকতে কোন নম্বর?,emergency_999,questions.csv
+2,মজা করে বা অকারণে ৯৯৯-এ ফোন করলে সত্যিকারের বিপদে থাকা মানুষের সেবা পেতে দেরি হতে পারে।,emergency_999,questions.csv
+2,৯৯৯ সেবাটির নাম জাতীয় ____ সেবা।,emergency_999,questions.csv
+2,ফায়ার সার্ভিসের তিন অঙ্কের হটলাইন নম্বর কোনটি?,fire_service,questions.csv
+2,আগুন লাগলে ফায়ার সার্ভিসের হটলাইন ____ অথবা ৯৯৯-এ ফোন করা যায়।,fire_service,questions.csv
+2,"আগুন লাগলে ১০২ অথবা ৯৯৯, দুই নম্বরেই ফায়ার সার্ভিসের সাহায্য চাওয়া যায়।",fire_service,questions.csv
+2,১০২ চালুর পর ফায়ার সার্ভিসের কোন পুরোনো হটলাইন ২০২৪ সালের পর বন্ধ হওয়ার কথা জানানো হয়?,fire_service,questions.csv
+2,ফায়ার সার্ভিস তিন অঙ্কের হটলাইন ১০২ কোন সালে চালু করে?,fire_service,questions.csv
+2,পাশের দোকানে আগুন লেগেছে। ফায়ার সার্ভিসের নিজস্ব হটলাইন কোনটি?,fire_service,questions.csv
+2,সরকারি তথ্য ও সেবা জানতে কোন জাতীয় হেল্পলাইনে ফোন করবেন?,national_helpline_333,questions.csv
+2,"""সরকারি তথ্য ও সেবা"" পেতে জাতীয় হেল্পলাইন ____।",national_helpline_333,questions.csv
+2,জাতীয় হেল্পলাইন ৩৩৩ কোন সরকারি কর্মসূচির উদ্যোগ?,national_helpline_333,questions.csv
+2,"৩৩৩ নম্বরে মোবাইল বা ল্যান্ডফোন, যেকোনোটি থেকে কল করা যায়।",national_helpline_333,questions.csv
+2,বাল্যবিবাহের খবর জানাতে ৩৩৩-এ ফোন করা যায়।,national_helpline_333,questions.csv
+2,গ্রামে একটি বাল্যবিবাহ হতে যাচ্ছে। সরকারি সাহায্য চাইতে কোন হেল্পলাইন?,national_helpline_333,questions.csv
+2,কোভিড-১৯ মহামারির সময় ৩৩৩-এর মাধ্যমে বহু পরিবারকে খাদ্য সহায়তা দেওয়া হয়েছিল।,national_helpline_333,questions.csv
+2,ইউএনডিপির তথ্য অনুযায়ী মহামারির সময় ৩৩৩-এর মাধ্যমে প্রায় কত পরিবারের কাছে খাদ্য সহায়তা পৌঁছায়?,national_helpline_333,questions.csv
+2,জাতীয় হেল্পলাইন ৩৩৩-এর মূল কথা কী?,national_helpline_333,questions.csv
+2,"৩৩৩ শুধু তথ্য দেয়, কোনো অভিযোগ বা সমস্যার কথা শোনে না।",national_helpline_333,questions.csv
+2,কোন কাজে ৩৩৩ সাহায্য করে?,national_helpline_333,questions.csv
+2,সাপ দেখা গেলে বা সাপে কাটলে সহায়তার জন্য জাতীয় হেল্পলাইন ৩৩৩-এ কল করার কথা সরকারি নির্দেশনায় বলা হয়েছে।,national_helpline_333,questions.csv
+2,৩৩৩ হেল্পলাইন কোন সালে ২৪টি জেলায় পরীক্ষামূলকভাবে শুরু হয়?,national_helpline_333,questions.csv
+2,নারী ও শিশু নির্যাতন প্রতিরোধে সরকারি হেল্পলাইন নম্বর কোনটি?,women_child_helpline_109,questions.csv
+2,নারী ও শিশু নির্যাতনের শিকার হলে ____ নম্বরে ফোন করে সাহায্য চাওয়া যায়।,women_child_helpline_109,questions.csv
+2,১০৯ হেল্পলাইনটি কোন মন্ত্রণালয়ের অধীনে?,women_child_helpline_109,questions.csv
+2,পরিবারের ভেতরে নির্যাতনের শিকার নারীও ১০৯-এ ফোন করে সাহায্য চাইতে পারেন।,women_child_helpline_109,questions.csv
+2,শিশুদের সহায়তার জন্য চাইল্ড হেল্পলাইন নম্বর কোনটি?,child_helpline_1098,questions.csv
+2,বিপদে পড়া শিশুর জন্য চাইল্ড হেল্পলাইন ____।,child_helpline_1098,questions.csv
+2,চাইল্ড হেল্পলাইন ১০৯৮ কোন সরকারি দপ্তরের তত্ত্বাবধানে চলে?,child_helpline_1098,questions.csv
+2,"১০৯৮ হলো শিশুদের জন্য হেল্পলাইন, আর ১০৯ নারী ও শিশু নির্যাতন প্রতিরোধের হেল্পলাইন।",child_helpline_1098,questions.csv
+2,রাস্তায় একটি হারিয়ে যাওয়া শিশু কাঁদছে। শিশুদের জন্য বিশেষ হেল্পলাইন কোনটি?,child_helpline_1098,questions.csv
+2,ঘরে বসে ডাক্তারের পরামর্শ নিতে সরকারি স্বাস্থ্য বাতায়নের নম্বর কোনটি?,health_batayan_16263,questions.csv
+2,স্বাস্থ্য বাতায়নের নম্বর ____।,health_batayan_16263,questions.csv
+2,স্বাস্থ্য বাতায়ন ১৬২৬৩ কোন মন্ত্রণালয়ের সেবা?,health_batayan_16263,questions.csv
+2,১৬২৬৩ নম্বরে ফোন করে স্বাস্থ্যবিষয়ক পরামর্শ নেওয়া যায়।,health_batayan_16263,questions.csv
+2,"রাতে শিশুর জ্বর এসেছে, পরামর্শ দরকার কিন্তু জরুরি অবস্থা নয়। কোন নম্বর উপযুক্ত?",health_batayan_16263,questions.csv
+2,বিনা খরচে সরকারি আইনি সহায়তা পেতে কোন নম্বরে ফোন করবেন?,legal_aid_nlaso,questions.csv
+2,সরকারি আইনগত সহায়তার হেল্পলাইন ____।,legal_aid_nlaso,questions.csv
+2,১৬৪৩০ হেল্পলাইন কোন সংস্থার?,legal_aid_nlaso,questions.csv
+2,টাকার অভাবে উকিল রাখতে না পারা মানুষ সরকারের কাছ থেকে আইনি সহায়তা চাইতে পারেন।,legal_aid_nlaso,questions.csv
+2,"জমি নিয়ে মামলা হয়েছে, কিন্তু উকিল রাখার টাকা নেই। কোন হেল্পলাইন সাহায্য করবে?",legal_aid_nlaso,questions.csv
+2,জাতীয় পরিচয়পত্র (এনআইডি) সম্পর্কে জানতে কোন নম্বরে ফোন করবেন?,nid_wing,questions.csv
+2,এনআইডি হেল্পলাইনের নম্বর ____।,nid_wing,questions.csv
+2,এনআইডি হেল্পলাইন ১০৫ কোন প্রতিষ্ঠানের?,nid_wing,questions.csv
+2,দুর্নীতির অভিযোগ জানাতে দুর্নীতি দমন কমিশনের (দুদক) হটলাইন কোনটি?,anti_corruption_commission,questions.csv
+2,দুর্নীতি দমন কমিশনের হটলাইন ____।,anti_corruption_commission,questions.csv
+2,সরকারি অফিসে কাজের জন্য ঘুষ চাওয়া হচ্ছে। কোথায় অভিযোগ করবেন?,anti_corruption_commission,questions.csv
+2,১০৬ নম্বরে দুর্নীতির তথ্য জানানো যায়।,anti_corruption_commission,questions.csv
+2,মোবাইল অপারেটরের বিরুদ্ধে অভিযোগ জানাতে বিটিআরসির কল সেন্টার নম্বর কোনটি?,btrc_100,questions.csv
+2,১০০ নম্বরটি কোন প্রতিষ্ঠানের কল সেন্টার?,btrc_100,questions.csv
+2,ব্যাংকে হয়রানির শিকার হলে বাংলাদেশ ব্যাংকের কোন হটলাইনে অভিযোগ করা যায়?,bangladesh_bank,questions.csv
+2,বাংলাদেশ ব্যাংকের হটলাইন ____।,bangladesh_bank,questions.csv
+2,বাংলাদেশ ব্যাংক সব ব্যাংককে শাখায় দৃশ্যমান জায়গায় ১৬২৩৬ নম্বরটি লিখে রাখতে বলেছে।,bangladesh_bank,questions.csv
+2,ব্যাংক কর্মকর্তা অকারণে আপনার কাজ আটকে রেখেছেন। কেন্দ্রীয় ব্যাংকের কোন নম্বরে অভিযোগ করবেন?,bangladesh_bank,questions.csv
+2,ভূমি অফিসের অনিয়ম বা ভূমি সেবা নিয়ে ভূমি মন্ত্রণালয়ের হটলাইন কোনটি?,upazila_land_office,questions.csv
+2,ভূমি সেবা হটলাইন ____।,upazila_land_office,questions.csv
+2,ভূমি মন্ত্রণালয়ের হটলাইন ১৬১২২ কোন সালে চালু হয়?,upazila_land_office,questions.csv
+2,ভূমি সেবা হটলাইনে অভিযোগকারীর নাম-পরিচয় গোপন রাখার কথা বলা হয়েছে।,upazila_land_office,questions.csv
+2,পণ্যে ভেজাল বা বেশি দাম নিলে জাতীয় ভোক্তা অধিকার সংরক্ষণ অধিদপ্তরের হটলাইন কোনটি?,consumer_rights_dncrp,questions.csv
+2,ভোক্তা অধিকারের হটলাইন ____।,consumer_rights_dncrp,questions.csv
+2,দোকানদার পণ্যের গায়ে লেখা দামের চেয়ে বেশি টাকা চাইছেন। কোথায় অভিযোগ করবেন?,consumer_rights_dncrp,questions.csv
+2,পাসপোর্টের তথ্য জানতে পাসপোর্ট অধিদপ্তরের হটলাইন কোনটি?,passport_office,questions.csv
+2,পাসপোর্ট বাতায়নের নম্বর ____।,passport_office,questions.csv
+2,জাতীয় মানবাধিকার কমিশনে অভিযোগ জানানোর হটলাইন কোনটি?,nhrc,questions.csv
+2,ফসলের রোগ নিয়ে পরামর্শ নিতে কৃষি কল সেন্টারের নম্বর কোনটি?,krishi_call_center_16123,questions.csv
+2,কৃষি কল সেন্টারের নম্বর ____।,krishi_call_center_16123,questions.csv
+2,ধানক্ষেতে পোকা লেগেছে। কৃষক কোন নম্বরে পরামর্শ নেবেন?,krishi_call_center_16123,questions.csv
+2,ইউনিয়ন পরিষদের ভাতা ও অনুদানের তথ্য জানতে কোন হেল্পলাইন?,union_parishad,questions.csv
+2,আবহাওয়া ও দুর্যোগের আগাম বার্তা শুনতে কোন টোল ফ্রি নম্বরে ফোন করবেন?,disaster_warning_1090,questions.csv
+2,দুর্যোগের আগাম বার্তা শুনতে ডায়াল করুন ____।,disaster_warning_1090,questions.csv
+2,১০৯০ নম্বরের আবহাওয়া বার্তা দিনরাত ২৪ ঘণ্টা শোনা যায়।,disaster_warning_1090,questions.csv
+2,১০৯০ নম্বরে কল করতে টাকা লাগে।,disaster_warning_1090,questions.csv
+2,ঘূর্ণিঝড়ের মৌসুমে জেলে নৌকা নিয়ে সাগরে যাওয়ার আগে আবহাওয়ার খবর জানতে কোন নম্বরে ফোন করবেন?,disaster_warning_1090,questions.csv
+2,১০৯০ আইভিআর সেবা চালুর জন্য কোন সালে টেলিটকের সঙ্গে চুক্তি হয়?,disaster_warning_1090,questions.csv
+2,ফায়ার সার্ভিস কোন বিল্ডিং কোড মেনে ভূমিকম্প প্রতিরোধী ভবন বানানোর পরামর্শ দেয়?,fire_service,questions.csv
+2,ফায়ার সার্ভিসের পরামর্শে ভূমিকম্পের জন্য ঘরে রাখার জরুরি জিনিসের তালিকায় কোনটি নেই?,fire_service,questions.csv
+2,"প্রতিটি ভবনে ফায়ার সার্ভিস, অ্যাম্বুলেন্স, পুলিশ ও হাসপাতালের নম্বর চোখে পড়ার মতো জায়গায় রাখার পরামর্শ দেওয়া হয়েছে।",fire_service,questions.csv
+2,১০৫ হলো জাতীয় পরিচয়পত্রের হেল্পলাইন।,nid_wing,questions.csv
+2,১০৯০ নম্বরটি আবহাওয়া ও দুর্যোগের আগাম বার্তার জন্য।,disaster_warning_1090,questions.csv
+2,১০৯৮ নম্বরটি চাইল্ড হেল্পলাইন।,child_helpline_1098,questions.csv
+2,১৬১২২ নম্বরটি ভূমি সেবা হটলাইন।,upazila_land_office,questions.csv
+2,১৬১২১ নম্বরটি ভোক্তা অধিকারের হটলাইন।,consumer_rights_dncrp,questions.csv
+2,১৬৪৩০ নম্বরটি সরকারি আইনগত সহায়তার হেল্পলাইন।,legal_aid_nlaso,questions.csv
+2,১৬৪৪৫ নম্বরটি পাসপোর্ট বাতায়ন।,passport_office,questions.csv
+2,১০২ নম্বরটি ফায়ার সার্ভিসের হটলাইন।,fire_service,questions.csv
+2,১০০ নম্বরটি বিটিআরসির কল সেন্টার।,btrc_100,questions.csv
+2,"কোন হটলাইন ভূমি, কৃষি বা ভোক্তা সেবার নয়?",consumer_rights_dncrp,questions.csv
+2,নিচের কোন জোড়াটি সঠিক?,anti_corruption_commission,questions.csv
+2,১৬১২৩ নম্বর নিয়ে কোন কথাটি সঠিক?,krishi_call_center_16123,questions.csv
+2,নিচের কোন জোড়াটি ভুল?,national_helpline_333,questions.csv
+2,"গভীর রাতে প্রতিবেশীর বাড়িতে আগুন, কেউ আহত। একসঙ্গে পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্সের জন্য কোন নম্বর?",fire_service,questions.csv
+2,এনআইডি কার্ডে নামের বানান ভুল। কোন হেল্পলাইনে খোঁজ নেবেন?,nid_wing,questions.csv
+2,পাসপোর্টের আবেদন কোন অবস্থায় আছে জানতে চান। কোন নম্বর?,passport_office,questions.csv
+2,নামজারিতে ভূমি অফিস অযথা দেরি করছে। ভূমি মন্ত্রণালয়ের কোন হটলাইনে অভিযোগ করবেন?,upazila_land_office,questions.csv
+2,মেয়াদোত্তীর্ণ খাবার বিক্রি হচ্ছে। কোন হটলাইনে জানাবেন?,consumer_rights_dncrp,questions.csv
+2,মোবাইল ইন্টারনেটের প্যাকেজ কেনার পর টাকা কেটে নিয়েছে কিন্তু সেবা পাননি। অভিযোগ করবেন কোথায়?,btrc_100,questions.csv
+2,একজন কিশোরীকে রাস্তায় উত্ত্যক্ত করা হচ্ছে। নারী ও শিশু নির্যাতন প্রতিরোধের হেল্পলাইন কোনটি?,women_child_helpline_109,questions.csv
+2,কোন ভাতার জন্য কোথায় আবেদন করতে হয় জানেন না। সরকারি তথ্য জানতে কোন নম্বর?,national_helpline_333,questions.csv
+2,কাল ঝড় হবে কি না জানতে চান। কোন নম্বরে আগাম বার্তা শুনবেন?,disaster_warning_1090,questions.csv
+2,বয়স্ক মা-বাবার ওষুধ নিয়ে ডাক্তারের পরামর্শ চান। কোন সরকারি নম্বর?,health_batayan_16263,questions.csv
+2,"পুলিশ, ফায়ার সার্ভিস ও ____ পেতে ৯৯৯-এ ফোন করা যায়।",fire_service,questions.csv
+2,ঘুষ চাইলে দুদকের হটলাইন ১০৬-এ ____ করা যায়।,anti_corruption_commission,questions.csv
+2,১০৯৮ হলো ____ হেল্পলাইন।,child_helpline_1098,questions.csv
+2,১০৯০ নম্বরে আবহাওয়া ও ____ আগাম বার্তা শোনা যায়।,disaster_warning_1090,questions.csv
+2,জাতীয় জরুরি সেবার নম্বরে কয়টি অঙ্ক?,emergency_999,questions.csv
+2,স্বাস্থ্য বাতায়নের নম্বর ১৬২৬৩-তে কয়টি অঙ্ক?,health_batayan_16263,questions.csv
+2,"৯৯৯ নম্বরে পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স, তিনটির জন্যই ফোন করা যায়।",emergency_999,questions.csv
+2,প্রাকৃতিক দুর্যোগে সহায়তার জন্যও ৩৩৩-এ ফোন করা যায়।,national_helpline_333,questions.csv
+2,সরকারি আইনি সহায়তার হেল্পলাইন ১৬৪৩০ আইন ও বিচার বিভাগের অধীন সংস্থার।,legal_aid_nlaso,questions.csv
+2,কৃষকেরা ফোনে ফসলের পরামর্শ নিতে পারেন কৃষি কল সেন্টার থেকে।,krishi_call_center_16123,questions.csv
+2,১০৯ ছাড়া নারী ও শিশু নির্যাতন প্রতিরোধ সেলের আরেকটি নম্বর কোনটি?,women_child_helpline_109,spare.csv
+2,১০৯০ ছাড়া দুর্যোগের আগাম বার্তার আরেকটি নম্বর হিসেবে প্রথম আলোর তালিকায় কোনটি আছে?,disaster_warning_1090,spare.csv
+3,২০২২ সালের জনশুমারিতে সবচেয়ে কম মানুষ কোন বিভাগে?,statistics_bureau,questions.csv
+3,২০২২ সালের জনশুমারিতে সবচেয়ে বেশি মানুষ কোন জেলায়?,statistics_bureau,questions.csv
+3,২০২২ সালের জনশুমারিতে সবচেয়ে কম মানুষ কোন জেলায়?,statistics_bureau,questions.csv
+3,বাংলাদেশ পরিসংখ্যান ব্যুরোর (২০২০) হিসাবে বাংলাদেশের আয়তন প্রায় কত বর্গকিলোমিটার?,statistics_bureau,questions.csv
+4,ভাষা আন্দোলনের ফল হিসেবে বাংলা ভাষার গবেষণা ও প্রসারে কোন প্রতিষ্ঠান গড়ে ওঠে?,bangla_academy,questions.csv
+4,বাংলা একাডেমি কোন সালে প্রতিষ্ঠিত হয়?,bangla_academy,questions.csv
+4,বাংলা একাডেমি কোন ভবনে প্রতিষ্ঠিত হয়?,bangla_academy,questions.csv
+4,বাংলা একাডেমির প্রথম পরিচালক কে ছিলেন?,bangla_academy,questions.csv
+4,বাংলা একাডেমি প্রতি বছর ফেব্রুয়ারিতে বইমেলার আয়োজন করে।,bangla_academy,questions.csv
+4,অমর একুশে বইমেলা বছরের কোন মাসে হয়?,bangla_academy,questions.csv
+4,বাংলা একাডেমি আইন ১৯৫৭ অনুযায়ী এটি একটি স্বায়ত্তশাসিত প্রতিষ্ঠান।,bangla_academy,questions.csv
+4,ভাষার মাস ফেব্রুয়ারিজুড়ে বাংলা একাডেমির বইমেলা চলে।,bangla_academy,questions.csv
+4,বাংলা একাডেমি ঢাকায় অবস্থিত।,bangla_academy,questions.csv
+4,বাংলা একাডেমি ভাষা আন্দোলনের আগেই প্রতিষ্ঠিত হয়েছিল।,bangla_academy,questions.csv
+4,বাংলা একাডেমি প্রতিষ্ঠিত হয় ১৯৫৫ সালের ____ মাসে।,bangla_academy,questions.csv
+4,বাংলা একাডেমি সাহিত্য পুরস্কার দেয়।,bangla_academy,questions.csv
+4,বাংলা একাডেমি সাহিত্য পুরস্কার সাধারণত কোন দিনে দেওয়া হয়?,bangla_academy,questions.csv
+4,অমর একুশে বইমেলা কোন প্রতিষ্ঠান আয়োজন করে?,bangla_academy,questions.csv
+5,২৫ মার্চকে গণহত্যা দিবস হিসেবে ঘোষণা করে কোন প্রতিষ্ঠান?,parliament,questions.csv
+6,শিশুর জন্মের কত দিনের মধ্যে নিবন্ধকের কাছে জন্মের তথ্য দিতে হয়?,birth_death_registration,questions.csv
+6,জন্মের ____ দিনের মধ্যে জন্ম নিবন্ধনের জন্য তথ্য দিতে হয়।,birth_death_registration,questions.csv
+6,কারও মৃত্যুর কত দিনের মধ্যে মৃত্যুর তথ্য নিবন্ধকের কাছে দিতে হয়?,birth_death_registration,questions.csv
+6,জন্মের ৪৫ দিনের মধ্যে জন্ম নিবন্ধন করতে কত টাকা লাগে?,birth_death_registration,questions.csv
+6,বিদেশে বাংলাদেশ দূতাবাসে ৪৫ দিন পর জন্ম নিবন্ধন করলে ফি কত?,birth_death_registration,questions.csv
+6,"দেরিতে নিবন্ধন করলেও জন্ম নিবন্ধন করা যায়, তবে ফি লাগে।",birth_death_registration,questions.csv
+6,জন্ম নিবন্ধনের সময় অনুযায়ী দেশের ফি কম থেকে বেশি সাজাও।,birth_death_registration,questions.csv
+6,জন্ম সনদে নাম বা ঠিকানা সংশোধনের সরকার-নির্ধারিত ফি কত?,birth_death_registration,questions.csv
+6,ইউনিয়ন এলাকায় জন্ম নিবন্ধনের নিবন্ধক কে?,birth_death_registration,questions.csv
+6,ইউনিয়ন পরিষদে জন্ম নিবন্ধনের তথ্য যাচাই ও ফি সংগ্রহ করেন কে?,birth_death_registration,questions.csv
+6,পৌরসভা এলাকায় জন্ম নিবন্ধনের নিবন্ধক নিয়োগ দেন কে?,birth_death_registration,questions.csv
+6,ক্যান্টনমেন্ট এলাকায় জন্ম নিবন্ধনের নিবন্ধক কে?,birth_death_registration,questions.csv
+6,বিদেশে জন্ম নেওয়া বাংলাদেশি শিশুর নিবন্ধন কোথায় হয়?,birth_death_registration,questions.csv
+6,সিটি করপোরেশন এলাকায় জন্ম নিবন্ধন করে কে?,birth_death_registration,questions.csv
+6,একই এলাকায় একই সময়ে একজনের বেশি নিবন্ধক কাজ করতে পারেন না।,birth_death_registration,questions.csv
+6,এলাকা আর জন্ম নিবন্ধনের দায়িত্ব মেলাও।,birth_death_registration,questions.csv
+6,সারা দেশের জন্ম ও মৃত্যু নিবন্ধন কেন্দ্রীয়ভাবে দেখে কোন দপ্তর?,birth_death_registration,questions.csv
+6,জন্ম ও মৃত্যু নিবন্ধনের জন্য সরকার একজন রেজিস্ট্রার জেনারেল নিয়োগ দেয়।,birth_death_registration,questions.csv
+6,আইন অনুযায়ী শিশুর জন্মের তথ্য দেওয়ার দায়িত্ব প্রথমত কার?,birth_death_registration,questions.csv
+6,কারও মৃত্যুর তথ্য দেওয়ার দায়িত্ব আইনে প্রথমে কাদের দেওয়া হয়েছে?,birth_death_registration,questions.csv
+6,হাসপাতাল বা ক্লিনিকের চিকিৎসা কর্মকর্তাও জন্ম-মৃত্যুর তথ্য নিবন্ধককে জানাতে পারেন।,birth_death_registration,questions.csv
+6,গ্রাম পুলিশ জন্ম-মৃত্যুর তথ্য নিবন্ধককে জানাতে পারে।,birth_death_registration,questions.csv
+6,কবরস্থান বা শ্মশানের তত্ত্বাবধায়ক মৃত্যুর তথ্য নিবন্ধককে জানাতে পারেন।,birth_death_registration,questions.csv
+6,পরিত্যক্ত শিশু পাওয়া গেলে তার জন্মের তথ্য নিবন্ধককে দিতে পারেন কে?,birth_death_registration,questions.csv
+6,আইনে কাকে জন্ম-মৃত্যুর তথ্যদাতা হিসেবে রাখা হয়নি?,birth_death_registration,questions.csv
+6,শিশুর নাম ঠিক না হলেও জন্ম নিবন্ধন করা যায়।,birth_death_registration,questions.csv
+6,নাম ছাড়া জন্ম নিবন্ধন হলে নিবন্ধনের কত দিনের মধ্যে শিশুর নাম জানাতে হয়?,birth_death_registration,questions.csv
+6,মৃত্যু নিবন্ধনের জন্য মৃত ব্যক্তির জন্ম নিবন্ধন সনদ লাগে।,birth_death_registration,questions.csv
+6,২০১৩ সালের পর জন্ম নেওয়া শিশুর নিবন্ধনে বাবা-মা দুজনের জন্ম নিবন্ধন লাগে।,birth_death_registration,questions.csv
+6,আইন অনুযায়ী কোন কাজে জন্ম নিবন্ধন সনদ বাধ্যতামূলক?,birth_death_registration,questions.csv
+6,স্কুলে ভর্তির সময় জন্ম নিবন্ধন সনদ লাগে।,birth_death_registration,questions.csv
+6,বিয়ের নিবন্ধনে জন্ম নিবন্ধন সনদ লাগে।,birth_death_registration,questions.csv
+6,ড্রাইভিং লাইসেন্স পেতে জন্ম নিবন্ধন সনদ লাগে।,birth_death_registration,questions.csv
+6,জাতীয় পরিচয়পত্র পেতে জন্ম নিবন্ধন সনদ লাগে।,nid_wing,questions.csv
+6,জমি নিবন্ধনে জন্ম নিবন্ধন সনদ লাগে।,birth_death_registration,questions.csv
+6,সরকারি বা বেসরকারি চাকরিতে নিয়োগের সময় জন্ম নিবন্ধন সনদ লাগে।,birth_death_registration,questions.csv
+6,ভোটার তালিকা তৈরিতে জন্ম নিবন্ধন সনদ কাজে লাগে।,election_commission,questions.csv
+6,জীবনবিমা পলিসি করতে জন্ম নিবন্ধন সনদ লাগে।,birth_death_registration,questions.csv
+6,কোন কাজে আইন অনুযায়ী জন্ম নিবন্ধন সনদ বাধ্যতামূলক নয়?,birth_death_registration,questions.csv
+6,কোনটি জন্ম সনদ বাধ্যতামূলক এমন কাজের তালিকায় নেই?,birth_death_registration,questions.csv
+6,প্রথম আলোর প্রতিবেদন অনুযায়ী জন্ম সনদ কয়টি কাজে লাগে?,birth_death_registration,questions.csv
+6,কোন কাজে মৃত্যু নিবন্ধন সনদ লাগে?,birth_death_registration,questions.csv
+6,পারিবারিক পেনশন পেতে মৃত্যু নিবন্ধন সনদ লাগে।,birth_death_registration,questions.csv
+6,মৃত ব্যক্তির জমির নামজারিতে মৃত্যু নিবন্ধন সনদ লাগে।,upazila_land_office,questions.csv
+6,জন্ম-মৃত্যু নিবন্ধন আইন বা বিধি ভঙ্গ করলে সর্বোচ্চ কত টাকা জরিমানা?,birth_death_registration,questions.csv
+6,জেনেশুনে জন্ম নিবন্ধনে মিথ্যা তথ্য দিলে সর্বোচ্চ কত দিনের কারাদণ্ড হতে পারে?,birth_death_registration,questions.csv
+6,জন্ম নিবন্ধনে জেনেশুনে মিথ্যা তথ্য দেওয়া শাস্তিযোগ্য অপরাধ।,birth_death_registration,questions.csv
+6,জেনেশুনে মিথ্যা তথ্য নিবন্ধন করলে নিবন্ধকও শাস্তি পেতে পারেন।,birth_death_registration,questions.csv
+6,অনলাইন জন্ম নিবন্ধন নম্বর কত অঙ্কের?,birth_death_registration,questions.csv
+6,অনলাইন জন্ম নিবন্ধন নম্বরে ____টি অঙ্ক থাকে।,birth_death_registration,questions.csv
+6,১৬ অঙ্কের পুরোনো জন্ম নিবন্ধন নম্বর নতুন অনলাইন ব্যবস্থায় চলে না।,birth_death_registration,questions.csv
+6,কোন সাল থেকে অনলাইনে জন্ম নিবন্ধন বাধ্যতামূলক হয়?,birth_death_registration,questions.csv
+6,জন্ম নিবন্ধন সনদ আসল কি না অনলাইনে কোথায় যাচাই করা যায়?,birth_death_registration,questions.csv
+6,জন্ম নিবন্ধন সনদের তথ্য অনলাইনে যাচাই করা যায়।,birth_death_registration,questions.csv
+6,কোন সাল থেকে বাংলা ও ইংরেজি দুই ভাষায় একসঙ্গে জন্ম সনদ দেওয়া শুরু হয়?,birth_death_registration,questions.csv
+6,"এখন জন্ম সনদ বাংলা ও ইংরেজি, দুই ভাষাতেই পাওয়া যায়।",birth_death_registration,questions.csv
+6,অনলাইনে আবেদনের পর জন্ম সনদ অনুমোদন দেন কে (ইউনিয়নে)?,birth_death_registration,questions.csv
+6,ইউনিয়নে জন্ম নিবন্ধনের ধাপগুলো সাজাও।,birth_death_registration,questions.csv
+6,জাতীয় জন্ম ও মৃত্যু নিবন্ধন দিবস কবে?,birth_death_registration,questions.csv
+6,প্রতি বছর ৬ অক্টোবর জাতীয় জন্ম ও মৃত্যু নিবন্ধন দিবস পালিত হয়।,birth_death_registration,questions.csv
+6,জাতীয় পরিচয়পত্র (এনআইডি) দেয় কোন প্রতিষ্ঠান?,nid_wing,questions.csv
+6,এনআইডি সেবা স্বরাষ্ট্র মন্ত্রণালয়ে নেওয়ার জন্য করা কোন আইন ২০২৫ সালে বাতিল হয়?,nid_wing,questions.csv
+6,জাতীয় পরিচয় নিবন্ধন আইন ২০২৩ কার্যকর হয়ে এনআইডি সেবা স্বরাষ্ট্র মন্ত্রণালয়ে চলে গিয়েছিল।,election_commission,questions.csv
+6,বাংলাদেশে প্রথম জাতীয় পরিচয়পত্র কোন সালে দেওয়া হয়?,nid_wing,questions.csv
+6,স্মার্ট জাতীয় পরিচয়পত্র কোন সালে চালু হয়?,nid_wing,questions.csv
+6,স্মার্ট এনআইডি কার্ডে কী থাকে যা পুরোনো লেমিনেটেড কার্ডে ছিল না?,nid_wing,questions.csv
+6,স্মার্ট এনআইডির জন্য কয়টি আঙুলের ছাপ নেওয়া হয়?,nid_wing,questions.csv
+6,স্মার্ট এনআইডি কার্ডে ইলেকট্রনিক চিপ থাকে।,nid_wing,questions.csv
+6,____ বছর বয়স হলে বাংলাদেশের নাগরিক ভোটার তালিকায় নাম তোলার যোগ্য হন।,election_commission,questions.csv
+6,নিচের কোন কাজে সাধারণত জাতীয় পরিচয়পত্র লাগে?,nid_wing,questions.csv
+6,মোবাইল সিম নিবন্ধনে জাতীয় পরিচয়পত্র লাগে।,nid_wing,questions.csv
+6,পাসপোর্ট করতে প্রাপ্তবয়স্কদের জাতীয় পরিচয়পত্র লাগে।,passport_office,questions.csv
+6,কোন কাজে সাধারণত এনআইডি লাগে না?,nid_wing,questions.csv
+6,জাতীয় পরিচয়পত্র সংক্রান্ত সাহায্যের জন্য নির্বাচন কমিশনের হেল্পলাইন নম্বর কোনটি?,nid_wing,questions.csv
+6,এনআইডি হেল্পলাইন ১০৫।,nid_wing,questions.csv
+6,এনআইডির তথ্য সংশোধনের আবেদন অনলাইনে কোন সাইটে করা যায়?,nid_wing,questions.csv
+6,এনআইডিতে জন্মতারিখ সংশোধন করতে সাধারণত কোন কাগজ লাগে?,nid_wing,questions.csv
+6,এনআইডিতে ঠিকানা বদলাতে কোন কাগজ কাজে লাগে?,nid_wing,questions.csv
+6,এনআইডিতে রক্তের গ্রুপ সংশোধনে কী লাগে?,nid_wing,questions.csv
+6,"এনআইডিতে কী বদলাতে কোন কাগজ, মেলাও।",nid_wing,questions.csv
+6,"এনআইডির তথ্য যতবার সংশোধন করা হয়, ফি ততবার বাড়ে।",nid_wing,questions.csv
+6,এনআইডি সংশোধনের ফি মোবাইল ব্যাংকিংয়ে দেওয়া যায়।,nid_wing,questions.csv
+6,জাতীয় পরিচয়পত্র হারালে নির্বাচন কমিশনে আবেদন করে নতুন কার্ড নেওয়া যায়।,nid_wing,questions.csv
+6,এনআইডি পেতে আগে জন্ম নিবন্ধন সনদ থাকা দরকার।,nid_wing,questions.csv
+6,মুসলিম বিয়ে নিবন্ধন করেন কে?,nikah_registrar,questions.csv
+6,নিকাহ রেজিস্ট্রার ছাড়া অন্য কেউ বিয়ে পড়ালে কত দিনের মধ্যে নিবন্ধকের কাছে জানাতে হয়?,birth_death_registration,questions.csv
+6,মুসলিম বিয়ে নিবন্ধন না করা শাস্তিযোগ্য অপরাধ।,nikah_registrar,questions.csv
+6,মুসলিম বিয়ে নিবন্ধন না করলে সর্বোচ্চ কত টাকা জরিমানা হতে পারে?,nikah_registrar,questions.csv
+6,নিকাহ রেজিস্ট্রারকে লাইসেন্স দেয় কে?,nikah_registrar,questions.csv
+6,নিকাহ রেজিস্ট্রার তালাকও নিবন্ধন করতে পারেন।,nikah_registrar,questions.csv
+6,এক এলাকার জন্য একাধিক নিকাহ রেজিস্ট্রারকে লাইসেন্স দেওয়া যায়।,nikah_registrar,questions.csv
+6,নিকাহ রেজিস্ট্রার নিজে বিয়ে পড়ালে সঙ্গে সঙ্গে নিবন্ধন করবেন।,nikah_registrar,questions.csv
+6,রুমার মেয়ের বয়স ২০ দিন। এখন জন্ম নিবন্ধন করলে কত টাকা ফি লাগবে?,birth_death_registration,questions.csv
+6,"করিমের ছেলের বয়স ৩ বছর, এখনো জন্ম নিবন্ধন হয়নি। এখন নিবন্ধন করলে ফি কত?",birth_death_registration,questions.csv
+6,৩০ বছর বয়সী সালমা প্রথমবার জন্ম নিবন্ধন করবেন। ফি কত?,birth_death_registration,questions.csv
+6,গ্রামে থাকেন রহিম। নবজাতকের জন্ম নিবন্ধনের জন্য তিনি কোথায় যাবেন?,birth_death_registration,questions.csv
+6,শহরের পৌর এলাকায় থাকেন নাসরিন। শিশুর জন্ম নিবন্ধন হবে কোথায়?,birth_death_registration,questions.csv
+6,বাবা মারা যাওয়ার পর জমির নামজারি করতে চান মিতু। কোন সনদ লাগবে?,upazila_land_office,questions.csv
+6,শাওন প্রথম শ্রেণিতে ভর্তি হবে। স্কুল কোন কাগজ চাইবে?,birth_death_registration,questions.csv
+6,জামিলের এনআইডিতে বাবার নামের বানান ভুল। তিনি কোথায় সংশোধনের আবেদন করবেন?,nid_wing,questions.csv
+6,ভিড়ের মধ্যে লিপির এনআইডি কার্ড হারিয়ে গেছে। নতুন কার্ড কে দেবে?,nid_wing,questions.csv
+6,"এনআইডি নিয়ে প্রশ্ন আছে, কোথায় ফোন করবেন?",nid_wing,questions.csv
+6,"এক মসজিদের ইমাম বিয়ে পড়ালেন, কাজী ছিলেন না। বিয়ে নিবন্ধনের দায়িত্ব কার?",nikah_registrar,questions.csv
+6,জন্ম সনদে নামের বানান ভুল। সংশোধনে সরকারি ফি কত?,birth_death_registration,questions.csv
+6,চাকরির জন্য জমা পড়া একটি জন্ম সনদ আসল কি না দেখতে চায় অফিস। কী করবে?,birth_death_registration,questions.csv
+6,রিনার পুরোনো হাতে লেখা জন্ম সনদে ১৬ অঙ্কের নম্বর। মেয়ের অনলাইন নিবন্ধনে সমস্যা হচ্ছে। কেন?,birth_death_registration,questions.csv
+6,"গ্রামে এক বৃদ্ধ মারা গেছেন, পরিবার মৃত্যু নিবন্ধন করেনি। নিবন্ধককে খবর দিতে পারেন কে?",birth_death_registration,questions.csv
+6,তানিয়ার বয়স আজ ১৮ পূর্ণ হলো। সে কী করার যোগ্য হলো?,election_commission,questions.csv
+6,বিয়ের পর আয়েশা স্বামীর নামের অংশ নিজের নামে যোগ করতে চান। এনআইডি সংশোধনে কী লাগবে?,nid_wing,questions.csv
+6,বাড়ি বদলে নতুন জেলায় গেছেন রাজু। এনআইডির ঠিকানা বদলাতে কোনটি কাজে লাগবে?,nid_wing,questions.csv
+6,শহীদুল তৃতীয়বার এনআইডির (কার্ডে ছাপা) তথ্য সংশোধন করছেন। ইউএনবির (২০২২) হিসাবে ফি কত?,nid_wing,questions.csv
+6,মিলি দ্বিতীয়বার এনআইডির জন্মতারিখ সংশোধন করছেন। ইউএনবির (২০২২) হিসাবে ফি কত?,nid_wing,questions.csv
+6,এনআইডিতে নাম বদলানোর আবেদন। ধর্মান্তরের কারণে নাম বদলালে কোন কাগজ লাগে?,nid_wing,questions.csv
+6,বিদেশে দূতাবাসের কর্মকর্তা জন্ম নিবন্ধনের আবেদন নাকচ করলে আপিল কার কাছে?,birth_death_registration,questions.csv
+6,জন্ম ও মৃত্যু নিবন্ধন আইন কোন সালের?,birth_death_registration,questions.csv
+6,জন্ম-মৃত্যুর তথ্য দেওয়ার ৪৫ দিনের সময়সীমা জন্ম ও মৃত্যু নিবন্ধন আইনের কোন ধারায়?,birth_death_registration,questions.csv
+6,"কোন কোন কাজে জন্ম সনদ লাগবে, তা জন্ম ও মৃত্যু নিবন্ধন আইনের কোন ধারায়?",birth_death_registration,questions.csv
+6,প্রথম জাতীয় পরিচয়পত্র দেওয়া হয় কোন তারিখে?,nid_wing,questions.csv
+6,স্মার্ট জাতীয় পরিচয়পত্র বিতরণ কোন তারিখে শুরু হয়?,nid_wing,questions.csv
+6,পুরোনো লেমিনেটেড এনআইডির জন্য কোন আঙুলের ছাপ নেওয়া হতো?,nid_wing,questions.csv
+6,বাতিল হওয়া ২০২৩ সালের আইনে এনআইডি সেবা কোন বিভাগে নেওয়ার কথা ছিল?,nid_wing,questions.csv
+6,জাতীয় পরিচয় নিবন্ধন আইন ২০২৩ কোন সালে বাতিল হয়?,nid_wing,questions.csv
+6,বিবিএসের হিসাবে বাংলাদেশে প্রায় কত শতাংশ শিশু স্বাস্থ্যকেন্দ্রে জন্ম নেয়?,statistics_bureau,questions.csv
+6,২০২৬ সালের প্রথম আট মাসে প্রায় ৩৫ লাখ জন্ম সনদ সংশোধন হয়েছে।,birth_death_registration,questions.csv
+6,ইউএনএসক্যাপের তথ্য অনুযায়ী এক বছরের মধ্যে জন্ম নিবন্ধনের হার কত?,birth_death_registration,questions.csv
+6,২০২৬ সালের জন্ম ও মৃত্যু নিবন্ধন দিবসের প্রতিপাদ্যে সঠিক নিবন্ধন ও সুশাসনের কথা বলা হয়েছে।,birth_death_registration,questions.csv
+6,নিকাহ রেজিস্ট্রার তালাক নিবন্ধন করতে অস্বীকার করলে আইনে আপিলের সুযোগ আছে।,nikah_registrar,questions.csv
+6,বিয়ে নিবন্ধন না করার অপরাধের বিচার করেন প্রথম শ্রেণির ম্যাজিস্ট্রেট।,nikah_registrar,questions.csv
+6,জন্ম নিবন্ধন সনদ মানুষের বয়স ও পরিচয়ের প্রথম সরকারি প্রমাণ।,birth_death_registration,questions.csv
+6,মৃত্যু নিবন্ধনও আইনে বাধ্যতামূলক।,birth_death_registration,questions.csv
+6,মৃত্যুর ৪৫ দিনের মধ্যে মৃত্যু নিবন্ধনেও কোনো ফি লাগে না।,birth_death_registration,questions.csv
+6,এখন জন্ম নিবন্ধনের তথ্য অনলাইনে সংরক্ষিত থাকে।,birth_death_registration,questions.csv
+6,ইউনিয়ন পরিষদে জন্ম নিবন্ধনের সহকারী নিবন্ধক হিসেবে কাজ করেন ইউপি ____।,birth_death_registration,questions.csv
+6,মুসলিম বিয়ে নিবন্ধন করেন ____ রেজিস্ট্রার।,nikah_registrar,questions.csv
+6,জাতীয় পরিচয়পত্র দেয় ____ কমিশন।,nid_wing,questions.csv
+6,স্মার্ট এনআইডি কার্ডে একটি ইলেকট্রনিক ____ থাকে।,nid_wing,questions.csv
+6,কোন কাজে মৃত্যু সনদ বাধ্যতামূলক নয়?,upazila_land_office,questions.csv
+6,এনআইডি সংশোধনের ফি কোন মাধ্যমে দেওয়ার কথা বলা হয়নি?,nid_wing,questions.csv
+6,কে জন্ম নিবন্ধনের নিবন্ধক হন না?,birth_death_registration,questions.csv
+6,এনআইডির ভুল সংশোধনে দালালকে টাকা দেওয়ার দরকার নেই; নিজেই অনলাইনে আবেদন করা যায়।,nid_wing,questions.csv
+6,জন্ম সনদ ছাড়া পাসপোর্ট করা যায় না।,passport_office,questions.csv
+6,মৃত্যু নিবন্ধনের সময় সাধারণত মৃত ব্যক্তির কোন কাগজ লাগে?,birth_death_registration,questions.csv
+6,"জন্ম নিবন্ধনে ""জন্ম"" বলতে কী বোঝায়?",birth_death_registration,questions.csv
+6,এনআইডিতে বাবা-মায়ের নাম সংশোধনে কোন কাগজ কাজে লাগে?,nid_wing,questions.csv
+6,"এনআইডিতে বাবা বা মাকে ""মৃত"" লেখাতে মৃত্যু সনদ লাগে।",nid_wing,questions.csv
+6,কাজী ছাড়া অন্য কেউ বিয়ে পড়ালে সে বিয়ের আর নিবন্ধন করা যায় না।,nikah_registrar,questions.csv
+6,কর্মকর্তাদের মতে জন্ম সনদে অনেক ভুল হয় কী কারণে?,birth_death_registration,questions.csv
+6,কোন আইনে জন্ম ও মৃত্যু নিবন্ধনের নিয়ম দেওয়া আছে?,birth_death_registration,questions.csv
+6,জন্ম নিবন্ধন কেন জরুরি?,birth_death_registration,questions.csv
+6,জন্ম নিবন্ধনের আবেদন অনলাইনে করে পরে ইউনিয়ন পরিষদে কাগজ যাচাই করাতে হয়।,union_parishad,questions.csv
+6,জাতীয় পরিচয়পত্রের তথ্যভান্ডার কোন প্রতিষ্ঠানের অধীনে?,nid_wing,questions.csv
+6,কোনটি এনআইডি কার্ডে লেখা থাকে না?,nid_wing,questions.csv
+6,এনআইডিতে শিক্ষাগত যোগ্যতা হালনাগাদ করতে কী লাগে?,nid_wing,questions.csv
+6,বাল্যবিবাহ ঠেকাতে বিয়ের নিবন্ধনের সময় বয়সের প্রমাণ গুরুত্বপূর্ণ।,nikah_registrar,questions.csv
+6,বিয়ের নিবন্ধনের পর যে দলিল পাওয়া যায় তাকে সাধারণত কী বলে?,nikah_registrar,questions.csv
+6,আইন আর বিষয় মেলাও।,birth_death_registration,questions.csv
+6,অনলাইন ব্যবস্থায় পুরোনো হাতে লেখা জন্ম সনদের তথ্য তুলতে হয়।,birth_death_registration,questions.csv
+6,আইন অনুযায়ী জেলখানায় কারও মৃত্যু হলে তথ্য দেবেন কে?,birth_death_registration,questions.csv
+6,অজ্ঞাতপরিচয় মৃতদেহ পাওয়া গেলে মৃত্যুর তথ্য দেবেন কে?,birth_death_registration,questions.csv
+6,এনজিওর মাঠকর্মীও জন্ম-মৃত্যুর তথ্য নিবন্ধককে জানাতে পারেন।,birth_death_registration,questions.csv
+6,জন্ম-মৃত্যু নিবন্ধন আইনের অপরাধে ম্যাজিস্ট্রেটের কাছে মামলা করতে পারেন কে?,birth_death_registration,questions.csv
+6,বিবাহিত ব্যক্তির এনআইডি সংশোধনে স্বামী বা স্ত্রীর এনআইডি ও বিয়ের সনদ চাওয়া হতে পারে।,nid_wing,questions.csv
+6,বিয়ের নিবন্ধনের সময় জন্ম সনদ দেখে বয়স যাচাই করা যায়।,birth_death_registration,spare.csv
+6,জাতীয় পরিচয়পত্রে নাগরিকের ছবি থাকে।,nid_wing,spare.csv
+6,জাতীয় জন্ম ও মৃত্যু নিবন্ধন দিবস কোন মাসে?,birth_death_registration,spare.csv
+6,চাকরির আবেদনে জন্ম সনদ দেওয়া আইনত বাধ্যতামূলক।,birth_death_registration,spare.csv
+6,প্রথম এনআইডি থেকে স্মার্ট কার্ড চালু পর্যন্ত কত বছর লেগেছিল?,nid_wing,spare.csv
+6,একজন নিবন্ধক কোন আইনের ৪ ধারা অনুযায়ী নিযুক্ত হন?,birth_death_registration,spare.csv
+7,হাতে লেখা সংবিধানের মূল কপি এখন কোথায় সংরক্ষিত?,national_museum,questions.csv
+7,রাষ্ট্র পরিচালনার মূলনীতি না মানলে সরাসরি হাইকোর্টে মামলা করে তা আদায় করা যায়।,supreme_court,questions.csv
+7,মৌলিক অধিকার লঙ্ঘিত হলে প্রতিকারের জন্য কোথায় যাওয়া যায়?,supreme_court,questions.csv
+7,হাইকোর্ট বিভাগে রিট মামলা করার ক্ষমতা সংবিধানের কোন অনুচ্ছেদে?,supreme_court,questions.csv
+7,পরিস্থিতি: আকবরের মনে হচ্ছে তাঁর মৌলিক অধিকার লঙ্ঘিত হয়েছে। প্রতিকার চাইতে তিনি কোথায় রিট করবেন?,supreme_court,questions.csv
+7,বাংলাদেশের সর্বোচ্চ আদালতের নাম কী?,supreme_court,questions.csv
+7,সুপ্রিম কোর্টের দুটি বিভাগ কী কী?,supreme_court,questions.csv
+7,সুপ্রিম কোর্টের দুই বিভাগ: আপিল বিভাগ ও ____ বিভাগ।,supreme_court,questions.csv
+7,সুপ্রিম কোর্টের প্রধান বিচারপতিকে কী বলা হয়?,supreme_court,questions.csv
+7,সংবিধান অনুযায়ী প্রধান বিচারপতি ও অন্য বিচারকেরা বিচারকাজে স্বাধীন থাকবেন।,supreme_court,questions.csv
+7,সংবিধান অনুযায়ী নির্বাচন পরিচালনা করে কোন প্রতিষ্ঠান?,election_commission,questions.csv
+7,সংবিধান অনুযায়ী নির্বাচন কমিশন দায়িত্ব পালনে স্বাধীন।,election_commission,questions.csv
+7,সরকারি কর্মচারী নিয়োগের পরীক্ষা নেয় কোন সাংবিধানিক প্রতিষ্ঠান?,public_service_commission,questions.csv
+7,নির্বাচন কমিশন প্রতিষ্ঠার বিধান সংবিধানের কোন অনুচ্ছেদে?,election_commission,questions.csv
+7,সুপ্রিম কোর্ট প্রতিষ্ঠার বিধান কোন অনুচ্ছেদে?,supreme_court,questions.csv
+7,সরকারি কর্ম কমিশন প্রতিষ্ঠার বিধান কোন অনুচ্ছেদে?,public_service_commission,questions.csv
+7,বর্তমান সংবিধান অনুযায়ী সংবিধান সংশোধনের বিল পাসে সংসদের মোট সদস্যের কত ভোট লাগে?,parliament,questions.csv
+7,২০২৬ সালের সাংবিধানিক গণভোট জাতীয় সংসদ নির্বাচনের দিনেই হয়েছিল।,parliament,questions.csv
+7,গণভোটে অনুমোদিত জুলাই সনদে ১০০ সদস্যের উচ্চকক্ষসহ দুই কক্ষের সংসদের প্রস্তাব আছে।,parliament,questions.csv
+7,রিট মামলায় হাইকোর্ট বিভাগ কোনো সরকারি কর্তৃপক্ষকে আইনসংগত কাজ করতে নির্দেশ দিতে পারে।,supreme_court,questions.csv
+7,"ইউনিয়ন পরিষদ, পৌরসভার মতো স্থানীয় সরকারের ভিত্তি সংবিধানেই আছে।",pourashava,questions.csv
+8,একটি ইউনিয়নে কয়টি সাধারণ ওয়ার্ড থাকে?,union_parishad,questions.csv
+8,প্রতিটি ইউনিয়ন ____টি ওয়ার্ডে বিভক্ত।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদে চেয়ারম্যান ছাড়া মোট কতজন সদস্য থাকেন?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদে নারীদের জন্য কয়টি সংরক্ষিত সদস্যপদ আছে?,union_parishad,questions.csv
+8,চেয়ারম্যানসহ ইউনিয়ন পরিষদে মোট কতজন নির্বাচিত প্রতিনিধি?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের প্রধান কে?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের সংরক্ষিত নারী সদস্যরা সরাসরি ভোটে নির্বাচিত হন।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের মেয়াদ কত বছর?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের মেয়াদ প্রথম সভার দিন থেকে ____ বছর।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের চেয়ারম্যান বা সদস্য হতে কমপক্ষে কত বছর বয়স লাগে?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের সদস্য হতে বাংলাদেশের নাগরিক হতে হয়।,union_parishad,questions.csv
+8,চেয়ারম্যান প্রার্থীর নাম সেই ইউনিয়নের কোনো ওয়ার্ডের ভোটার তালিকায় থাকতে হয়।,election_commission,questions.csv
+8,নির্বাচনের ফল গেজেটে প্রকাশের কত দিনের মধ্যে ইউনিয়ন পরিষদের শপথের ব্যবস্থা করতে হয়?,union_parishad,questions.csv
+8,শপথের পর কত কর্মদিবসের মধ্যে ইউনিয়ন পরিষদের প্রথম সভা ডাকতে হয়?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের চেয়ারম্যান ও সদস্যরা সরকার নির্ধারিত সম্মানী পান।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের পদ আর সংখ্যা মেলাও।,union_parishad,questions.csv
+8,ওয়ার্ড সভা কাদের নিয়ে গঠিত?,election_commission,questions.csv
+8,ইউনিয়ন পরিষদের বাজেট তৈরিতে ওয়ার্ড সভার অগ্রাধিকার বিবেচনা করা হয়।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের বাজেট কোথায় উপস্থাপন করা হয়?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের বাজেট সভায় এলাকার মানুষ উপস্থিত থাকতে পারেন।,union_parishad,questions.csv
+8,অর্থবছর শুরুর কমপক্ষে কত দিন আগে ইউনিয়ন পরিষদের বাজেট তৈরি করতে হয়?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদ সময়মতো বাজেট না করলে কে তা তৈরি করেন?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের সাধারণ সভা কমপক্ষে কত দিনে একবার বসতে হয়?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের মাসিক সভা হয় অফিস সময়ে।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের সভার কোরাম কত?,union_parishad,questions.csv
+8,বছর শেষে ইউনিয়ন পরিষদের আয়-ব্যয়ের হিসাব উন্মুক্ত সভায় জানাতে হয়।,union_parishad,questions.csv
+8,"ইউনিয়ন পরিষদ কোন সেবা কত দিনে দেবে, তা জানাতে যে তালিকা প্রকাশ করে তার নাম কী?",union_parishad,questions.csv
+8,নাগরিকেরা ইউনিয়ন পরিষদের তথ্য চেয়ে পেতে পারেন।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদ আইন অনুযায়ী তথ্য দিতে দেরি হলে প্রতিদিন কত টাকা জরিমানা?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের তথ্য পেতে আবেদন করতে হয় কার কাছে?,union_parishad,questions.csv
+8,আইন অনুযায়ী ইউনিয়ন পরিষদে কয়টি স্থায়ী কমিটি থাকে?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের চেয়ারম্যান নিজে কোন স্থায়ী কমিটির সভাপতি?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের স্থায়ী কমিটির অন্তত কত অংশের সভাপতি সংরক্ষিত আসনের নারী সদস্য হবেন?,union_parishad,questions.csv
+8,কোনটি ইউনিয়ন পরিষদের স্থায়ী কমিটি নয়?,union_parishad,questions.csv
+8,কোনটি ইউনিয়ন পরিষদের স্থায়ী কমিটির তালিকায় নেই?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদে জন্ম-মৃত্যু নিবন্ধনের জন্য একটি স্থায়ী কমিটি আছে।,birth_death_registration,questions.csv
+8,ইউনিয়ন পরিষদে পরিবেশ উন্নয়ন ও বৃক্ষরোপণ নিয়ে স্থায়ী কমিটি আছে।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদে সমাজকল্যাণ ও দুর্যোগ ব্যবস্থাপনা নিয়ে স্থায়ী কমিটি আছে।,union_parishad,questions.csv
+8,জেলা প্রশাসকের অনুমোদন নিয়ে ইউনিয়ন পরিষদ ১৩টির বেশি স্থায়ী কমিটি করতে পারে।,dc_office,questions.csv
+8,পারিবারিক বিরোধ নিরসন ও নারী-শিশুকল্যাণ দেখে ইউনিয়ন পরিষদের কোন অংশ?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের দাপ্তরিক কাজ দেখেন কোন সরকারি কর্মচারী?,union_parishad,questions.csv
+8,প্রতিটি ইউনিয়ন পরিষদে একজন হিসাব সহকারী-কাম-কম্পিউটার অপারেটর থাকেন।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের ব্যাংক হিসাব চলে চেয়ারম্যান ও প্রশাসনিক কর্মকর্তার যৌথ স্বাক্ষরে।,union_parishad,questions.csv
+8,গ্রামে পাহারা ও আইনশৃঙ্খলায় সাহায্যের জন্য ইউনিয়ন পরিষদের অধীনে কোন বাহিনী থাকে?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের কাজ আইনে কয়টি প্রধান ভাগে ভাগ করা হয়েছে?,union_parishad,questions.csv
+8,কোনটি ইউনিয়ন পরিষদের কাজের চার প্রধান ভাগের একটি নয়?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের তহবিলের একটি উৎস কোনটি?,union_parishad,questions.csv
+8,"ইউনিয়ন পরিষদ আইন অনুযায়ী কর, রেট, টোল ও ফি আরোপ করতে পারে।",union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের বকেয়া কর সরকারি দাবি হিসেবে আদায় করা যায়।,union_parishad,questions.csv
+8,"গ্রামে বাড়ির ওপর ইউনিয়ন পরিষদ যে বার্ষিক কর নেয়, তাকে সাধারণত কী বলে?",union_parishad,questions.csv
+8,পরপর কয়টি সভায় বিনা কারণে অনুপস্থিত থাকা ইউপি সদস্যের অপসারণের একটি কারণ?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের চেয়ারম্যানের বিরুদ্ধে অনাস্থা প্রস্তাব পাসে কমপক্ষে কত সদস্যের ভোট লাগে?,union_parishad,questions.csv
+8,তদন্তের পর সরকার অসদাচরণের জন্য ইউপি চেয়ারম্যানকে অপসারণ করতে পারে।,union_parishad,questions.csv
+8,নির্বাচন করা না গেলে সরকার ইউনিয়ন পরিষদে প্রশাসক নিয়োগ দিতে পারে।,union_parishad,questions.csv
+8,অর্ধেক সদস্য লিখিত অনুরোধ করলে ইউনিয়ন পরিষদের বিশেষ সভা ডাকতে হয়।,union_parishad,questions.csv
+8,একটি গ্রাম আদালতে কতজন সদস্য থাকেন?,village_court,questions.csv
+8,গ্রাম আদালতের প্রধান (চেয়ারম্যান) সাধারণত কে?,village_court,questions.csv
+8,২০২৪ সালের সংশোধনীর পর গ্রাম আদালত সর্বোচ্চ কত টাকা পর্যন্ত জরিমানা করতে পারে?,village_court,questions.csv
+8,২০২৪ সালের আগে (২০১৩ সালের সংশোধনী অনুযায়ী) গ্রাম আদালতের আর্থিক সীমা কত ছিল?,village_court,questions.csv
+8,ছোটখাটো বিরোধ গ্রামেই কম খরচে মেটাতে গ্রাম আদালত কাজ করে।,village_court,questions.csv
+8,গ্রাম আদালত খুনের মামলার বিচার করে।,village_court,questions.csv
+8,"সদস্যদের ভোট সমান হলে গ্রাম আদালতের চেয়ারম্যান যে পক্ষে ভোট দেন, সেই পক্ষ জয়ী হয়।",village_court,questions.csv
+8,গ্রাম আদালত (সংশোধন) বিল ২০২৪ কোন মাসে সংসদে পাস হয়?,village_court,questions.csv
+8,গ্রাম আদালতে মোট ____ জন সদস্য থাকেন।,village_court,questions.csv
+8,সিটি করপোরেশনের প্রধান কে?,city_corporation,questions.csv
+8,পৌরসভার প্রধান কে?,pourashava,questions.csv
+8,সিটি করপোরেশনের একটি ওয়ার্ডের নির্বাচিত প্রতিনিধিকে কী বলে?,city_corporation,questions.csv
+8,সিটি করপোরেশন নির্বাচনে একজন ভোটার কয়টি ভোট দেন?,city_corporation,questions.csv
+8,সিটি করপোরেশন নির্বাচনে একজন ভোটার কোন তিন পদে ভোট দেন?,city_corporation,questions.csv
+8,সিটি করপোরেশনে একজন সংরক্ষিত নারী কাউন্সিলর কয়টি ওয়ার্ডের প্রতিনিধি?,city_corporation,questions.csv
+8,রাজশাহী সিটি করপোরেশনে কয়টি ওয়ার্ড?,city_corporation,questions.csv
+8,রাজশাহী সিটি করপোরেশনে সংরক্ষিত নারী কাউন্সিলরের আসন কয়টি?,city_corporation,questions.csv
+8,পৌরসভার মেয়র ও কাউন্সিলরদের মেয়াদ কত বছর?,pourashava,questions.csv
+8,ঢাকায় দুটি সিটি করপোরেশন: ঢাকা উত্তর ও ঢাকা দক্ষিণ।,city_corporation,questions.csv
+8,কোনটি সিটি করপোরেশন নয়?,city_corporation,questions.csv
+8,কোন শহরে সিটি করপোরেশন নেই?,city_corporation,questions.csv
+8,চট্টগ্রাম একটি সিটি করপোরেশন।,city_corporation,questions.csv
+8,সিলেট একটি সিটি করপোরেশন।,city_corporation,questions.csv
+8,খুলনা একটি সিটি করপোরেশন।,city_corporation,questions.csv
+8,সিটি করপোরেশনের প্রতিটি ওয়ার্ডে একজন কাউন্সিলর সরাসরি ভোটে নির্বাচিত হন।,city_corporation,questions.csv
+8,শহর এলাকায় ইউনিয়ন পরিষদের মতো কাজ করে কোন স্থানীয় সরকার?,union_parishad,questions.csv
+8,বড় শহরের স্থানীয় সরকারের নাম কী?,city_corporation,questions.csv
+8,উপজেলা পরিষদে নির্বাচিত পদ কোনগুলো?,upazila_parishad,questions.csv
+8,উপজেলা পরিষদে কয়জন ভাইস চেয়ারম্যান?,upazila_parishad,questions.csv
+8,উপজেলা পরিষদের একজন ভাইস চেয়ারম্যান পদ নারীদের জন্য সংরক্ষিত।,upazila_parishad,questions.csv
+8,উপজেলার শীর্ষ সরকারি কর্মকর্তা কে?,uno_office,questions.csv
+8,জেলার শীর্ষ সরকারি কর্মকর্তা কে?,dc_office,questions.csv
+8,বাংলাদেশে কয়টি জেলা পরিষদ আছে?,zila_parishad,questions.csv
+8,উইকিপিডিয়া অনুযায়ী বাংলাদেশে কয়টি উপজেলা পরিষদ আছে?,upazila_parishad,questions.csv
+8,উইকিপিডিয়ার হিসাবে বাংলাদেশে প্রায় কত ইউনিয়ন পরিষদ আছে?,union_parishad,questions.csv
+8,উইকিপিডিয়ার হিসাবে বাংলাদেশে প্রায় কত পৌরসভা আছে?,pourashava,questions.csv
+8,গ্রামের কাঁচা রাস্তা ভেঙে গেছে। মেরামতের দাবি প্রথমে কোথায় জানাবেন?,union_parishad,questions.csv
+8,সিটি এলাকায় রাস্তার বাতি জ্বলছে না। কোথায় অভিযোগ করবেন?,city_corporation,questions.csv
+8,দুই প্রতিবেশীর মধ্যে ছাগলে ফসল খাওয়া নিয়ে ছোট বিরোধ। কম খরচে মেটাতে কোথায় যাবেন?,village_court,questions.csv
+8,ইউনিয়নের বাজেটে নিজের এলাকার নলকূপের দাবি তুলতে চান। সবচেয়ে ভালো জায়গা কোনটি?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদ কোন সেবা কত দিনে দেবে তা জানতে কী দেখবেন?,union_parishad,questions.csv
+8,"ইউনিয়ন পরিষদ গত বছর কোন খাতে কত খরচ করেছে, জানতে চান। আপনি কী করতে পারেন?",union_parishad,questions.csv
+8,ঢাকা শহরে বাসার সামনের ড্রেন বন্ধ। কোন প্রতিষ্ঠান দেখবে?,city_corporation,questions.csv
+8,জেলা শহরে (পৌর এলাকায়) দোকান খুলতে ট্রেড লাইসেন্স লাগবে। কোথায় পাবেন?,pourashava,questions.csv
+8,গ্রামে রাতে চুরি বেড়েছে। ইউনিয়নের কোন বাহিনী পাহারায় সাহায্য করে?,union_parishad,questions.csv
+8,"ইউপি চেয়ারম্যান পরপর অনেক সভায় অনুপস্থিত, কাজ চলছে না। সদস্যরা আইনগতভাবে কী আনতে পারেন?",union_parishad,questions.csv
+8,উপজেলা পর্যায়ের সরকারি দপ্তরগুলোর কাজ সমন্বয়ে শীর্ষ সরকারি কর্মকর্তা কে?,uno_office,questions.csv
+8,গ্রাম আদালতে ৪ লাখ টাকার দাবির মামলা নেওয়া যাবে কি?,village_court,questions.csv
+8,সিটি করপোরেশন নির্বাচনে ভোট দিতে গিয়ে সাবিনা কয়টি ব্যালট পাবেন?,city_corporation,questions.csv
+8,২৪ বছর বয়সী রাফি ইউপি সদস্য পদে দাঁড়াতে চায়। পারবে?,union_parishad,questions.csv
+8,ইউপির ৩ নম্বর ওয়ার্ডের ভোটার আপনি। আপনার ওয়ার্ডে সাধারণ সদস্য কয়জন নির্বাচিত হন?,union_parishad,questions.csv
+8,ইউপি থেকে তথ্য চাওয়ার পরও ১০ দিন দেরি হলো (আইনি সময়ের পরে)। আইনে প্রতিদিনের জরিমানা কত?,union_parishad,questions.csv
+8,ইউপির মাসিক সভায় ১৩ জনের মধ্যে কমপক্ষে কতজন থাকলে কোরাম হয়?,union_parishad,questions.csv
+8,উপজেলা পরিষদ নির্বাচনে কোন কোন পদে ভোট দেওয়া হয়?,upazila_parishad,questions.csv
+8,ইউনিয়ন পরিষদ গ্রামাঞ্চলের সবচেয়ে কাছের স্থানীয় সরকার।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের চেয়ারম্যান জনগণের সরাসরি ভোটে নির্বাচিত হন।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের সাধারণ সদস্যরা নিজ নিজ ওয়ার্ড থেকে নির্বাচিত হন।,union_parishad,questions.csv
+8,নারীরা ইউনিয়ন পরিষদের সাধারণ ওয়ার্ডেও প্রার্থী হতে পারেন।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদ জন্ম-মৃত্যু নিবন্ধনের কাজ করে।,birth_death_registration,questions.csv
+8,গ্রাম আদালত ইউনিয়ন পর্যায়ে বসে।,village_court,questions.csv
+8,সিটি করপোরেশনের মেয়র সরাসরি ভোটে নির্বাচিত হন।,city_corporation,questions.csv
+8,সিটি করপোরেশনে সংরক্ষিত নারী কাউন্সিলরের আসন আছে।,city_corporation,questions.csv
+8,পৌরসভা গ্রামাঞ্চলের স্থানীয় সরকার।,pourashava,questions.csv
+8,উপজেলা পরিষদের চেয়ারম্যান সরাসরি ভোটে নির্বাচিত হন।,upazila_parishad,questions.csv
+8,ইউএনও একজন নির্বাচিত জনপ্রতিনিধি।,uno_office,questions.csv
+8,প্রতিটি জেলায় একটি জেলা পরিষদ আছে।,zila_parishad,questions.csv
+8,ঢাকা মহানগরে কয়টি সিটি করপোরেশন?,city_corporation,questions.csv
+8,সিটি করপোরেশনের প্রধানকে বলা হয় ____।,city_corporation,questions.csv
+8,ইউনিয়ন পরিষদের প্রধানকে বলা হয় ____।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদে মোট ____টি স্থায়ী কমিটি থাকে।,union_parishad,questions.csv
+8,উপজেলার শীর্ষ সরকারি কর্মকর্তা উপজেলা ____ অফিসার।,uno_office,questions.csv
+8,কোনটি ইউনিয়ন পরিষদের কাজ নয়?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদ আইনের সংখ্যা মেলাও।,union_parishad,questions.csv
+8,স্থানীয় সরকার (ইউনিয়ন পরিষদ) আইন কোন সালের?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের বাজেট প্রক্রিয়া ধাপে ধাপে সাজাও।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের স্থায়ী কমিটির কথা আইনের কোন ধারায়?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের গঠন (চেয়ারম্যান ও ১২ সদস্য) আইনের কোন ধারায়?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের নাগরিক সনদের কথা আইনের কোন ধারায়?,union_parishad,questions.csv
+8,বছরে ১২টি মাসিক সভার মধ্যে কয়টিতে অনুপস্থিত থাকা ইউপি সদস্যের অপসারণের কারণ হতে পারে?,union_parishad,questions.csv
+8,পারিবারিক বিরোধ নিরসন ও নারী-শিশুকল্যাণ কমিটি পার্বত্য চট্টগ্রামের ইউনিয়নে প্রযোজ্য নয়।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদ আইন অনুযায়ী জরুরি প্রয়োজনে গ্রামবাসীকে প্রতিরক্ষা কাজে নিয়োগের আদেশ দিতে পারেন কে?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের বিশেষ সভা ডাকতে কমপক্ষে কত শতাংশ সদস্যের লিখিত অনুরোধ লাগে?,union_parishad,questions.csv
+8,৩০ ওয়ার্ডের একটি সিটি করপোরেশনে সংরক্ষিত নারী আসন কয়টি হবে (প্রতি তিন ওয়ার্ডে একটি)?,city_corporation,questions.csv
+8,ঢাকা সিটি করপোরেশন কোন দুটি ভাগে বিভক্ত?,city_corporation,questions.csv
+8,ইউনিয়ন পরিষদের নির্বাচনে কারা ভোট দেন?,union_parishad,questions.csv
+8,ইউপি নির্বাচনে একজন ভোটার কোন তিন পদে ভোট দেন?,union_parishad,questions.csv
+8,ইউপি নির্বাচনে একজন ভোটার তিনটি পদে ভোট দেন।,union_parishad,questions.csv
+8,"ইউনিয়ন পরিষদ গ্রামের রাস্তা, কালভার্ট ও বাজারের উন্নয়নে কাজ করে।",union_parishad,questions.csv
+8,"ইউনিয়ন পরিষদে শিক্ষা, স্বাস্থ্য ও পরিবার পরিকল্পনা নিয়ে স্থায়ী কমিটি আছে।",union_parishad,questions.csv
+8,"ইউনিয়ন পরিষদে কৃষি, মৎস্য ও প্রাণিসম্পদ নিয়ে স্থায়ী কমিটি আছে।",union_parishad,questions.csv
+8,ইউনিয়ন পরিষদে কর নিরূপণ ও আদায় নিয়ে স্থায়ী কমিটি আছে।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদে সংস্কৃতি ও খেলাধুলা নিয়ে স্থায়ী কমিটি আছে।,union_parishad,questions.csv
+8,ইউপির হিসাব নিরীক্ষার জন্যও একটি স্থায়ী কমিটি আছে।,union_parishad,questions.csv
+8,ইউপি চেয়ারম্যান ও সদস্যরা কার সামনে শপথ নেন?,union_parishad,questions.csv
+8,পৌরসভা বা সিটিতে একজন নারী কাউন্সিলর সংরক্ষিত আসনে কয়টি ওয়ার্ডের প্রতিনিধিত্ব করেন?,city_corporation,questions.csv
+8,কোনটি সিটি করপোরেশন?,city_corporation,questions.csv
+8,নিচের শহরগুলোর মধ্যে কোনটিতে সিটি করপোরেশন আছে?,city_corporation,questions.csv
+8,নারায়ণগঞ্জ একটি সিটি করপোরেশন।,city_corporation,questions.csv
+8,গাজীপুর একটি সিটি করপোরেশন।,city_corporation,questions.csv
+8,বরিশাল একটি সিটি করপোরেশন।,city_corporation,questions.csv
+8,গ্রাম আদালতের মূল সুবিধা কী?,village_court,questions.csv
+8,সিটি করপোরেশন নির্বাচনে কোন পদে ভোট হয় না?,city_corporation,questions.csv
+8,গ্রাম আদালত এখন সর্বোচ্চ ____ লাখ টাকা পর্যন্ত জরিমানা করতে পারে।,village_court,questions.csv
+8,ইউপির প্রার্থী হওয়ার ন্যূনতম বয়স আর ভোটার হওয়ার ন্যূনতম বয়সের পার্থক্য কত বছর?,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদের ১৩টি স্থায়ী কমিটির অন্তত কয়টির সভাপতি সংরক্ষিত আসনের নারী সদস্য হবেন?,union_parishad,questions.csv
+8,ইউপি চেয়ারম্যানের বিরুদ্ধে অনাস্থা প্রস্তাব পাসে ১৩ জনের মধ্যে অন্তত ৯ জনের ভোট লাগে।,union_parishad,questions.csv
+8,ইউনিয়ন পরিষদ আইনে তথ্য দিতে ১০ দিন দেরির জরিমানা কত হতে পারে?,union_parishad,questions.csv
+8,"২০২৪ সালের গ্রাম আদালত সংশোধনীতে কিছু ধারায় ""নাবালক"" শব্দের বদলে ""শিশু"" শব্দ ব্যবহার করা হয়েছে।",village_court,questions.csv
+8,ইউনিয়ন পরিষদ দুর্যোগ ব্যবস্থাপনায় ভূমিকা রাখে।,union_parishad,spare.csv
+8,জেলা প্রশাসক একজন সরকারি কর্মকর্তা।,dc_office,spare.csv
+8,ইউনিয়ন পরিষদে প্রশাসকের এক দফার মেয়াদ ১২০ দিন।,union_parishad,spare.csv
+9,কোন তারিখে হাইকোর্ট মুক্তিযোদ্ধাদের সন্তানদের ৩০ শতাংশ কোটা ফিরিয়ে আনার রায় দেয়?,supreme_court,questions.csv
+9,হাইকোর্টের ৫ জুনের রায়ে মুক্তিযোদ্ধাদের বংশধরদের জন্য কত শতাংশ কোটা ফিরে আসে?,supreme_court,questions.csv
+9,আপিল বিভাগ কোন তারিখে কোটা নিয়ে চূড়ান্ত রায় দেয়?,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে সরকারি চাকরিতে মেধার ভিত্তিতে কত শতাংশ নিয়োগের নির্দেশ দেওয়া হয়?,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে মুক্তিযোদ্ধাদের সন্তানদের জন্য কত শতাংশ কোটা রাখা হয়?,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে ক্ষুদ্র নৃগোষ্ঠীর জন্য কত শতাংশ কোটা রাখা হয়?,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে প্রতিবন্ধী ও তৃতীয় লিঙ্গের জন্য মোট কত শতাংশ কোটা?,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে সব মিলিয়ে কোটা কত শতাংশ দাঁড়ায়?,supreme_court,questions.csv
+9,আপিল বিভাগের রায় অনুযায়ী জনপ্রশাসন মন্ত্রণালয় ২৩ জুলাই প্রজ্ঞাপন জারি করে।,supreme_court,questions.csv
+9,"আপিল বিভাগের রায়ে কার জন্য কত শতাংশ, মেলাও।",supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে মুক্তিযোদ্ধা কোটা ৩০ শতাংশই রাখা হয়।,supreme_court,questions.csv
+9,আপিল বিভাগের রায় এসেছিল কারফিউ চলাকালে।,supreme_court,questions.csv
+9,জুলাইয়ের ঘটনাগুলো সময় অনুযায়ী সাজাও।,supreme_court,questions.csv
+9,কোটা নিয়ে ঘটনাগুলো আগে থেকে পরে সাজাও।,supreme_court,questions.csv
+9,৬ আগস্ট রাষ্ট্রপতি কী ভেঙে দেন?,parliament,questions.csv
+9,অন্তর্বর্তী সরকারের অধীনে জাতীয় সংসদ নির্বাচন কোন তারিখে হয়?,parliament,questions.csv
+9,দুর্নীতি দমন কমিশন সংস্কার কমিশনের প্রধান কে ছিলেন?,anti_corruption_commission,questions.csv
+9,সংস্কার কমিশন আর প্রধান মেলাও।,anti_corruption_commission,questions.csv
+9,জুলাই জাতীয় সনদের স্বাক্ষর অনুষ্ঠান কোথায় হয়?,parliament,questions.csv
+9,জুলাই সনদে দুই কক্ষের সংসদের প্রস্তাব আছে।,parliament,questions.csv
+9,হাইকোর্টের কোটা রায় এসেছিল ৫ জুন ২০২৪।,supreme_court,questions.csv
+9,হাইকোর্টের কোটা রায় এসেছিল ৫ আগস্ট ২০২৪।,supreme_court,questions.csv
+9,আপিল বিভাগের রায় আসে ২১ জুলাই।,supreme_court,questions.csv
+9,আপিল বিভাগের রায় আসে ৫ জুন।,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে ৯৩ শতাংশ নিয়োগ মেধায়।,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে ৫০ শতাংশ নিয়োগ মেধায়।,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে ____ শতাংশ নিয়োগ মেধায় হবে।,supreme_court,questions.csv
+9,তারিখ আর ঘটনা মেলাও।,supreme_court,questions.csv
+9,হাইকোর্টের রায় (৫ জুন) থেকে আপিল বিভাগের রায় (২১ জুলাই) পর্যন্ত কত দিন?,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে মোট কোটা কত শতাংশে নামে?,supreme_court,questions.csv
+9,জুলাই সনদ গণভোট আর কোন ভোট একই দিনে হয়?,parliament,questions.csv
+9,আপিল বিভাগের রায় তাৎক্ষণিকভাবে কার্যকরের নির্দেশ ছিল।,supreme_court,questions.csv
+9,কোটা সংস্কার আন্দোলন শুরু হয় হাইকোর্টের রায়ের পর।,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে ক্ষুদ্র নৃগোষ্ঠীর জন্য ১ শতাংশ কোটা রাখা হয়।,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ে ক্ষুদ্র নৃগোষ্ঠীর কোটা পুরো বাতিল করা হয়।,supreme_court,questions.csv
+9,৬ আগস্ট জাতীয় সংসদ ভেঙে দেওয়া হয়।,parliament,questions.csv
+9,৬ আগস্ট নতুন জাতীয় সংসদ শপথ নেয়।,parliament,questions.csv
+9,৫ আগস্ট প্রধান বিচারপতি জাতির উদ্দেশে ভাষণ দেন।,supreme_court,questions.csv
+9,আপিল বিভাগের রায়ের আগে সরকারি চাকরিতে মোট কোটা কত শতাংশ ছিল (২০১৮ সালের আগের ব্যবস্থায়)?,supreme_court,questions.csv
+10,শেরেবাংলা নগরের সংসদ ভবনের নকশা করেন কোন বিদেশি স্থপতি?,parliament,questions.csv
+10,"পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স একসঙ্গে পেতে কোন নম্বরে ফোন করবেন?",fire_service,questions.csv
+10,সরকারি তথ্য ও সেবার জন্য জাতীয় হেল্পলাইন কোনটি?,national_helpline_333,questions.csv
+10,ভূমি সেবা নিয়ে তথ্য বা অভিযোগের হটলাইন কোনটি?,upazila_land_office,questions.csv
+10,ব্যাংকিং সেবা নিয়ে অভিযোগ জানাতে বাংলাদেশ ব্যাংকের হটলাইন কোনটি?,bangladesh_bank,questions.csv
+10,দুর্যোগের আগাম বার্তা শুনতে কোন নম্বরে ফোন করা যায়?,disaster_warning_1090,questions.csv
+10,ফায়ার সার্ভিসের তিন অঙ্কের হটলাইন কোনটি?,fire_service,questions.csv
+10,৯৯৯ নম্বরে ফোন করতে কোনো টাকা লাগে না।,emergency_999,questions.csv
+10,৯৯৯ নম্বরে প্রতি মিনিটে ১০ টাকা কাটে।,emergency_999,questions.csv
+10,বাংলা একাডেমি কোন বছর প্রতিষ্ঠিত হয়?,bangla_academy,questions.csv
+10,ডিজিটাল জন্ম সনদে নিবন্ধন নম্বরে কয়টি অঙ্ক থাকে?,birth_death_registration,questions.csv
+10,জন্ম-মৃত্যু নিবন্ধনের এখনকার আইনটি কোন সালে পাস হয়?,birth_death_registration,questions.csv
+10,এখন জাতীয় পরিচয়পত্র দেয় কোন প্রতিষ্ঠান?,nid_wing,questions.csv
+10,মুসলিম বিয়ের কাবিননামা নিবন্ধনের দায়িত্ব কার?,nikah_registrar,questions.csv
+10,জন্ম নিবন্ধন সনদ অনলাইনে যাচাই করা যায়।,birth_death_registration,questions.csv
+10,জন্ম নিবন্ধন সনদ যাচাইয়ের কোনো উপায় নেই।,birth_death_registration,questions.csv
+10,জাতীয় জন্ম ও মৃত্যু নিবন্ধন দিবস ৬ অক্টোবর।,birth_death_registration,questions.csv
+10,মৃত্যুর কত দিনের মধ্যে মৃত্যু নিবন্ধন করার কথা আইনে বলা আছে?,birth_death_registration,questions.csv
+10,এনআইডির তথ্য সংশোধনের আবেদন সাধারণত কোথায় করা হয়?,nid_wing,questions.csv
+10,মৌলিক অধিকার লঙ্ঘন হলে হাইকোর্টে রিট করা যায় কোন অনুচ্ছেদে?,supreme_court,questions.csv
+10,ইউনিয়ন পরিষদের প্রধানকে কী বলা হয়?,union_parishad,questions.csv
+10,সিটি করপোরেশনের প্রধানকে কী বলা হয়?,city_corporation,questions.csv
+10,নির্বাচিত ইউনিয়ন পরিষদ কত বছর দায়িত্বে থাকে?,union_parishad,questions.csv
+10,ইউনিয়ন পরিষদে সংরক্ষিত আসনে নারী সদস্য কতজন?,union_parishad,questions.csv
+10,ইউনিয়ন পর্যায়ে ছোট বিরোধ মেটানোর আদালতের নাম কী?,village_court,questions.csv
+10,গ্রাম আদালত কতজন সদস্য নিয়ে গঠিত হয়?,village_court,questions.csv
+10,উপজেলা পরিষদে চেয়ারম্যানের সঙ্গে কয়জন ভাইস চেয়ারম্যান থাকেন?,upazila_parishad,questions.csv
+10,পৌরসভার প্রধানকে মেয়র বলা হয়।,pourashava,questions.csv
+10,পৌরসভার প্রধানকে প্রধান বিচারপতি বলা হয়।,pourashava,questions.csv
+10,জন্ম নিবন্ধনের কাজ ইউনিয়ন পরিষদেও হয়।,birth_death_registration,questions.csv
+10,আপিল বিভাগের রায়ে কোটা কমে মোট ৭ শতাংশ হয়।,supreme_court,questions.csv
+10,স্থাপনা আর জায়গা মেলাও।,parliament,questions.csv
+10,"জরুরি পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্সের নম্বর ____।",fire_service,questions.csv
+10,জন্ম নিবন্ধন নম্বর ____ অঙ্কের।,birth_death_registration,questions.csv
+10,২০২২ সালের জনশুমারি অনুযায়ী দেশের জনসংখ্যা প্রায় কত?,statistics_bureau,questions.csv
+10,৯৯৯ জরুরি সেবা আনুষ্ঠানিকভাবে চালু হয় কোন সালে?,emergency_999,questions.csv
+10,বাংলা একাডেমি কোন ভবনে যাত্রা শুরু করে?,bangla_academy,questions.csv
+10,মুসলিম বিয়ে ও তালাক নিবন্ধনের আইনটি কোন সালে হয়?,nikah_registrar,questions.csv
+10,২০২৩ সালের জাতীয় পরিচয় নিবন্ধন আইন বাতিল হয়ে এনআইডির কাজ নির্বাচন কমিশনেই থাকে।,nid_wing,questions.csv
+10,সংবিধান অনুযায়ী সুপ্রিম কোর্টের দুটি বিভাগ কী কী?,supreme_court,questions.csv
+10,সংবিধানে নির্বাচন কমিশন প্রতিষ্ঠার কথা কোন অনুচ্ছেদে?,election_commission,questions.csv
+10,সংশোধিত আইনে গ্রাম আদালত সর্বোচ্চ কত টাকা পর্যন্ত মূল্যের বিরোধ মেটাতে পারে?,village_court,questions.csv
+10,হাইকোর্টের কোটা রায়ের বিরুদ্ধে আপিল বিভাগে যায় কে?,supreme_court,questions.csv
+10,জাতীয় পরিচয়পত্র সাধারণত কত বছর বয়সে ভোটার হলে পাওয়া যায়?,nid_wing,questions.csv
+10,ইউনিয়ন পরিষদের ওয়ার্ড সদস্যকে সাধারণত কী বলা হয়?,union_parishad,spare.csv
+10,রাস্তায় দুর্ঘটনা দেখলে অ্যাম্বুলেন্সের জন্য প্রথমে কোন নম্বরে ফোন করবেন?,emergency_999,spare.csv
+13,আইয়ুব আমলে ঢাকাকে কী ঘোষণা করে শেরেবাংলা নগরে নতুন সংসদ ভবনের কাজ শুরু হয়?,parliament,questions.csv
+14,বাংলাদেশে পাসপোর্ট দেয় কোন প্রতিষ্ঠান?,passport_office,questions.csv
+14,ইমিগ্রেশন ও পাসপোর্ট অধিদপ্তর কোন মন্ত্রণালয়ের অধীনে?,passport_office,questions.csv
+14,বাংলাদেশে ই-পাসপোর্ট চালু হয় কোন বছর?,passport_office,questions.csv
+14,ই-পাসপোর্ট চালু হয় কোন তারিখে?,passport_office,questions.csv
+14,ই-পাসপোর্ট চালুতে দক্ষিণ এশিয়ায় বাংলাদেশের অবস্থান কী ছিল?,passport_office,questions.csv
+14,ই-পাসপোর্টের আগে বাংলাদেশে কোন ধরনের পাসপোর্ট দেওয়া হতো?,passport_office,questions.csv
+14,বাংলাদেশে মেশিন রিডেবল পাসপোর্ট দেওয়া শুরু হয় কোন বছর?,passport_office,questions.csv
+14,১৮ থেকে ৬৫ বছর বয়সীরা সর্বোচ্চ কত বছর মেয়াদের ই-পাসপোর্ট নিতে পারেন?,passport_office,questions.csv
+14,১৮ বছরের কম বয়সীরা কত বছর মেয়াদের পাসপোর্ট পায়?,passport_office,questions.csv
+14,৬৫ বছরের বেশি বয়সীরা কত বছর মেয়াদের পাসপোর্ট পান?,passport_office,questions.csv
+14,ই-পাসপোর্টের সাধারণ বইয়ে কত পৃষ্ঠা থাকে?,passport_office,questions.csv
+14,"যাঁরা বেশি বিদেশে যান, তাঁদের জন্য ই-পাসপোর্টের কত পৃষ্ঠার বই আছে?",passport_office,questions.csv
+14,সাধারণ বাংলাদেশি পাসপোর্টের মলাটের রং কী?,passport_office,questions.csv
+14,কূটনৈতিক পাসপোর্টের মলাটের রং কী?,passport_office,questions.csv
+14,সরকারি কাজে বিদেশ যাওয়ার অফিশিয়াল পাসপোর্টের রং কী?,passport_office,questions.csv
+14,"ই-পাসপোর্টের ফি কয়টি ধাপে ভাগ করা, সেবার গতি অনুযায়ী?",passport_office,questions.csv
+14,"৪৮ পৃষ্ঠা, ৫ বছর মেয়াদের ই-পাসপোর্টের রেগুলার ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,"৪৮ পৃষ্ঠা, ১০ বছর মেয়াদের ই-পাসপোর্টের রেগুলার ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,"৬৪ পৃষ্ঠা, ১০ বছর মেয়াদের সুপার এক্সপ্রেস ই-পাসপোর্টের ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,"৪৮ পৃষ্ঠা, ৫ বছর মেয়াদের এক্সপ্রেস ই-পাসপোর্টের ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,ই-পাসপোর্টের ঘোষিত ফির মধ্যে কত শতাংশ ভ্যাট ধরা আছে?,passport_office,questions.csv
+14,ই-পাসপোর্টের আবেদন অনলাইনে কোন ওয়েবসাইটে করা হয়?,passport_office,questions.csv
+14,প্রাপ্তবয়স্কদের পাসপোর্ট আবেদনে পরিচয়ের প্রধান কাগজ কোনটি?,passport_office,questions.csv
+14,শিশুদের পাসপোর্ট আবেদনে পরিচয়ের কাগজ হিসেবে কী লাগে?,passport_office,questions.csv
+14,ই-পাসপোর্টের ভেতরে কী থাকে যা সাধারণ পাসপোর্টে থাকে না?,passport_office,questions.csv
+14,ই-পাসপোর্ট আবেদনে কোন বায়োমেট্রিক তথ্য নেওয়া হয়?,passport_office,questions.csv
+14,পাসপোর্টের ধরন আর রং মেলাও।,passport_office,questions.csv
+14,পাসপোর্ট দেয় ইমিগ্রেশন ও পাসপোর্ট অধিদপ্তর।,passport_office,questions.csv
+14,৪৮ পৃষ্ঠার চেয়ে ৬৪ পৃষ্ঠার পাসপোর্টের ফি বেশি।,passport_office,questions.csv
+14,রেগুলারের চেয়ে সুপার এক্সপ্রেস পাসপোর্টের ফি বেশি।,passport_office,questions.csv
+14,১০ বছর মেয়াদের পাসপোর্টের ফি ৫ বছরের চেয়ে বেশি।,passport_office,questions.csv
+14,ই-পাসপোর্টে একটি ইলেকট্রনিক চিপ থাকে।,passport_office,questions.csv
+14,"ই-পাসপোর্ট শুধু মোবাইল অ্যাপে থাকে, কোনো বই নেই।",passport_office,questions.csv
+14,পাসপোর্টের আবেদন অনলাইনে করা যায়।,passport_office,questions.csv
+14,শিশুদের পাসপোর্টের মেয়াদ ৫ বছর।,passport_office,questions.csv
+14,শিশুদের পাসপোর্টের মেয়াদ ১০ বছর।,passport_office,questions.csv
+14,জমি কেনার পর নিজের নামে রেকর্ড করানোকে কী বলে?,upazila_land_office,questions.csv
+14,নামজারির চূড়ান্ত অনুমোদন দেন কে?,upazila_land_office,questions.csv
+14,এখন নামজারির আবেদন কীভাবে করা হয়?,upazila_land_office,questions.csv
+14,ই-নামজারির আবেদনের সময় মোট কত টাকা দিতে হয় (আবেদন ও নোটিশ ফি)?,upazila_land_office,questions.csv
+14,নামজারি অনুমোদনের পর ডিসিআর বা খতিয়ানের ফি কত টাকা?,upazila_land_office,questions.csv
+14,"ই-নামজারিতে আবেদন ফি, নোটিশ ফি আর ডিসিআর ফি মিলিয়ে মোট কত টাকা?",upazila_land_office,questions.csv
+14,নামজারির ফি কীভাবে দিতে হয়?,upazila_land_office,questions.csv
+14,নামজারি সাধারণত কত দিনের মধ্যে শেষ হওয়ার কথা?,upazila_land_office,questions.csv
+14,উত্তরাধিকারে পাওয়া জমির নামজারিতে কোন সনদ লাগে?,upazila_land_office,questions.csv
+14,নামজারির আবেদনে জমির কোন কর পরিশোধের রসিদ লাগে?,upazila_land_office,questions.csv
+14,জমির খাজনার আনুষ্ঠানিক নাম কী?,union_land_office,questions.csv
+14,অনলাইনে ভূমি উন্নয়ন কর দেওয়ার ওয়েবসাইট কোনটি?,union_land_office,questions.csv
+14,এখনকার ভূমি উন্নয়ন কর আইন কোন সালের?,union_land_office,questions.csv
+14,"ভূমি উন্নয়ন কর আইন, ২০২৩ কোন পুরোনো আইনের জায়গা নেয়?",union_land_office,questions.csv
+14,২০২৪ সাল থেকে ভূমি উন্নয়ন কর আদায়ের বছর কোন সময় ধরে?,union_land_office,questions.csv
+14,২০২৪ সালের আগে ভূমি উন্নয়ন কর কোন বছর ধরে আদায় হতো?,union_land_office,questions.csv
+14,ভূমি উন্নয়ন কর দেওয়ার পর যে রসিদ পাওয়া যায় তার নাম কী?,union_land_office,questions.csv
+14,জমির মালিকানা ও পরিমাণের সরকারি রেকর্ডকে কী বলে?,upazila_land_office,questions.csv
+14,খতিয়ানের সত্যায়িত কপিকে সাধারণত কী বলা হয়?,upazila_land_office,questions.csv
+14,জমি কেনাবেচার দলিল নিবন্ধন হয় কোথায়?,sub_registry_office,questions.csv
+14,দলিল নিবন্ধনের সাব-রেজিস্ট্রি অফিস কোন মন্ত্রণালয়ের অধীনে?,sub_registry_office,questions.csv
+14,ইউনিয়ন পর্যায়ে খাজনা আদায় করে কোন অফিস?,union_land_office,questions.csv
+14,১৮৮৮ থেকে ১৯৪০ সালের মধ্যে হওয়া প্রথম পূর্ণাঙ্গ জমি জরিপের খতিয়ানকে কী বলে?,upazila_land_office,questions.csv
+14,১৯৫০ সালের রাষ্ট্রীয় অধিগ্রহণ আইনের পর তৈরি খতিয়ানকে কী বলে?,upazila_land_office,questions.csv
+14,ভূমি উন্নয়ন কর অনলাইনে কীভাবে পরিশোধ করা যায়?,union_land_office,questions.csv
+14,জমি কেনার পর নামজারি করানো জরুরি।,upazila_land_office,questions.csv
+14,জমি কিনলে নামজারির কোনো দরকার নেই।,upazila_land_office,questions.csv
+14,নামজারি অনুমোদন করেন সহকারী কমিশনার (ভূমি)।,upazila_land_office,questions.csv
+14,নামজারি অনুমোদন করেন পাসপোর্ট অফিসার।,upazila_land_office,questions.csv
+14,নামজারির ফি এখন অনলাইনে দিতে হয়।,upazila_land_office,questions.csv
+14,ভূমি উন্নয়ন কর অনলাইনে দেওয়া যায়।,union_land_office,questions.csv
+14,খাজনার রসিদকে দাখিলা বলে।,union_land_office,questions.csv
+14,খাজনার রসিদকে পাসপোর্ট বলে।,union_land_office,questions.csv
+14,দলিল নিবন্ধন হয় সাব-রেজিস্ট্রি অফিসে।,sub_registry_office,questions.csv
+14,দলিল নিবন্ধন হয় ইউনিয়ন পরিষদে।,sub_registry_office,questions.csv
+14,এখন ভূমি উন্নয়ন করের বছর জুলাই থেকে জুন।,union_land_office,questions.csv
+14,"বাংলাদেশে আয়কর, ভ্যাট ও শুল্ক আদায় করে কোন প্রতিষ্ঠান?",nbr,questions.csv
+14,জাতীয় রাজস্ব বোর্ড কোন মন্ত্রণালয়ের অধীনে?,nbr,questions.csv
+14,আয়করদাতার শনাক্তকরণ নম্বরকে কী বলে?,nbr,questions.csv
+14,ই-টিআইএন কত অঙ্কের নম্বর?,nbr,questions.csv
+14,ই-টিআইএন নিবন্ধন কীভাবে করা যায়?,nbr,questions.csv
+14,আয়কর রিটার্ন অনলাইনে জমা দেওয়াকে কী বলে?,nbr,questions.csv
+14,জাতীয় বাজেট সাধারণত কোন মাসে সংসদে পেশ করা হয়?,parliament,questions.csv
+14,২০২৬-২৭ অর্থবছরে সাধারণ করদাতার করমুক্ত আয়সীমা কত টাকা?,nbr,questions.csv
+14,২০২৬-২৭ অর্থবছরের আগে সাধারণ করমুক্ত আয়সীমা কত ছিল?,nbr,questions.csv
+14,২০২৬-২৭ অর্থবছরে নারী ও ৬৫ বছরের বেশি বয়সী করদাতার করমুক্ত আয়সীমা কত?,nbr,questions.csv
+14,২০২৬-২৭ অর্থবছরে প্রতিবন্ধী ও তৃতীয় লিঙ্গের করদাতার করমুক্ত আয়সীমা কত?,nbr,questions.csv
+14,২০২৬-২৭ অর্থবছরে গেজেটভুক্ত মুক্তিযোদ্ধা ও জুলাই যোদ্ধাদের করমুক্ত আয়সীমা কত?,nbr,questions.csv
+14,২০২৬-২৭ অর্থবছরের বাজেটে ব্যক্তির আয়করের সর্বোচ্চ হার কত?,nbr,questions.csv
+14,২০২৬-২৭ অর্থবছরের বাজেটে আয়কর রিটার্ন জমার নিয়মে বড় কী পরিবর্তন আসে?,nbr,questions.csv
+14,নতুন নিয়মে জুলাই থেকে সেপ্টেম্বরে রিটার্ন দিলে কী সুবিধা?,nbr,questions.csv
+14,নতুন নিয়মে অর্থবছরের শেষ তিন মাসে (এপ্রিল-জুন) রিটার্ন দিলে কী হয়?,nbr,questions.csv
+14,পণ্য বা সেবা কেনার সময় দামের সঙ্গে যে কর দিতে হয় তাকে কী বলে?,nbr,questions.csv
+14,বাংলাদেশে ভ্যাটের সাধারণ হার কত?,nbr,questions.csv
+14,এখনকার ভ্যাট আইনের নাম কী?,nbr,questions.csv
+14,নতুন ভ্যাট আইন কার্যকর হয় কোন তারিখে?,nbr,questions.csv
+14,এখনকার আয়কর আইন কোন সালের?,nbr,questions.csv
+14,রিটার্ন জমার পর যে প্রমাণপত্র পাওয়া যায় তাকে কী বলে?,nbr,questions.csv
+14,ই-রিটার্ন জমা দিতে প্রথমে কী লাগে?,nbr,questions.csv
+14,আয়কর রিটার্নে কী জানাতে হয়?,nbr,questions.csv
+14,আয়কর আদায় করে জাতীয় রাজস্ব বোর্ড।,nbr,questions.csv
+14,আয়কর আদায় করে নির্বাচন কমিশন।,nbr,questions.csv
+14,ই-টিআইএন অনলাইনে বিনা মূল্যে নেওয়া যায়।,nbr,questions.csv
+14,ই-টিআইএন নিতে দশ হাজার টাকা লাগে।,nbr,questions.csv
+14,২০২৬-২৭ অর্থবছর থেকে সারা বছর রিটার্ন জমা দেওয়া যায়।,nbr,questions.csv
+14,২০২৬-২৭ অর্থবছর থেকে রিটার্ন জমা বন্ধ।,nbr,questions.csv
+14,ভ্যাটের সাধারণ হার ১৫ শতাংশ।,nbr,questions.csv
+14,আয়কর রিটার্ন অনলাইনে জমা দেওয়া যায়।,nbr,questions.csv
+14,আয়কর রিটার্ন শুধু ঢাকায় গিয়ে জমা দিতে হয়।,nbr,questions.csv
+14,টিআইএন হলো করদাতার শনাক্তকরণ নম্বর।,nbr,questions.csv
+14,টিআইএন হলো জমির দাগ নম্বর।,nbr,questions.csv
+14,কোন ওয়েবসাইট ভূমিসেবার নয়?,passport_office,questions.csv
+14,কোনটি পাসপোর্টের মলাটের রং নয়?,passport_office,questions.csv
+14,জমি নিজের নামে রেকর্ড করার নাম ____।,upazila_land_office,questions.csv
+14,খাজনার রসিদের নাম ____।,union_land_office,questions.csv
+14,ভ্যাটের সাধারণ হার ____ শতাংশ।,nbr,questions.csv
+14,ই-টিআইএন ____ অঙ্কের নম্বর।,nbr,questions.csv
+14,৪৮ পৃষ্ঠার রেগুলার পাসপোর্টে ৫ বছরের বদলে ১০ বছরের নিলে কত টাকা বেশি লাগে?,passport_office,questions.csv
+14,২০২৬-২৭ সালে করমুক্ত আয়সীমা আগের চেয়ে কত টাকা বাড়ে?,nbr,questions.csv
+14,"পাসপোর্ট, জমি বা করের সেবা নিতে দালাল এড়ানোর সবচেয়ে ভালো উপায় কী?",passport_office,questions.csv
+14,"ভূমি উন্নয়ন কর আইন, ২০২৩ কোন মাসে প্রণীত হয়?",union_land_office,questions.csv
+14,ভূমি উন্নয়ন কর অনলাইনে বাধ্যতামূলক হওয়ার ঘোষণা কোন দিন থেকে কার্যকর করা হয়?,union_land_office,questions.csv
+14,নামজারি অনুমোদনের পর কিউআর কোডসহ অনলাইন ডিসিআর সংগ্রহ করা উচিত।,upazila_land_office,questions.csv
+14,২০২৬-২৭ অর্থবছরের বাজেটে আয়করের ৫ শতাংশের ধাপ বাদ দেওয়া হয়।,nbr,questions.csv
+14,পাসপোর্ট হারিয়ে গেলে নতুন পাসপোর্টের আবেদনের আগে প্রথমে কী করবেন?,passport_office,questions.csv
+14,ই-পাসপোর্টের অনলাইন আবেদনের পর আঙুলের ছাপ ও ছবি দিতে কোথায় যেতে হয়?,passport_office,questions.csv
+14,পাসপোর্টের আবেদন কতদূর এগোল তা জানতে কী করবেন?,passport_office,questions.csv
+14,পাসপোর্টের মেয়াদ শেষ হলে কী করবেন?,passport_office,questions.csv
+14,পাসপোর্ট পেলেই কি যেকোনো দেশে যাওয়া যায়?,passport_office,questions.csv
+14,জমি কেনার পর খতিয়ানে নিজের নাম তুলতে কোন সেবা নেবেন?,upazila_land_office,questions.csv
+14,প্রতি বছর জমির জন্য কোন কর দেবেন?,union_land_office,questions.csv
+14,বাবার মৃত্যুর পর জমি সন্তানদের নামে নিতে আগে কোন সনদ সংগ্রহ করবেন?,upazila_land_office,questions.csv
+14,ওয়ারিশ সনদ সাধারণত কোথা থেকে নেওয়া হয়?,pourashava,questions.csv
+14,প্রথমবার আয়কর দিতে চাইলে শুরুতে কী নেবেন?,nbr,questions.csv
+14,আয় করমুক্ত সীমার নিচে হলেও রিটার্ন জমা দিলে কী লাভ?,nbr,questions.csv
+14,দোকানে কেনাকাটার পর ভ্যাট দেওয়া হলো কি না বোঝার উপায় কী?,nbr,questions.csv
+14,চাকরিজীবীর বেতন থেকে কর আগেই কেটে রাখাকে কী বলে?,nbr,questions.csv
+14,মোবাইল ফোনে ভূমিসেবা চাইতে কোন সেবা চালু আছে?,upazila_land_office,questions.csv
+14,পাসপোর্ট হারালে থানায় জিডি করতে হয়।,passport_office,questions.csv
+14,মেয়াদোত্তীর্ণ পাসপোর্ট দিয়ে বিদেশ যাওয়া যায় না।,passport_office,questions.csv
+14,মেয়াদোত্তীর্ণ পাসপোর্ট দিয়ে যেকোনো দেশে যাওয়া যায়।,passport_office,questions.csv
+14,ওয়ারিশ সনদ দেয় ইউনিয়ন পরিষদ বা পৌরসভা।,pourashava,questions.csv
+14,জমি কেনার আগে হালনাগাদ খতিয়ান দেখা উচিত।,upazila_land_office,questions.csv
+14,জমি কেনার আগে কোনো কাগজ দেখার দরকার নেই।,upazila_land_office,questions.csv
+14,কেনাকাটার পর ভ্যাটের রসিদ চাওয়া নাগরিকের অধিকার।,nbr,questions.csv
+14,ভ্যাটের রসিদ চাওয়া বেআইনি।,nbr,questions.csv
+14,আয়কর দিতে আগে ই-টিআইএন লাগে।,nbr,questions.csv
+14,আয়কর দিতে আগে পাসপোর্ট লাগে।,nbr,questions.csv
+14,"৬৪ পৃষ্ঠা, ৫ বছর মেয়াদের রেগুলার ই-পাসপোর্টের ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,"৬৪ পৃষ্ঠা, ১০ বছর মেয়াদের রেগুলার ই-পাসপোর্টের ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,"৪৮ পৃষ্ঠা, ১০ বছর মেয়াদের এক্সপ্রেস ই-পাসপোর্টের ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,"৪৮ পৃষ্ঠা, ১০ বছর মেয়াদের সুপার এক্সপ্রেস ই-পাসপোর্টের ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,"৪৮ পৃষ্ঠা, ৫ বছর মেয়াদের সুপার এক্সপ্রেস ই-পাসপোর্টের ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,ভূমি উন্নয়ন কর কোন মন্ত্রণালয়ের অধীনে আদায় হয়?,union_land_office,questions.csv
+14,নামজারির আবেদন অনলাইনে করার ওয়েবসাইট কোনটি?,upazila_land_office,questions.csv
+14,অনলাইনে ব্যক্তিগত আয়কর রিটার্ন জমার ওয়েবসাইট কোনটি?,nbr,questions.csv
+14,নতুন নিয়মে অক্টোবর থেকে ডিসেম্বরে রিটার্ন দিলে কী হয়?,nbr,questions.csv
+14,নতুন নিয়মে জানুয়ারি থেকে মার্চে রিটার্ন দিলে কত বাড়তি দিতে হয়?,nbr,questions.csv
+14,"৬৪ পৃষ্ঠা, ৫ বছর মেয়াদের সুপার এক্সপ্রেস ই-পাসপোর্টের ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,"৬৪ পৃষ্ঠা, ১০ বছর মেয়াদের এক্সপ্রেস ই-পাসপোর্টের ফি কত টাকা (ভ্যাটসহ)?",passport_office,questions.csv
+14,পাসপোর্টের আবেদনের অবস্থা অনলাইনে দেখা যায়।,passport_office,questions.csv
+14,ভূমি উন্নয়ন কর মোবাইল ব্যাংকিংয়ে দেওয়া যায়।,union_land_office,questions.csv
+14,"নামজারির জন্য দলিল, খতিয়ান ইত্যাদির স্ক্যান কপি কোন ফরম্যাটে দিতে হয়?",upazila_land_office,questions.csv
+14,ই-পাসপোর্টের ফি সাধারণত কীভাবে জমা দেওয়া হয়?,passport_office,questions.csv
+14,শুল্ক ও কর আদায়ের পাশাপাশি এনবিআরের আরেকটি বড় শাখা কোন করের দায়িত্বে?,nbr,questions.csv
+14,সাধারণ পাসপোর্টের রং ____।,passport_office,spare.csv
+14,৪৮ পৃষ্ঠার সঙ্গে আর কত পৃষ্ঠা যোগ করলে ৬৪ পৃষ্ঠার পাসপোর্ট?,passport_office,spare.csv
+14,জমি কেনার আগে বিক্রেতার মালিকানা যাচাইয়ের প্রধান কাগজ কোনটি?,union_land_office,spare.csv
+15,ভোক্তার অধিকার রক্ষার আইনটির নাম কী?,consumer_rights_dncrp,questions.csv
+15,ভোক্তার অভিযোগ নেয় কোন সরকারি প্রতিষ্ঠান?,consumer_rights_dncrp,questions.csv
+15,জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তর কোন মন্ত্রণালয়ের অধীনে?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অভিযোগের হটলাইন নম্বর কোনটি?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অধিদপ্তরে অভিযোগ করতে হয় অপরাধ ঘটার কত দিনের মধ্যে?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অধিদপ্তরে অভিযোগের সঙ্গে কোন প্রমাণ দেওয়া উচিত?,consumer_rights_dncrp,questions.csv
+15,দোকানে পণ্যের মোড়কে ছাপা দামের চেয়ে বেশি নিলে কী করবেন?,consumer_rights_dncrp,questions.csv
+15,কোনটি ভোক্তা-অধিকারবিরোধী কাজ?,consumer_rights_dncrp,questions.csv
+15,রেস্তোরাঁয় মেনুতে লেখা দামের চেয়ে বেশি বিল করলে কী করা যায়?,consumer_rights_dncrp,questions.csv
+15,অনলাইনে অগ্রিম টাকা দিয়ে পণ্য না পেলে কোথায় অভিযোগ করা যায়?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অধিদপ্তরের প্রধান কার্যালয় ঢাকার কোথায়?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অধিদপ্তরে কারা অভিযোগ করতে পারেন?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অভিযোগ কীভাবে জমা দেওয়া যায়?,consumer_rights_dncrp,questions.csv
+15,বিশ্ব ভোক্তা অধিকার দিবস কোন তারিখে?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অভিযোগের ফরম কোন ওয়েবসাইট থেকে নামানো যায়?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অধিদপ্তর ছাড়া আর কার কাছে ভোক্তা অভিযোগ জমা দেওয়া যায় বলে প্রতিবেদনে উল্লেখ আছে?,consumer_rights_dncrp,questions.csv
+15,বিজ্ঞাপনে মিথ্যা বা অতিরঞ্জিত দাবি করে পণ্য বিক্রি কী?,consumer_rights_dncrp,questions.csv
+15,কোনো পণ্য কিনতে গেলে জোর করে আরেকটি পণ্য কিনতে বাধ্য করা কী?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অভিযোগের হটলাইন ১৬১২১।,consumer_rights_dncrp,questions.csv
+15,ওজনে কম দেওয়া ভোক্তা-অধিকারবিরোধী।,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অভিযোগ ৩০ দিনের মধ্যে করতে হয়।,consumer_rights_dncrp,questions.csv
+15,বিশ্ব ভোক্তা অধিকার দিবস ১৫ মার্চ।,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অধিদপ্তর বাণিজ্য মন্ত্রণালয়ের অধীনে।,consumer_rights_dncrp,questions.csv
+15,সরকারি দপ্তরের কাছে তথ্য চাওয়ার অধিকার দেয় কোন আইন?,information_commission,questions.csv
+15,তথ্য না পেলে শেষ পর্যন্ত কোথায় অভিযোগ করা যায়?,information_commission,questions.csv
+15,তথ্যের আবেদন কার কাছে করতে হয়?,information_commission,questions.csv
+15,কারও জীবন-মৃত্যু বা গ্রেপ্তার-মুক্তির সঙ্গে যুক্ত তথ্য কত সময়ের মধ্যে দিতে হয়?,information_commission,questions.csv
+15,"তথ্য কমিশনকে আপিল কত কার্যদিবসের মধ্যে নিষ্পত্তি করতে হয়, প্রতিবেদন অনুযায়ী?",information_commission,questions.csv
+15,"কয়টি সরকারি গোয়েন্দা সংস্থা তথ্য অধিকার আইনের আওতার বাইরে, প্রতিবেদন অনুযায়ী?",information_commission,questions.csv
+15,নাগরিক সরকারি দপ্তরের কাছে লিখিতভাবে তথ্য চাইতে পারেন।,information_commission,questions.csv
+15,সরকারি দপ্তরের কাছে তথ্য চাওয়া অপরাধ।,information_commission,questions.csv
+15,তথ্য না পেলে তথ্য কমিশনে যাওয়া যায়।,information_commission,questions.csv
+15,তথ্য না পেলে কিছুই করার নেই।,information_commission,questions.csv
+15,সরকারি বিনা মূল্যের আইনি সহায়তার হটলাইন নম্বর কোনটি?,legal_aid_nlaso,questions.csv
+15,অসচ্ছল মানুষকে সরকারি খরচে আইনি সহায়তা দেয় কোন প্রতিষ্ঠান?,legal_aid_nlaso,questions.csv
+15,সরকারি আইনি সহায়তার আইন কোন সালের?,legal_aid_nlaso,questions.csv
+15,জেলায় সরকারি আইনি সহায়তা পেতে কোথায় যেতে হয়?,legal_aid_nlaso,questions.csv
+15,সরকারি আইনি সহায়তা মূলত কাদের জন্য?,legal_aid_nlaso,questions.csv
+15,১৬৪৩০ হটলাইনে ফোন করতে কি টাকা লাগে?,legal_aid_nlaso,questions.csv
+15,জেলা লিগ্যাল এইড কমিটির সভাপতি কে?,legal_aid_nlaso,questions.csv
+15,মানবাধিকার লঙ্ঘনের অভিযোগ নেয় কোন রাষ্ট্রীয় প্রতিষ্ঠান?,nhrc,questions.csv
+15,জাতীয় মানবাধিকার কমিশন আইন কোন সালের?,nhrc,questions.csv
+15,জাতীয় মানবাধিকার কমিশন কি নিজ উদ্যোগে কোনো ঘটনার তদন্ত করতে পারে?,nhrc,questions.csv
+15,১৬৪৩০ নম্বরে বিনা মূল্যে আইনি পরামর্শ পাওয়া যায়।,legal_aid_nlaso,questions.csv
+15,১৬৪৩০ নম্বর পাসপোর্টের হটলাইন।,legal_aid_nlaso,questions.csv
+15,অসচ্ছল মানুষ সরকারি খরচে আইনজীবী পেতে পারেন।,legal_aid_nlaso,questions.csv
+15,গরিব মানুষ কখনো আইনজীবী পান না।,legal_aid_nlaso,questions.csv
+15,বাংলাদেশে একটি জাতীয় মানবাধিকার কমিশন আছে।,nhrc,questions.csv
+15,অধিকার আর অনুচ্ছেদ মেলাও।,fire_service,questions.csv
+15,অধিকার-সংক্রান্ত দিবস আর তারিখ মেলাও।,consumer_rights_dncrp,questions.csv
+15,কোনটি ভোক্তা-অধিকারবিরোধী কাজ নয়?,consumer_rights_dncrp,questions.csv
+15,ভোক্তা অভিযোগের হটলাইন ____।,consumer_rights_dncrp,questions.csv
+15,আইনি সহায়তার হটলাইন ____।,legal_aid_nlaso,questions.csv
+15,নারী ও শিশু নির্যাতন প্রতিরোধে সরকারের টোল-ফ্রি জাতীয় হেল্পলাইন নম্বর কোনটি?,women_child_helpline_109,questions.csv
+15,১০৯ হেল্পলাইন কোন মন্ত্রণালয়ের অধীনে চলে?,women_child_helpline_109,questions.csv
+15,"নির্যাতনের শিকার নারী ও শিশুকে চিকিৎসা, আইনি ও মানসিক সহায়তা এক জায়গায় দেয় মেডিকেল কলেজ হাসপাতালের কোন কেন্দ্র?",police_station,questions.csv
+15,জাতীয় জরুরি সেবা ৯৯৯-এর নির্দেশিকা অনুযায়ী নারী উত্ত্যক্ত বা অনুসরণ করার ঘটনা কী হিসেবে গণ্য?,emergency_999,questions.csv
+15,১০৯ নম্বরে ২৪ ঘণ্টা সাহায্য পাওয়া যায়।,women_child_helpline_109,questions.csv
+15,১০৯ নম্বর শুধু অফিস সময়ে খোলা থাকে।,women_child_helpline_109,questions.csv
+15,মৌলিক অধিকার বলবৎ করতে হাইকোর্ট বিভাগে যাওয়ার অধিকার দেয় কোন অনুচ্ছেদ?,supreme_court,questions.csv
+15,"দোকানদার যদি পণ্যের দামের তালিকা না টাঙায়, ভোক্তা আইনে সেটা কী?",consumer_rights_dncrp,questions.csv
+15,ওষুধের দোকানে মেয়াদ পেরোনো ওষুধ বিক্রি করলে কোথায় অভিযোগ করা যায়?,consumer_rights_dncrp,questions.csv
+15,একজন সাধারণ নাগরিক কি স্কুলের সরকারি বরাদ্দের তথ্য চাইতে পারেন?,information_commission,questions.csv
+15,টাকার অভাবে মামলা চালাতে না পারলে কোথায় সাহায্য চাওয়া যায়?,legal_aid_nlaso,questions.csv
+15,পথে কেউ এক কিশোরীকে উত্ত্যক্ত করছে। তাৎক্ষণিক সাহায্যের জন্য কোন নম্বর?,emergency_999,questions.csv
+15,নারী ও শিশু নির্যাতনের হেল্পলাইন ____।,women_child_helpline_109,spare.csv
+16,বাংলাদেশের আইনসভার নাম কী?,parliament,questions.csv
+16,বর্তমান সংবিধান অনুযায়ী জাতীয় সংসদে সরাসরি নির্বাচিত আসন কয়টি?,parliament,questions.csv
+16,বর্তমান সংবিধান অনুযায়ী সংসদে নারীদের জন্য সংরক্ষিত আসন কয়টি?,parliament,questions.csv
+16,বর্তমান সংবিধান অনুযায়ী জাতীয় সংসদের মোট সদস্য কতজন?,parliament,questions.csv
+16,সংসদের মেয়াদ সাধারণত কত বছর?,parliament,questions.csv
+16,সংসদ সদস্য হতে ন্যূনতম বয়স কত?,parliament,questions.csv
+16,সংসদের সভাপতিত্ব করেন কে?,parliament,questions.csv
+16,স্পিকারের অনুপস্থিতিতে সংসদ পরিচালনা করেন কে?,parliament,questions.csv
+16,সংসদের অধিবেশন বসে ঢাকার কোন এলাকার ভবনে?,parliament,questions.csv
+16,সংসদের বৈঠকের কোরাম হতে কমপক্ষে কতজন সদস্য লাগে?,parliament,questions.csv
+16,সংসদের দুই অধিবেশনের মাঝে সর্বোচ্চ কত দিনের বিরতি থাকতে পারে?,parliament,questions.csv
+16,অনুমতি ছাড়া টানা কত বৈঠক-দিবস অনুপস্থিত থাকলে সংসদ সদস্যের আসন শূন্য হয়?,parliament,questions.csv
+16,সংসদ সদস্যদের শপথ পড়ান কে?,parliament,questions.csv
+16,সংসদে কোনো প্রস্তাবে পক্ষে-বিপক্ষে সমান ভোট হলে কী হয়?,parliament,questions.csv
+16,সংসদের নেতা কে?,parliament,questions.csv
+16,রাষ্ট্রপতি কোন সংসদ সদস্যকে প্রধানমন্ত্রী নিয়োগ দেন?,parliament,questions.csv
+16,বর্তমান সংবিধান অনুযায়ী রাষ্ট্রপতিকে নির্বাচন করেন কারা?,parliament,questions.csv
+16,মন্ত্রিসভা সম্মিলিতভাবে কার কাছে দায়ী?,parliament,questions.csv
+16,দেশের বাজেট পাস করে কে?,parliament,questions.csv
+16,সংসদে পাস হওয়া বিলে রাষ্ট্রপতিকে কত দিনের মধ্যে সম্মতি দিতে হয়?,parliament,questions.csv
+16,অধ্যাদেশ জারি হলে পরের অধিবেশনের প্রথম বৈঠকে কী করতে হয়?,parliament,questions.csv
+16,সংসদে প্রতি বছরের প্রথম অধিবেশনের শুরুতে ভাষণ দেন কে?,parliament,questions.csv
+16,সংসদের স্থায়ী কমিটির বিধান সংবিধানের কোন অনুচ্ছেদে?,parliament,questions.csv
+16,সরকারি টাকার হিসাব খতিয়ে দেখে সংসদের কোন কমিটি?,parliament,questions.csv
+16,রাষ্ট্রপতির পদ শূন্য হলে নতুন রাষ্ট্রপতি না আসা পর্যন্ত দায়িত্ব পালন করেন কে?,parliament,questions.csv
+16,"সংসদ সদস্য না হয়েও যিনি মন্ত্রী হন, তিনি সংসদে কী করতে পারেন না?",parliament,questions.csv
+16,সংসদ সদস্য হতে হলে কোন দেশের নাগরিক হতে হবে?,parliament,questions.csv
+16,অন্য দেশের নাগরিকত্ব নিলে বা অন্য দেশের প্রতি আনুগত্য স্বীকার করলে কী হয়?,parliament,questions.csv
+16,বর্তমান সংবিধানে সংসদের সরাসরি নির্বাচিত আসন ৩০০টি।,parliament,questions.csv
+16,সংসদ সদস্য হতে কমপক্ষে ২৫ বছর বয়স লাগে।,parliament,questions.csv
+16,সংসদের মেয়াদ সাধারণত ৫ বছর।,parliament,questions.csv
+16,স্পিকার সংসদের বৈঠক পরিচালনা করেন।,parliament,questions.csv
+16,বাজেট পাসের ক্ষমতা জাতীয় সংসদের।,parliament,questions.csv
+16,বাজেট পাস করে বাংলাদেশ ব্যাংক।,parliament,questions.csv
+16,সংসদের কোরাম ৬০ জন সদস্য।,parliament,questions.csv
+16,সংসদ ভবনের নকশা করেন লুই আই কান।,parliament,questions.csv
+16,সংসদের অধিবেশন না থাকলে রাষ্ট্রপতি অধ্যাদেশ জারি করতে পারেন।,parliament,questions.csv
+16,জাতীয় সংসদ নির্বাচন পরিচালনা করে কোন প্রতিষ্ঠান?,parliament,questions.csv
+16,নির্বাচন কমিশন গঠনের কথা সংবিধানের কোন অনুচ্ছেদে?,election_commission,questions.csv
+16,প্রধান নির্বাচন কমিশনার ছাড়া সর্বোচ্চ কতজন নির্বাচন কমিশনার থাকতে পারেন?,election_commission,questions.csv
+16,নির্বাচন কমিশনারদের মেয়াদ কত বছর?,election_commission,questions.csv
+16,প্রধান নির্বাচন কমিশনার ও নির্বাচন কমিশনারদের নিয়োগ দেন কে?,election_commission,questions.csv
+16,ভোটার তালিকা তৈরি করে কে?,election_commission,questions.csv
+16,সংসদের নির্বাচনী এলাকার সীমানা নির্ধারণ করে কে?,election_commission,questions.csv
+16,নির্বাচন কমিশনের প্রধান কার্যালয় কোথায়?,election_commission,questions.csv
+16,একটি সংসদীয় আসনে নির্বাচন পরিচালনার দায়িত্বে থাকেন কে?,nbr,questions.csv
+16,প্রার্থীরা মনোনয়নপত্র কার কাছে জমা দেন?,nbr,questions.csv
+16,রিটার্নিং অফিসার মনোনয়নপত্র বাতিল করলে প্রার্থী কোথায় আপিল করতে পারেন?,nbr,questions.csv
+16,দলীয় প্রতীকে নির্বাচনে অংশ নিতে রাজনৈতিক দলকে কী করতে হয়?,election_commission,questions.csv
+16,একটি নির্বাচনী এলাকায় কয়টি ভোটার তালিকা থাকে?,election_commission,questions.csv
+16,"নির্বাচনী এলাকার সীমানা নির্ধারণ নিয়ে আদালতে প্রশ্ন তোলা যায় কি, বর্তমান সংবিধান অনুযায়ী?",election_commission,questions.csv
+16,প্রধান নির্বাচন কমিশনার ও কমিশনার নিয়োগে অনুসন্ধান কমিটির বিধান কোন সালের আইনে?,election_commission,questions.csv
+16,"সংসদ নির্বাচন, রাষ্ট্রপতি নির্বাচন আর ভোটার তালিকা: এই তিনটি কার দায়িত্ব?",election_commission,questions.csv
+16,সংসদ নির্বাচন পরিচালনা করে নির্বাচন কমিশন।,election_commission,questions.csv
+16,ধর্ম বা লিঙ্গভেদে আলাদা ভোটার তালিকা হয় না।,election_commission,questions.csv
+16,রিটার্নিং অফিসার পুরো নির্বাচনী এলাকার দায়িত্বে থাকেন।,nbr,questions.csv
+16,নির্বাচন কমিশনে প্রধান নির্বাচন কমিশনারসহ সর্বোচ্চ ৫ জন থাকতে পারেন।,election_commission,questions.csv
+16,দ্বিতীয় জাতীয় সংসদ নির্বাচন হয় কবে?,parliament,questions.csv
+16,তৃতীয় জাতীয় সংসদ নির্বাচন হয় কোন বছর?,parliament,questions.csv
+16,চতুর্থ জাতীয় সংসদ নির্বাচন হয় কোন বছর?,parliament,questions.csv
+16,পঞ্চম জাতীয় সংসদ নির্বাচন হয় কোন বছর?,parliament,questions.csv
+16,পঞ্চম জাতীয় সংসদ নির্বাচনের তারিখ কোনটি?,parliament,questions.csv
+16,সপ্তম জাতীয় সংসদ নির্বাচন হয় কবে?,parliament,questions.csv
+16,অষ্টম জাতীয় সংসদ নির্বাচন হয় কবে?,parliament,questions.csv
+16,নবম জাতীয় সংসদ নির্বাচন হয় কবে?,parliament,questions.csv
+16,দশম জাতীয় সংসদ নির্বাচন হয় কবে?,parliament,questions.csv
+16,একাদশ জাতীয় সংসদ নির্বাচন হয় কবে?,parliament,questions.csv
+16,দ্বাদশ জাতীয় সংসদ নির্বাচন হয় কবে?,parliament,questions.csv
+16,ত্রয়োদশ জাতীয় সংসদ নির্বাচন হয় কবে?,parliament,questions.csv
+16,১২ ফেব্রুয়ারি ২০২৬ সালের নির্বাচন ছিল কততম জাতীয় সংসদ নির্বাচন?,parliament,questions.csv
+16,ত্রয়োদশ জাতীয় সংসদের প্রথম অধিবেশন শুরু হয় কবে?,parliament,questions.csv
+16,এ পর্যন্ত মোট কয়টি জাতীয় সংসদ নির্বাচন হয়েছে (২০২৬ পর্যন্ত)?,parliament,questions.csv
+16,প্রথম জাতীয় সংসদ নির্বাচন হয় ১৯৭৩ সালে।,parliament,questions.csv
+16,১৯৯৬ সালে দুটি জাতীয় সংসদ নির্বাচন হয়।,parliament,questions.csv
+16,ত্রয়োদশ জাতীয় সংসদ নির্বাচন হয় ২০২৬ সালে।,parliament,questions.csv
+16,দ্বাদশ জাতীয় সংসদ নির্বাচন হয় ২০২৪ সালের জানুয়ারিতে।,parliament,questions.csv
+16,পরের দিকের সংসদ নির্বাচন আর তারিখ মেলাও।,election_commission,questions.csv
+16,সংরক্ষিত নারী আসনের সদস্যরা কীভাবে নির্বাচিত হন?,parliament,questions.csv
+16,নির্বাচন কমিশনের প্রাথমিক হিসাবে ২০২৬ সালের গণভোটে 'হ্যাঁ' কত শতাংশ ভোট পায়?,election_commission,questions.csv
+16,নির্বাচন কমিশনের প্রাথমিক হিসাবে ২০২৬ সালের গণভোটে ভোট পড়ে কত শতাংশ?,election_commission,questions.csv
+16,পরিস্থিতি: রিনার বয়স সবে ১৮ হলো। ভোটার হতে তাকে কোথায় যেতে হবে?,election_commission,questions.csv
+16,ভোটার হলে নাগরিক কোন পরিচয়পত্র পান?,nid_wing,questions.csv
+16,একটি আসনের সব কেন্দ্রের ফল যোগ করে বেসরকারি ফল ঘোষণা করেন কে?,nbr,questions.csv
+16,ঠিকানা বদলালে ভোটার এলাকা পরিবর্তনের আবেদন কোথায় করতে হয়?,election_commission,questions.csv
+16,পরিস্থিতি: কোনো সংসদ সদস্য মারা গেলে বা পদত্যাগ করলে সেই আসনে কী হয়?,parliament,questions.csv
+16,বর্তমান সংবিধান অনুযায়ী সংসদের কোনো আসন শূন্য হলে সাধারণত কত দিনের মধ্যে নির্বাচন করতে হয়?,parliament,questions.csv
+16,ভোটার হলে জাতীয় পরিচয়পত্র পাওয়া যায়।,nid_wing,questions.csv
+16,ভোটার হলে পাসপোর্ট আপনা থেকে চলে আসে।,nid_wing,questions.csv
+16,কোনটি নির্বাচন কমিশনের কাজ নয়?,election_commission,questions.csv
+16,কোনটি ভোটকেন্দ্রের কর্মকর্তা নয়?,parliament,questions.csv
+16,বর্তমান সংবিধানে জাতীয় সংসদের মোট আসন ____টি।,parliament,questions.csv
+16,সংসদ সদস্য প্রার্থী হতে বয়স কমপক্ষে ____ বছর।,parliament,questions.csv
+16,জাতীয় সংসদ ভবন ঢাকার ____ নগরে।,parliament,questions.csv
+16,প্রথম জাতীয় সংসদ নির্বাচন হয় ____ সালে।,parliament,questions.csv
+16,সংসদের মেয়াদ ৫ বছর হলে তিনটি পূর্ণ মেয়াদে কত বছর?,parliament,questions.csv
+16,৩৫০ আসনের সংসদে মোট সদস্যের অর্ধেকের বেশি হতে অন্তত কতজন লাগে?,parliament,questions.csv
+16,সংসদে আইনের খসড়াকে কী বলা হয়?,parliament,questions.csv
+16,সংসদে পাস হওয়া বিল আইন হতে শেষে কার সম্মতি লাগে?,parliament,questions.csv
+16,মন্ত্রী নন এমন সংসদ সদস্যের আনা বিলকে কী বলে?,parliament,questions.csv
+16,সংসদে সংখ্যাগরিষ্ঠ দলের পরে সবচেয়ে বেশি আসন পাওয়া দলের নেতা সাধারণত কী হন?,parliament,questions.csv
+16,সংসদে দলের সদস্যদের উপস্থিতি ও শৃঙ্খলা দেখেন কে?,parliament,questions.csv
+16,সংসদের প্রশাসনিক কাজ চালায় কোন দপ্তর?,parliament,questions.csv
+16,বর্তমান সংবিধান অনুযায়ী জাতীয় সংসদ কয় কক্ষবিশিষ্ট?,parliament,questions.csv
+16,নির্বাচনে প্রার্থীদের প্রচারণার নিয়ম ঠিক করে দেয় কোন বিধিমালা?,election_commission,questions.csv
+16,নির্বাচনের সময়সূচি (তফসিল) ঘোষণা করে কে?,election_commission,questions.csv
+16,বর্তমান সংবিধানে জাতীয় সংসদ এক কক্ষবিশিষ্ট।,parliament,questions.csv
+16,নির্বাচনের তফসিল ঘোষণা করে নির্বাচন কমিশন।,election_commission,questions.csv
+16,নির্বাচনের তফসিল ঘোষণা করে বাংলাদেশ ব্যাংক।,election_commission,questions.csv
+16,সংসদ সদস্যদের সংক্ষেপে কী বলা হয়?,parliament,spare.csv
+16,বাংলাদেশে সংসদ নির্বাচন সাধারণত কত বছর পরপর হয়?,parliament,spare.csv
+17,রাষ্ট্রপতিকে অভিশংসন করতে সংসদের মোট সদস্যের কত অংশের ভোট লাগে?,parliament,questions.csv
+17,কোন দুটি নিয়োগ রাষ্ট্রপতি প্রধানমন্ত্রীর পরামর্শ ছাড়াই দেন?,supreme_court,questions.csv
+17,রাষ্ট্রপতিকে শপথ পড়ান কে?,parliament,questions.csv
+17,সংসদ সদস্য নন এমন ব্যক্তি সর্বোচ্চ কত অংশ মন্ত্রী হতে পারেন?,parliament,questions.csv
+17,সংসদের সংখ্যাগরিষ্ঠ সদস্যের সমর্থন হারালে প্রধানমন্ত্রীর কী করতে হয়?,parliament,questions.csv
+17,প্রধানমন্ত্রীর কার্যালয় ঢাকার কোন এলাকায়?,parliament,questions.csv
+17,"ইউনিয়ন পরিষদ, পৌরসভা ও সিটি করপোরেশন দেখে কোন মন্ত্রণালয়?",city_corporation,questions.csv
+17,"জমির রেকর্ড, নামজারি ও ভূমি কর দেখে কোন মন্ত্রণালয়?",upazila_land_office,questions.csv
+17,বিসিএস পরীক্ষা নেয় কোন প্রতিষ্ঠান?,public_service_commission,questions.csv
+17,বিসিএস কথাটির পূর্ণরূপ কী?,public_service_commission,questions.csv
+17,সরকারি কর্ম কমিশনের বিধান সংবিধানের কোন অনুচ্ছেদে?,public_service_commission,questions.csv
+17,বিসিএস পরীক্ষার ধাপগুলোর মধ্যে প্রথম ধাপ কোনটি?,public_service_commission,questions.csv
+17,বিসিএস পরীক্ষার ধাপগুলো ক্রমানুসারে সাজাও।,public_service_commission,questions.csv
+17,সরকারি কর্ম কমিশনের প্রধান কার্যালয় ঢাকার কোথায়?,public_service_commission,questions.csv
+17,বিসিএস পরীক্ষা নেয় সরকারি কর্ম কমিশন।,public_service_commission,questions.csv
+17,বিসিএস পরীক্ষা নেয় নির্বাচন কমিশন।,public_service_commission,questions.csv
+17,একটি জেলার প্রশাসনের প্রধান কে?,dc_office,questions.csv
+17,উপজেলা প্রশাসনের প্রধান সরকারি কর্মকর্তা কে?,uno_office,questions.csv
+17,থানার দায়িত্বে থাকেন কে?,police_station,questions.csv
+17,উপজেলায় জমির নামজারি অনুমোদন করেন কে?,upazila_land_office,questions.csv
+17,জেলা প্রশাসকের কার্যালয়কে প্রচলিতভাবে কী বলা হয়?,dc_office,questions.csv
+17,জেলা প্রশাসক আর কোন দায়িত্বে জেলা ম্যাজিস্ট্রেট হিসেবেও পরিচিত?,dc_office,questions.csv
+17,উপজেলা নির্বাহী অফিসার কোন ক্যাডারের কর্মকর্তা?,uno_office,questions.csv
+17,"জেলা প্রশাসকরা সরাসরি কোন বিভাগের অধীনে কাজ করেন, পদক্রমে?",dc_office,questions.csv
+17,জেলা প্রশাসনের প্রধান জেলা প্রশাসক।,dc_office,questions.csv
+17,উপজেলা প্রশাসনের প্রধান কর্মকর্তা ইউএনও।,uno_office,questions.csv
+17,উপজেলা প্রশাসনের প্রধান কর্মকর্তা আইজিপি।,uno_office,questions.csv
+17,দুর্নীতির অভিযোগ তদন্ত করে কোন প্রতিষ্ঠান?,anti_corruption_commission,questions.csv
+17,দুর্নীতি দমন কমিশনের হটলাইন নম্বর কোনটি?,anti_corruption_commission,questions.csv
+17,দুর্নীতি দমন কমিশন কোন আইনে গঠিত?,anti_corruption_commission,questions.csv
+17,দুর্নীতি দমন কমিশন কতজন কমিশনার নিয়ে গঠিত?,anti_corruption_commission,questions.csv
+17,সরকারি টাকার হিসাব নিরীক্ষা করেন কে?,auditor_general,questions.csv
+17,মহাহিসাব-নিরীক্ষক ও নিয়ন্ত্রকের বিধান সংবিধানের কোন অনুচ্ছেদে?,auditor_general,questions.csv
+17,মহাহিসাব-নিরীক্ষকের নিরীক্ষা প্রতিবেদন রাষ্ট্রপতি কোথায় পেশের ব্যবস্থা করেন?,auditor_general,questions.csv
+17,অ্যাটর্নি জেনারেল হতে কোন যোগ্যতা লাগে?,supreme_court,questions.csv
+17,দুর্নীতির অভিযোগ ১০৬ নম্বরে জানানো যায়।,anti_corruption_commission,questions.csv
+17,সরকারি হিসাব নিরীক্ষা করেন মহাহিসাব-নিরীক্ষক ও নিয়ন্ত্রক।,auditor_general,questions.csv
+17,দুর্নীতি দমন কমিশনের কমিশনারদের মেয়াদ কত বছর?,anti_corruption_commission,questions.csv
+17,সংসদে বাজেট পেশ করেন কে?,parliament,questions.csv
+17,জাতীয় বাজেট সাধারণত কোন মাসে সংসদে পেশ হয়?,parliament,questions.csv
+17,বাংলাদেশের কেন্দ্রীয় ব্যাংক কোনটি?,bangladesh_bank,questions.csv
+17,বাংলাদেশ ব্যাংকের প্রধানকে কী বলা হয়?,bangladesh_bank,questions.csv
+17,বাংলাদেশ ব্যাংকের প্রধান কার্যালয় ঢাকার কোথায়?,bangladesh_bank,questions.csv
+17,বেশির ভাগ কাগজের নোট বাজারে ইস্যু করে কোন প্রতিষ্ঠান?,bangladesh_bank,questions.csv
+17,বাংলাদেশ ব্যাংক কোন সালের আদেশে প্রতিষ্ঠিত?,bangladesh_bank,questions.csv
+17,আয়কর ও ভ্যাট আদায় করে কোন প্রতিষ্ঠান?,nbr,questions.csv
+17,দেশের জনশুমারি পরিচালনা করে কোন প্রতিষ্ঠান?,statistics_bureau,questions.csv
+17,জনশুমারি ও গৃহগণনা ২০২২-এর ন্যাশনাল রিপোর্ট অনুযায়ী দেশের মোট জনসংখ্যা প্রায় কত?,statistics_bureau,questions.csv
+17,বাংলাদেশে জনশুমারি সাধারণত কত বছর পরপর হয়?,statistics_bureau,questions.csv
+17,বাংলাদেশ ব্যাংক দেশের কেন্দ্রীয় ব্যাংক।,bangladesh_bank,questions.csv
+17,সোনালী ব্যাংক দেশের কেন্দ্রীয় ব্যাংক।,bangladesh_bank,questions.csv
+17,জাতীয় রাজস্ব বোর্ড আয়কর আদায় করে।,nbr,questions.csv
+17,বাংলাদেশ ব্যাংক আয়কর রিটার্ন নেয়।,nbr,questions.csv
+17,সর্বশেষ জনশুমারি হয় ২০২২ সালে।,statistics_bureau,questions.csv
+17,সর্বশেষ জনশুমারি হয় ১৯৯১ সালে।,statistics_bureau,questions.csv
+17,সরকারি সেবা নিয়ে অসন্তুষ্ট হলে অনলাইনে অভিযোগ জানানোর সরকারি ব্যবস্থার নাম কী?,grievance_redress_grs,questions.csv
+17,ইউনিয়ন পরিষদে অনলাইন সেবা ও কাগজ প্রিন্টের জন্য কোন কেন্দ্র আছে?,union_parishad,questions.csv
+17,জিআরএসে অভিযোগের নিষ্পত্তি না হলে নাগরিক কী করতে পারেন?,grievance_redress_grs,questions.csv
+17,পরিস্থিতি: উপজেলায় সরকারি সেবা পেতে দেরি হচ্ছে। উপজেলা প্রশাসনের প্রধান হিসেবে কাকে জানাবেন?,uno_office,questions.csv
+17,পরিস্থিতি: একটি সরকারি অফিসে সেবার জন্য ঘুষ চাওয়া হলো। কোন প্রতিষ্ঠানে জানাবেন?,anti_corruption_commission,questions.csv
+17,পরিস্থিতি: স্নাতক পাস তানিয়া প্রশাসন ক্যাডারে যোগ দিতে চান। তাঁকে কোন পরীক্ষা দিতে হবে?,public_service_commission,questions.csv
+17,পরিস্থিতি: জেলায় বন্যার ত্রাণ বিতরণ সমন্বয় করেন কে?,dc_office,questions.csv
+17,পরিস্থিতি: বাণিজ্যিক ব্যাংকের নিয়ম মানা হচ্ছে কি না দেখে কে?,bangladesh_bank,questions.csv
+17,পরিস্থিতি: কারখানার মালিক ভ্যাট দিতে চান। কোন প্রতিষ্ঠানে নিবন্ধন করবেন?,nbr,questions.csv
+17,পরিস্থিতি: বিদেশে বাংলাদেশের দূতাবাসে পাসপোর্ট সেবা নিতে হলে দূতাবাস কোন মন্ত্রণালয়ের অধীন?,passport_office,questions.csv
+17,পরিস্থিতি: গণনাকারী এসে পরিবারের সদস্যসংখ্যা জানতে চাইলেন। এটা কোন কাজের অংশ?,statistics_bureau,questions.csv
+17,পরিস্থিতি: মহাহিসাব-নিরীক্ষকের প্রতিবেদনে একটি মন্ত্রণালয়ের অনিয়ম ধরা পড়ল। সংসদের কোন কমিটি এটি খতিয়ে দেখে?,auditor_general,questions.csv
+17,সরকারি অফিসে ঘুষ চাইলে দুদকে অভিযোগ করা যায়।,anti_corruption_commission,questions.csv
+17,ঘুষ চাওয়া সরকারি অফিসের বৈধ ফি।,anti_corruption_commission,questions.csv
+17,জেলার ত্রাণ সমন্বয় করেন জেলা প্রশাসক।,dc_office,questions.csv
+17,কোনটি মন্ত্রণালয় নয়?,supreme_court,questions.csv
+17,দুর্নীতির অভিযোগ জানাতে হটলাইন ____।,anti_corruption_commission,questions.csv
+17,৩৫০ সদস্যের সংসদে রাষ্ট্রপতির অভিশংসনে অন্তত কত ভোট লাগবে (দুই-তৃতীয়াংশ)?,parliament,questions.csv
+17,বাংলাদেশ ব্যাংকের প্রধানকে গভর্নর বলা হয়।,bangladesh_bank,questions.csv
+17,জেলা প্রশাসককে সংক্ষেপে কী বলা হয়?,dc_office,spare.csv
+17,সরকারি কর্ম কমিশনকে ইংরেজি সংক্ষেপে কী বলে?,public_service_commission,spare.csv
+17,জাতীয় রাজস্ব বোর্ডকে ইংরেজি সংক্ষেপে কী বলে?,nbr,spare.csv
+18,বাংলা একাডেমি প্রতি বছর কোন মাসে বইমেলা আয়োজন করে?,bangla_academy,questions.csv
+18,বাংলা একাডেমি প্রতিষ্ঠিত হয় কোন সালে?,bangla_academy,questions.csv
+18,বাংলা একাডেমি কোন ঐতিহাসিক ভবনে প্রতিষ্ঠিত হয়?,bangla_academy,questions.csv
+18,বাংলা ভাষার প্রমিত বানানের নিয়ম ও অভিধান প্রকাশ করে কোন প্রতিষ্ঠান?,bangla_academy,questions.csv
+18,অমর একুশে বইমেলা ফেব্রুয়ারিতে হয়।,bangla_academy,questions.csv
+18,অমর একুশে বইমেলা আগস্টে হয়।,bangla_academy,questions.csv
+18,ঢাকার শাহবাগে কোন জাদুঘর আছে?,national_museum,questions.csv
+18,জাতীয় জাদুঘর ঢাকার শাহবাগে।,national_museum,questions.csv
+18,জাতীয় জাদুঘর সেন্ট মার্টিন দ্বীপে।,national_museum,questions.csv
+19,সংবিধানের ৯৪ অনুচ্ছেদে প্রতিষ্ঠিত দেশের সর্বোচ্চ আদালত কোনটি?,supreme_court,questions.csv
+19,সুপ্রিম কোর্ট কোন দুটি বিভাগ নিয়ে গঠিত?,supreme_court,questions.csv
+19,সুপ্রিম কোর্টের প্রধানকে কী বলা হয়?,supreme_court,questions.csv
+19,প্রধান বিচারপতিকে নিয়োগ দেন কে?,supreme_court,questions.csv
+19,সুপ্রিম কোর্টের বিচারকরা কত বছর বয়সে অবসর নেন?,supreme_court,questions.csv
+19,হাইকোর্ট বিভাগের রায়ের বিরুদ্ধে আপিল শোনে কোন আদালত?,supreme_court,questions.csv
+19,আপিল বিভাগের ঘোষিত আইন কার জন্য মানা বাধ্যতামূলক?,supreme_court,questions.csv
+19,আপিল বিভাগ নিজের রায় পুনর্বিবেচনা করতে পারে কোন অনুচ্ছেদে?,supreme_court,questions.csv
+19,রাষ্ট্রপতি কোনো আইনি প্রশ্নে সুপ্রিম কোর্টের মতামত চাইতে পারেন কোন অনুচ্ছেদে?,supreme_court,questions.csv
+19,'পূর্ণ ন্যায়বিচার' করার জন্য আপিল বিভাগ প্রয়োজনীয় আদেশ দিতে পারে কোন অনুচ্ছেদে?,supreme_court,questions.csv
+19,স্বাধীন বাংলাদেশের প্রথম প্রধান বিচারপতি কে ছিলেন?,supreme_court,questions.csv
+19,সুপ্রিম কোর্ট ভবন ঢাকার কোন এলাকায়?,supreme_court,questions.csv
+19,সুপ্রিম কোর্টের দুটি বিভাগ: আপিল ও হাইকোর্ট।,supreme_court,questions.csv
+19,প্রধান বিচারপতিকে নিয়োগ দেন রাষ্ট্রপতি।,supreme_court,questions.csv
+19,সুপ্রিম কোর্টের বিচারকদের অবসরের বয়স ৬৭ বছর।,supreme_court,questions.csv
+19,মৌলিক অধিকার লঙ্ঘিত হলে হাইকোর্ট বিভাগে যে আবেদন করা হয় তাকে কী বলে?,supreme_court,questions.csv
+19,রিট আবেদন কোন আদালতে করতে হয়?,supreme_court,questions.csv
+19,রিট আবেদন হাইকোর্ট বিভাগে করতে হয়।,supreme_court,questions.csv
+19,"জমিজমা, টাকাপয়সা বা চুক্তির বিরোধের মামলা কোন ধরনের?",district_court,questions.csv
+19,জেলার দেওয়ানি আদালতের প্রধান কে?,district_court,questions.csv
+19,জেলায় গুরুতর ফৌজদারি অপরাধের বিচার করে কোন আদালত?,district_court,questions.csv
+19,জেলার জুডিশিয়াল ম্যাজিস্ট্রেট আদালতের প্রধান কে?,district_court,questions.csv
+19,মহানগর এলাকায় ম্যাজিস্ট্রেট আদালতের প্রধান কে?,district_court,questions.csv
+19,দেওয়ানি আদালতের সবচেয়ে নিচের ধাপের বিচারকের পদ কোনটি?,district_court,questions.csv
+19,দেওয়ানি আদালতের বিচারকের পদগুলো নিচ থেকে ওপরে সাজাও।,district_court,questions.csv
+19,জমির বিরোধ দেওয়ানি মামলা।,district_court,questions.csv
+19,খুনের মামলা ফৌজদারি মামলা।,district_court,questions.csv
+19,খুনের মামলা পারিবারিক আদালতে হয়।,district_court,questions.csv
+19,জেলার দেওয়ানি আদালতের প্রধান জেলা জজ।,district_court,questions.csv
+19,জেলার দেওয়ানি আদালতের প্রধান ইউএনও।,district_court,questions.csv
+19,"তালাক, দেনমোহর ও ভরণপোষণের মামলা হয় কোন আদালতে?",district_court,questions.csv
+19,বর্তমান পারিবারিক আদালত আইনটি কোন সালের?,district_court,questions.csv
+19,সন্তানের অভিভাবকত্ব ও হেফাজতের মামলা কোন আদালতে শোনা হয়?,district_court,questions.csv
+19,পারিবারিক আদালতের বিচারক সাধারণত কোন পদের?,district_court,questions.csv
+19,ইউনিয়নে ছোটখাটো দেওয়ানি ও ফৌজদারি বিরোধ মেটায় কোন আদালত?,village_court,questions.csv
+19,গ্রাম আদালতের প্রধান কে?,village_court,questions.csv
+19,গ্রাম আদালত মোট কতজন সদস্য নিয়ে গঠিত হয়?,village_court,questions.csv
+19,গ্রাম আদালতে প্রত্যেক পক্ষ কতজন সদস্য মনোনয়ন দেয়?,village_court,questions.csv
+19,গ্রাম আদালত আইন সংশোধনের পর গ্রাম আদালত সর্বোচ্চ কত টাকা মূল্যের বিরোধ মেটাতে পারে?,village_court,questions.csv
+19,গ্রাম আদালতে কি আইনজীবী নিয়োগ দেওয়া যায়?,village_court,questions.csv
+19,দেনমোহরের মামলা পারিবারিক আদালতে হয়।,district_court,questions.csv
+19,দেনমোহরের মামলা সাইবার ট্রাইব্যুনালে হয়।,district_court,questions.csv
+19,গ্রাম আদালতের প্রধান ইউনিয়ন পরিষদের চেয়ারম্যান।,village_court,questions.csv
+19,গ্রাম আদালতে আইনজীবী লাগে না।,village_court,questions.csv
+19,"দেওয়ানি মামলা কীভাবে চলবে, তা বলে কোন আইন?",district_court,questions.csv
+19,থানায় এজাহার বা এফআইআর লিপিবদ্ধ হয় ফৌজদারি কার্যবিধির কোন ধারায়?,police_station,questions.csv
+19,কোনো অপরাধের খবর থানায় প্রথম লিখিতভাবে জানানোকে কী বলে?,police_station,questions.csv
+19,কিছু হারিয়ে গেলে বা হুমকি পেলে থানায় যে লিখিত তথ্য দেওয়া হয় তাকে কী বলে?,police_station,questions.csv
+19,দেওয়ানি মামলায় যিনি মামলা করেন তাঁকে কী বলে?,district_court,questions.csv
+19,দেওয়ানি মামলায় যাঁর বিরুদ্ধে মামলা হয় তাঁকে কী বলে?,district_court,questions.csv
+19,দেওয়ানি মামলার রায়ের পর আদালতের চূড়ান্ত আদেশকে কী বলে?,district_court,questions.csv
+19,জেলায় দেওয়ানি মামলায় সরকারের পক্ষে মামলা পরিচালনা করেন কে?,district_court,questions.csv
+19,একটি ফৌজদারি মামলার সাধারণ ধাপগুলো সাজাও।,police_station,questions.csv
+19,জিডি থানায় করা হয়।,police_station,questions.csv
+19,জিডি করতে হয় সুপ্রিম কোর্টে।,police_station,questions.csv
+19,দেওয়ানি মামলায় যিনি মামলা করেন তিনি বাদী।,district_court,questions.csv
+19,হাইকোর্ট বিভাগে মামলা পরিচালনার জন্য আইনজীবীকে কী করতে হয়?,supreme_court,questions.csv
+19,পরিস্থিতি: রাস্তায় মোবাইল ছিনতাই হলো। প্রথমে কোথায় জানাবেন?,police_station,questions.csv
+19,পরিস্থিতি: জাতীয় পরিচয়পত্র হারিয়ে গেছে। নতুন কপির জন্য আগে থানায় কী করবেন?,nid_wing,questions.csv
+19,পরিস্থিতি: স্বামী ভরণপোষণ দিচ্ছেন না। স্ত্রী কোন আদালতে মামলা করবেন?,district_court,questions.csv
+19,"পরিস্থিতি: প্রতিবেশীর গরু ফসল খেয়ে ফেলেছে, ক্ষতি সামান্য। দ্রুত মীমাংসার জন্য কোথায় যাবেন?",village_court,questions.csv
+19,"পরিস্থিতি: জমির সীমানা নিয়ে বিরোধ, ভাই আদালতে যেতে চান। কোন ধরনের মামলা হবে?",district_court,questions.csv
+19,"পরিস্থিতি: কাউকে বিনা কারণে আটকে রাখা হয়েছে, পরিবার তাঁর খোঁজ চায়। কোন আদালতে রিট করা যায়?",supreme_court,questions.csv
+19,পরিস্থিতি: থানা এজাহার নিতে চাইছে না। ভুক্তভোগী সরাসরি কোথায় নালিশ করতে পারেন?,police_station,questions.csv
+19,"পরিস্থিতি: বিচ্ছেদের পর সন্তান কার কাছে থাকবে, তা নিয়ে বিরোধ। কোন আদালত?",district_court,questions.csv
+19,পরিস্থিতি: আসামি জেলা ম্যাজিস্ট্রেট আদালতে জামিন পাননি। তিনি পরের ধাপে কোথায় জামিন চাইতে পারেন?,district_court,questions.csv
+19,ছোটখাটো স্থানীয় বিরোধ গ্রাম আদালতে মেটানো যায়।,village_court,questions.csv
+19,ছোটখাটো বিরোধের জন্যও সরাসরি আপিল বিভাগে যেতে হয়।,village_court,questions.csv
+19,ভরণপোষণের মামলা পারিবারিক আদালতে হয়।,district_court,questions.csv
+19,ভরণপোষণের মামলা সাইবার ট্রাইব্যুনালে হয়।,district_court,questions.csv
+19,হারানো কাগজের জন্য থানায় জিডি করা যায়।,police_station,questions.csv
+19,হারানো কাগজের জন্য হাইকোর্টে রিট করতে হয়।,police_station,questions.csv
+19,শব্দ আর অর্থ মেলাও।,police_station,questions.csv
+19,মামলার পক্ষ আর নাম মেলাও।,district_court,questions.csv
+19,"রিট আবেদন হয় হাইকোর্ট বিভাগে, সংবিধানের ____ অনুচ্ছেদে।",supreme_court,questions.csv
+19,গ্রাম আদালতের প্রধান ইউনিয়ন পরিষদের ____।,village_court,questions.csv
+19,সুপ্রিম কোর্টের বিচারকরা ____ বছর বয়সে অবসর নেন।,supreme_court,questions.csv
+19,একজন বিচারক ৪৫ বছর বয়সে সুপ্রিম কোর্টে নিয়োগ পেলে ৬৭ বছরে অবসরের আগে কত বছর দায়িত্ব পালন করবেন?,supreme_court,questions.csv
+19,গ্রাম আদালতের ৫ সদস্যের মধ্যে চেয়ারম্যান ছাড়া কতজন?,village_court,questions.csv
+19,আদালতের আদেশ অমান্য বা আদালতকে অসম্মান করলে কী হয়?,supreme_court,questions.csv
+19,নির্বাচন কমিশন কোনো আদালত নয়।,supreme_court,questions.csv
+19,নির্বাচন কমিশন দেশের সর্বোচ্চ আদালত।,supreme_court,questions.csv
+19,সুপ্রিম কোর্টের বিচারকদের সম্মান করে কী বলে সম্বোধন করা হয়?,supreme_court,questions.csv
+19,ছোট মামলা দ্রুত শেষ করতে আদালতের বাইরে মধ্যস্থতায় সাহায্য করে কোন সরকারি সংস্থা?,legal_aid_nlaso,questions.csv
+19,সুপ্রিম কোর্টের বিচারকদের বিচারপতি বলা হয়।,supreme_court,questions.csv
+19,থানায় যিনি মামলার তদন্ত করেন তাঁকে কী বলে?,police_station,spare.csv
+19,সুপ্রিম কোর্টের ____ বিভাগ সবচেয়ে ওপরের আদালত।,supreme_court,spare.csv
+20,বাংলাদেশে ই-পাসপোর্ট চালু হয় কোন সালে?,passport_office,questions.csv
+20,ই-পাসপোর্টের আবেদন কোথায় করা যায়?,passport_office,questions.csv
+20,ই-পাসপোর্টের ফি নির্ভর করে কোন কোন বিষয়ের ওপর?,passport_office,questions.csv
+20,৬৪ পৃষ্ঠার ৫ বছর মেয়াদি রেগুলার আর ৪৮ পৃষ্ঠার ৫ বছর মেয়াদি এক্সপ্রেস ই-পাসপোর্টের ফি তুলনা করলে কী দেখা যায়?,passport_office,questions.csv
+20,জমি কেনার পর সরকারি রেকর্ডে নিজের নাম তোলার প্রক্রিয়াকে কী বলে?,upazila_land_office,questions.csv
+20,"নামজারি অনুমোদনের পর ১,১০০ টাকা দিয়ে কী সংগ্রহ করতে হয়?",upazila_land_office,questions.csv
+20,"নামজারিতে আবেদন ফি, নোটিশ ফি আর ডিসিআর ফি মিলিয়ে মোট কত টাকা লাগে?",upazila_land_office,questions.csv
+20,ভূমি উন্নয়ন কর এখন কীভাবে দেওয়া যায়?,union_land_office,questions.csv
+20,এখন ভূমি উন্নয়ন কর আদায়ের বছর শুরু হয় কোন তারিখে?,union_land_office,questions.csv
+20,আয়কর দিতে প্রথমে কোন নম্বর নিতে হয়?,nbr,questions.csv
+20,২০২৬-২৭ অর্থবছরে সাধারণ করদাতার করমুক্ত আয়সীমা কত?,nbr,questions.csv
+20,পণ্য কেনার সময় বেশির ভাগ ক্ষেত্রে ভ্যাটের হার কত?,nbr,questions.csv
+20,আয়কর রিটার্ন অনলাইনে জমার ব্যবস্থাকে কী বলে?,nbr,questions.csv
+20,জমি কেনার পর নামজারি করতে হয়।,upazila_land_office,questions.csv
+20,জমি কেনার পর কোনো কাগজের দরকার হয় না।,upazila_land_office,questions.csv
+20,জমির খাজনা এখন অনলাইনে পরিশোধ করা যায়।,union_land_office,questions.csv
+20,২০২৬-২৭ অর্থবছরে করমুক্ত আয়সীমা ৩ লাখ ৭৫ হাজার টাকা।,nbr,questions.csv
+20,ভোক্তা অধিকার লঙ্ঘনের অভিযোগ প্রমাণ হলে জরিমানার একটি অংশ কে পান?,consumer_rights_dncrp,questions.csv
+20,তথ্য অধিকার আইনে আবেদনের জবাব না পেলে শেষ আপিল কোথায়?,information_commission,questions.csv
+20,বিনা মূল্যে আইনি পরামর্শের জন্য কোন নম্বরে ফোন করা যায়?,legal_aid_nlaso,questions.csv
+20,নারী নির্যাতনের শিকার হলে সহায়তার জন্য ২৪ ঘণ্টার কোন হেল্পলাইন আছে?,women_child_helpline_109,questions.csv
+20,জাতীয় মানবাধিকার কমিশন কোন সালের আইনে গঠিত?,nhrc,questions.csv
+20,ভেজাল বা বেশি দামের অভিযোগ ১৬১২১ নম্বরে জানানো যায়।,consumer_rights_dncrp,questions.csv
+20,ভেজাল পণ্যের অভিযোগ শুধু বিদেশি দূতাবাসে জানানো যায়।,consumer_rights_dncrp,questions.csv
+20,তথ্য অধিকার আইনে সাধারণত ২০ কার্যদিবসে তথ্য দিতে হয়।,information_commission,questions.csv
+20,সংসদের কোরাম পূর্ণ হতে কতজন সদস্য লাগে?,parliament,questions.csv
+20,সংসদে পাস হওয়া বিলে ১৫ দিনের মধ্যে রাষ্ট্রপতি সম্মতি না দিলে কী হয়?,parliament,questions.csv
+20,ভোটার তালিকা হালনাগাদ ও জাতীয় পরিচয়পত্র নিয়ে কাজ করে কোন প্রতিষ্ঠান?,nid_wing,questions.csv
+20,সংসদের দুই অধিবেশনের মাঝে ৬০ দিনের বেশি বিরতি থাকতে পারে না।,parliament,questions.csv
+20,জেলা প্রশাসক আর পুলিশ সুপারের মধ্যে কে জেলার প্রশাসনিক প্রধান?,dc_office,questions.csv
+20,১০৬ নম্বরে ফোন করে কী জানানো যায়?,anti_corruption_commission,questions.csv
+20,সরকারি কর্ম কমিশন কোন পরীক্ষার জন্য বেশি পরিচিত?,public_service_commission,questions.csv
+20,বাংলাদেশ ব্যাংকের প্রধান কার্যালয় কোন এলাকায়?,bangladesh_bank,questions.csv
+20,সরকারি হিসাব নিরীক্ষার সাংবিধানিক পদের নাম কী?,auditor_general,questions.csv
+20,রাষ্ট্রপতিকে অভিশংসনের প্রস্তাব পাস করতে ৩৫০ সদস্যের সংসদে ন্যূনতম কতজনের ভোট লাগে?,parliament,questions.csv
+20,সরকারি সেবার অভিযোগ অনলাইনে জানানোর ব্যবস্থার সংক্ষিপ্ত নাম কী?,grievance_redress_grs,questions.csv
+20,সবশেষ জনশুমারি কোন সালে হয়?,statistics_bureau,questions.csv
+20,"জেলা প্রশাসকের সংখ্যা ৬৪ জন, প্রতি জেলায় একজন।",dc_office,questions.csv
+20,বাংলা একাডেমি প্রতিষ্ঠার তারিখ কোনটি?,bangla_academy,questions.csv
+20,মৌলিক অধিকার রক্ষায় রিট শোনে সুপ্রিম কোর্টের কোন বিভাগ?,supreme_court,questions.csv
+20,ইউনিয়ন পরিষদ চেয়ারম্যানের নেতৃত্বে কোন আদালত বসে?,union_parishad,questions.csv
+20,দেনমোহর আদায়ের মামলা কোন আদালতে করতে হয়?,district_court,questions.csv
+20,থানায় অপরাধের প্রথম লিখিত খবরকে কী বলে?,police_station,questions.csv
+20,সুপ্রিম কোর্টের বিচারকদের অবসরের বয়স কত?,supreme_court,questions.csv
+20,গ্রাম আদালত কতজন সদস্য নিয়ে গঠিত?,village_court,questions.csv
+20,ঘটনা আর বছর মেলাও।,passport_office,questions.csv
+20,নির্বাচন কমিশনের দায়িত্বের বাইরে কোনটি?,election_commission,questions.csv
+20,সাধারণ ভ্যাটের হার ____ শতাংশ।,nbr,questions.csv
+20,"দুটি জমির নামজারিতে মোট কত টাকা সরকারি ফি লাগবে, প্রতিটি ১,১৭০ টাকা হলে?",upazila_land_office,questions.csv
+20,গ্রাম আদালতে চেয়ারম্যানসহ ৫ জন সদস্য থাকেন।,union_parishad,questions.csv
+20,গ্রাম আদালতে ৫০ জন বিচারক থাকেন।,union_parishad,questions.csv
+20,দেশের মুদ্রানীতি ঠিক করে কোন প্রতিষ্ঠান?,bangladesh_bank,spare.csv
+20,সংসদের মেয়াদ ____ বছর।,parliament,spare.csv
+20,জিনিস হারালে থানায় কী করবেন?,police_station,spare.csv

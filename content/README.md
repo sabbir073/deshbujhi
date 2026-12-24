@@ -40,3 +40,22 @@ Types: 85 multiple choice, 59 true or false, 22 fill the gap, 15 year or number,
 (articles 1 to 5, 48 and 65), Banglapedia, the 2026 holiday list and news
 reports for recent decisions. Questions that rest on a Wikipedia or news page
 are marked tier 3 so reviewers check them first.
+
+## Office cards
+
+`offices/offices.py` holds the 42 offices and helplines the levels teach. Each one is
+a card a player wins by passing its level, and an entry on the admin Offices page.
+`offices/build.py` turns it into:
+
+- `offices.sql`: the cards. An office whose key exists is left alone, so admin edits survive.
+- `question_offices.sql`: links questions to their office by level number and question
+  text, because question ids differ between servers. A question that already has an
+  office is left alone.
+- `offices.csv` and `question_offices.csv`: the same, as sheets for review.
+
+Load the levels first, then `offices.sql`, then `question_offices.sql`. To test:
+
+```
+python3 offices/build.py
+cd ../backend && CONTENT_DIR=../content go test ./internal/adminapi -run TestContentOffices -v
+```
