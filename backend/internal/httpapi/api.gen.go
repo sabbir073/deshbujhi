@@ -199,8 +199,11 @@ func (e PairSide) Valid() bool {
 
 // Defines values for QuestionType.
 const (
+	Gap       QuestionType = "gap"
 	Match     QuestionType = "match"
 	Mcq       QuestionType = "mcq"
+	Number    QuestionType = "number"
+	OddOneOut QuestionType = "odd_one_out"
 	Order     QuestionType = "order"
 	Scenario  QuestionType = "scenario"
 	TrueFalse QuestionType = "true_false"
@@ -209,9 +212,15 @@ const (
 // Valid indicates whether the value is a known member of the QuestionType enum.
 func (e QuestionType) Valid() bool {
 	switch e {
+	case Gap:
+		return true
 	case Match:
 		return true
 	case Mcq:
+		return true
+	case Number:
+		return true
+	case OddOneOut:
 		return true
 	case Order:
 		return true
@@ -1253,7 +1262,9 @@ type Question struct {
 	Items    []QuestionItem     `json:"items"`
 	PromptBn string             `json:"prompt_bn"`
 	PromptEn *string            `json:"prompt_en"`
-	Type     QuestionType       `json:"type"`
+
+	// Type gap, odd_one_out and number have options and are answered like mcq. Apps show an unknown type as mcq.
+	Type QuestionType `json:"type"`
 }
 
 // QuestionItem defines model for QuestionItem.
@@ -1269,7 +1280,7 @@ type QuestionReportRequest struct {
 	Reason ReportReason `json:"reason"`
 }
 
-// QuestionType defines model for QuestionType.
+// QuestionType gap, odd_one_out and number have options and are answered like mcq. Apps show an unknown type as mcq.
 type QuestionType string
 
 // RefreshRequest defines model for RefreshRequest.
@@ -1305,7 +1316,9 @@ type ReviewQuestion struct {
 	PromptBn string               `json:"prompt_bn"`
 	PromptEn *string              `json:"prompt_en"`
 	Selected []openapi_types.UUID `json:"selected"`
-	Type     QuestionType         `json:"type"`
+
+	// Type gap, odd_one_out and number have options and are answered like mcq. Apps show an unknown type as mcq.
+	Type QuestionType `json:"type"`
 }
 
 // Round defines model for Round.

@@ -34,7 +34,8 @@ type Answers map[uuid.UUID][]uuid.UUID
 // isCorrect marks one question against its answer key.
 func isCorrect(kind store.QuestionType, items []store.QuestionItem, selected []uuid.UUID) bool {
 	switch kind {
-	case store.QuestionTypeMcq, store.QuestionTypeTrueFalse, store.QuestionTypeScenario:
+	case store.QuestionTypeMcq, store.QuestionTypeTrueFalse, store.QuestionTypeScenario,
+		store.QuestionTypeGap, store.QuestionTypeOddOneOut, store.QuestionTypeNumber:
 		if len(selected) != 1 {
 			return false
 		}

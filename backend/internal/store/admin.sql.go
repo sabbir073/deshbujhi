@@ -149,7 +149,7 @@ func (q *Queries) AdminFlagQuestionsOfSource(ctx context.Context, sourceID *uuid
 }
 
 const adminGetLevel = `-- name: AdminGetLevel :one
-SELECT l.id, l.number, l.title_bn, l.title_en, l.target_difficulty, l.bank_size_target, l.rounds, l.questions_per_round, l.time_limit_seconds, l.pass_percent, l.min_to_publish, l.is_published, l.published_at, l.created_at, l.updated_at, l.subtitle_bn, l.subtitle_en, l.topic,
+SELECT l.id, l.number, l.title_bn, l.title_en, l.target_difficulty, l.bank_size_target, l.rounds, l.questions_per_round, l.time_limit_seconds, l.pass_percent, l.min_to_publish, l.is_published, l.published_at, l.created_at, l.updated_at, l.subtitle_bn, l.subtitle_en, l.topic, l.is_boss,
        (SELECT count(*) FROM questions q WHERE q.level_id = l.id AND q.status = 'published')::int AS approved,
        (SELECT count(*) FROM questions q WHERE q.level_id = l.id AND q.status <> 'retired')::int  AS questions
 FROM levels l
@@ -184,6 +184,7 @@ func (q *Queries) AdminGetLevel(ctx context.Context, id int32) (AdminGetLevelRow
 		&i.Level.SubtitleBn,
 		&i.Level.SubtitleEn,
 		&i.Level.Topic,
+		&i.Level.IsBoss,
 		&i.Approved,
 		&i.Questions,
 	)
@@ -191,7 +192,7 @@ func (q *Queries) AdminGetLevel(ctx context.Context, id int32) (AdminGetLevelRow
 }
 
 const adminGetLevelForUpdate = `-- name: AdminGetLevelForUpdate :one
-SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en, topic
+SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en, topic, is_boss
 FROM levels
 WHERE id = $1
 FOR UPDATE
@@ -219,12 +220,13 @@ func (q *Queries) AdminGetLevelForUpdate(ctx context.Context, id int32) (Level, 
 		&i.SubtitleBn,
 		&i.SubtitleEn,
 		&i.Topic,
+		&i.IsBoss,
 	)
 	return i, err
 }
 
 const adminGetSource = `-- name: AdminGetSource :one
-SELECT s.id, s.title_bn, s.url, s.kind, s.last_checked_on, s.changed_at, s.body_text, s.created_at, s.updated_at,
+SELECT s.id, s.title_bn, s.url, s.kind, s.last_checked_on, s.changed_at, s.body_text, s.created_at, s.updated_at, s.tier,
        (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.status <> 'retired')::int AS questions,
        (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.needs_recheck)::int       AS to_recheck
 FROM sources s
@@ -250,6 +252,7 @@ func (q *Queries) AdminGetSource(ctx context.Context, id uuid.UUID) (AdminGetSou
 		&i.Source.BodyText,
 		&i.Source.CreatedAt,
 		&i.Source.UpdatedAt,
+		&i.Source.Tier,
 		&i.Questions,
 		&i.ToRecheck,
 	)
@@ -510,7 +513,7 @@ func (q *Queries) AdminListLevels(ctx context.Context, since time.Time) ([]Admin
 }
 
 const adminListSources = `-- name: AdminListSources :many
-SELECT s.id, s.title_bn, s.url, s.kind, s.last_checked_on, s.changed_at, s.body_text, s.created_at, s.updated_at,
+SELECT s.id, s.title_bn, s.url, s.kind, s.last_checked_on, s.changed_at, s.body_text, s.created_at, s.updated_at, s.tier,
        (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.status <> 'retired')::int AS questions,
        (SELECT count(*) FROM questions q WHERE q.source_id = s.id AND q.needs_recheck)::int       AS to_recheck
 FROM sources s
@@ -543,6 +546,7 @@ func (q *Queries) AdminListSources(ctx context.Context) ([]AdminListSourcesRow, 
 			&i.Source.BodyText,
 			&i.Source.CreatedAt,
 			&i.Source.UpdatedAt,
+			&i.Source.Tier,
 			&i.Questions,
 			&i.ToRecheck,
 		); err != nil {

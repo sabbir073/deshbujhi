@@ -11,7 +11,7 @@ import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import type { AiDraft, AiDraftUpdate } from "@/lib/api/aiDrafts";
 import { errorMessage } from "@/lib/messages";
-import { MAX_QUESTION_DIFFICULTY, questionTypeLabels } from "@/lib/questions";
+import { hasOptions, MAX_QUESTION_DIFFICULTY, questionTypeLabels } from "@/lib/questions";
 
 const difficulties = Array.from({ length: MAX_QUESTION_DIFFICULTY }, (_, index) => index + 1);
 
@@ -27,7 +27,7 @@ type Props = {
 /** Changes a draft before it is kept. The type, the level and the source stay as they are. */
 export function DraftDialog({ draft, busy, failure, onSave, onClose }: Props) {
   const [question, setQuestion] = useState(draft.question);
-  const hasOptions = question.type === "mcq" || question.type === "scenario" || question.type === "true_false";
+  const withOptions = hasOptions(question.type);
 
   return (
     <Dialog open wide onClose={onClose} title="Edit draft" description={questionTypeLabels[question.type]}>
@@ -40,7 +40,7 @@ export function DraftDialog({ draft, busy, failure, onSave, onClose }: Props) {
           value={question.prompt_bn}
           onChange={(event) => setQuestion({ ...question, prompt_bn: event.target.value })}
         />
-        {hasOptions && (
+        {withOptions && (
           <OptionsEditor
             type={question.type}
             options={question.options}

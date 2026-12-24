@@ -2369,7 +2369,8 @@ components:
 
     QuestionType:
       type: string
-      enum: [mcq, true_false, match, order, scenario]
+      description: gap, odd_one_out and number have options and are answered like mcq. Apps show an unknown type as mcq.
+      enum: [mcq, true_false, match, order, scenario, gap, odd_one_out, number]
 
     PairSide:
       type: string

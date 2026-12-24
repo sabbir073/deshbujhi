@@ -70,18 +70,26 @@ WHERE q.id = $1
 -- name: AdminSourceExists :one
 SELECT EXISTS (SELECT 1 FROM sources WHERE id = $1);
 
+-- name: AdminSubjectExists :one
+SELECT EXISTS (SELECT 1 FROM subjects WHERE key = $1);
+
+-- name: AdminListSubjectNames :many
+SELECT key, name_bn, name_en
+FROM subjects;
+
 -- name: AdminOfficeExists :one
 SELECT EXISTS (SELECT 1 FROM offices WHERE key = $1);
 
 -- name: AdminInsertQuestion :one
 INSERT INTO questions (level_id, event_key, type, prompt_bn, prompt_en, explanation_bn, action_card, difficulty,
                        source_id, source_ref, source_quote, office_key, area_note, checked_on,
-                       origin, written_by, created_at, updated_at)
+                       origin, written_by, subject_id, created_at, updated_at)
 VALUES (sqlc.narg(level_id)::int, sqlc.narg(event_key)::text, sqlc.arg(type), sqlc.arg(prompt_bn), sqlc.narg(prompt_en), sqlc.arg(explanation_bn),
         sqlc.narg(action_card), sqlc.arg(difficulty),
         sqlc.narg(source_id), sqlc.arg(source_ref), sqlc.arg(source_quote), sqlc.narg(office_key),
         sqlc.arg(area_note), sqlc.narg(checked_on),
-        sqlc.arg(origin), sqlc.narg(written_by), sqlc.arg(now), sqlc.arg(now))
+        sqlc.arg(origin), sqlc.narg(written_by),
+        (SELECT s.id FROM subjects s WHERE s.key = sqlc.narg(subject_key)::text), sqlc.arg(now), sqlc.arg(now))
 RETURNING id, number;
 
 -- name: AdminUpdateQuestion :exec
@@ -101,13 +109,18 @@ SET level_id       = sqlc.narg(level_id)::int,
     office_key     = sqlc.narg(office_key),
     area_note      = sqlc.arg(area_note),
     checked_on     = sqlc.narg(checked_on),
+    -- A request without a subject keeps the one the question has.
+    subject_id     = CASE
+                         WHEN sqlc.narg(subject_key)::text IS NULL THEN subject_id
+                         ELSE (SELECT s.id FROM subjects s WHERE s.key = sqlc.narg(subject_key)::text)
+        END,
     status         = sqlc.arg(status),
     version        = version + 1,
     written_by     = sqlc.narg(written_by),
     first_approval = NULL,
     published_at   = NULL,
     updated_at     = sqlc.arg(now)
-WHERE id = sqlc.arg(id);
+WHERE questions.id = sqlc.arg(id);
 
 -- name: AdminListQuestionItems :many
 SELECT *

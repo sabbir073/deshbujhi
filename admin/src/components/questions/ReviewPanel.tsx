@@ -23,6 +23,9 @@ function checklistFor(question: Question): string[] {
     true_false: "The statement is clearly true or clearly false",
     order: "The steps can only go in this order",
     match: "Each item fits only its own pair",
+    gap: "Only one option fits the gap",
+    odd_one_out: "Exactly one option does not belong",
+    number: "Only one option is the right year or number",
   };
   return [
     "Answer matches the official source",

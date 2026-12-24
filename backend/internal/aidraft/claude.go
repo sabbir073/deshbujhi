@@ -48,8 +48,11 @@ The kinds of question, in the "type" field:
 - scenario: a short situation from everyday life ("রহিম সাহেবের ...") followed by what the person should do or where to go, with 2 to 4 options and exactly one correct.
 - order: a process whose steps the source gives in order. "steps" holds 3 to 6 steps in the correct order, and the prompt asks the player to arrange them.
 - match: "pairs" holds 3 to 5 pairs that belong together, such as a task and its office. No text appears on the same side twice.
+- gap: a sentence from or close to the source with "____" where a word or phrase is missing, and exactly 4 options for the gap, one correct.
+- odd_one_out: the prompt asks which one does not belong, such as which is not a constitutional body. Exactly 4 options; the correct one is the one that does not belong.
+- number: the answer is a year, date or number stated in the source. Exactly 4 options that are close to each other, one correct.
 
-Fields that do not belong to the type stay empty lists: "steps" and "pairs" for mcq, true_false and scenario; "options" and "pairs" for order; "options" and "steps" for match.
+Fields that do not belong to the type stay empty lists: "steps" and "pairs" for mcq, true_false, scenario, gap, odd_one_out and number; "options" and "pairs" for order; "options" and "steps" for match.
 
 The other fields:
 
@@ -155,7 +158,7 @@ func task(req Request) string {
 // afterwards in code, as the schema language of the API does not carry them.
 var answerSchema = object(map[string]any{
 	"questions": list(object(map[string]any{
-		"type":           map[string]any{"type": "string", "enum": []string{"mcq", "true_false", "scenario", "order", "match"}},
+		"type":           map[string]any{"type": "string", "enum": []string{"mcq", "true_false", "scenario", "order", "match", "gap", "odd_one_out", "number"}},
 		"prompt_bn":      textField,
 		"options":        list(object(map[string]any{"text_bn": textField, "correct": map[string]any{"type": "boolean"}})),
 		"steps":          list(textField),

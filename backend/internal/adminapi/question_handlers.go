@@ -177,6 +177,7 @@ func (s *Server) addQuestion(
 		CheckedOn:     dayOrNil(input.checkedOn),
 		Origin:        origin,
 		WrittenBy:     &by.ID,
+		SubjectKey:    input.subjectKey,
 		Now:           now,
 	})
 	if err != nil {
@@ -240,6 +241,7 @@ func (s *Server) AdminUpdateQuestion(w http.ResponseWriter, r *http.Request, que
 			CheckedOn:     dayOrNil(input.checkedOn),
 			Status:        status,
 			WrittenBy:     &current.member.ID,
+			SubjectKey:    input.subjectKey,
 			Now:           s.now(),
 		})
 		if err != nil {
@@ -464,6 +466,15 @@ func checkLinks(ctx context.Context, q *store.Queries, input questionInput) (*in
 		}
 		if !exists {
 			return nil, errInvalidQuestion.because("This office does not exist any more.")
+		}
+	}
+	if input.subjectKey != nil {
+		exists, err := q.AdminSubjectExists(ctx, *input.subjectKey)
+		if err != nil {
+			return nil, err
+		}
+		if !exists {
+			return nil, errInvalidQuestion.because("There is no subject with this key.")
 		}
 	}
 	return levelID, nil

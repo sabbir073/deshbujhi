@@ -520,8 +520,11 @@ func (e QuestionStatus) Valid() bool {
 
 // Defines values for QuestionType.
 const (
+	Gap       QuestionType = "gap"
 	Match     QuestionType = "match"
 	Mcq       QuestionType = "mcq"
+	Number    QuestionType = "number"
+	OddOneOut QuestionType = "odd_one_out"
 	Order     QuestionType = "order"
 	Scenario  QuestionType = "scenario"
 	TrueFalse QuestionType = "true_false"
@@ -530,9 +533,15 @@ const (
 // Valid indicates whether the value is a known member of the QuestionType enum.
 func (e QuestionType) Valid() bool {
 	switch e {
+	case Gap:
+		return true
 	case Match:
 		return true
 	case Mcq:
+		return true
+	case Number:
+		return true
+	case OddOneOut:
 		return true
 	case Order:
 		return true
@@ -665,8 +674,11 @@ func (e SessionStep) Valid() bool {
 // Defines values for SourceKind.
 const (
 	Act     SourceKind = "act"
+	Book    SourceKind = "book"
 	Gazette SourceKind = "gazette"
+	News    SourceKind = "news"
 	Other   SourceKind = "other"
+	Report  SourceKind = "report"
 	Rule    SourceKind = "rule"
 	Website SourceKind = "website"
 )
@@ -676,9 +688,15 @@ func (e SourceKind) Valid() bool {
 	switch e {
 	case Act:
 		return true
+	case Book:
+		return true
 	case Gazette:
 		return true
+	case News:
+		return true
 	case Other:
+		return true
+	case Report:
 		return true
 	case Rule:
 		return true
@@ -1859,11 +1877,16 @@ type Question struct {
 	Status QuestionStatus `json:"status"`
 
 	// Steps The steps of a put in order question (3 to 6), in the right order.
-	Steps         []string     `json:"steps"`
-	TimesAnswered int          `json:"times_answered"`
-	Type          QuestionType `json:"type"`
-	UpdatedAt     time.Time    `json:"updated_at"`
-	Version       int          `json:"version"`
+	Steps []string `json:"steps"`
+
+	// SubjectKey The key of the subject area or topic the question is about, such as liberation_war. Left out, an update keeps the question's subject.
+	SubjectKey    *string `json:"subject_key,omitempty"`
+	TimesAnswered int     `json:"times_answered"`
+
+	// Type gap (a sentence with a gap), odd_one_out (the one that does not belong) and number (a year or number among close values) have four options and are answered like mcq.
+	Type      QuestionType `json:"type"`
+	UpdatedAt time.Time    `json:"updated_at"`
+	Version   int          `json:"version"`
 
 	// WrittenBy Who wrote the current version. That member may not approve it.
 	WrittenBy *MemberRef `json:"written_by"`
@@ -1930,8 +1953,13 @@ type QuestionInput struct {
 	SourceRef string `json:"source_ref"`
 
 	// Steps The steps of a put in order question (3 to 6), in the right order.
-	Steps []string     `json:"steps"`
-	Type  QuestionType `json:"type"`
+	Steps []string `json:"steps"`
+
+	// SubjectKey The key of the subject area or topic the question is about, such as liberation_war. Left out, an update keeps the question's subject.
+	SubjectKey *string `json:"subject_key,omitempty"`
+
+	// Type gap (a sentence with a gap), odd_one_out (the one that does not belong) and number (a year or number among close values) have four options and are answered like mcq.
+	Type QuestionType `json:"type"`
 }
 
 // QuestionList defines model for QuestionList.
@@ -1986,13 +2014,15 @@ type QuestionRow struct {
 
 	// Status Only approved questions are played.
 	Status QuestionStatus `json:"status"`
-	Type   QuestionType   `json:"type"`
+
+	// Type gap (a sentence with a gap), odd_one_out (the one that does not belong) and number (a year or number among close values) have four options and are answered like mcq.
+	Type QuestionType `json:"type"`
 }
 
 // QuestionStatus Only approved questions are played.
 type QuestionStatus string
 
-// QuestionType defines model for QuestionType.
+// QuestionType gap (a sentence with a gap), odd_one_out (the one that does not belong) and number (a year or number among close values) have four options and are answered like mcq.
 type QuestionType string
 
 // ReasonRequest defines model for ReasonRequest.
@@ -2137,8 +2167,10 @@ type SessionStep string
 // Source defines model for Source.
 type Source struct {
 	// BodyText The text of the source, for the AI draft tool. Left empty in lists.
-	BodyText      string             `json:"body_text"`
-	Id            openapi_types.UUID `json:"id"`
+	BodyText string             `json:"body_text"`
+	Id       openapi_types.UUID `json:"id"`
+
+	// Kind book is a standard reference such as Banglapedia or a school textbook; report is a report such as one of the UN; news is a newspaper report, used only for recent events.
 	Kind          SourceKind         `json:"kind"`
 	LastCheckedOn openapi_types.Date `json:"last_checked_on"`
 
@@ -2162,15 +2194,17 @@ type SourceChangedRequest struct {
 
 // SourceInput defines model for SourceInput.
 type SourceInput struct {
-	BodyText *string    `json:"body_text,omitempty"`
-	Kind     SourceKind `json:"kind"`
-	TitleBn  string     `json:"title_bn"`
+	BodyText *string `json:"body_text,omitempty"`
+
+	// Kind book is a standard reference such as Banglapedia or a school textbook; report is a report such as one of the UN; news is a newspaper report, used only for recent events.
+	Kind    SourceKind `json:"kind"`
+	TitleBn string     `json:"title_bn"`
 
 	// Url An https link, or empty.
 	Url string `json:"url"`
 }
 
-// SourceKind defines model for SourceKind.
+// SourceKind book is a standard reference such as Banglapedia or a school textbook; report is a report such as one of the UN; news is a newspaper report, used only for recent events.
 type SourceKind string
 
 // SourceList defines model for SourceList.

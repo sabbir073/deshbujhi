@@ -7,7 +7,16 @@ type QuestionInput = Schemas["QuestionInput"];
 type QuestionEvent = Schemas["QuestionEvent"];
 type QuestionOrigin = Schemas["QuestionOrigin"];
 
-export const questionTypes: QuestionType[] = ["mcq", "true_false", "scenario", "order", "match"];
+export const questionTypes: QuestionType[] = [
+  "mcq",
+  "true_false",
+  "scenario",
+  "order",
+  "match",
+  "gap",
+  "odd_one_out",
+  "number",
+];
 
 export const questionTypeLabels: Record<QuestionType, string> = {
   mcq: "Multiple choice",
@@ -15,7 +24,17 @@ export const questionTypeLabels: Record<QuestionType, string> = {
   scenario: "Scenario",
   order: "Put in order",
   match: "Match pairs",
+  gap: "Fill the gap",
+  odd_one_out: "Odd one out",
+  number: "Year or number",
 };
+
+/** The types answered by picking one of their options. */
+const choiceTypes: QuestionType[] = ["mcq", "true_false", "scenario", "gap", "odd_one_out", "number"];
+
+export function hasOptions(type: QuestionType): boolean {
+  return choiceTypes.includes(type);
+}
 
 export const questionStatusBadges: Record<Schemas["QuestionStatus"], { label: string; tone: Tone }> = {
   draft: { label: "Draft", tone: "neutral" },
@@ -100,8 +119,11 @@ export function withType(input: QuestionInput, type: QuestionType): QuestionInpu
       ];
       break;
     case "mcq":
-    case "scenario": {
-      const kept = input.type === "mcq" || input.type === "scenario" ? input.options : [];
+    case "scenario":
+    case "gap":
+    case "odd_one_out":
+    case "number": {
+      const kept = hasOptions(input.type) && input.type !== "true_false" ? input.options : [];
       next.options = [...kept, ...blankOptions(MCQ_OPTIONS)].slice(0, MCQ_OPTIONS);
       break;
     }

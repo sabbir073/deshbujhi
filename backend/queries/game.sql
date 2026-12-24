@@ -23,9 +23,13 @@ WHERE user_id = $1
   AND is_current;
 
 -- name: PickQuestions :many
--- Unseen questions first, then ones answered wrong, then the ones seen longest ago.
-SELECT q.id
+-- The candidates for a draw, best first: unseen questions, then ones answered wrong,
+-- then the ones seen longest ago. The draw then picks by the zone's difficulty mix.
+-- topic_id is the question's subject only when that is a topic under an area: a level is
+-- mostly about one area, so only topics are limited per round.
+SELECT q.id, q.difficulty, t.id AS topic_id, q.fact_card_id, q.type
 FROM questions q
+         LEFT JOIN subjects t ON t.id = q.subject_id AND t.parent_id IS NOT NULL
          LEFT JOIN user_seen_questions s ON s.question_id = q.id AND s.user_id = sqlc.arg(user_id)
 WHERE q.level_id = sqlc.arg(level_id)::int
   AND q.status = 'published'
@@ -33,6 +37,12 @@ WHERE q.level_id = sqlc.arg(level_id)::int
   AND q.id <> ALL (sqlc.arg(exclude_ids)::uuid[])
 ORDER BY (s.question_id IS NOT NULL), COALESCE(s.last_correct, false), s.last_seen_at NULLS FIRST, random()
 LIMIT sqlc.arg(max_count);
+
+-- name: GetZoneMix :one
+-- How many questions of each difficulty step a round of the level holds.
+SELECT difficulty_mix
+FROM zones
+WHERE sqlc.arg(level_number)::int BETWEEN first_level AND last_level;
 
 -- name: CreateSet :one
 INSERT INTO user_level_sets (user_id, level_id, set_no, question_ids)

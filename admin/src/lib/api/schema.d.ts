@@ -1745,8 +1745,11 @@ export interface components {
             delete_url: string;
             support_email: string;
         };
-        /** @enum {string} */
-        SourceKind: "act" | "rule" | "gazette" | "website" | "other";
+        /**
+         * @description book is a standard reference such as Banglapedia or a school textbook; report is a report such as one of the UN; news is a newspaper report, used only for recent events.
+         * @enum {string}
+         */
+        SourceKind: "act" | "rule" | "gazette" | "website" | "book" | "report" | "news" | "other";
         /**
          * @description check_due: nobody compared the source with its questions for 30 days. changed: the source was found changed and its questions wait for a recheck.
          * @enum {string}
@@ -1847,8 +1850,11 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
-        /** @enum {string} */
-        QuestionType: "mcq" | "true_false" | "scenario" | "order" | "match";
+        /**
+         * @description gap (a sentence with a gap), odd_one_out (the one that does not belong) and number (a year or number among close values) have four options and are answered like mcq.
+         * @enum {string}
+         */
+        QuestionType: "mcq" | "true_false" | "scenario" | "order" | "match" | "gap" | "odd_one_out" | "number";
         /**
          * @description Only approved questions are played.
          * @enum {string}
@@ -1900,6 +1906,8 @@ export interface components {
             level_number: number;
             /** @description The special day whose quiz asks the question. Only with level_number 0. */
             event_key?: string;
+            /** @description The key of the subject area or topic the question is about, such as liberation_war. Left out, an update keeps the question's subject. */
+            subject_key?: string;
             prompt_bn: string;
             prompt_en: string;
             /** @description Why the answer is right, shown after the round. */

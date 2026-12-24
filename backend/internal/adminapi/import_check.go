@@ -21,6 +21,7 @@ var importColumns = []string{
 	"level", "type", "question",
 	"option_a", "option_b", "option_c", "option_d", "option_e", "option_f",
 	"correct", "explanation", "source", "source_ref", "office", "action", "difficulty",
+	"subject", "source_quote",
 }
 
 // neededColumns are the columns a file cannot do without. The others may be left out.
@@ -29,8 +30,9 @@ var neededColumns = []string{"level", "type", "question", "option_a", "option_b"
 // templateNotes explain the columns in the template itself. Rows that start with # are skipped.
 var templateNotes = []string{
 	"# Rows that start with # are notes. They are not imported, so you can leave them in.",
-	"# type: mcq, true_false, scenario, order or match.",
-	"# mcq: fill option_a to option_d, and write the letter of the right one (A to D) in correct.",
+	"# type: mcq, true_false, scenario, order, match, gap, odd_one_out or number.",
+	"# mcq, gap, odd_one_out and number: fill option_a to option_d, and write the letter of the right one (A to D) in correct.",
+	"# gap: a sentence with ____ where the missing words go. odd_one_out: the right option is the one that does not belong. number: four close years or numbers.",
 	"# scenario: fill 2 to 4 options, and write the letter of the right one in correct.",
 	"# true_false: write true or false in correct, and leave the options empty.",
 	"# order: write the steps in the right order in option_a to option_f (3 to 6), and leave correct empty.",
@@ -38,6 +40,7 @@ var templateNotes = []string{
 	"# source: the title of a source in the Sources library, exactly as it is written there. source_ref is the section or page.",
 	"# office (optional): the name of an office in the Offices directory. action (optional): what the player can do now.",
 	"# difficulty (optional): 1 to 5. Empty means 1.",
+	"# subject (optional): the key or name of a subject area or topic, such as liberation_war. source_quote (optional): the passage of the source that proves the answer.",
 }
 
 var importTypes = map[string]QuestionType{
@@ -51,6 +54,11 @@ var importTypes = map[string]QuestionType{
 	"put_in_order":    Order,
 	"match":           Match,
 	"match_pairs":     Match,
+	"gap":             Gap,
+	"fill_the_gap":    Gap,
+	"odd_one_out":     OddOneOut,
+	"number":          Number,
+	"year":            Number,
 }
 
 // The letters of the options, as they are written in English and in Bangla.
@@ -78,6 +86,8 @@ type importLookup struct {
 	sources map[string]uuid.UUID
 	// The key of an office by its key and by both of its names.
 	offices map[string]string
+	// The key of a subject by its key and by both of its names.
+	subjects map[string]string
 	// The number of the question that already asks a text, keyed by sameText.
 	prompts map[string]int32
 }
@@ -232,6 +242,16 @@ func readImportRow(row importRow, known importLookup) (QuestionInput, *rowProble
 			return input, problemIn("office", "Office is not in the offices directory")
 		}
 		input.OfficeKey = &key
+	}
+	if subject := row.get("subject"); subject != "" {
+		key, ok := known.subjects[strings.ToLower(subject)]
+		if !ok {
+			return input, problemIn("subject", "Subject is not one of the subject areas or topics")
+		}
+		input.SubjectKey = &key
+	}
+	if input.SourceQuote = row.get("source_quote"); !within(input.SourceQuote, sourceQuoteMax) {
+		return input, problemIn("source_quote", "Source quote is longer than %d characters", sourceQuoteMax)
 	}
 	if input.ActionBn = row.get("action"); !within(input.ActionBn, actionMax) {
 		return input, problemIn("action", "Action is longer than %d characters", actionMax)

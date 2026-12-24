@@ -267,3 +267,48 @@ func TestQuestionImport(t *testing.T) {
 		expect(t, editor.do(t, http.MethodGet, "/admin/v1/question-imports/open", nil), http.StatusNoContent, "")
 	})
 }
+
+func TestCheckImportNewTypesAndSubject(t *testing.T) {
+	sourceID := uuid.New()
+	known := importLookup{
+		levels:   map[int]bool{1: true},
+		sources:  map[string]uuid.UUID{"বাংলাপিডিয়া": sourceID},
+		offices:  map[string]string{},
+		subjects: map[string]string{"liberation_war": "liberation_war", "মুক্তিযুদ্ধ ১৯৭১": "liberation_war"},
+		prompts:  map[string]int32{},
+	}
+	header := []string{"level", "type", "question", "option_a", "option_b", "option_c", "option_d",
+		"correct", "explanation", "source", "subject", "source_quote", "difficulty"}
+	rows := [][]string{
+		header,
+		{"1", "gap", "মুজিবনগর সরকার শপথ নেয় ____ এপ্রিল ১৯৭১।", "১০", "১৭", "২৬", "৩০", "B", "১৭ এপ্রিল শপথ নেয়।", "বাংলাপিডিয়া", "মুক্তিযুদ্ধ ১৯৭১", "১৭ এপ্রিল ১৯৭১ শপথ গ্রহণ করে", "2"},
+		{"1", "odd_one_out", "কোনটি বীরশ্রেষ্ঠ নন?", "ক", "খ", "গ", "ঘ", "D", "ব্যাখ্যা", "বাংলাপিডিয়া", "liberation_war", "", ""},
+		{"1", "year", "বিজয় দিবস কোন সালে?", "১৯৬৯", "১৯৭০", "১৯৭১", "১৯৭২", "C", "ব্যাখ্যা", "বাংলাপিডিয়া", "", "", ""},
+		{"1", "number", "কতটি সেক্টর ছিল?", "৯", "১০", "১১", "১২", "C", "ব্যাখ্যা", "বাংলাপিডিয়া", "no_such_subject", "", ""},
+		{"1", "gap", "তিনটি মাত্র?", "ক", "খ", "গ", "", "A", "ব্যাখ্যা", "বাংলাপিডিয়া", "", "", ""},
+	}
+	result, err := checkImport(rows, known)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.good) != 3 || len(result.problems) != 2 {
+		t.Fatalf("got %d good and %d problems: %+v", len(result.good), len(result.problems), result.problems)
+	}
+	gap := result.good[0]
+	if gap.Type != Gap || !gap.Options[1].Correct || gap.SubjectKey == nil || *gap.SubjectKey != "liberation_war" ||
+		gap.SourceQuote != "১৭ এপ্রিল ১৯৭১ শপথ গ্রহণ করে" || gap.Difficulty != 2 {
+		t.Errorf("gap row = %+v", gap)
+	}
+	if odd := result.good[1]; odd.Type != OddOneOut || !odd.Options[3].Correct {
+		t.Errorf("odd one out row = %+v", odd)
+	}
+	if year := result.good[2]; year.Type != Number || year.SubjectKey != nil {
+		t.Errorf("year row = %+v", year)
+	}
+	if p := result.problems[0]; p.Column != "subject" {
+		t.Errorf("first problem = %+v, want the subject", p)
+	}
+	if p := result.problems[1]; p.Column != "option_d" {
+		t.Errorf("second problem = %+v, want the missing fourth option", p)
+	}
+}

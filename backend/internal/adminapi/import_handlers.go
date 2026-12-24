@@ -284,10 +284,11 @@ func packImport(result importResult) (goodRows, problems []byte, err error) {
 // loadImportLookup reads the levels, sources, offices and questions a file is checked against.
 func loadImportLookup(ctx context.Context, q *store.Queries) (importLookup, error) {
 	known := importLookup{
-		levels:  map[int]bool{},
-		sources: map[string]uuid.UUID{},
-		offices: map[string]string{},
-		prompts: map[string]int32{},
+		levels:   map[int]bool{},
+		sources:  map[string]uuid.UUID{},
+		offices:  map[string]string{},
+		subjects: map[string]string{},
+		prompts:  map[string]int32{},
 	}
 	levels, err := q.AdminListLevelNumbers(ctx)
 	if err != nil {
@@ -313,6 +314,15 @@ func loadImportLookup(ctx context.Context, q *store.Queries) (importLookup, erro
 	for _, office := range offices {
 		for _, name := range []string{office.Key, office.NameBn, office.NameEn} {
 			known.offices[strings.ToLower(strings.TrimSpace(name))] = office.Key
+		}
+	}
+	subjects, err := q.AdminListSubjectNames(ctx)
+	if err != nil {
+		return known, err
+	}
+	for _, subject := range subjects {
+		for _, name := range []string{subject.Key, subject.NameBn, subject.NameEn} {
+			known.subjects[strings.ToLower(strings.TrimSpace(name))] = subject.Key
 		}
 	}
 	prompts, err := q.AdminListQuestionPrompts(ctx)
