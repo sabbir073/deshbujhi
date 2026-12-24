@@ -279,4 +279,9 @@
     <string name="round_next_question">Next question</string>
     <string name="round_last_minute_all">Last minute! All questions answered</string>
     <string name="result_play_round">Play round %1$s</string>
+    <string name="review_practise">Practise the mistakes</string>
+    <string name="review_numbered">%1$s. %2$s</string>
+    <string name="review_pill_right">Question %1$s, right</string>
+    <string name="review_pill_wrong">Question %1$s, wrong</string>
+    <string name="review_extra">%1$s: %2$s</string>
 </resources>

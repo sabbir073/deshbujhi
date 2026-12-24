@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,6 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,18 +52,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.Avatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
-import com.smartlab.deshbujhi.core.designsystem.component.FrameArt
-import com.smartlab.deshbujhi.core.designsystem.component.FramedAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
@@ -66,7 +67,12 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshSelectField
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTextField
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FieldState
+import com.smartlab.deshbujhi.core.designsystem.component.FrameArt
+import com.smartlab.deshbujhi.core.designsystem.component.FramedAvatar
+import com.smartlab.deshbujhi.core.designsystem.component.IconTile
+import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.AreaType
 import com.smartlab.deshbujhi.core.model.District
 import java.text.Collator
@@ -135,18 +141,7 @@ private fun ProfileSetupScreen(
                     .padding(horizontal = 24.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                if (state.editing) {
-                    EditAvatar(state.avatar, state.frame, Modifier.align(Alignment.CenterHorizontally))
-                    AvatarRow(selected = state.avatar, onPick = onAvatar, size = 44.dp)
-                } else {
-                    Text(
-                        stringResource(R.string.start_profile_pick_avatar),
-                        style = DeshTheme.typography.titleSmall,
-                        color = colors.textPrimary,
-                    )
-                    AvatarRow(selected = state.avatar, onPick = onAvatar)
-                }
-
+                AvatarCard(state.avatar, state.frame, onAvatar)
                 DeshTextField(
                     value = state.name,
                     onValueChange = onName,
@@ -204,65 +199,76 @@ private fun ProfileSetupScreen(
     }
 }
 
-/** The picture as others see it, with the frame the player wears, and a pencil that says it can change. */
+/** The picture as others see it, with the frame the player wears, and the others to change to. */
 @Composable
-private fun EditAvatar(avatar: String, frame: String?, modifier: Modifier = Modifier) {
-    val colors = DeshTheme.colors
-    Box(modifier.size(112.dp)) {
-        FramedAvatar(AvatarArt.of(avatar, avatar), 112.dp, colors.success, frame = FrameArt.of(frame))
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .size(36.dp)
-                .background(colors.surface, CircleShape)
-                .padding(3.dp)
-                .background(colors.primary, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(DeshIcons.Edit), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+private fun AvatarCard(selected: String, frame: String?, onPick: (String) -> Unit) {
+    val sky = scenePalette().sky
+    val current = AvatarArt.of(selected, selected)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(Radius.xl)
+            .drawBehind {
+                // The sun of the landscapes stands behind the picture, its rings run on under the choices.
+                drawRect(sky[0])
+                val sun = Offset(AVATAR_CENTRE.toPx(), size.height / 2)
+                AVATAR_RINGS.forEachIndexed { index, radius -> drawCircle(sky[index + 1], radius.toPx(), sun) }
+            }
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(AVATAR_CENTRE * 2), contentAlignment = Alignment.Center) {
+            FramedAvatar(current, 100.dp, DeshTheme.colors.gold, frame = FrameArt.of(frame))
         }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                stringResource(R.string.start_profile_pick_avatar),
+                style = DeshTheme.typography.titleSmall,
+                color = Color.White,
+            )
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(end = 14.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                AvatarArt.entries.withIndex().chunked(2).forEach { pair ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        pair.forEach { (index, art) -> AvatarChoice(art, index + 1, art == current, onPick) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val AVATAR_CENTRE = 78.dp
+private val AVATAR_RINGS = listOf(216.dp, 146.dp, 84.dp)
+
+@Composable
+private fun AvatarChoice(art: AvatarArt, number: Int, isSelected: Boolean, onPick: (String) -> Unit) {
+    val name = stringResource(R.string.start_profile_avatar_label, localDigits(number))
+    Box(
+        modifier = Modifier
+            .size(54.dp)
+            .clip(CircleShape)
+            .then(if (isSelected) Modifier.border(3.dp, DeshTheme.colors.gold, CircleShape) else Modifier)
+            .clickable(role = Role.RadioButton) { onPick(art.key) }
+            .semantics {
+                contentDescription = name
+                selected = isSelected
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Avatar(art, 46.dp)
     }
 }
 
 @Composable
 private fun GoogleSavedRow() {
-    val colors = DeshTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colors.successSoft, RoundedCornerShape(16.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Icon(painterResource(DeshIcons.VerifiedFilled), contentDescription = null, tint = colors.success, modifier = Modifier.size(20.dp))
-        Text(stringResource(R.string.start_profile_google_saved), style = DeshTheme.typography.labelMedium, color = colors.successStrong)
-    }
-}
-
-@Composable
-private fun AvatarRow(selected: String, onPick: (String) -> Unit, size: Dp = 52.dp) {
-    val colors = DeshTheme.colors
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AvatarArt.entries.forEachIndexed { index, art ->
-            val isSelected = art.key == selected
-            val name = stringResource(R.string.start_profile_avatar_label, localDigits(index + 1))
-            Box(
-                modifier = Modifier
-                    .then(if (isSelected) Modifier.border(3.dp, colors.primary, CircleShape).padding(6.dp) else Modifier)
-                    .clip(CircleShape)
-                    .clickable(role = Role.RadioButton) { onPick(art.key) }
-                    .semantics {
-                        contentDescription = name
-                        this.selected = isSelected
-                    },
-            ) {
-                Avatar(art, size)
-            }
+    SurfaceCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconTile(DeshIcons.VerifiedFilled)
+            Text(
+                stringResource(R.string.start_profile_google_saved),
+                style = DeshTheme.typography.titleSmall,
+                color = DeshTheme.colors.textPrimary,
+            )
         }
     }
 }

@@ -2,12 +2,10 @@ package com.smartlab.deshbujhi.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,16 +28,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
-import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.onBrandMuted
-import com.smartlab.deshbujhi.core.designsystem.onGold
 
 private val TileShape = RoundedCornerShape(22.dp)
 private val TileCorner = 22.dp
@@ -128,43 +123,6 @@ fun Modifier.dashedBorder(color: Color, width: Dp, corner: Dp): Modifier = drawB
     )
 }
 
-/** Green, then gold in the last three minutes, then red in the last one. */
-enum class TimerState { Calm, Warning, LastMinute }
-
-/** The round timer pill: a ring that empties as time runs out, and the time left. */
-@Composable
-fun TimerPill(
-    time: String,
-    fractionLeft: Float,
-    state: TimerState,
-    modifier: Modifier = Modifier,
-) {
-    val c = DeshTheme.colors
-    val (fill, outline, ring) = when (state) {
-        TimerState.Calm -> Triple(c.surface, c.border, c.success)
-        TimerState.Warning -> Triple(c.goldSoft, c.gold, c.gold)
-        TimerState.LastMinute -> Triple(c.dangerSoft, c.danger, c.danger)
-    }
-    val track = c.border
-    Row(
-        modifier = modifier
-            .background(fill, Radius.full)
-            .border(2.dp, outline, Radius.full)
-            .padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Canvas(Modifier.size(32.dp)) {
-            val stroke = 4.dp.toPx()
-            val inset = Offset(stroke / 2, stroke / 2)
-            val arc = Size(size.width - stroke, size.height - stroke)
-            drawArc(track, 0f, 360f, false, inset, arc, style = Stroke(stroke))
-            drawArc(ring, -90f, 360f * fractionLeft.coerceIn(0f, 1f), false, inset, arc, style = Stroke(stroke, cap = StrokeCap.Round))
-        }
-        Text(time, style = DeshTheme.typography.titleMedium, color = c.textPrimary)
-    }
-}
-
 enum class QuestionDotState { Empty, Answered, Current, Correct, Wrong }
 
 /** One numbered box of the question navigator. */
@@ -186,56 +144,6 @@ fun QuestionDot(number: String, state: QuestionDotState, modifier: Modifier = Mo
         contentAlignment = Alignment.Center,
     ) {
         Text(number, style = DeshTheme.typography.labelMedium, color = text, maxLines = 1)
-    }
-}
-
-enum class RoundNodeState { Passed, Open, Locked }
-
-/** A stop on the level path: a round button with its name and, below, stars or a hint. */
-@Composable
-fun RoundNode(
-    label: String,
-    state: RoundNodeState,
-    modifier: Modifier = Modifier,
-    stars: Int = 0,
-    hint: String? = null,
-) {
-    val c = DeshTheme.colors
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val (fill, icon) = when (state) {
-            RoundNodeState.Passed -> c.gold to DeshIcons.Check
-            RoundNodeState.Open -> c.primary to DeshIcons.Play
-            RoundNodeState.Locked -> c.surfaceMuted to DeshIcons.Lock
-        }
-        val tint = when (state) {
-            RoundNodeState.Passed -> c.onGold
-            RoundNodeState.Open -> c.textOnPrimary
-            RoundNodeState.Locked -> c.textTertiary
-        }
-        Box {
-            Box(
-                modifier = Modifier
-                    .size(84.dp)
-                    .background(fill, Radius.full)
-                    .then(if (state == RoundNodeState.Open) Modifier.border(6.dp, c.primarySoft, Radius.full) else Modifier),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(40.dp))
-            }
-        }
-        Text(
-            label,
-            style = DeshTheme.typography.labelMedium,
-            color = if (state == RoundNodeState.Locked) c.textTertiary else c.textPrimary,
-        )
-        when {
-            state == RoundNodeState.Passed -> StarRow(stars)
-            hint != null -> Text(
-                hint,
-                style = DeshTheme.typography.caption,
-                color = if (state == RoundNodeState.Open) c.textBrand else c.textTertiary,
-            )
-        }
     }
 }
 

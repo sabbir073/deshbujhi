@@ -133,4 +133,7 @@
     <string name="home_start_right">%1$sটি</string>
     <string name="home_start_to_pass">ঠিক হলে পাস</string>
     <string name="home_start_note">শুরু করলে সূর্য নামতে থাকবে, টাইমার থামানো যায় না। জমা দেওয়ার আগে উত্তর বদলানো যাবে।</string>
+    <string name="streak_days">%1$s দিন</string>
+    <string name="streak_play">আজকের রাউন্ড খেলুন</string>
+    <string name="streak_play_more">আরও খেলুন</string>
 </resources>

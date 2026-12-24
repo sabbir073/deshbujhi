@@ -504,6 +504,7 @@ fun DeshBujhiNavigation(
                         onBack = { backStack.removeLastOrNull() },
                         onOpenShop = { backStack.add(Shop) },
                         onOpenReminder = { backStack.add(Reminder) },
+                        onPlay = { goToTab(TAB_HOME) },
                     )
                 }
             }
@@ -517,7 +518,11 @@ fun DeshBujhiNavigation(
                 PracticeRoute(levelNumber = key.level, onClose = { backStack.removeLastOrNull() })
             }
             entry<Review> { key ->
-                ReviewRoute(attemptId = key.attemptId, onClose = { backStack.removeLastOrNull() })
+                ReviewRoute(
+                    attemptId = key.attemptId,
+                    onClose = { backStack.removeLastOrNull() },
+                    onPractice = { level -> backStack.replaceTop(Practice(level)) },
+                )
             }
         },
     )

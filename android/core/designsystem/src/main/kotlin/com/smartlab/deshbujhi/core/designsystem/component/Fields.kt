@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +37,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 /** What a field says about the value in it. */
 enum class FieldState { Default, Valid, Error }
 
-private val FieldShape = RoundedCornerShape(16.dp)
+private val FieldShape = RoundedCornerShape(20.dp)
 
 /**
  * A labelled one-line text field. [message] sits under the field and takes the colour
@@ -58,10 +59,9 @@ fun DeshTextField(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val outline = when {
-        state == FieldState.Valid -> c.success
         state == FieldState.Error -> c.danger
         focused -> c.primary
-        else -> c.border
+        else -> null
     }
     FieldFrame(label, outline, modifier, message, state) {
         if (prefix != null) {
@@ -103,7 +103,7 @@ fun DeshSelectField(
     placeholder: String = "",
 ) {
     val c = DeshTheme.colors
-    FieldFrame(label, c.border, modifier, onClick = onClick) {
+    FieldFrame(label, null, modifier, onClick = onClick) {
         Text(
             text = value.ifEmpty { placeholder },
             style = DeshTheme.typography.bodyLarge,
@@ -117,7 +117,8 @@ fun DeshSelectField(
 @Composable
 private fun FieldFrame(
     label: String,
-    outline: Color,
+    /** Drawn while the field is typed in or has an error; a resting field is a plain tile. */
+    outline: Color?,
     modifier: Modifier,
     message: String? = null,
     state: FieldState = FieldState.Default,
@@ -132,9 +133,10 @@ private fun FieldFrame(
                 .fillMaxWidth()
                 .clip(FieldShape)
                 .background(c.surface)
-                .border(2.dp, outline, FieldShape)
+                .then(if (outline != null) Modifier.border(2.dp, outline, FieldShape) else Modifier)
                 .then(if (onClick != null) Modifier.clickable(role = Role.DropdownList, onClick = onClick) else Modifier)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .heightIn(min = 58.dp)
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             content = content,

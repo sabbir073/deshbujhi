@@ -133,4 +133,7 @@
     <string name="home_start_right">%1$s</string>
     <string name="home_start_to_pass">right to pass</string>
     <string name="home_start_note">The sun starts to sink and the timer cannot be paused. You can change answers until you submit.</string>
+    <string name="streak_days">%1$s-day streak</string>
+    <string name="streak_play">Play today\'s round</string>
+    <string name="streak_play_more">Keep playing</string>
 </resources>

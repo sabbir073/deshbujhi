@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,14 +30,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.R
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 
 @Composable
 fun LoadingScreen(modifier: Modifier = Modifier) {
@@ -47,12 +49,22 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
 }
 
 /** The small pill under the text of a state screen, such as "অফলাইন". */
-data class StatePill(@DrawableRes val iconRes: Int, val text: String, val muted: Boolean = false)
+data class StatePill(@DrawableRes val iconRes: Int, val text: String)
+
+/** The sky a state screen is painted under. */
+enum class StateSky { Day, Dusk, Night }
+
+@Composable
+private fun StateSky.palette(): ScenePalette = when (this) {
+    StateSky.Day -> scenePalette(ScenePalette.Day)
+    StateSky.Dusk -> scenePalette(ScenePalette.Late)
+    StateSky.Night -> ScenePalette.Night
+}
 
 /**
- * The full-screen state of the design: the mascot, a headline, a line or two,
- * an optional pill, and one or two buttons at the bottom. Empty lists, "no
- * internet" and errors all use it.
+ * A state that takes the place of the content: the doyel in a landscape, a headline, a line or two,
+ * an optional pill, and one or two buttons at the bottom. Empty lists, "no internet" and errors all
+ * use it. With [edgeToEdge] it is a page of its own, whose sky runs under the status bar.
  */
 @Composable
 fun StateScreen(
@@ -60,83 +72,90 @@ fun StateScreen(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
+    sky: StateSky = StateSky.Day,
     pill: StatePill? = null,
     actionLabel: String? = null,
     onAction: () -> Unit = {},
     secondaryLabel: String? = null,
     onSecondary: () -> Unit = {},
-    /** White text and a gold button, for a screen with the indigo hero behind it. */
-    onHero: Boolean = false,
+    edgeToEdge: Boolean = false,
 ) {
-    val c = DeshTheme.colors
+    val buttons: @Composable ColumnScope.() -> Unit = {
+        if (actionLabel != null) DeshButton(actionLabel, onAction, Modifier.fillMaxWidth())
+        if (secondaryLabel != null) {
+            DeshButton(secondaryLabel, onSecondary, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
+        }
+    }
+    if (edgeToEdge) {
+        ScenePage(
+            sheetTop = 520.dp,
+            modifier = modifier,
+            scene = {
+                LandscapeScene(
+                    level = STATE_LEVEL,
+                    palette = sky.palette(),
+                    sunX = 206f,
+                    sunAbove = 250f,
+                    sunRadius = 92f,
+                    landmarkX = 140f,
+                    palmX = null,
+                    ground = 72f,
+                    pose = pose,
+                    poseSize = 128.dp,
+                )
+            },
+            footer = buttons,
+        ) { StateText(title, message, pill) }
+        return
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        BannerScene(
+            Modifier.fillMaxWidth().height(230.dp).clip(Radius.xl),
+            palette = sky.palette(),
+            pose = pose,
+            poseSize = 140.dp,
+        )
+        Spacer(Modifier.height(20.dp))
+        StateText(title, message, pill)
         Spacer(Modifier.weight(1f))
         Column(
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Mascot(pose, 180.dp)
-            Text(
-                title,
-                style = DeshTheme.typography.headline,
-                color = if (onHero) c.textOnPrimary else c.textPrimary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 340.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = buttons,
+        )
+    }
+}
+
+@Composable
+private fun StateText(title: String, message: String, pill: StatePill?) {
+    val c = DeshTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            title,
+            style = DeshTheme.typography.headline,
+            color = c.textPrimary,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(message, style = DeshTheme.typography.bodyLarge, color = c.textSecondary)
+        if (pill != null) {
+            Tag(
+                text = pill.text,
+                container = c.surface,
+                contentColor = c.textSecondary,
+                iconRes = pill.iconRes,
+                padding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
             )
-            Text(
-                message,
-                style = DeshTheme.typography.bodyLarge,
-                color = if (onHero) c.textOnPrimary.copy(alpha = 0.85f) else c.textSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 320.dp),
-            )
-            if (pill != null) {
-                val container = when {
-                    onHero -> Color.White.copy(alpha = 0.15f)
-                    pill.muted -> c.surfaceMuted
-                    else -> c.goldSoft
-                }
-                val content = when {
-                    onHero -> c.textOnPrimary
-                    pill.muted -> c.textTertiary
-                    else -> c.goldStrong
-                }
-                Tag(
-                    text = pill.text,
-                    container = container,
-                    contentColor = content,
-                    iconRes = pill.iconRes,
-                    iconTint = if (onHero) c.gold else content,
-                    padding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                )
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            if (actionLabel != null) {
-                DeshButton(
-                    actionLabel,
-                    onAction,
-                    Modifier.fillMaxWidth(),
-                    style = if (onHero) DeshButtonStyle.Gold else DeshButtonStyle.Primary,
-                )
-            }
-            if (secondaryLabel != null) {
-                DeshButton(secondaryLabel, onSecondary, style = DeshButtonStyle.Ghost, size = DeshButtonSize.Medium)
-            }
         }
     }
 }
+
+/** The school of the first level stands behind the states that fill the screen. */
+private const val STATE_LEVEL = 1
 
 /** A full-screen message with one action, for a state that has no page of its own in the design. */
 @Composable
@@ -159,6 +178,7 @@ fun FailedScreen(
     modifier: Modifier = Modifier,
     secondaryLabel: String? = null,
     onSecondary: () -> Unit = {},
+    edgeToEdge: Boolean = false,
 ) {
     if (offline) {
         StateScreen(
@@ -166,15 +186,17 @@ fun FailedScreen(
             title = stringResource(R.string.state_offline_title),
             message = stringResource(R.string.state_offline_body),
             modifier = modifier,
-            pill = StatePill(DeshIcons.WifiOff, stringResource(R.string.state_offline_pill)),
+            sky = StateSky.Night,
             actionLabel = stringResource(R.string.state_retry),
             onAction = onRetry,
             secondaryLabel = secondaryLabel,
             onSecondary = onSecondary,
+            edgeToEdge = edgeToEdge,
         )
     } else {
         StateScreen(
             pose = MascotPose.Shocked,
+            sky = StateSky.Dusk,
             title = stringResource(R.string.state_error_title),
             message = stringResource(R.string.state_error_body),
             modifier = modifier,
@@ -182,6 +204,7 @@ fun FailedScreen(
             onAction = onRetry,
             secondaryLabel = secondaryLabel,
             onSecondary = onSecondary,
+            edgeToEdge = edgeToEdge,
         )
     }
 }

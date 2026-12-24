@@ -1,25 +1,15 @@
 package com.smartlab.deshbujhi.feature.start
 
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.foundation.clickable
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -30,9 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -41,13 +33,17 @@ import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
-import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
-import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
-import com.smartlab.deshbujhi.core.designsystem.component.Mascot
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.FittingText
+import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.AppError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -165,82 +161,73 @@ private fun SignInScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(colors.canvas).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        // The buttons stand under the text, never over it, so on a short screen the text scrolls clear of them.
-        Column(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Row(Modifier.fillMaxWidth()) {
-                DeshIconButton(DeshIcons.Close, stringResource(R.string.start_close), onClose)
-            }
-            PicturePanel(PanelTint.Gold, 300.dp, gap = 10.dp) {
-                Row(
-                    modifier = Modifier
-                        .background(colors.surface, Radius.full)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(painterResource(DeshIcons.CheckCircleFilled), null, tint = colors.success, modifier = Modifier.size(20.dp))
-                    Text(
-                        text = stringResource(R.string.start_sign_in_progress, localDigits(state.level)),
-                        style = DeshTheme.typography.labelMedium,
-                        color = colors.textPrimary,
+    Box(Modifier.fillMaxSize()) {
+        ScenePage(
+            sheetTop = 500.dp,
+            scene = {
+                LandscapeScene(
+                    level = state.level,
+                    palette = scenePalette(ScenePalette.Dawn),
+                    sunX = 206f,
+                    sunAbove = 210f,
+                    sunRadius = 120f,
+                    landmarkX = 210f,
+                    landmarkScale = 0.9f,
+                    palmX = 386f,
+                    ground = 56f,
+                    pose = MascotPose.Cheer,
+                    poseSize = 116.dp,
+                    poseAlignment = Alignment.BottomStart,
+                )
+            },
+            header = {
+                Column {
+                    DeshTopBar("", onClose, stringResource(R.string.start_close), close = true, contentColor = Color.White)
+                    FittingText(
+                        stringResource(R.string.start_sign_in_progress, localDigits(state.level)),
+                        style = DeshTheme.typography.display,
+                        color = Color.White,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                     )
                 }
-                Mascot(MascotPose.Book, 170.dp)
-            }
+            },
+            footer = {
+                // Google asks for its own logo on a plain light or dark button.
+                DeshButton(
+                    text = stringResource(R.string.start_sign_in_google),
+                    onClick = onGoogle,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !state.busy && state.googleClientId.isNotBlank(),
+                    iconRes = DeshIcons.Google,
+                    tintIcon = false,
+                    containerColor = if (colors.isDark) Color.White else Ink,
+                    contentColor = if (colors.isDark) Ink else Color.White,
+                )
+                DeshButton(
+                    text = stringResource(R.string.start_sign_in_guest),
+                    onClick = onClose,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = DeshButtonStyle.Neutral,
+                )
+                Text(
+                    text = stringResource(R.string.start_sign_in_terms),
+                    style = DeshTheme.typography.caption,
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(Modifier.align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LegalLink(stringResource(R.string.start_terms_link), onOpenTerms)
+                    LegalLink(stringResource(R.string.start_privacy_link), onOpenPrivacy)
+                }
+            },
+        ) {
             HeadlineAndBody(
                 headline = stringResource(R.string.start_sign_in_title),
                 body = stringResource(R.string.start_sign_in_body),
-                modifier = Modifier.padding(top = 4.dp),
             )
         }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.canvas)
-                .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            DeshButton(
-                text = stringResource(R.string.start_sign_in_google),
-                onClick = onGoogle,
-                modifier = Modifier.fillMaxWidth(),
-                style = DeshButtonStyle.Neutral,
-                enabled = !state.busy && state.googleClientId.isNotBlank(),
-                iconRes = DeshIcons.Google,
-                tintIcon = false,
-                contentColor = colors.textPrimary,
-            )
-            DeshButton(
-                text = stringResource(R.string.start_sign_in_guest),
-                onClick = onClose,
-                modifier = Modifier.fillMaxWidth(),
-                style = DeshButtonStyle.Ghost,
-            )
-            Text(
-                text = stringResource(R.string.start_sign_in_terms),
-                style = DeshTheme.typography.caption,
-                color = colors.textTertiary,
-                textAlign = TextAlign.Center,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LegalLink(stringResource(R.string.start_terms_link), onOpenTerms)
-                LegalLink(stringResource(R.string.start_privacy_link), onOpenPrivacy)
-            }
-            Spacer(Modifier.size(0.dp))
-        }
-        }
-        SnackbarHost(snackbar, Modifier.align(Alignment.TopCenter))
+        SnackbarHost(snackbar, Modifier.align(Alignment.TopCenter).statusBarsPadding())
     }
 }
 
@@ -250,7 +237,7 @@ private fun LegalLink(text: String, onClick: () -> Unit) {
     Text(
         text = text,
         style = DeshTheme.typography.caption,
-        color = DeshTheme.colors.primary,
+        color = DeshTheme.colors.textBrand,
         textDecoration = TextDecoration.Underline,
         modifier = Modifier
             .clickable(role = Role.Button, onClick = onClick)

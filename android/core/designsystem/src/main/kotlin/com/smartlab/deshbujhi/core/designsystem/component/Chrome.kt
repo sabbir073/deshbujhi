@@ -6,7 +6,6 @@ import android.content.ContextWrapper
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +41,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
@@ -81,13 +81,13 @@ fun DeshTopBar(
                 modifier = Modifier.size(24.dp),
             )
         }
-        Text(
+        FittingText(
             title,
-            style = DeshTheme.typography.titleSmall,
+            style = DeshTheme.typography.titleLarge,
             color = contentColor,
+            modifier = Modifier.weight(1f).semantics { heading() },
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            minSize = 18.sp,
         )
         actions()
     }
@@ -132,14 +132,12 @@ fun DeshIconButton(
     modifier: Modifier = Modifier,
     container: Color = DeshTheme.colors.surface,
     tint: Color = DeshTheme.colors.textPrimary,
-    outlined: Boolean = false,
 ) {
     Box(
         modifier = modifier
             .size(48.dp)
             .clip(Radius.full)
             .background(container)
-            .then(if (outlined) Modifier.border(1.5.dp, DeshTheme.colors.border, Radius.full) else Modifier)
             .clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -165,7 +163,6 @@ fun DeshOverlayIconButton(
         modifier = modifier,
         container = Color.White.copy(alpha = OVERLAY_BUTTON_ALPHA),
         tint = Color.White,
-        outlined = false,
     )
 }
 
@@ -234,13 +231,12 @@ private val NavShape = RoundedCornerShape(28.dp)
 @Composable
 fun DeshSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier) {
     val c = DeshTheme.colors
-    val thumbStart by animateDpAsState(if (checked) 24.dp else 8.dp, label = "thumb")
+    val thumbStart by animateDpAsState(if (checked) 24.dp else 4.dp, label = "thumb")
     Box(
         modifier = modifier
             .size(width = 52.dp, height = 32.dp)
             .clip(Radius.full)
-            .background(if (checked) c.primary else c.surfaceMuted)
-            .then(if (checked) Modifier else Modifier.border(2.dp, c.borderStrong, Radius.full))
+            .background(if (checked) c.primary else c.borderStrong)
             .then(
                 if (onCheckedChange != null) {
                     Modifier.toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange)
@@ -253,8 +249,8 @@ fun DeshSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
         Box(
             Modifier
                 .offset(x = thumbStart)
-                .size(if (checked) 24.dp else 16.dp)
-                .background(if (checked) Color.White else c.textSecondary, Radius.full),
+                .size(24.dp)
+                .background(Color.White, Radius.full),
         )
     }
 }
@@ -267,7 +263,7 @@ fun DeshListRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     iconTint: Color = DeshTheme.colors.textBrand,
-    iconContainer: Color = DeshTheme.colors.primarySoft,
+    iconContainer: Color = DeshTheme.colors.surfaceMuted,
     onClick: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {

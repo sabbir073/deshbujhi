@@ -116,7 +116,7 @@ fun HomeRoute(
     LaunchedEffect(Unit) { viewModel.load() }
 
     // The scene runs under the status bar, so only the other states keep clear of it.
-    val clear = if (state is HomeUiState.Ready) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars)
+    val clear = if (state is HomeUiState.Ready || state is HomeUiState.Failed) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars)
     Box(modifier.fillMaxSize().then(clear)) {
         when (val s = state) {
             HomeUiState.Loading -> HomeSkeleton()
@@ -128,7 +128,7 @@ fun HomeRoute(
                 onAction = viewModel::load,
             )
 
-            is HomeUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
+            is HomeUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load, edgeToEdge = true)
 
             is HomeUiState.Ready -> {
                 val openLevel = { onOpenLevel(s.level.number) }

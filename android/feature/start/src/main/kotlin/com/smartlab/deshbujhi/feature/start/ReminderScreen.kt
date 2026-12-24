@@ -6,23 +6,15 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -36,11 +28,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -54,10 +45,14 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
-import com.smartlab.deshbujhi.core.designsystem.component.Mascot
+import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.IconTile
+import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
+import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localClockTime
-import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.model.ReminderSettings
 import com.smartlab.deshbujhi.core.notifications.ReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -141,60 +136,43 @@ private fun ReminderScreen(
     onSkip: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val colors = DeshTheme.colors
     val time = localClockTime(minuteOfDay)
     var pickingTime by rememberSaveable { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.canvas)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-    ) {
-        // Leaves the reminder as it was; "not now" below is the answer that turns it off.
-        DeshTopBar(stringResource(R.string.start_reminder_bar), onBack, stringResource(R.string.start_back))
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            PicturePanel(PanelTint.Violet, 320.dp, gap = 16.dp) {
-                SampleNotification(time)
-                Mascot(MascotPose.Sleep, 160.dp)
-            }
-            HeadlineAndBody(
-                headline = stringResource(R.string.start_reminder_title),
-                body = stringResource(R.string.start_reminder_body),
+    ScenePage(
+        sheetTop = 470.dp,
+        scene = {
+            LandscapeScene(
+                level = 1,
+                palette = ScenePalette.Night,
+                sunX = 206f,
+                sunAbove = 190f,
+                sunRadius = 84f,
+                landmarkX = 140f,
+                palmX = null,
+                ground = 56f,
+                pose = MascotPose.Sleep,
+                poseSize = 124.dp,
             )
-            Row(
-                modifier = Modifier
-                    .clip(Radius.full)
-                    .background(colors.primarySoft)
-                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.start_reminder_change)) { pickingTime = true }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(painterResource(DeshIcons.Schedule), null, tint = colors.textBrand, modifier = Modifier.size(20.dp))
-                Text(
-                    stringResource(R.string.start_reminder_at, time),
-                    style = DeshTheme.typography.labelMedium,
-                    color = colors.textBrand,
-                )
-                Icon(painterResource(DeshIcons.Edit), null, tint = colors.textBrand, modifier = Modifier.size(18.dp))
+        },
+        header = {
+            Column {
+                // Leaves the reminder as it was; "not now" below is the answer that turns it off.
+                DeshTopBar(stringResource(R.string.start_reminder_bar), onBack, stringResource(R.string.start_back), contentColor = Color.White)
+                SampleNotification(time)
             }
-        }
-        Spacer(Modifier.size(12.dp))
-        DeshButton(stringResource(R.string.start_reminder_enable), onEnable, Modifier.fillMaxWidth())
-        Spacer(Modifier.size(12.dp))
-        DeshButton(stringResource(R.string.start_reminder_skip), onSkip, Modifier.fillMaxWidth(), style = DeshButtonStyle.Ghost)
-    }
+        },
+        footer = {
+            DeshButton(stringResource(R.string.start_reminder_enable), onEnable, Modifier.fillMaxWidth())
+            DeshButton(stringResource(R.string.start_reminder_skip), onSkip, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
+        },
+        spacing = 18.dp,
+    ) {
+        HeadlineAndBody(
+            headline = stringResource(R.string.start_reminder_title),
+            body = stringResource(R.string.start_reminder_body),
+        )
+        TimeRow(time, onClick = { pickingTime = true })
     }
 
     if (pickingTime) {
@@ -209,16 +187,38 @@ private fun ReminderScreen(
     }
 }
 
+/** The time of the reminder, which a tap changes. */
+@Composable
+private fun TimeRow(time: String, onClick: () -> Unit) {
+    val colors = DeshTheme.colors
+    SurfaceCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconTile(DeshIcons.Schedule)
+            Text(
+                stringResource(R.string.start_reminder_at, time),
+                style = DeshTheme.typography.titleSmall,
+                color = colors.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                painterResource(DeshIcons.Edit),
+                contentDescription = stringResource(R.string.start_reminder_change),
+                tint = colors.textBrand,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
 /** A picture of the reminder as it will look in the notification shade. */
 @Composable
 private fun SampleNotification(time: String) {
     val colors = DeshTheme.colors
-    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
-            .padding(horizontal = 22.dp)
+            .padding(horizontal = 24.dp)
             .fillMaxWidth()
-            .background(colors.surface, shape)
+            .background(colors.canvas, Radius.lg)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
