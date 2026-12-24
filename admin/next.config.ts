@@ -4,7 +4,11 @@ import type { NextConfig } from "next";
 // /admin/v1 on the admin host straight to the API, so the panel never proxies.
 const devApiUrl = process.env.API_URL ?? "http://localhost:8080";
 
+// Empty on its own address; "/admin" where the panel shares one address with the website.
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || undefined;
+
 const config: NextConfig = {
+  basePath,
   output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
@@ -13,7 +17,7 @@ const config: NextConfig = {
   async rewrites() {
     if (process.env.NODE_ENV === "production") return [];
     // The browser talks to the panel's own address, so the session cookie stays first-party.
-    return [{ source: "/admin/v1/:path*", destination: `${devApiUrl}/admin/v1/:path*` }];
+    return [{ source: "/admin/v1/:path*", destination: `${devApiUrl}/admin/v1/:path*`, basePath: false }];
   },
   async headers() {
     return [

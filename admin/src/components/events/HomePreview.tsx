@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- small pictures from the Figma file, served as they are */
 
+import { asset } from "@/lib/assets";
 import type { CSSProperties } from "react";
 
 import type { ThemeLook } from "@/lib/events";
@@ -33,18 +34,18 @@ export function HomePreview({ look, title, greeting, themed }: Props) {
 
         <div className={`relative flex h-[22px] shrink-0 items-center justify-between px-[15px] ${themed ? "text-white" : "text-ink"}`}>
           <span className="text-[8.7px] leading-3 font-semibold">৯:৪১</span>
-          <img src="/preview/system-icons-white.svg" alt="" className={themed ? undefined : "invert"} />
+          <img src={asset("/preview/system-icons-white.svg")} alt="" className={themed ? undefined : "invert"} />
         </div>
 
         <div className="relative flex flex-1 flex-col gap-2.5 px-[15px] pt-[5px]">
           <div className="flex items-center gap-[7px]">
-            <img src="/preview/avatar-ayesha.svg" alt="" />
+            <img src={asset("/preview/avatar-ayesha.svg")} alt="" />
             <div className="flex min-w-0 flex-col">
               <span className={`truncate text-[8px] leading-3 ${themed ? "text-white/85" : "text-ink-2"}`}>{greeting || "শুভ সকাল"}</span>
               <span className={`font-display text-[11px] leading-4 font-bold ${themed ? "text-white" : "text-ink"}`}>আয়েশা</span>
             </div>
           </div>
-          <img src="/preview/home-pills.png" alt="" width={146} height={22} />
+          <img src={asset("/preview/home-pills.png")} alt="" width={146} height={22} />
 
           <div className="flex items-center gap-[5px] rounded-[17px] bg-surface p-[11px] shadow-[0_5px_15px_rgba(42,27,122,0.1)]">
             <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
@@ -60,13 +61,13 @@ export function HomePreview({ look, title, greeting, themed }: Props) {
                 খেলুন
               </span>
             </div>
-            <img src={`/events/mascot_${look.value}.svg`} alt="" className="size-[74px] shrink-0" />
+            <img src={asset(`/events/mascot_${look.value}.svg`)} alt="" className="size-[74px] shrink-0" />
           </div>
 
-          <img src="/preview/home-continue.png" alt="" width={226} height={52} />
+          <img src={asset("/preview/home-continue.png")} alt="" width={226} height={52} />
         </div>
 
-        <img src="/preview/phone-nav.png" alt="" width={255} height={50} className="relative block shrink-0" />
+        <img src={asset("/preview/phone-nav.png")} alt="" width={255} height={50} className="relative block shrink-0" />
         <div className="relative flex h-[15px] shrink-0 items-center justify-center bg-surface">
           <span className="h-[2.5px] w-[67px] rounded-full bg-ink" />
         </div>

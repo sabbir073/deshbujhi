@@ -1,0 +1,26 @@
+# Everything on one hostname (WEB_HOST), with the admin panel under /admin.
+# Added after compose.prod.yaml; set the other *_HOST names in infra/.env to the same value.
+# See docs/DEPLOY.md, "One hostname".
+services:
+  admin:
+    build:
+      args:
+        NEXT_PUBLIC_BASE_PATH: /admin
+
+  caddy:
+    build:
+      args:
+        CADDYFILE: Caddyfile.one
+    depends_on: !override
+      api:
+        condition: service_healthy
+      imgproxy:
+        condition: service_started
+      admin:
+        condition: service_started
+
+  # The error tracker needs an address of its own, so it waits.
+  glitchtip:
+    profiles: ["errors"]
+  glitchtip-db:
+    profiles: ["errors"]

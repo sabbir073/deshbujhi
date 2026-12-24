@@ -11,6 +11,10 @@ plugins {
 // The live API address is set per machine or in CI: -Pdeshbujhi.apiBaseUrl=https://...
 val releaseApiBaseUrl = providers.gradleProperty("deshbujhi.apiBaseUrl").getOrElse("https://api.deshbujhi.invalid/")
 
+// Debug builds talk to the development PC unless told otherwise, for a test server
+// without a domain: -Pdeshbujhi.debugApiBaseUrl=http://<ip>:8480/
+val debugApiBaseUrl = providers.gradleProperty("deshbujhi.debugApiBaseUrl").getOrElse("http://127.0.0.1:8080/")
+
 // The OAuth "Web application" client ID of the Google Cloud project. It is public,
 // not a secret. Blank hides Google sign-in.
 val googleWebClientId = providers.gradleProperty("deshbujhi.googleWebClientId").getOrElse("")
@@ -93,7 +97,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             // The API on the development PC, reached over "adb reverse tcp:8080 tcp:8080".
-            buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:8080/\"")
+            buildConfigField("String", "API_BASE_URL", "\"$debugApiBaseUrl\"")
             firebaseValues("com.smartlab.deshbujhi.debug").forEach { (name, value) -> buildConfigField("String", name, "\"$value\"") }
         }
         release {

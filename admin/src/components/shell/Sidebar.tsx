@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/lib/assets";
 import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,7 +19,7 @@ export function Sidebar() {
     <aside className="flex w-[244px] shrink-0 flex-col gap-4 overflow-y-auto border-r border-line bg-surface px-3.5 py-5">
       <Link href="/" className="flex items-center gap-2.5 px-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element -- a small local drawing; the image optimiser adds nothing */}
-        <img src="/icons/mascot.svg" alt="" width={32} height={32} />
+        <img src={asset("/icons/mascot.svg")} alt="" width={32} height={32} />
         <span className="flex flex-col">
           <span className="font-display text-xl leading-6 font-bold text-ink">দেশ বুঝি</span>
           <span className="text-xs leading-4 font-semibold text-brand">Admin</span>

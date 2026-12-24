@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- small pictures from the Figma file, served as they are */
 
+import { asset } from "@/lib/assets";
 import { Icon } from "@/components/ui/Icon";
 
 type Props = {
@@ -22,9 +23,9 @@ export function PhonePreview({ title, body, button, canWait, popup }: Props) {
     <div className="flex flex-col items-center gap-2.5">
       <p className="text-[13px] leading-[18px] text-ink-2">Phone preview</p>
       <div className="relative h-[567px] w-[255px] overflow-hidden rounded-[22px] bg-canvas">
-        <img src="/preview/phone-status.png" alt="" width={255} height={22} className="block" />
-        <img src="/preview/phone-home.png" alt="" width={255} height={481} className="block" />
-        <img src="/preview/phone-nav.png" alt="" width={255} height={50} className="block" />
+        <img src={asset("/preview/phone-status.png")} alt="" width={255} height={22} className="block" />
+        <img src={asset("/preview/phone-home.png")} alt="" width={255} height={481} className="block" />
+        <img src={asset("/preview/phone-nav.png")} alt="" width={255} height={50} className="block" />
         <div className="mx-auto mt-[5px] h-[3px] w-[67px] rounded-full bg-ink" />
 
         {popup && (
@@ -36,7 +37,7 @@ export function PhonePreview({ title, body, button, canWait, popup }: Props) {
             >
               <div className="flex h-[93px] w-full items-center justify-center bg-[linear-gradient(157deg,#6a4bff_14%,#2a1b7a_86%)]">
                 <div className="relative size-[87px]">
-                  <img src="/icons/mascot_book.svg" alt="" className="absolute top-[19.4%] left-[13.78%] h-[78.1%] w-[67.63%]" />
+                  <img src={asset("/icons/mascot_book.svg")} alt="" className="absolute top-[19.4%] left-[13.78%] h-[78.1%] w-[67.63%]" />
                 </div>
               </div>
               <span className="absolute top-[7px] right-[7px] flex size-[22px] items-center justify-center rounded-full bg-white/20 text-white">

@@ -22,5 +22,7 @@ ENV PUBLISHER=$PUBLISHER \
 RUN pnpm test && pnpm build
 
 FROM caddy:2-alpine
-COPY infra/caddy/Caddyfile.prod /etc/caddy/Caddyfile
+# Caddyfile.one puts everything on a single hostname.
+ARG CADDYFILE=Caddyfile.prod
+COPY infra/caddy/${CADDYFILE} /etc/caddy/Caddyfile
 COPY --from=web /src/web/dist /srv/web

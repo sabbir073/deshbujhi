@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 /* eslint-disable @next/next/no-img-element -- small pictures from the Figma file, served as they are */
 
 type Notification = { when: string; title: string; body?: string };
@@ -12,7 +13,7 @@ function Card({ when, title, body }: Notification) {
   return (
     <div className="flex w-full items-start gap-[7px] rounded-[15px] bg-white/[0.94] p-[9px]">
       <div className="flex size-[25px] shrink-0 items-center justify-center rounded-[7px] bg-[linear-gradient(135deg,#6a4bff_14%,#2a1b7a_86%)]">
-        <img src="/icons/mascot.svg" alt="" className="size-[19px]" />
+        <img src={asset("/icons/mascot.svg")} alt="" className="size-[19px]" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-px">
         <p className="text-[8.7px] leading-3 font-semibold text-ink-2">
@@ -40,7 +41,7 @@ export function LockScreenPreview({ title, clock }: Props) {
       <div lang="bn" className="flex h-[567px] w-[255px] flex-col overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#2a1b7a,#120f2a)]">
         <div className="flex h-[22px] shrink-0 items-center justify-between px-[15px]">
           <span className="text-[8.7px] leading-3 font-semibold text-white">৯:৪১</span>
-          <img src="/preview/system-icons-white.svg" alt="" width={38} height={9} />
+          <img src={asset("/preview/system-icons-white.svg")} alt="" width={38} height={9} />
         </div>
         <div className="flex min-h-0 flex-1 flex-col items-center gap-[7px] px-[15px] pt-[25px] pb-2.5">
           <p className="font-display text-[21px] leading-[26px] font-extrabold text-white">{clock.time}</p>

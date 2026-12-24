@@ -1,0 +1,69 @@
+# Everything on one hostname, for a start without a domain of our own:
+#   /            the public website and the pages behind shared links
+#   /v1, /health the API of the app
+#   /admin       the admin panel, with its API under /admin/v1
+#   /media       pictures, resized by imgproxy
+# Used by infra/compose.one.yaml. SITE_SCHEME is "http://" behind another project's web
+# server (infra/compose.shared.yaml), which then holds the certificate.
+{
+	email {$ACME_EMAIL}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$SITE_SCHEME:}{$WEB_HOST} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	root * /srv/web
+
+	# The admin API first: it lives inside the folder of the panel.
+	handle /admin/v1/* {
+		reverse_proxy api:8080
+	}
+
+	@panel path /admin /admin/*
+	handle @panel {
+		header X-Robots-Tag "noindex, nofollow"
+		reverse_proxy admin:3000
+	}
+
+	@api path /v1/* /health
+	handle @api {
+		reverse_proxy api:8080
+	}
+
+	handle_path /media/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy imgproxy:8080
+	}
+
+	# Android reads this file to trust our links. It must be JSON and must not redirect.
+	handle /.well-known/assetlinks.json {
+		header Content-Type application/json
+		file_server
+	}
+
+	# One page answers every link of a kind, such as /d/K7P4Q2.
+	@shared path_regexp shared ^/(d|c|f|u)/[^/]+/?$
+	handle @shared {
+		rewrite * /{re.shared.1}/index.html
+		file_server
+	}
+
+	handle {
+		@fonts path /fonts/*
+		header @fonts Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle_errors {
+		rewrite * /index.html
+		file_server
+	}
+}
