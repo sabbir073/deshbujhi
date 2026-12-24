@@ -131,9 +131,20 @@ type ReviewQuestion struct {
 	PromptBn      string
 	PromptEn      *string
 	ExplanationBn string
-	Correct       bool
-	Selected      []uuid.UUID
-	Items         []ReviewItem
+	// Source is the official law or website the answer rests on.
+	Source   QuestionSource
+	Correct  bool
+	Selected []uuid.UUID
+	Items    []ReviewItem
+}
+
+// QuestionSource names where an answer can be checked. Title is empty when the question
+// names no source, URL when the source is not online, and Ref when no section is given.
+type QuestionSource struct {
+	TitleBn string
+	// Ref is the section or page, such as "ধারা ১২".
+	Ref string
+	URL string
 }
 
 type ReviewItem struct {

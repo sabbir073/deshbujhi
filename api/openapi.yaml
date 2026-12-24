@@ -2624,7 +2624,7 @@ components:
 
     ReviewQuestion:
       type: object
-      required: [id, number, type, prompt_bn, prompt_en, explanation_bn, correct, selected, items]
+      required: [id, number, type, prompt_bn, prompt_en, explanation_bn, source_title_bn, source_ref, source_url, correct, selected, items]
       properties:
         id:
           type: string
@@ -2641,6 +2641,15 @@ components:
           nullable: true
         explanation_bn:
           type: string
+        source_title_bn:
+          type: string
+          description: The official law or website the answer rests on. Empty when the question names none.
+        source_ref:
+          type: string
+          description: The section or page of the source, such as "ধারা ১২". Empty when none is given.
+        source_url:
+          type: string
+          description: Where the source can be read. Empty when it is not online.
         correct:
           type: boolean
         selected:

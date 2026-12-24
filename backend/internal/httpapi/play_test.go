@@ -41,13 +41,23 @@ func (e *testEnv) seedLevel(t *testing.T, number int, published bool) {
 	}
 	exec(`INSERT INTO level_comments (level_id, text_bn) VALUES ($1, 'দারুণ! আপনি দেশ বুঝছেন।')`, levelID)
 
+	// Every question rests on one official source, as the review has to show.
+	var sourceID uuid.UUID
+	err = e.db.QueryRow(ctx,
+		`INSERT INTO sources (title_bn, url, kind, last_checked_on)
+		 VALUES ('গণপ্রজাতন্ত্রী বাংলাদেশের সংবিধান', 'https://bdlaws.minlaw.gov.bd/act-367.html', 'act', CURRENT_DATE) RETURNING id`,
+	).Scan(&sourceID)
+	if err != nil {
+		t.Fatalf("seed source: %v", err)
+	}
+
 	for i := range testBankSize {
 		kind := testQuestionTypes[i%len(testQuestionTypes)]
 		var questionID uuid.UUID
 		err := e.db.QueryRow(ctx,
-			`INSERT INTO questions (level_id, type, prompt_bn, explanation_bn, status)
-			 VALUES ($1, $2::question_type, $3, 'ব্যাখ্যা', 'published') RETURNING id`,
-			levelID, kind, fmt.Sprintf("প্রশ্ন %d", i+1),
+			`INSERT INTO questions (level_id, type, prompt_bn, explanation_bn, status, source_id, source_ref)
+			 VALUES ($1, $2::question_type, $3, 'ব্যাখ্যা', 'published', $4, 'অনুচ্ছেদ ৪') RETURNING id`,
+			levelID, kind, fmt.Sprintf("প্রশ্ন %d", i+1), sourceID,
 		).Scan(&questionID)
 		if err != nil {
 			t.Fatalf("seed question: %v", err)
@@ -431,6 +441,10 @@ func TestLevelsAndRounds(t *testing.T) {
 			}
 			if q.ExplanationBn == "" || len(q.Items) == 0 || len(q.Selected) == 0 {
 				t.Errorf("question %d misses review data: %+v", i, q)
+			}
+			if q.SourceTitleBn != "গণপ্রজাতন্ত্রী বাংলাদেশের সংবিধান" || q.SourceRef != "অনুচ্ছেদ ৪" ||
+				q.SourceUrl != "https://bdlaws.minlaw.gov.bd/act-367.html" {
+				t.Errorf("question %d: source = %q, %q, %q", i, q.SourceTitleBn, q.SourceRef, q.SourceUrl)
 			}
 		}
 

@@ -1305,7 +1305,16 @@ type ReviewQuestion struct {
 	PromptBn string               `json:"prompt_bn"`
 	PromptEn *string              `json:"prompt_en"`
 	Selected []openapi_types.UUID `json:"selected"`
-	Type     QuestionType         `json:"type"`
+
+	// SourceRef The section or page of the source, such as "ধারা ১২". Empty when none is given.
+	SourceRef string `json:"source_ref"`
+
+	// SourceTitleBn The official law or website the answer rests on. Empty when the question names none.
+	SourceTitleBn string `json:"source_title_bn"`
+
+	// SourceUrl Where the source can be read. Empty when it is not online.
+	SourceUrl string       `json:"source_url"`
+	Type      QuestionType `json:"type"`
 }
 
 // Round defines model for Round.

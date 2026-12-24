@@ -146,9 +146,14 @@ SET submitted_at   = $2,
 WHERE id = $1;
 
 -- name: ListQuestionsByIDs :many
-SELECT id, type, prompt_bn, prompt_en, explanation_bn
-FROM questions
-WHERE id = ANY (sqlc.arg(ids)::uuid[]);
+-- The questions of a review with the official source each one rests on. The source is
+-- empty for a question that names none.
+SELECT q.id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.source_ref,
+       COALESCE(s.title_bn, '')::text AS source_title_bn,
+       COALESCE(s.url, '')::text      AS source_url
+FROM questions q
+         LEFT JOIN sources s ON s.id = q.source_id
+WHERE q.id = ANY (sqlc.arg(ids)::uuid[]);
 
 -- name: ListItemsByQuestionIDs :many
 SELECT id, question_id, text_bn, sort_order, is_correct, correct_position, pair_key, pair_side

@@ -698,9 +698,12 @@ func (q *Queries) ListItemsByQuestionIDs(ctx context.Context, ids []uuid.UUID) (
 }
 
 const listQuestionsByIDs = `-- name: ListQuestionsByIDs :many
-SELECT id, type, prompt_bn, prompt_en, explanation_bn
-FROM questions
-WHERE id = ANY ($1::uuid[])
+SELECT q.id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.source_ref,
+       COALESCE(s.title_bn, '')::text AS source_title_bn,
+       COALESCE(s.url, '')::text      AS source_url
+FROM questions q
+         LEFT JOIN sources s ON s.id = q.source_id
+WHERE q.id = ANY ($1::uuid[])
 `
 
 type ListQuestionsByIDsRow struct {
@@ -709,8 +712,13 @@ type ListQuestionsByIDsRow struct {
 	PromptBn      string
 	PromptEn      *string
 	ExplanationBn string
+	SourceRef     string
+	SourceTitleBn string
+	SourceUrl     string
 }
 
+// The questions of a review with the official source each one rests on. The source is
+// empty for a question that names none.
 func (q *Queries) ListQuestionsByIDs(ctx context.Context, ids []uuid.UUID) ([]ListQuestionsByIDsRow, error) {
 	rows, err := q.db.Query(ctx, listQuestionsByIDs, ids)
 	if err != nil {
@@ -726,6 +734,9 @@ func (q *Queries) ListQuestionsByIDs(ctx context.Context, ids []uuid.UUID) ([]Li
 			&i.PromptBn,
 			&i.PromptEn,
 			&i.ExplanationBn,
+			&i.SourceRef,
+			&i.SourceTitleBn,
+			&i.SourceUrl,
 		); err != nil {
 			return nil, err
 		}

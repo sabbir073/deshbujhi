@@ -310,6 +310,7 @@ func reviewQuestion(
 		PromptBn:      question.PromptBn,
 		PromptEn:      question.PromptEn,
 		ExplanationBn: question.ExplanationBn,
+		Source:        QuestionSource{TitleBn: question.SourceTitleBn, Ref: question.SourceRef, URL: question.SourceUrl},
 		Correct:       isCorrect(question.Type, items, selected),
 		Selected:      selected,
 		Items:         make([]ReviewItem, 0, len(items)),
