@@ -1,5 +1,8 @@
 package com.smartlab.deshbujhi.feature.start
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.foundation.clickable
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -105,6 +108,8 @@ class SignInViewModel @Inject constructor(private val session: SessionRepository
 @Composable
 fun SignInRoute(
     onClose: () -> Unit,
+    onOpenTerms: () -> Unit,
+    onOpenPrivacy: () -> Unit,
     onSignedIn: (profileComplete: Boolean) -> Unit,
     viewModel: SignInViewModel = hiltViewModel(),
 ) {
@@ -117,6 +122,8 @@ fun SignInRoute(
     SignInScreen(
         state = state,
         onClose = onClose,
+        onOpenTerms = onOpenTerms,
+        onOpenPrivacy = onOpenPrivacy,
         onGoogle = {
             val host = activity ?: return@SignInScreen
             scope.launch {
@@ -136,6 +143,8 @@ fun SignInRoute(
 private fun SignInScreen(
     state: SignInUiState,
     onClose: () -> Unit,
+    onOpenTerms: () -> Unit,
+    onOpenPrivacy: () -> Unit,
     onGoogle: () -> Unit,
     onProblemShown: () -> Unit,
 ) {
@@ -226,9 +235,27 @@ private fun SignInScreen(
                 color = colors.textTertiary,
                 textAlign = TextAlign.Center,
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LegalLink(stringResource(R.string.start_terms_link), onOpenTerms)
+                LegalLink(stringResource(R.string.start_privacy_link), onOpenPrivacy)
+            }
             Spacer(Modifier.size(0.dp))
         }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.TopCenter))
     }
+}
+
+/** A text link under the buttons, tall enough for a finger. */
+@Composable
+private fun LegalLink(text: String, onClick: () -> Unit) {
+    Text(
+        text = text,
+        style = DeshTheme.typography.caption,
+        color = DeshTheme.colors.primary,
+        textDecoration = TextDecoration.Underline,
+        modifier = Modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 14.dp),
+    )
 }

@@ -62,3 +62,15 @@ test("a link page is kept out of search engines", async () => {
   assert.match(html, /noindex/);
   assert.match(html, /data-kind="d"/);
 });
+
+test("the app carries the same privacy policy and terms as the website", async () => {
+  const { appLegal, appResources, forApp } = await import("./app-legal.mjs");
+  const { readFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  for (const [path, text] of appLegal(await loadSite({}))) {
+    const inApp = await readFile(join(appResources, path), "utf8");
+    assert.equal(inApp, text, `${path} is out of date: run "node app-legal.mjs" in web/`);
+  }
+  assert.equal(forApp('<p class="dated">See <a href="/terms/">the terms</a> or <a href="mailto:a@b.c">a@b.c</a></p>'),
+    '<p>See the terms or <a href="mailto:a@b.c">a@b.c</a></p>');
+});

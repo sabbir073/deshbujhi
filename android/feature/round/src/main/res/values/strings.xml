@@ -72,6 +72,8 @@
     <string name="review_right_order">সঠিক ক্রম</string>
     <string name="review_right_pairs">সঠিক জোড়া</string>
     <string name="review_why">কেন?</string>
+    <string name="review_source">সূত্র</string>
+    <string name="review_source_open">সূত্র খুলুন</string>
     <string name="round_hint_changeable">জমা দেওয়ার আগে যেকোনো উত্তর বদলানো যাবে</string>
     <string name="round_hint_tap_other">উত্তর বদলাতে অন্যটিতে ট্যাপ করুন</string>
     <string name="round_hint_drag">টেনে ধরে উপর-নিচ করুন</string>

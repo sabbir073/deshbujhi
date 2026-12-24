@@ -25,6 +25,8 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_sources">Sources and disclaimer</string>
     <string name="settings_sources_body">Where the questions come from</string>
+    <string name="legal_privacy">Privacy policy</string>
+    <string name="legal_terms">Terms of use</string>
     <string name="settings_help">Help and FAQ</string>
     <string name="settings_version">Version %1$s</string>
     <string name="account_guest_title">You are playing as a guest</string>
@@ -61,7 +63,6 @@
     <string name="help_q_privacy">Who sees my data?</string>
     <string name="help_a_privacy">Other players see only your name, username, picture, district and score. Your email is never shown, and no data is sold.</string>
     <string name="help_more">Need more help? Write to us</string>
-    <string name="help_email">support@deshbujhi.com</string>
     <string name="help_email_subject">Desh Bujhi: help</string>
     <string name="help_expand">Show the answer</string>
     <string name="help_collapse">Hide the answer</string>
@@ -77,6 +78,7 @@
     <string name="sources_sites_body">Ministries, departments and service portals</string>
     <string name="sources_constitution">The Constitution</string>
     <string name="sources_constitution_body">The Constitution of the People\'s Republic of Bangladesh</string>
+    <string name="sources_open">Open the official website</string>
     <string name="sources_disclaimer">Disclaimer</string>
     <string name="sources_disclaimer_game">This is a learning game, not legal advice.</string>
     <string name="sources_disclaimer_change">Laws and rules can change; check the latest with the office concerned.</string>

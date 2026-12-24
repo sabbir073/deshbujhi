@@ -1,6 +1,13 @@
 package com.smartlab.deshbujhi.feature.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +42,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 @Composable
 fun SourcesRoute(onBack: () -> Unit) {
     val c = DeshTheme.colors
+    val context = LocalContext.current
     Column(
         Modifier
             .fillMaxSize()
@@ -60,9 +68,9 @@ fun SourcesRoute(onBack: () -> Unit) {
                 }
                 Mascot(MascotPose.Book, 90.dp)
             }
-            SourceRow(DeshIcons.Gavel, R.string.sources_laws, R.string.sources_laws_body)
-            SourceRow(DeshIcons.AccountBalanceFilled, R.string.sources_sites, R.string.sources_sites_body)
-            SourceRow(DeshIcons.MenuBook, R.string.sources_constitution, R.string.sources_constitution_body)
+            for (source in OfficialSources) {
+                SourceRow(source, onOpen = { context.openOfficialSite(source.address) })
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -91,16 +99,40 @@ fun SourcesRoute(onBack: () -> Unit) {
     }
 }
 
+/** An official place the questions are written from. Its address is shown, so nobody has to take our word for it. */
+private class OfficialSource(@DrawableRes val icon: Int, @StringRes val title: Int, @StringRes val body: Int, val address: String)
+
+private val OfficialSources = listOf(
+    OfficialSource(DeshIcons.Gavel, R.string.sources_laws, R.string.sources_laws_body, "bdlaws.minlaw.gov.bd"),
+    OfficialSource(DeshIcons.AccountBalanceFilled, R.string.sources_sites, R.string.sources_sites_body, "bangladesh.gov.bd"),
+    OfficialSource(DeshIcons.MenuBook, R.string.sources_constitution, R.string.sources_constitution_body, "bdlaws.minlaw.gov.bd/act-367.html"),
+)
+
 @Composable
-private fun SourceRow(icon: Int, title: Int, body: Int) {
+private fun SourceRow(source: OfficialSource, onOpen: () -> Unit) {
     val c = DeshTheme.colors
-    SurfaceCard(Modifier.fillMaxWidth()) {
+    SurfaceCard(Modifier.fillMaxWidth(), onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconTile(icon, c.surfaceMuted, c.textBrand, size = 40.dp, corner = 12.dp, iconSize = 22.dp)
-            Column {
-                Text(stringResource(title), style = DeshTheme.typography.labelLarge, color = c.textPrimary)
-                Text(stringResource(body), style = DeshTheme.typography.caption, color = c.textSecondary)
+            IconTile(source.icon, c.surfaceMuted, c.textBrand, size = 40.dp, corner = 12.dp, iconSize = 22.dp)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(source.title), style = DeshTheme.typography.labelLarge, color = c.textPrimary)
+                Text(stringResource(source.body), style = DeshTheme.typography.caption, color = c.textSecondary)
+                Text(source.address, style = DeshTheme.typography.caption, color = c.textBrand)
             }
+            Icon(
+                painterResource(DeshIcons.NorthEast),
+                contentDescription = stringResource(R.string.sources_open),
+                tint = c.textBrand,
+                modifier = Modifier.size(20.dp),
+            )
         }
+    }
+}
+
+private fun Context.openOfficialSite(address: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://$address")))
+    } catch (_: ActivityNotFoundException) {
+        // A phone without a browser: the address stays readable on the row.
     }
 }

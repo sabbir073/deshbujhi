@@ -66,6 +66,7 @@ fun SettingsRoute(
     onOpenReminder: () -> Unit,
     onOpenSources: () -> Unit,
     onOpenHelp: () -> Unit,
+    onOpenLegal: (LegalText) -> Unit,
     onOpenClasses: () -> Unit,
     onDeleteAccount: () -> Unit,
     /** The phone was signed out, so the app starts over as a new guest. */
@@ -151,6 +152,16 @@ fun SettingsRoute(
                     iconRes = DeshIcons.Help,
                     title = stringResource(R.string.settings_help),
                     onClick = onOpenHelp,
+                ) { RowChevron() }
+                DeshListRow(
+                    iconRes = DeshIcons.Lock,
+                    title = stringResource(R.string.legal_privacy),
+                    onClick = { onOpenLegal(LegalText.Privacy) },
+                ) { RowChevron() }
+                DeshListRow(
+                    iconRes = DeshIcons.MenuBook,
+                    title = stringResource(R.string.legal_terms),
+                    onClick = { onOpenLegal(LegalText.Terms) },
                 ) { RowChevron() }
             }
             Text(

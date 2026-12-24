@@ -72,6 +72,8 @@
     <string name="review_right_order">Right order</string>
     <string name="review_right_pairs">Right pairs</string>
     <string name="review_why">Why?</string>
+    <string name="review_source">Source</string>
+    <string name="review_source_open">Open the source</string>
     <string name="round_hint_changeable">You can change any answer before you submit</string>
     <string name="round_hint_tap_other">Tap the other one to change your answer</string>
     <string name="round_hint_drag">Drag a step up or down</string>

@@ -8,6 +8,7 @@ import com.smartlab.deshbujhi.core.model.OfficeRarity
 import com.smartlab.deshbujhi.core.model.PairSide
 import com.smartlab.deshbujhi.core.model.Player
 import com.smartlab.deshbujhi.core.model.Question
+import com.smartlab.deshbujhi.core.model.QuestionSource
 import com.smartlab.deshbujhi.core.model.QuestionType
 import com.smartlab.deshbujhi.core.model.ReviewItem
 import com.smartlab.deshbujhi.core.model.ReviewQuestion
@@ -131,6 +132,7 @@ internal fun ReviewQuestionDto.toModel() = ReviewQuestion(
     type = questionType(type),
     prompt = promptBn,
     explanation = explanationBn,
+    source = if (sourceTitleBn.isBlank()) null else QuestionSource(sourceTitleBn, sourceRef, sourceUrl),
     correct = correct,
     selected = selected,
     items = items.map { ReviewItem(it.id, it.textBn, pairSide(it.side), it.isCorrect, it.correctPosition, it.pairKey) },

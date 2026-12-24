@@ -47,7 +47,7 @@ enum class PlayerReportReason { NAME, CHEATING, HARASSMENT, OTHER }
 
 /** The friend code and the link that carries it, as they are shown, shared and scanned. */
 object FriendCode {
-    private const val LINK = "https://deshbujhi.app/f/"
+    private const val LINK = "https://${AppLink.HOST}/f/"
     private val Shape = Regex("^(?:DB)?([A-Z2-9]{7})$")
 
     /** "AYSH7Q2" becomes "DB-AYSH-7Q2", which is easier to read aloud. */

@@ -85,7 +85,7 @@ data class ClassReport(
 /** The class code and the link that carries it, as they are shown, shared and scanned. */
 object ClassCode {
     const val LENGTH = 6
-    private const val LINK = "https://deshbujhi.app/c/"
+    private const val LINK = "https://${AppLink.HOST}/c/"
     private val Shape = Regex("^[A-Z0-9]{$LENGTH}$")
 
     fun link(code: String): String = LINK + code

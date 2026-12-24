@@ -18,8 +18,11 @@ sealed interface AppLink {
     data object Event : AppLink
 
     companion object {
-        /** The address our links live at. The manifest names the same host. */
-        const val HOST = "deshbujhi.app"
+        /**
+         * The address our links live at: the website, which opens the app or points to Play.
+         * The manifest names the same host, and so must every link the app hands out.
+         */
+        const val HOST = "deshbujhi.mailyap.com"
 
         /** The name under which a push carries the screen a tap opens. The server uses the same. */
         const val PUSH_OPENS = "opens"
@@ -37,7 +40,7 @@ sealed interface AppLink {
         private val DuelCode = Regex("^[A-Z0-9]{6}$")
 
         /**
-         * Reads a link such as https://deshbujhi.app/d/K7P4Q2.
+         * Reads a link such as https://deshbujhi.mailyap.com/d/K7P4Q2.
          * Null for every address that is not one of ours, so a stray link opens the app and nothing more.
          */
         fun parse(url: String): AppLink? {

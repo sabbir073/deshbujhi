@@ -52,7 +52,7 @@ data class Duel(
         get() = state == DuelState.OPEN && me.state != DuelSideState.DONE
 
     companion object {
-        private const val LINK = "deshbujhi.app/d/"
+        private const val LINK = "${AppLink.HOST}/d/"
 
         /** The invite link as it is shown: without the scheme, to stay short. */
         fun shortLink(code: String): String = LINK + code

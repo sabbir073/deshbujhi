@@ -14,17 +14,17 @@ class AppLinkTest {
 
     @Test
     fun `what a browser adds to a link is ignored`() {
-        assertEquals(AppLink.Duel("K7P4Q2"), AppLink.parse("https://DeshBujhi.app/d/k7p4q2/?utm_source=x#top"))
+        assertEquals(AppLink.Duel("K7P4Q2"), AppLink.parse("https://DeshBujhi.MailYap.com/d/k7p4q2/?utm_source=x#top"))
     }
 
     @Test
     fun `other addresses open nothing`() {
         assertNull(AppLink.parse("https://example.com/d/K7P4Q2"))
-        assertNull(AppLink.parse("https://deshbujhi.app/"))
-        assertNull(AppLink.parse("https://deshbujhi.app/x/K7P4Q2"))
-        assertNull(AppLink.parse("https://deshbujhi.app/d/K7P4Q2/more"))
-        assertNull(AppLink.parse("https://deshbujhi.app/d/<script>"))
-        assertNull(AppLink.parse("deshbujhi.app/d/K7P4Q2"))
+        assertNull(AppLink.parse("https://deshbujhi.mailyap.com/"))
+        assertNull(AppLink.parse("https://deshbujhi.mailyap.com/x/K7P4Q2"))
+        assertNull(AppLink.parse("https://deshbujhi.mailyap.com/d/K7P4Q2/more"))
+        assertNull(AppLink.parse("https://deshbujhi.mailyap.com/d/<script>"))
+        assertNull(AppLink.parse("deshbujhi.mailyap.com/d/K7P4Q2"))
     }
 
     @Test

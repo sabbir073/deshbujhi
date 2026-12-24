@@ -67,9 +67,20 @@ data class ReviewQuestion(
     val type: QuestionType,
     val prompt: String,
     val explanation: String,
+    /** The official law or website the answer rests on, or null when the question names none. */
+    val source: QuestionSource?,
     val correct: Boolean,
     val selected: List<String>,
     val items: List<ReviewItem>,
+)
+
+/** Where an answer can be checked. */
+data class QuestionSource(
+    val title: String,
+    /** The section or page, such as "ধারা ১২". Empty when none is given. */
+    val ref: String,
+    /** Empty when the source is not online. */
+    val url: String,
 )
 
 data class RoundReview(

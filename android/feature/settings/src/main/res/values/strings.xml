@@ -25,6 +25,8 @@
     <string name="settings_theme_dark">গাঢ়</string>
     <string name="settings_sources">সূত্র ও দায়মুক্তি</string>
     <string name="settings_sources_body">প্রশ্নের তথ্য কোথা থেকে</string>
+    <string name="legal_privacy">গোপনীয়তা নীতি</string>
+    <string name="legal_terms">ব্যবহারের শর্ত</string>
     <string name="settings_help">সাহায্য ও প্রশ্নোত্তর</string>
     <string name="settings_version">সংস্করণ %1$s</string>
     <string name="account_guest_title">অতিথি হিসেবে খেলছেন</string>
@@ -61,7 +63,8 @@
     <string name="help_q_privacy">আমার তথ্য কে দেখে?</string>
     <string name="help_a_privacy">অন্য খেলোয়াড়েরা শুধু আপনার নাম, ইউজারনেম, ছবি, জেলা আর স্কোর দেখেন। আপনার ইমেইল কাউকে দেখানো হয় না, আর কোনো তথ্য বিক্রি করা হয় না।</string>
     <string name="help_more">আরও সাহায্য দরকার? আমাদের লিখুন</string>
-    <string name="help_email">support@deshbujhi.com</string>
+    <!-- The same address as the privacy policy names: support_email in web/site.json. -->
+    <string name="help_email" translatable="false">md.sabbir073@gmail.com</string>
     <string name="help_email_subject">দেশ বুঝি: সাহায্য</string>
     <string name="help_expand">উত্তর দেখুন</string>
     <string name="help_collapse">উত্তর লুকান</string>
@@ -77,6 +80,7 @@
     <string name="sources_sites_body">মন্ত্রণালয়, অধিদপ্তর ও সেবার পোর্টাল</string>
     <string name="sources_constitution">সংবিধান</string>
     <string name="sources_constitution_body">গণপ্রজাতন্ত্রী বাংলাদেশের সংবিধান</string>
+    <string name="sources_open">সরকারি ওয়েবসাইট খুলুন</string>
     <string name="sources_disclaimer">দায়মুক্তি</string>
     <string name="sources_disclaimer_game">এটি শেখার খেলা, আইনি পরামর্শ নয়।</string>
     <string name="sources_disclaimer_change">আইন বা নিয়ম বদলাতে পারে; সর্বশেষ তথ্য সংশ্লিষ্ট অফিসে যাচাই করুন।</string>

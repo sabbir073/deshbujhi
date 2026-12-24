@@ -103,6 +103,10 @@ data class ReviewQuestionDto(
     val type: String,
     @SerialName("prompt_bn") val promptBn: String,
     @SerialName("explanation_bn") val explanationBn: String,
+    // The three below are empty from a server older than the source line.
+    @SerialName("source_title_bn") val sourceTitleBn: String = "",
+    @SerialName("source_ref") val sourceRef: String = "",
+    @SerialName("source_url") val sourceUrl: String = "",
     val correct: Boolean,
     val selected: List<String>,
     val items: List<ReviewItemDto>,

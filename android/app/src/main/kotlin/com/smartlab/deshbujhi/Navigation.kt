@@ -27,6 +27,8 @@ import com.smartlab.deshbujhi.feature.settings.AnnouncementsRoute
 import com.smartlab.deshbujhi.feature.settings.DeleteAccountRoute
 import com.smartlab.deshbujhi.feature.settings.HelpRoute
 import com.smartlab.deshbujhi.feature.settings.SettingsRoute
+import com.smartlab.deshbujhi.feature.settings.LegalRoute
+import com.smartlab.deshbujhi.feature.settings.LegalText
 import com.smartlab.deshbujhi.feature.settings.SourcesRoute
 import com.smartlab.deshbujhi.feature.home.StreakRoute
 import com.smartlab.deshbujhi.feature.round.ResultRoute
@@ -133,6 +135,10 @@ private data object Help : NavKey
 
 @Serializable
 private data object Sources : NavKey
+
+/** The privacy policy or the terms. [withTabs] is off on the way in, before there is a home to go to. */
+@Serializable
+private data class Legal(val text: LegalText, val withTabs: Boolean) : NavKey
 
 @Serializable
 private data object DeleteAccount : NavKey
@@ -276,6 +282,7 @@ fun DeshBujhiNavigation(
                         onOpenReminder = { backStack.add(Reminder) },
                         onOpenSources = { backStack.add(Sources) },
                         onOpenHelp = { backStack.add(Help) },
+                        onOpenLegal = { text -> backStack.add(Legal(text, withTabs = true)) },
                         onOpenClasses = { backStack.add(Classes) },
                         onDeleteAccount = { backStack.add(DeleteAccount) },
                         onSignedOut = { backStack.startOver() },
@@ -342,6 +349,13 @@ fun DeshBujhiNavigation(
                     HelpRoute(onBack = { backStack.removeLastOrNull() })
                 }
             }
+            entry<Legal> { key ->
+                if (key.withTabs) {
+                    WithMainTabs(tab, goToTab) { LegalRoute(key.text, onBack = { backStack.removeLastOrNull() }) }
+                } else {
+                    LegalRoute(key.text, onBack = { backStack.removeLastOrNull() })
+                }
+            }
             entry<Sources> {
                 WithMainTabs(tab, goToTab) {
                     SourcesRoute(onBack = { backStack.removeLastOrNull() })
@@ -406,6 +420,8 @@ fun DeshBujhiNavigation(
             entry<SignIn> {
                 SignInRoute(
                     onClose = { backStack.removeLastOrNull() },
+                    onOpenTerms = { backStack.add(Legal(LegalText.Terms, withTabs = false)) },
+                    onOpenPrivacy = { backStack.add(Legal(LegalText.Privacy, withTabs = false)) },
                     onSignedIn = { profileComplete ->
                         track("sign_in_finished", emptyMap())
                         if (profileComplete) backStack.removeLastOrNull() else backStack.replaceTop(ProfileSetup)
@@ -544,6 +560,7 @@ private fun NavKey.screenName(): String = when (this) {
     Settings -> "settings"
     Help -> "help"
     Sources -> "sources"
+    is Legal -> if (text == LegalText.Privacy) "privacy" else "terms"
     DeleteAccount -> "delete_account"
     Inbox -> "inbox"
     is InboxMessage -> "inbox_message"

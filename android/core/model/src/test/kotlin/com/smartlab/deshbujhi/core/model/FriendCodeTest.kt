@@ -13,7 +13,7 @@ class FriendCodeTest {
     @Test
     fun `a scanned link gives its code back`() {
         assertEquals("AYSH7Q2", FriendCode.parse(FriendCode.link("AYSH7Q2")))
-        assertEquals("AYSH7Q2", FriendCode.parse("https://deshbujhi.app/f/AYSH7Q2/?utm=x"))
+        assertEquals("AYSH7Q2", FriendCode.parse("https://deshbujhi.mailyap.com/f/AYSH7Q2/?utm=x"))
     }
 
     @Test

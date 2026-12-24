@@ -63,6 +63,12 @@ import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.component.softShadow
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.PairSide
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import com.smartlab.deshbujhi.core.model.QuestionSource
 import com.smartlab.deshbujhi.core.model.QuestionType
 import com.smartlab.deshbujhi.core.model.ReviewItem
 import com.smartlab.deshbujhi.core.model.ReviewQuestion
@@ -373,6 +379,7 @@ private fun ReviewDetail(question: ReviewQuestion, onPrevious: (() -> Unit)?, on
                 QuestionType.MATCH -> MatchKey(question)
             }
             if (question.explanation.isNotBlank()) WhyCard(question.explanation)
+            question.source?.let { SourceCard(it) }
         }
         Row(
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
@@ -411,6 +418,54 @@ private fun WhyCard(explanation: String) {
             }
             Text(explanation, style = DeshTheme.typography.bodyMedium, color = colors.textSecondary)
         }
+    }
+}
+
+/**
+ * The official law or website the answer rests on, with its section. A tap opens it in the
+ * browser when it is online, so the player can check the answer where it comes from.
+ */
+@Composable
+private fun SourceCard(source: QuestionSource) {
+    val colors = DeshTheme.colors
+    val context = LocalContext.current
+    val shape = RoundedCornerShape(20.dp)
+    val open = stringResource(R.string.review_source_open)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.primarySoft)
+            .then(
+                if (source.url.isEmpty()) {
+                    Modifier
+                } else {
+                    Modifier.clickable(role = Role.Button, onClickLabel = open) { context.openSource(source.url) }
+                },
+            )
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(painterResource(DeshIcons.Gavel), contentDescription = null, tint = colors.textBrand, modifier = Modifier.size(22.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.review_source), style = DeshTheme.typography.caption, color = colors.textBrand)
+            Text(source.title, style = DeshTheme.typography.labelLarge, color = colors.textPrimary)
+            if (source.ref.isNotBlank()) {
+                Text(source.ref, style = DeshTheme.typography.caption, color = colors.textSecondary)
+            }
+        }
+        if (source.url.isNotEmpty()) {
+            Icon(painterResource(DeshIcons.NorthEast), contentDescription = null, tint = colors.textBrand, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+private fun Context.openSource(url: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (_: ActivityNotFoundException) {
+        // A phone without a browser has nowhere to open the source.
     }
 }
 
