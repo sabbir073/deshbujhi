@@ -798,11 +798,9 @@ func ensureSet(ctx context.Context, q *store.Queries, userID uuid.UUID, level st
 	}
 
 	needed := level.Rounds * level.QuestionsPerRound
-	ids, err := q.PickQuestions(ctx, store.PickQuestionsParams{
-		UserID: userID, LevelID: level.ID, ExcludeIds: []uuid.UUID{}, MaxCount: needed,
-	})
+	ids, err := drawQuestions(ctx, q, userID, level, []uuid.UUID{}, int(level.Rounds))
 	if err != nil {
-		return store.GetCurrentSetRow{}, fmt.Errorf("pick questions: %w", err)
+		return store.GetCurrentSetRow{}, err
 	}
 	if len(ids) < int(needed) {
 		return store.GetCurrentSetRow{}, ErrLevelNotReady
@@ -815,6 +813,33 @@ func ensureSet(ctx context.Context, q *store.Queries, userID uuid.UUID, level st
 		return store.GetCurrentSetRow{}, fmt.Errorf("create rounds: %w", err)
 	}
 	return store.GetCurrentSetRow{ID: setID, QuestionIds: ids}, nil
+}
+
+// maxDrawCandidates bounds how much of a level bank one draw reads. Banks hold about 200.
+const maxDrawCandidates = 2000
+
+// drawQuestions picks the questions of the given number of rounds from the level bank,
+// following the difficulty mix of the level's zone. It returns fewer than asked when the
+// bank is too small.
+func drawQuestions(
+	ctx context.Context,
+	q *store.Queries,
+	userID uuid.UUID,
+	level store.Level,
+	exclude []uuid.UUID,
+	rounds int,
+) ([]uuid.UUID, error) {
+	rows, err := q.PickQuestions(ctx, store.PickQuestionsParams{
+		UserID: userID, LevelID: level.ID, ExcludeIds: exclude, MaxCount: maxDrawCandidates,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("pick questions: %w", err)
+	}
+	mix, err := q.GetZoneMix(ctx, level.Number)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return nil, fmt.Errorf("load zone: %w", err)
+	}
+	return drawRounds(candidatesOf(rows), rounds, int(level.QuestionsPerRound), mix), nil
 }
 
 // drawRoundQuestions gives the set's slice on the first play of a round and fresh
@@ -842,18 +867,14 @@ func drawRoundQuestions(
 		return nil, fmt.Errorf("load previous attempt: %w", err)
 	}
 
-	pick := store.PickQuestionsParams{
-		UserID: userID, LevelID: level.ID, ExcludeIds: previous, MaxCount: level.QuestionsPerRound,
-	}
-	ids, err := q.PickQuestions(ctx, pick)
+	ids, err := drawQuestions(ctx, q, userID, level, previous, 1)
 	if err != nil {
-		return nil, fmt.Errorf("pick questions: %w", err)
+		return nil, err
 	}
 	if len(ids) < perRound {
 		// A very small bank: allow repeats from the last play rather than block the replay.
-		pick.ExcludeIds = []uuid.UUID{}
-		if ids, err = q.PickQuestions(ctx, pick); err != nil {
-			return nil, fmt.Errorf("pick questions: %w", err)
+		if ids, err = drawQuestions(ctx, q, userID, level, []uuid.UUID{}, 1); err != nil {
+			return nil, err
 		}
 	}
 	if len(ids) < perRound {

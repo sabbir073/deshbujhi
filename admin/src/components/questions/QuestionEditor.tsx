@@ -15,7 +15,7 @@ import { useOffices } from "@/lib/api/offices";
 import { useLastStepRefusal, useQuestionStep, useSaveQuestion } from "@/lib/api/questions";
 import type { Question, QuestionInput } from "@/lib/api/questions";
 import { errorMessage } from "@/lib/messages";
-import { emptyQuestion, placeLabel, questionTypeLabels, questionTypes, withType } from "@/lib/questions";
+import { emptyQuestion, hasOptions, placeLabel, questionTypeLabels, questionTypes, withType } from "@/lib/questions";
 import type { QuestionPlace } from "@/lib/questions";
 
 import { HistoryCard } from "./HistoryCard";
@@ -101,7 +101,7 @@ export function QuestionEditor({ question, place = { level_number: 1 } }: Props)
     } catch {}
   }
 
-  const hasOptions = input.type === "mcq" || input.type === "scenario" || input.type === "true_false";
+  const withOptions = hasOptions(input.type);
   const subtitle = question
     ? `${placeLabel(input)} · version ${question.version} · ${statusWords[status]}`
     : `${placeLabel(input)} · draft`;
@@ -198,7 +198,7 @@ export function QuestionEditor({ question, place = { level_number: 1 } }: Props)
             onChange={(event) => setInput({ ...input, prompt_en: event.target.value })}
           />
 
-          {hasOptions && (
+          {withOptions && (
             <OptionsEditor
               type={input.type}
               options={input.options}

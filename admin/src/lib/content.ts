@@ -5,13 +5,16 @@ import type { Schemas } from "./api/client";
 type SourceKind = Schemas["SourceKind"];
 type LevelTopic = Schemas["LevelTopic"];
 
-export const sourceKinds: SourceKind[] = ["act", "rule", "gazette", "website", "other"];
+export const sourceKinds: SourceKind[] = ["act", "rule", "gazette", "website", "book", "report", "news", "other"];
 
 export const sourceKindLabels: Record<SourceKind, string> = {
   act: "Act",
   rule: "Rules",
   gazette: "Gazette",
   website: "Website",
+  book: "Book or textbook",
+  report: "Report",
+  news: "News",
   other: "Other",
 };
 
@@ -21,6 +24,9 @@ export const sourceKindLetters: Record<SourceKind, string> = {
   rule: "বি",
   gazette: "গে",
   website: "ও",
+  book: "ব",
+  report: "প্র",
+  news: "সং",
   other: "অ",
 };
 

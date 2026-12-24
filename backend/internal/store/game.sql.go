@@ -388,7 +388,7 @@ func (q *Queries) GetLastRoundAttemptQuestions(ctx context.Context, arg GetLastR
 }
 
 const getLevelByID = `-- name: GetLevelByID :one
-SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en, topic
+SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en, topic, is_boss
 FROM levels
 WHERE id = $1
 `
@@ -415,12 +415,13 @@ func (q *Queries) GetLevelByID(ctx context.Context, id int32) (Level, error) {
 		&i.SubtitleBn,
 		&i.SubtitleEn,
 		&i.Topic,
+		&i.IsBoss,
 	)
 	return i, err
 }
 
 const getLevelByNumber = `-- name: GetLevelByNumber :one
-SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en, topic
+SELECT id, number, title_bn, title_en, target_difficulty, bank_size_target, rounds, questions_per_round, time_limit_seconds, pass_percent, min_to_publish, is_published, published_at, created_at, updated_at, subtitle_bn, subtitle_en, topic, is_boss
 FROM levels
 WHERE number = $1
 `
@@ -447,6 +448,7 @@ func (q *Queries) GetLevelByNumber(ctx context.Context, number int32) (Level, er
 		&i.SubtitleBn,
 		&i.SubtitleEn,
 		&i.Topic,
+		&i.IsBoss,
 	)
 	return i, err
 }
@@ -546,6 +548,20 @@ func (q *Queries) GetStreak(ctx context.Context, userID uuid.UUID) (GetStreakRow
 	var i GetStreakRow
 	err := row.Scan(&i.StreakCurrent, &i.StreakBest, &i.Shields)
 	return i, err
+}
+
+const getZoneMix = `-- name: GetZoneMix :one
+SELECT difficulty_mix
+FROM zones
+WHERE $1::int BETWEEN first_level AND last_level
+`
+
+// How many questions of each difficulty step a round of the level holds.
+func (q *Queries) GetZoneMix(ctx context.Context, levelNumber int32) ([]int16, error) {
+	row := q.db.QueryRow(ctx, getZoneMix, levelNumber)
+	var difficulty_mix []int16
+	err := row.Scan(&difficulty_mix)
+	return difficulty_mix, err
 }
 
 const incrementResetCount = `-- name: IncrementResetCount :exec
@@ -933,7 +949,7 @@ func (q *Queries) PickLevelComment(ctx context.Context, levelID int32) (uuid.UUI
 }
 
 const pickQuestions = `-- name: PickQuestions :many
-SELECT q.id
+SELECT q.id, q.difficulty, q.subject_id, q.fact_card_id, q.type
 FROM questions q
          LEFT JOIN user_seen_questions s ON s.question_id = q.id AND s.user_id = $1
 WHERE q.level_id = $2::int
@@ -951,8 +967,17 @@ type PickQuestionsParams struct {
 	MaxCount   int32
 }
 
-// Unseen questions first, then ones answered wrong, then the ones seen longest ago.
-func (q *Queries) PickQuestions(ctx context.Context, arg PickQuestionsParams) ([]uuid.UUID, error) {
+type PickQuestionsRow struct {
+	ID         uuid.UUID
+	Difficulty int16
+	SubjectID  *int32
+	FactCardID *uuid.UUID
+	Type       QuestionType
+}
+
+// The candidates for a draw, best first: unseen questions, then ones answered wrong,
+// then the ones seen longest ago. The draw then picks by the zone's difficulty mix.
+func (q *Queries) PickQuestions(ctx context.Context, arg PickQuestionsParams) ([]PickQuestionsRow, error) {
 	rows, err := q.db.Query(ctx, pickQuestions,
 		arg.UserID,
 		arg.LevelID,
@@ -963,13 +988,19 @@ func (q *Queries) PickQuestions(ctx context.Context, arg PickQuestionsParams) ([
 		return nil, err
 	}
 	defer rows.Close()
-	var items []uuid.UUID
+	var items []PickQuestionsRow
 	for rows.Next() {
-		var id uuid.UUID
-		if err := rows.Scan(&id); err != nil {
+		var i PickQuestionsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Difficulty,
+			&i.SubjectID,
+			&i.FactCardID,
+			&i.Type,
+		); err != nil {
 			return nil, err
 		}
-		items = append(items, id)
+		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

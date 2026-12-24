@@ -26,7 +26,7 @@ type Request struct {
 	// Empty means the whole text.
 	Section    string
 	LevelTitle string
-	// Types holds the wanted kinds of question: mcq, true_false, scenario, order, match.
+	// Types holds the wanted kinds of question: mcq, true_false, scenario, order, match, gap, odd_one_out, number.
 	Types []string
 	Count int
 }

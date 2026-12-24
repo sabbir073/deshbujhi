@@ -187,6 +187,145 @@ func (ns NullBadgeRule) Value() (driver.Value, error) {
 	return string(ns.BadgeRule), nil
 }
 
+type BodyKind string
+
+const (
+	BodyKindMinistry           BodyKind = "ministry"
+	BodyKindDivision           BodyKind = "division"
+	BodyKindDepartment         BodyKind = "department"
+	BodyKindDirectorate        BodyKind = "directorate"
+	BodyKindConstitutionalBody BodyKind = "constitutional_body"
+	BodyKindStatutoryBody      BodyKind = "statutory_body"
+	BodyKindCourt              BodyKind = "court"
+	BodyKindForce              BodyKind = "force"
+	BodyKindLocalGovernment    BodyKind = "local_government"
+	BodyKindCompany            BodyKind = "company"
+	BodyKindOther              BodyKind = "other"
+)
+
+func (e *BodyKind) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = BodyKind(s)
+	case string:
+		*e = BodyKind(s)
+	default:
+		return fmt.Errorf("unsupported scan type for BodyKind: %T", src)
+	}
+	return nil
+}
+
+type NullBodyKind struct {
+	BodyKind BodyKind
+	Valid    bool // Valid is true if BodyKind is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullBodyKind) Scan(value interface{}) error {
+	if value == nil {
+		ns.BodyKind, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.BodyKind.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullBodyKind) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.BodyKind), nil
+}
+
+type DatePrecision string
+
+const (
+	DatePrecisionDay     DatePrecision = "day"
+	DatePrecisionMonth   DatePrecision = "month"
+	DatePrecisionYear    DatePrecision = "year"
+	DatePrecisionDecade  DatePrecision = "decade"
+	DatePrecisionCentury DatePrecision = "century"
+)
+
+func (e *DatePrecision) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = DatePrecision(s)
+	case string:
+		*e = DatePrecision(s)
+	default:
+		return fmt.Errorf("unsupported scan type for DatePrecision: %T", src)
+	}
+	return nil
+}
+
+type NullDatePrecision struct {
+	DatePrecision DatePrecision
+	Valid         bool // Valid is true if DatePrecision is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullDatePrecision) Scan(value interface{}) error {
+	if value == nil {
+		ns.DatePrecision, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.DatePrecision.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullDatePrecision) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.DatePrecision), nil
+}
+
+type FactStatus string
+
+const (
+	FactStatusDraft    FactStatus = "draft"
+	FactStatusVerified FactStatus = "verified"
+	FactStatusOutdated FactStatus = "outdated"
+)
+
+func (e *FactStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = FactStatus(s)
+	case string:
+		*e = FactStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for FactStatus: %T", src)
+	}
+	return nil
+}
+
+type NullFactStatus struct {
+	FactStatus FactStatus
+	Valid      bool // Valid is true if FactStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullFactStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.FactStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.FactStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullFactStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.FactStatus), nil
+}
+
 type LeagueOutcome string
 
 const (
@@ -315,6 +454,61 @@ func (ns NullPairSide) Value() (driver.Value, error) {
 	return string(ns.PairSide), nil
 }
 
+type PlaceKind string
+
+const (
+	PlaceKindDivision        PlaceKind = "division"
+	PlaceKindDistrict        PlaceKind = "district"
+	PlaceKindUpazila         PlaceKind = "upazila"
+	PlaceKindCityCorporation PlaceKind = "city_corporation"
+	PlaceKindPourashava      PlaceKind = "pourashava"
+	PlaceKindUnion           PlaceKind = "union"
+	PlaceKindConstituency    PlaceKind = "constituency"
+	PlaceKindRiver           PlaceKind = "river"
+	PlaceKindHaor            PlaceKind = "haor"
+	PlaceKindHill            PlaceKind = "hill"
+	PlaceKindIsland          PlaceKind = "island"
+	PlaceKindForest          PlaceKind = "forest"
+	PlaceKindHeritageSite    PlaceKind = "heritage_site"
+	PlaceKindMonument        PlaceKind = "monument"
+	PlaceKindOther           PlaceKind = "other"
+)
+
+func (e *PlaceKind) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = PlaceKind(s)
+	case string:
+		*e = PlaceKind(s)
+	default:
+		return fmt.Errorf("unsupported scan type for PlaceKind: %T", src)
+	}
+	return nil
+}
+
+type NullPlaceKind struct {
+	PlaceKind PlaceKind
+	Valid     bool // Valid is true if PlaceKind is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullPlaceKind) Scan(value interface{}) error {
+	if value == nil {
+		ns.PlaceKind, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.PlaceKind.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullPlaceKind) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.PlaceKind), nil
+}
+
 type PlayerReportReason string
 
 const (
@@ -402,6 +596,49 @@ func (ns NullQuestionOrigin) Value() (driver.Value, error) {
 	return string(ns.QuestionOrigin), nil
 }
 
+type QuestionSkill string
+
+const (
+	QuestionSkillRecall  QuestionSkill = "recall"
+	QuestionSkillApply   QuestionSkill = "apply"
+	QuestionSkillAnalyse QuestionSkill = "analyse"
+)
+
+func (e *QuestionSkill) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = QuestionSkill(s)
+	case string:
+		*e = QuestionSkill(s)
+	default:
+		return fmt.Errorf("unsupported scan type for QuestionSkill: %T", src)
+	}
+	return nil
+}
+
+type NullQuestionSkill struct {
+	QuestionSkill QuestionSkill
+	Valid         bool // Valid is true if QuestionSkill is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullQuestionSkill) Scan(value interface{}) error {
+	if value == nil {
+		ns.QuestionSkill, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.QuestionSkill.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullQuestionSkill) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.QuestionSkill), nil
+}
+
 type QuestionStatus string
 
 const (
@@ -454,6 +691,9 @@ const (
 	QuestionTypeScenario  QuestionType = "scenario"
 	QuestionTypeOrder     QuestionType = "order"
 	QuestionTypeMatch     QuestionType = "match"
+	QuestionTypeGap       QuestionType = "gap"
+	QuestionTypeOddOneOut QuestionType = "odd_one_out"
+	QuestionTypeNumber    QuestionType = "number"
 )
 
 func (e *QuestionType) Scan(src interface{}) error {
@@ -673,6 +913,9 @@ const (
 	SourceKindGazette SourceKind = "gazette"
 	SourceKindWebsite SourceKind = "website"
 	SourceKindOther   SourceKind = "other"
+	SourceKindBook    SourceKind = "book"
+	SourceKindReport  SourceKind = "report"
+	SourceKindNews    SourceKind = "news"
 )
 
 func (e *SourceKind) Scan(src interface{}) error {
@@ -929,6 +1172,17 @@ type CoinTransaction struct {
 	CreatedAt time.Time
 }
 
+type ConstitutionArticle struct {
+	ID            int32
+	Article       string
+	Part          int16
+	TitleBn       string
+	TitleEn       string
+	LastAmendment *int16
+	InForce       bool
+	SortOrder     int32
+}
+
 type DailyActivity struct {
 	UserID         uuid.UUID
 	Day            time.Time
@@ -1044,6 +1298,33 @@ type EventScore struct {
 	BestAt    time.Time
 }
 
+type FactCard struct {
+	ID          uuid.UUID
+	StatementBn string
+	SubjectID   int32
+	SourceID    uuid.UUID
+	SourceRef   string
+	SourceQuote string
+	Status      FactStatus
+	ValidFrom   *time.Time
+	CheckBy     *time.Time
+	IsSensitive bool
+	CheckedOn   *time.Time
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+}
+
+type FactCardLink struct {
+	ID             uuid.UUID
+	FactCardID     uuid.UUID
+	HistoryEventID *uuid.UUID
+	PersonID       *uuid.UUID
+	PlaceID        *uuid.UUID
+	LawID          *uuid.UUID
+	ArticleID      *int32
+	BodyID         *uuid.UUID
+}
+
 type FlagClearance struct {
 	UserID         uuid.UUID
 	ClearedAt      time.Time
@@ -1055,6 +1336,57 @@ type Friendship struct {
 	AddresseeID uuid.UUID
 	RequestedAt time.Time
 	AcceptedAt  *time.Time
+}
+
+type GovernmentBody struct {
+	ID        uuid.UUID
+	Key       string
+	Kind      BodyKind
+	ParentID  *uuid.UUID
+	NameBn    string
+	NameEn    string
+	SummaryBn string
+	Hotline   string
+	Website   string
+	OfficeKey *string
+	IsActive  bool
+	SourceID  *uuid.UUID
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type HistoryEvent struct {
+	ID         uuid.UUID
+	Key        string
+	TitleBn    string
+	TitleEn    string
+	SummaryBn  string
+	StartsYear int32
+	StartsOn   *time.Time
+	EndsOn     *time.Time
+	Precision  DatePrecision
+	SubjectID  int32
+	PlaceBn    string
+	Importance int16
+	SourceID   *uuid.UUID
+	SourceRef  string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+}
+
+type Law struct {
+	ID            uuid.UUID
+	Key           string
+	NameBn        string
+	NameEn        string
+	Year          int32
+	ActNumber     string
+	InForce       bool
+	LastAmendedOn *time.Time
+	IsCore        bool
+	SourceID      *uuid.UUID
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }
 
 type LeagueGroup struct {
@@ -1096,6 +1428,7 @@ type Level struct {
 	SubtitleBn        string
 	SubtitleEn        string
 	Topic             string
+	IsBoss            bool
 }
 
 type LevelComment struct {
@@ -1105,6 +1438,11 @@ type LevelComment struct {
 	IsActive  bool
 	CreatedAt time.Time
 	TitleBn   string
+}
+
+type LevelSubject struct {
+	LevelID   int32
+	SubjectID int32
 }
 
 type Office struct {
@@ -1135,6 +1473,32 @@ type Office struct {
 	DoesNotEn      []string
 	ConfusedWithBn []string
 	ConfusedWithEn []string
+}
+
+type Person struct {
+	ID         uuid.UUID
+	Key        string
+	NameBn     string
+	NameEn     string
+	KnownForBn string
+	BornYear   *int32
+	DiedYear   *int32
+	SourceID   *uuid.UUID
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+}
+
+type Place struct {
+	ID        uuid.UUID
+	Key       string
+	Kind      PlaceKind
+	ParentID  *uuid.UUID
+	NameBn    string
+	NameEn    string
+	Code      string
+	SourceID  *uuid.UUID
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 type PlayerBlock struct {
@@ -1247,6 +1611,9 @@ type Question struct {
 	TimesAnswered int32
 	TimesCorrect  int32
 	Pulled        bool
+	SubjectID     *int32
+	FactCardID    *uuid.UUID
+	Skill         QuestionSkill
 }
 
 type QuestionHistory struct {
@@ -1348,6 +1715,17 @@ type Source struct {
 	BodyText      string
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
+	Tier          int16
+}
+
+type Subject struct {
+	ID          int32
+	Key         string
+	ParentID    *int32
+	NameBn      string
+	NameEn      string
+	TargetShare *int16
+	SortOrder   int32
 }
 
 type User struct {
@@ -1437,4 +1815,13 @@ type WeeklyXp struct {
 	WeekStart time.Time
 	UserID    uuid.UUID
 	Xp        int32
+}
+
+type Zone struct {
+	Number        int32
+	NameBn        string
+	NameEn        string
+	FirstLevel    int32
+	LastLevel     int32
+	DifficultyMix []int16
 }

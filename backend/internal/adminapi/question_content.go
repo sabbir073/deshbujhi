@@ -148,6 +148,7 @@ type questionInput struct {
 	sourceRef   string
 	sourceQuote string
 	officeKey   *string
+	subjectKey  *string
 	areaNote    string
 	checkedOn   *openapi_types.Date
 }
@@ -172,6 +173,11 @@ func cleanQuestion(req QuestionInput) (questionInput, bool) {
 	if req.OfficeKey != nil && strings.TrimSpace(*req.OfficeKey) != "" {
 		key := strings.TrimSpace(*req.OfficeKey)
 		input.officeKey = &key
+	}
+
+	if req.SubjectKey != nil && strings.TrimSpace(*req.SubjectKey) != "" {
+		key := strings.TrimSpace(*req.SubjectKey)
+		input.subjectKey = &key
 	}
 
 	if req.EventKey != nil && strings.TrimSpace(*req.EventKey) != "" {
@@ -290,8 +296,8 @@ func missingForReview(explanation string, sourceID *uuid.UUID, content questionC
 				correct++
 			}
 		}
-		if content.kind == store.QuestionTypeMcq && len(texts) != mcqOptions {
-			return "A multiple choice question needs 4 options."
+		if hasFourOptions(content.kind) && len(texts) != mcqOptions {
+			return "This type of question needs 4 options."
 		}
 		if len(texts) < scenarioMinOptions {
 			return "Add at least 2 options."
@@ -327,6 +333,16 @@ func hasDouble(texts []string) bool {
 			return true
 		}
 		seen[text] = true
+	}
+	return false
+}
+
+// hasFourOptions says whether a type always shows four options: a multiple choice, a gap
+// in a sentence, the odd one out, and a year or number.
+func hasFourOptions(kind store.QuestionType) bool {
+	switch kind {
+	case store.QuestionTypeMcq, store.QuestionTypeGap, store.QuestionTypeOddOneOut, store.QuestionTypeNumber:
+		return true
 	}
 	return false
 }

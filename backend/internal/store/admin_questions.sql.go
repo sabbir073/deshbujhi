@@ -148,7 +148,7 @@ func (q *Queries) AdminGetOffice(ctx context.Context, key string) (AdminGetOffic
 }
 
 const adminGetQuestion = `-- name: AdminGetQuestion :one
-SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct, q.pulled,
+SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct, q.pulled, q.subject_id, q.fact_card_id, q.skill,
        COALESCE(l.number, 0)::int     AS level_number,
        COALESCE(l.title_bn, '')::text AS level_title_bn,
        -- A special day is about the state and its history, and is checked as carefully.
@@ -214,6 +214,9 @@ func (q *Queries) AdminGetQuestion(ctx context.Context, id uuid.UUID) (AdminGetQ
 		&i.Question.TimesAnswered,
 		&i.Question.TimesCorrect,
 		&i.Question.Pulled,
+		&i.Question.SubjectID,
+		&i.Question.FactCardID,
+		&i.Question.Skill,
 		&i.LevelNumber,
 		&i.LevelTitleBn,
 		&i.LevelTopic,
@@ -324,12 +327,13 @@ func (q *Queries) AdminInsertOffice(ctx context.Context, arg AdminInsertOfficePa
 const adminInsertQuestion = `-- name: AdminInsertQuestion :one
 INSERT INTO questions (level_id, event_key, type, prompt_bn, prompt_en, explanation_bn, action_card, difficulty,
                        source_id, source_ref, source_quote, office_key, area_note, checked_on,
-                       origin, written_by, created_at, updated_at)
+                       origin, written_by, subject_id, created_at, updated_at)
 VALUES ($1::int, $2::text, $3, $4, $5, $6,
         $7, $8,
         $9, $10, $11, $12,
         $13, $14,
-        $15, $16, $17, $17)
+        $15, $16,
+        (SELECT s.id FROM subjects s WHERE s.key = $17::text), $18, $18)
 RETURNING id, number
 `
 
@@ -350,6 +354,7 @@ type AdminInsertQuestionParams struct {
 	CheckedOn     *time.Time
 	Origin        QuestionOrigin
 	WrittenBy     *uuid.UUID
+	SubjectKey    *string
 	Now           time.Time
 }
 
@@ -376,6 +381,7 @@ func (q *Queries) AdminInsertQuestion(ctx context.Context, arg AdminInsertQuesti
 		arg.CheckedOn,
 		arg.Origin,
 		arg.WrittenBy,
+		arg.SubjectKey,
 		arg.Now,
 	)
 	var i AdminInsertQuestionRow
@@ -745,8 +751,39 @@ func (q *Queries) AdminListReviewQueue(ctx context.Context, maxRows int32) ([]Ad
 	return items, nil
 }
 
+const adminListSubjectNames = `-- name: AdminListSubjectNames :many
+SELECT key, name_bn, name_en
+FROM subjects
+`
+
+type AdminListSubjectNamesRow struct {
+	Key    string
+	NameBn string
+	NameEn string
+}
+
+func (q *Queries) AdminListSubjectNames(ctx context.Context) ([]AdminListSubjectNamesRow, error) {
+	rows, err := q.db.Query(ctx, adminListSubjectNames)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminListSubjectNamesRow
+	for rows.Next() {
+		var i AdminListSubjectNamesRow
+		if err := rows.Scan(&i.Key, &i.NameBn, &i.NameEn); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const adminLockQuestion = `-- name: AdminLockQuestion :one
-SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct, q.pulled,
+SELECT q.id, q.level_id, q.type, q.prompt_bn, q.prompt_en, q.explanation_bn, q.action_card, q.difficulty, q.status, q.version, q.published_at, q.created_at, q.updated_at, q.event_key, q.source_id, q.source_ref, q.source_quote, q.office_key, q.area_note, q.checked_on, q.origin, q.needs_recheck, q.review_note, q.assigned_to, q.submitted_at, q.written_by, q.first_approval, q.number, q.times_answered, q.times_correct, q.pulled, q.subject_id, q.fact_card_id, q.skill,
        COALESCE(l.number, 0)::int             AS level_number,
        COALESCE(l.topic::text, 'state')::text AS level_topic
 FROM questions q
@@ -796,6 +833,9 @@ func (q *Queries) AdminLockQuestion(ctx context.Context, id uuid.UUID) (AdminLoc
 		&i.Question.TimesAnswered,
 		&i.Question.TimesCorrect,
 		&i.Question.Pulled,
+		&i.Question.SubjectID,
+		&i.Question.FactCardID,
+		&i.Question.Skill,
 		&i.LevelNumber,
 		&i.LevelTopic,
 	)
@@ -870,6 +910,17 @@ SELECT EXISTS (SELECT 1 FROM sources WHERE id = $1)
 
 func (q *Queries) AdminSourceExists(ctx context.Context, id uuid.UUID) (bool, error) {
 	row := q.db.QueryRow(ctx, adminSourceExists, id)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const adminSubjectExists = `-- name: AdminSubjectExists :one
+SELECT EXISTS (SELECT 1 FROM subjects WHERE key = $1)
+`
+
+func (q *Queries) AdminSubjectExists(ctx context.Context, key string) (bool, error) {
+	row := q.db.QueryRow(ctx, adminSubjectExists, key)
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
@@ -985,13 +1036,18 @@ SET level_id       = $1::int,
     office_key     = $12,
     area_note      = $13,
     checked_on     = $14,
-    status         = $15,
+    -- A request without a subject keeps the one the question has.
+    subject_id     = CASE
+                         WHEN $15::text IS NULL THEN subject_id
+                         ELSE (SELECT s.id FROM subjects s WHERE s.key = $15::text)
+        END,
+    status         = $16,
     version        = version + 1,
-    written_by     = $16,
+    written_by     = $17,
     first_approval = NULL,
     published_at   = NULL,
-    updated_at     = $17
-WHERE id = $18
+    updated_at     = $18
+WHERE questions.id = $19
 `
 
 type AdminUpdateQuestionParams struct {
@@ -1009,6 +1065,7 @@ type AdminUpdateQuestionParams struct {
 	OfficeKey     *string
 	AreaNote      string
 	CheckedOn     *time.Time
+	SubjectKey    *string
 	Status        QuestionStatus
 	WrittenBy     *uuid.UUID
 	Now           time.Time
@@ -1032,6 +1089,7 @@ func (q *Queries) AdminUpdateQuestion(ctx context.Context, arg AdminUpdateQuesti
 		arg.OfficeKey,
 		arg.AreaNote,
 		arg.CheckedOn,
+		arg.SubjectKey,
 		arg.Status,
 		arg.WrittenBy,
 		arg.Now,
