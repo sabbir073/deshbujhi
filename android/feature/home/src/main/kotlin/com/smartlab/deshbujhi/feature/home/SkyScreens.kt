@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -103,7 +102,10 @@ import java.util.Locale
 
 // ---- Chip -------------------------------------------------------------------
 
-/** The weather in two words at the edge of the sky. It opens the sheet of the sky. */
+/**
+ * The weather at the edge of the sky, as a sign and the degrees: its name would not fit beside the
+ * line of the level in every language. Screen readers hear the name. It opens the sheet of the sky.
+ */
 @Composable
 internal fun SkyChip(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val sky = LocalLiveSky.current
@@ -112,7 +114,7 @@ internal fun SkyChip(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val weather = sky.weather
     val text = when {
         !sky.on -> stringResource(R.string.home_sky)
-        weather != null -> "${weather.kind.words()} ${degrees(weather.temperature)}"
+        weather != null -> degrees(weather.temperature)
         else -> sky.moment.time.words()
     }
     val spoken = if (sky.on) sky.spoken() else text
@@ -132,7 +134,6 @@ internal fun SkyChip(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Row(
             modifier = Modifier
-                .widthIn(max = 108.dp)
                 .background(ChipColor, Radius.full)
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -141,7 +142,10 @@ internal fun SkyChip(onOpen: () -> Unit, modifier: Modifier = Modifier) {
             if (sky.on && weather == null && sky.offline) {
                 Icon(painterResource(DeshIcons.WifiOff), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
             }
-            FittingText(text, DeshTheme.typography.labelMedium, Color.White, maxLines = 1, minSize = 10.sp)
+            if (weather != null) {
+                WeatherGlyph(weather.kind, night = sky.moment.time == DayTime.NIGHT, Color.White, Modifier.size(18.dp))
+            }
+            Text(text, style = DeshTheme.typography.labelMedium, color = Color.White, maxLines = 1, softWrap = false)
         }
     }
 }

@@ -39,11 +39,15 @@ internal class AnswerSenderWorker(context: Context, params: WorkerParameters) : 
     @InstallIn(SingletonComponent::class)
     interface Dependencies {
         fun play(): PlayRepository
+        fun daily(): DailyRepository
+        fun event(): EventRepository
     }
 
     override suspend fun doWork(): Result {
-        val play = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java).play()
-        return if (play.sendWaiting() || runAttemptCount >= MAX_TRIES) Result.success() else Result.retry()
+        val from = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
+        // Each gets its try, also when one before it has to wait.
+        val sent = listOf(from.play().sendWaiting(), from.daily().sendWaiting(), from.event().sendWaiting())
+        return if (sent.all { it } || runAttemptCount >= MAX_TRIES) Result.success() else Result.retry()
     }
 
     private companion object {

@@ -51,6 +51,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
 import com.smartlab.deshbujhi.core.designsystem.component.DeshListRow
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSwitch
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.EventArt
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
@@ -174,6 +175,8 @@ internal fun RoundContent(
     onLockScreenTimer: (Boolean) -> Unit = {},
     /** Leaves a round that is handed in and only waits for a network. */
     onLeaveWaiting: () -> Unit = onLeave,
+    /** Set for the quiz of a special day: its picture takes the place of the sky. */
+    event: EventArt? = null,
 ) {
     var confirmSubmit by rememberSaveable { mutableStateOf(false) }
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
@@ -182,7 +185,7 @@ internal fun RoundContent(
     // Leaving mid-round always asks first: the timer keeps running on the server.
     // A practice has nothing to lose, so it closes at once.
     val close = { if (state.timed) confirmLeave = true else onLeave() }
-    BackHandler(enabled = !confirmLeave && !state.waitingForNetwork, onBack = close)
+    BackHandler(enabled = !confirmLeave && state.wait == null, onBack = close)
 
     val submitFailedMessage = stringResource(R.string.round_submit_failed)
     LaunchedEffect(state.submitFailed) {
@@ -210,6 +213,7 @@ internal fun RoundContent(
         modifier = modifier,
         level = state.attempt.levelNumber.coerceAtLeast(1),
         alarmNote = lastMinuteNote(state),
+        event = event,
         onGoTo = onGoTo,
         footer = {
             DeshButton(
@@ -245,15 +249,15 @@ internal fun RoundContent(
             question = state.question,
             selected = state.answers[state.question.id].orEmpty(),
             pendingMatchItem = state.pendingMatchItem,
-            enabled = !state.submitting && !state.waitingForNetwork && !state.timeUp,
+            enabled = !state.locked,
             onSelectOption = onSelectOption,
             onMoveStep = onMoveStep,
             onTapMatchItem = onTapMatchItem,
         )
     }
 
-    if (state.waitingForNetwork) {
-        WaitingDialog(busy = state.submitting, onRetry = onSubmit, onLeave = onLeaveWaiting)
+    if (state.wait != null) {
+        WaitingDialog(state.wait, busy = state.submitting, onRetry = onSubmit, onLeave = onLeaveWaiting)
     } else if (state.timeUp) {
         TimeUpDialog(busy = state.submitting, onSeeResult = onSubmit)
     } else if (confirmSubmit) {
@@ -371,14 +375,17 @@ private fun TimeUpDialog(busy: Boolean, onSeeResult: () -> Unit) {
     }
 }
 
-/** The round is handed in, but there is no network. The answers are safe, so the player may also go. */
+/** The answers are handed in, but have not arrived. They are safe, so the player may also go. */
 @Composable
-private fun WaitingDialog(busy: Boolean, onRetry: () -> Unit, onLeave: () -> Unit) {
+internal fun WaitingDialog(wait: SubmitWait, busy: Boolean, onRetry: () -> Unit, onLeave: () -> Unit) {
     DeshDialog(onDismiss = {}, dismissible = false) {
         Mascot(MascotPose.Sleep, 120.dp)
-        DialogText(R.string.round_waiting_title, R.string.round_waiting_body)
+        when (wait) {
+            SubmitWait.NO_NETWORK -> DialogText(R.string.round_waiting_title, R.string.round_waiting_body)
+            SubmitWait.SLOW -> DialogText(R.string.round_slow_title, R.string.round_slow_body)
+        }
         DeshButton(
-            text = stringResource(R.string.round_waiting_retry),
+            text = stringResource(if (busy) R.string.round_waiting_busy else R.string.round_waiting_retry),
             onClick = onRetry,
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,

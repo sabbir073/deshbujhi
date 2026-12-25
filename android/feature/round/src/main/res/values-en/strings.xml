@@ -23,6 +23,9 @@
     <string name="round_waiting_title">No internet</string>
     <string name="round_waiting_body">Your answers are kept on this phone and go in by themselves once you are back online. Only answers that arrive before the time is up will count.</string>
     <string name="round_waiting_retry">Try now</string>
+    <string name="round_waiting_busy">Sending…</string>
+    <string name="round_slow_title">Handing in your answers</string>
+    <string name="round_slow_body">This takes longer than usual. Your answers are kept on this phone and go in by themselves, also when you leave.</string>
     <string name="round_see_result">See the result</string>
 
     <string name="round_leave_title">Leave the round?</string>

@@ -2,6 +2,7 @@ package com.smartlab.deshbujhi.core.data
 
 import android.content.Context
 import android.os.Build
+import com.smartlab.deshbujhi.core.datastore.RoundSheetStore
 import com.smartlab.deshbujhi.core.datastore.SessionStore
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.GoogleSignInResult
@@ -14,17 +15,17 @@ import com.smartlab.deshbujhi.core.network.auth.AuthTokens
 import com.smartlab.deshbujhi.core.network.dto.DeviceInfoDto
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.GuestSignInRequest
-import com.smartlab.deshbujhi.core.network.dto.RefreshRequest
 import com.smartlab.deshbujhi.core.network.dto.MeDto
+import com.smartlab.deshbujhi.core.network.dto.RefreshRequest
 import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Who is playing. A fresh install plays as a guest right away; signing in comes later. */
 @Singleton
@@ -32,6 +33,7 @@ class SessionRepository @Inject internal constructor(
     private val authApi: AuthApi,
     private val playApi: PlayApi,
     private val store: SessionStore,
+    private val sheets: RoundSheetStore,
     private val config: ApiConfig,
     @param:ApplicationContext private val app: Context,
 ) {
@@ -50,6 +52,7 @@ class SessionRepository @Inject internal constructor(
                 // the tokens were revoked). Start again as a new guest.
                 if (e.status != HTTP_UNAUTHORIZED) throw e
                 store.clear()
+                sheets.clearAll()
             }
         }
         val session = apiCall {
@@ -87,7 +90,9 @@ class SessionRepository @Inject internal constructor(
         }
         store.save(AuthTokens(session.tokens.accessToken, session.tokens.refreshToken))
         val player = session.me.toModel().also { _player.value = it }
-        if (player.id == before) GoogleSignInResult.LINKED else GoogleSignInResult.SWITCHED
+        if (player.id == before) return@withLock GoogleSignInResult.LINKED
+        sheets.clearAll()
+        GoogleSignInResult.SWITCHED
     }
 
     /**
@@ -104,6 +109,8 @@ class SessionRepository @Inject internal constructor(
             }
         }
         store.clear()
+        // Answers that wait on the phone belong to the player who gave them.
+        sheets.clearAll()
         _player.value = null
     }
 
@@ -114,6 +121,8 @@ class SessionRepository @Inject internal constructor(
     suspend fun deleteAccount() = signInLock.withLock {
         apiCall { playApi.deleteMe() }
         store.clear()
+        // Answers that wait on the phone belong to the player who gave them.
+        sheets.clearAll()
         _player.value = null
     }
 

@@ -25,6 +25,9 @@ interface RoundCalls {
     /** Sends what [keepAnswers] kept as soon as there is a network, even when the app is closed. */
     fun sendKeptLater()
 
+    /** False when the phone has no network at all. */
+    fun online(): Boolean
+
     /** Milliseconds left until [deadlineEpochMillis] by the server's clock. */
     fun millisUntil(deadlineEpochMillis: Long): Long
 }

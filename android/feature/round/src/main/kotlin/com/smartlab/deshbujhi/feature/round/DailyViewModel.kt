@@ -2,6 +2,7 @@ package com.smartlab.deshbujhi.feature.round
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.DailyCalls
 import com.smartlab.deshbujhi.core.data.DailyRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AnswerSheet
@@ -47,7 +48,11 @@ sealed interface DailyUiState {
         val secondsLeft: Long,
         val submitting: Boolean = false,
         val submitFailed: Boolean = false,
+        /** Handed in but not arrived: the answers go out as soon as that is possible. */
+        val wait: SubmitWait? = null,
     ) : DailyUiState {
+        /** Handed in or out of time: the answers stay as they are. */
+        val locked: Boolean get() = submitting || wait != null || secondsLeft <= 0
         val question: Question get() = attempt.questions[index]
         val isLastQuestion: Boolean get() = index == attempt.questions.lastIndex
     }
@@ -57,21 +62,32 @@ sealed interface DailyUiState {
 
 /** The daily challenge from its intro to its result. The server keeps the time and the one try. */
 @HiltViewModel
-class DailyViewModel @Inject constructor(
-    private val daily: DailyRepository,
-    private val session: SessionRepository,
+class DailyViewModel internal constructor(
+    private val daily: DailyCalls,
+    private val player: () -> Player?,
+    private val refreshPlayer: suspend () -> Unit,
 ) : ViewModel() {
+
+    @Inject
+    constructor(daily: DailyRepository, session: SessionRepository) :
+        this(daily, { session.player.value }, { session.refreshPlayer() })
 
     private val _state = MutableStateFlow<DailyUiState>(DailyUiState.Loading)
     val state: StateFlow<DailyUiState> = _state.asStateFlow()
 
     private var timerJob: Job? = null
+    private var retryJob: Job? = null
+
+    // Rises with every change, so an older sheet never replaces a newer one on the phone.
+    private var answersSeq = 0
 
     init {
         load()
     }
 
     fun load() {
+        timerJob?.cancel()
+        retryJob?.cancel()
         _state.value = DailyUiState.Loading
         viewModelScope.launch {
             try {
@@ -82,13 +98,24 @@ class DailyViewModel @Inject constructor(
                         minutesToNext = daily.millisUntil(today.nextAtEpochMillis).coerceAtLeast(0) / MILLIS_PER_MINUTE,
                     )
                     // The timer is running on the server, so the questions come back at once.
-                    DailyState.RUNNING -> begin(daily.start())
+                    DailyState.RUNNING -> resume()
                     DailyState.DONE -> showResult(daily.result())
                 }
             } catch (e: AppError) {
                 _state.value = DailyUiState.Failed(e.reason())
             }
         }
+    }
+
+    private suspend fun resume() {
+        val attempt = try {
+            daily.start()
+        } catch (e: AppError.Server) {
+            // Answers that waited on the phone went in on the way and closed the try.
+            if (e.code != ErrorCodes.DAILY_DONE) throw e
+            return showResult(daily.result())
+        }
+        begin(attempt)
     }
 
     fun start() {
@@ -111,7 +138,11 @@ class DailyViewModel @Inject constructor(
     }
 
     private fun begin(attempt: DailyAttempt) {
-        _state.value = DailyUiState.Playing(attempt, index = 0, answers = emptyMap(), secondsLeft = secondsLeft(attempt))
+        answersSeq = attempt.answersSeq
+        // A try picked up again goes on at the first question without an answer.
+        val open = attempt.questions.indexOfFirst { attempt.answers[it.id].isNullOrEmpty() }
+        val index = if (open >= 0) open else attempt.questions.lastIndex
+        _state.value = DailyUiState.Playing(attempt, index, answers = attempt.answers, secondsLeft = secondsLeft(attempt))
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             while (isActive) {
@@ -132,8 +163,13 @@ class DailyViewModel @Inject constructor(
         return if (millis <= 0) 0 else (millis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND
     }
 
-    fun selectOption(itemId: String) = updatePlaying {
-        if (it.submitting) it else it.copy(answers = it.answers + (it.question.id to listOf(itemId)))
+    fun selectOption(itemId: String) {
+        val playing = _state.value as? DailyUiState.Playing ?: return
+        if (playing.locked) return
+        val answers = playing.answers + (playing.question.id to listOf(itemId))
+        updatePlaying { it.copy(answers = answers) }
+        // On the phone at once, so a closed app loses none.
+        daily.keepAnswers(playing.attempt, ++answersSeq, answers)
     }
 
     /** Moves to the next question, and hands the answers in after the last one. */
@@ -145,11 +181,15 @@ class DailyViewModel @Inject constructor(
     fun submit() {
         val playing = _state.value as? DailyUiState.Playing ?: return
         if (playing.submitting) return
+        retryJob?.cancel()
         _state.value = playing.copy(submitting = true, submitFailed = false)
         viewModelScope.launch {
             try {
+                val seq = ++answersSeq
                 val result = try {
-                    daily.submit(playing.answers)
+                    tellingWait(daily.online(), onWait = { wait -> updatePlaying { it.copy(wait = wait) } }) {
+                        daily.submit(playing.attempt, seq, playing.answers)
+                    }
                 } catch (e: AppError.Server) {
                     // The server closed the try when its time ran out.
                     if (e.code != ErrorCodes.DAILY_DONE) throw e
@@ -157,18 +197,35 @@ class DailyViewModel @Inject constructor(
                 }
                 timerJob?.cancel()
                 // The streak may have moved; a failure here only delays the refresh.
-                runCatching { session.refreshPlayer() }
+                try {
+                    refreshPlayer()
+                } catch (_: AppError) {
+                }
                 showResult(result)
-            } catch (_: AppError) {
-                updatePlaying { it.copy(submitting = false, submitFailed = true) }
+            } catch (e: AppError) {
+                when {
+                    e is AppError.Offline -> waitForNetwork()
+                    // The day has passed while the answers waited: what is there now is the next challenge.
+                    e is AppError.Server && e.code == ErrorCodes.DAILY_NOT_STARTED -> load()
+                    else -> updatePlaying { it.copy(submitting = false, submitFailed = true, wait = null) }
+                }
             }
+        }
+    }
+
+    /** Tries again every few seconds while the screen is open. After that the phone does it in the background. */
+    private fun waitForNetwork() {
+        updatePlaying { it.copy(submitting = false, wait = SubmitWait.NO_NETWORK) }
+        retryJob = viewModelScope.launch {
+            delay(RETRY_MILLIS)
+            submit()
         }
     }
 
     fun submitFailureShown() = updatePlaying { it.copy(submitFailed = false) }
 
     private fun showResult(result: DailyResult) {
-        _state.value = DailyUiState.Done(result, session.player.value)
+        _state.value = DailyUiState.Done(result, player())
     }
 
     private inline fun updatePlaying(change: (DailyUiState.Playing) -> DailyUiState.Playing) {

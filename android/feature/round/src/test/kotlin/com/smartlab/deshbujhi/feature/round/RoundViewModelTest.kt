@@ -17,6 +17,7 @@ import com.smartlab.deshbujhi.core.notifications.RunningRound
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -46,6 +47,10 @@ class RoundViewModelTest {
 
     private inner class FakeCalls(private val scope: TestScope) : RoundCalls {
         var offline = false
+        var connected = true
+
+        /** How long the server takes for a submit. */
+        var slowMillis = 0L
         var refusal: AppError? = null
 
         /** The server ended the round: it takes no more answers, and a submit brings the result. */
@@ -69,6 +74,7 @@ class RoundViewModelTest {
 
         override suspend fun submit(attemptId: String, seq: Int, answers: AnswerSheet): RoundOutcome {
             submits += seq to answers
+            delay(slowMillis)
             fail()
             return outcome
         }
@@ -76,6 +82,8 @@ class RoundViewModelTest {
         override fun sendKeptLater() {
             sentLater++
         }
+
+        override fun online() = connected
 
         override fun millisUntil(deadlineEpochMillis: Long) = deadlineEpochMillis - scope.currentTime
 
@@ -153,6 +161,39 @@ class RoundViewModelTest {
         assertEquals(RoundUiState.Finished("attempt"), viewModel.state.value)
         assertEquals(listOf("a"), calls.submits.last().second["q1"])
         assertTrue("every try is newer than the one before", calls.submits[0].first < calls.submits[1].first)
+    }
+
+    @Test
+    fun `without any network the player hears so at once`() = round { viewModel, calls ->
+        calls.connected = false
+        calls.offline = true
+        calls.slowMillis = 7000
+        viewModel.submit()
+        runCurrent()
+        assertEquals(SubmitWait.NO_NETWORK, viewModel.playing().wait)
+        assertTrue("still trying", viewModel.playing().submitting)
+    }
+
+    @Test
+    fun `a slow submit is explained after two seconds`() = round { viewModel, calls ->
+        calls.slowMillis = 4000
+        viewModel.submit()
+        advanceTimeBy(1900)
+        assertEquals(null, viewModel.playing().wait)
+        advanceTimeBy(200)
+        assertEquals(SubmitWait.SLOW, viewModel.playing().wait)
+        advanceTimeBy(2000)
+        assertEquals(RoundUiState.Finished("attempt"), viewModel.state.value)
+    }
+
+    @Test
+    fun `a slow submit the server refuses gives the round back`() = round { viewModel, calls ->
+        calls.slowMillis = 4000
+        calls.refusal = AppError.Server(500, "internal")
+        viewModel.submit()
+        advanceTimeBy(4100)
+        assertEquals(null, viewModel.playing().wait)
+        assertTrue(viewModel.playing().submitFailed)
     }
 
     @Test

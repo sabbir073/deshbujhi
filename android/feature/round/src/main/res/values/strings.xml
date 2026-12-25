@@ -23,6 +23,9 @@
     <string name="round_waiting_title">ইন্টারনেট নেই</string>
     <string name="round_waiting_body">আপনার উত্তর ফোনে রাখা আছে। সংযোগ ফিরলেই নিজে থেকে জমা হবে। সময় শেষ হওয়ার আগে যেগুলো পৌঁছাবে, শুধু সেগুলোই গোনা হবে।</string>
     <string name="round_waiting_retry">এখনই চেষ্টা করুন</string>
+    <string name="round_waiting_busy">পাঠানো হচ্ছে…</string>
+    <string name="round_slow_title">উত্তর জমা হচ্ছে</string>
+    <string name="round_slow_body">একটু বেশি সময় লাগছে। আপনার উত্তর ফোনে রাখা আছে। আপনি চলে গেলেও নিজে থেকে জমা হবে।</string>
     <string name="round_see_result">ফলাফল দেখুন</string>
 
     <string name="round_leave_title">রাউন্ড ছেড়ে যাবেন?</string>

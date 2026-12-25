@@ -58,8 +58,7 @@ internal fun LevelUpContent(
                     palmX = 384f,
                 )
                 // A day of remembrance gets the news without the party.
-                val pose = if (state.calm) MascotPose.Default else MascotPose.Trophy
-                Mascot(pose, 220.dp, Modifier.align(Alignment.BottomCenter).padding(bottom = 60.dp))
+                Mascot(MascotPose.Trophy, 220.dp, Modifier.align(Alignment.BottomCenter).padding(bottom = 60.dp))
                 if (!state.calm) Confetti(Modifier.fillMaxSize())
             },
             header = {

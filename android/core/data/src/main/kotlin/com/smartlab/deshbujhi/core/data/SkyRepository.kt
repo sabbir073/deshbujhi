@@ -132,7 +132,7 @@ class SkyRepository @Inject internal constructor(
             val last = saved.report?.let { read(SavedReport.serializer(), it) }
             val current = skyOf(saved, profilePlace.value, isOffline = false)
             val recent = last != null && last.place.id == current.place.districtId &&
-                clock.nowMillis() - last.at in 0..<ASK_EVERY.toMillis()
+                clock.nowMillis() - last.at in 0..<askAgainAfter(last.kind != null, last.enabled).toMillis()
             if (recent) return@withLock
             if (saved.fromPhone) nearestToPhone()?.let { savePlace(it, fromPhone = true) }
 
@@ -203,12 +203,17 @@ class SkyRepository @Inject internal constructor(
     }
 
     private companion object {
-        val ASK_EVERY: Duration = Duration.ofMinutes(30)
-
         /** Weather older than this is no weather. */
         val KEEP: Duration = Duration.ofHours(3)
     }
 }
+
+/** How long an answer of the server counts. Without weather yet in it, the next one may come any minute. */
+internal fun askAgainAfter(weatherKnown: Boolean, enabled: Boolean): Duration =
+    if (weatherKnown || !enabled) Duration.ofMinutes(30) else ASK_SOON
+
+// A little less than the five minutes between two looks, so none of them comes just too early.
+private val ASK_SOON: Duration = Duration.ofSeconds(290)
 
 /** The district whose middle is nearest, or null for a place far outside the country. */
 internal fun nearestDistrict(districts: List<District>, latitude: Double, longitude: Double): District? {

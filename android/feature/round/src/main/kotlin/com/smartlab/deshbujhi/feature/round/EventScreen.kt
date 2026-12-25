@@ -18,6 +18,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,9 +50,11 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.EventArt
 import com.smartlab.deshbujhi.core.designsystem.component.EventBadge
+import com.smartlab.deshbujhi.core.designsystem.component.EventFront
 import com.smartlab.deshbujhi.core.designsystem.component.EventScene
 import com.smartlab.deshbujhi.core.designsystem.component.FittingText
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.LocalCalmDay
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
@@ -75,6 +78,22 @@ private enum class EventPane { Result, Answers }
 @Composable
 fun EventRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: EventViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // No doyel on a day of remembrance, not even in the dialogs of its quiz.
+    CompositionLocalProvider(LocalCalmDay provides (state.event?.art?.calm == true)) {
+        EventStates(state, viewModel, onClose, modifier)
+    }
+}
+
+private val EventUiState.event: Event?
+    get() = when (this) {
+        is EventUiState.Page -> event
+        is EventUiState.Playing -> event
+        is EventUiState.Done -> event
+        EventUiState.Loading, is EventUiState.Failed -> null
+    }
+
+@Composable
+private fun EventStates(state: EventUiState, viewModel: EventViewModel, onClose: () -> Unit, modifier: Modifier) {
     var pane by rememberSaveable { mutableStateOf(EventPane.Result) }
     var sharing by rememberSaveable { mutableStateOf(false) }
 
@@ -93,6 +112,7 @@ fun EventRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Ev
             onSubmitFailureShown = viewModel::submitFailureShown,
             onLeave = onClose,
             modifier = modifier,
+            event = s.event.art,
         )
 
         is EventUiState.Done -> {
@@ -158,8 +178,8 @@ fun EventRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Ev
     }
 }
 
-/** The colour and the picture the team gave the day. */
-private val Event.art: EventArt get() = EventArt.of(theme, accent, imageUrl)
+/** The look the team gave the day. */
+private val Event.art: EventArt get() = EventArt.of(this)
 
 @Composable
 private fun english(): Boolean = LocalConfiguration.current.locales[0].language == "en"
@@ -202,15 +222,19 @@ private fun EventPage(
     Box(modifier) {
         ScenePage(
             sheetTop = 390.dp,
-            scene = { EventScene(art, Modifier.fillMaxSize()) },
+            headerShade = art.shade,
+            scene = {
+                EventScene(art, Modifier.fillMaxSize())
+                EventFront(art, bottom = 44.dp)
+            },
             header = {
-                DeshTopBar("", onClose, stringResource(R.string.event_back), contentColor = Color.White) {
+                DeshTopBar("", onClose, stringResource(R.string.event_back), contentColor = art.onImage) {
                     DeshIconButton(
                         DeshIcons.Share,
                         stringResource(R.string.event_share),
                         onClick = { sharing = true },
                         container = Color.Transparent,
-                        tint = Color.White,
+                        tint = art.onImage,
                     )
                 }
                 // A day of remembrance has no countdown.
@@ -378,14 +402,16 @@ private fun EventResultContent(
     ScenePage(
         sheetTop = 390.dp,
         modifier = modifier,
+        headerShade = art.shade,
         scene = {
             EventScene(art, Modifier.fillMaxSize())
-            if (!art.calm) {
+            EventFront(art, bottom = 44.dp)
+            if (art.mascot != null) {
                 Mascot(MascotPose.Cheer, 150.dp, Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 44.dp))
             }
         },
         header = {
-            DeshTopBar(event.title(), onBack, stringResource(R.string.event_back), contentColor = Color.White)
+            DeshTopBar(event.title(), onBack, stringResource(R.string.event_back), contentColor = art.onImage)
             // On a disc of its own, so the score can be read on any picture.
             Box(
                 Modifier.align(Alignment.CenterStart).padding(start = 24.dp).size(172.dp).background(colors.gold, Radius.full),

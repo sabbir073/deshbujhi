@@ -110,6 +110,7 @@ class SkyViewModel @Inject constructor(
     }
 
     private companion object {
-        val REFRESH_EVERY = 30.minutes
+        /** How often to look whether it is time to ask again. The repository knows when that is. */
+        val REFRESH_EVERY = 5.minutes
     }
 }

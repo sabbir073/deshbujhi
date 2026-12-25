@@ -49,14 +49,15 @@ sealed interface RoundUiState {
         val pendingMatchItem: String? = null,
         val submitting: Boolean = false,
         val submitFailed: Boolean = false,
-        /** Handed in without a network: the answers are locked and go out as soon as it is back. */
-        val waitingForNetwork: Boolean = false,
+        /** Handed in but not arrived: the answers are locked and go out as soon as that is possible. */
+        val wait: SubmitWait? = null,
         val timeUp: Boolean = false,
         /** False for a practice, which has no timer and nothing to lose by leaving. */
         val timed: Boolean = true,
         /** The line above the question count; the level and round when left out. */
         val heading: String? = null,
     ) : RoundUiState {
+        val waitingForNetwork: Boolean get() = wait == SubmitWait.NO_NETWORK
         val question: Question get() = attempt.questions[index]
         val isLastQuestion: Boolean get() = index == attempt.questions.lastIndex
         val answeredCount: Int get() = answers.answeredCount(attempt.questions)
@@ -199,7 +200,7 @@ class RoundViewModel internal constructor(
 
     private fun answer(change: (RoundUiState.Playing) -> RoundUiState.Playing) {
         val before = playing() ?: return
-        if (before.submitting || before.waitingForNetwork || before.timeUp) return
+        if (before.locked) return
         updatePlaying(change)
         tellOutsideClock()
         scheduleSave()
@@ -223,7 +224,7 @@ class RoundViewModel internal constructor(
     // carries the whole of it again.
     private fun scheduleSave() {
         val state = playing() ?: return
-        if (state.answers == lastSaved || state.submitting || state.waitingForNetwork || state.timeUp) return
+        if (state.answers == lastSaved || state.locked) return
         val seq = ++answersSeq
         // On the phone at once; the server hears of it a moment later.
         play.keepAnswers(state.attempt.id, seq, state.answers)
@@ -247,7 +248,7 @@ class RoundViewModel internal constructor(
     override fun onCleared() {
         val state = playing() ?: return
         // A round handed in already sees to itself.
-        if (state.answers != lastSaved && !state.submitting && !state.waitingForNetwork) play.sendKeptLater()
+        if (state.answers != lastSaved && !state.submitting && state.wait == null) play.sendKeptLater()
     }
 
     fun submit() {
@@ -258,7 +259,10 @@ class RoundViewModel internal constructor(
         _state.value = state.copy(submitting = true, submitFailed = false)
         viewModelScope.launch {
             try {
-                play.submit(state.attempt.id, ++answersSeq, state.answers)
+                val seq = ++answersSeq
+                tellingWait(play.online(), onWait = { wait -> updatePlaying { it.copy(wait = wait) } }) {
+                    play.submit(state.attempt.id, seq, state.answers)
+                }
                 timerJob?.cancel()
                 outsideClock.finished(timeUp = state.timeUp)
                 // XP, coins and streak changed; a failure here only delays the refresh.
@@ -268,7 +272,7 @@ class RoundViewModel internal constructor(
                 }
                 _state.value = RoundUiState.Finished(state.attempt.id)
             } catch (e: AppError) {
-                if (e is AppError.Offline) waitForNetwork() else updatePlaying { it.copy(submitting = false, submitFailed = true) }
+                if (e is AppError.Offline) waitForNetwork() else updatePlaying { it.copy(submitting = false, submitFailed = true, wait = null) }
             }
         }
     }
@@ -276,7 +280,7 @@ class RoundViewModel internal constructor(
     /** Tries again every few seconds while the screen is open. After that the phone does it in the background. */
     private fun waitForNetwork() {
         outsideClock.finished(timeUp = false)
-        updatePlaying { it.copy(submitting = false, waitingForNetwork = true) }
+        updatePlaying { it.copy(submitting = false, wait = SubmitWait.NO_NETWORK) }
         retryJob = viewModelScope.launch {
             delay(RETRY_MILLIS)
             submit()
@@ -295,6 +299,5 @@ class RoundViewModel internal constructor(
         const val TICK_MILLIS = 250L
         const val MILLIS_PER_SECOND = 1000L
         const val SAVE_DELAY_MILLIS = 600L
-        const val RETRY_MILLIS = 5000L
     }
 }

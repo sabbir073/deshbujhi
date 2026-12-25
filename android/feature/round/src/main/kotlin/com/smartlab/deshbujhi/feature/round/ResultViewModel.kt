@@ -104,7 +104,7 @@ class ResultViewModel @AssistedInject constructor(
         }
     }
 
-    private fun calmDay(): Boolean = events.running?.let { EventArt.of(it.theme).calm } == true
+    private fun calmDay(): Boolean = events.running?.let { EventArt.of(it).calm } == true
 
     /** The way to the next level is offered only when that level is there to play. */
     private fun loadNextLevel(number: Int) {

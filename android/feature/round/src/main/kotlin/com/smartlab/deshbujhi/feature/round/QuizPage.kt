@@ -67,9 +67,13 @@ import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.LANDING_MILLIS
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
-import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
+import com.smartlab.deshbujhi.core.designsystem.component.EventArt
+import com.smartlab.deshbujhi.core.designsystem.component.EventFront
+import com.smartlab.deshbujhi.core.designsystem.component.EventScene
+import com.smartlab.deshbujhi.core.designsystem.component.FRONT_HEIGHT
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.StatusBarIcons
 import com.smartlab.deshbujhi.core.designsystem.hopAt
 import com.smartlab.deshbujhi.core.designsystem.lineOnBrand
 import com.smartlab.deshbujhi.core.designsystem.localDigits
@@ -111,6 +115,8 @@ internal fun QuizPage(
     snackbar: SnackbarHostState,
     modifier: Modifier = Modifier,
     level: Int = 1,
+    /** The special day whose picture stands behind the clock. */
+    event: EventArt? = null,
     /** Said under the clock when the time is nearly over. */
     alarmNote: String? = null,
     /** Lets the player jump to a question by its stop. */
@@ -122,19 +128,20 @@ internal fun QuizPage(
     // Every question starts at its top.
     val scroll = rememberSaveable(route.index, saver = ScrollState.Saver) { ScrollState(0) }
     val arrival = rememberArrival(route.index)
-    LightStatusBarIcons()
+    StatusBarIcons(light = event?.darkText != true)
+    val onScene = event?.onImage ?: Color.White
     BoxWithConstraints(modifier.fillMaxSize().background(canvas)) {
         val statusBar = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
         val below = (maxHeight * HEADER_SHARE).coerceIn(HEADER_MIN, HEADER_FULL)
         val header = statusBar + below
         val unit = maxWidth / SCENE_WIDTH
         Box(Modifier.fillMaxWidth().height(header + SHEET_OVERLAP)) {
-            QuizScene(level, route, clock, unit, sheetTop = header)
+            QuizScene(level, event, route, clock, unit, sheetTop = header, top = statusBar + 48.dp)
         }
         Column(Modifier.fillMaxWidth().height(header).padding(top = statusBar)) {
             CappedFontScale {
-                DeshTopBar(title, onClose, closeLabel, Modifier.height(48.dp), close = true, contentColor = Color.White)
-                if (clock != null) ClockText(clock, alarmNote, compact = below < HEADER_FULL)
+                DeshTopBar(title, onClose, closeLabel, Modifier.height(48.dp), close = true, contentColor = onScene)
+                if (clock != null) ClockText(clock, alarmNote, onScene, compact = below < HEADER_FULL)
             }
         }
         if (onGoTo != null) StopButtons(route, onGoTo, Modifier.offset(y = header - STOPS_ABOVE_SHEET))
@@ -190,7 +197,7 @@ private fun rememberArrival(index: Int): Arrival {
 }
 
 @Composable
-private fun ClockText(clock: QuizClock, alarmNote: String?, compact: Boolean) {
+private fun ClockText(clock: QuizClock, alarmNote: String?, color: Color, compact: Boolean) {
     val time = localDigits("%d:%02d".format(clock.secondsLeft / SECONDS_PER_MINUTE, clock.secondsLeft % SECONDS_PER_MINUTE))
     val description = stringResource(R.string.round_time_left, time)
     val pulse = remember { Animatable(1f) }
@@ -211,7 +218,7 @@ private fun ClockText(clock: QuizClock, alarmNote: String?, compact: Boolean) {
         Text(
             time,
             style = DeshTheme.typography.timer.let { if (compact) it.copy(fontSize = 42.sp, lineHeight = 48.sp) else it },
-            color = Color.White,
+            color = color,
             maxLines = 1,
             modifier = Modifier
                 .graphicsLayer {
@@ -225,7 +232,7 @@ private fun ClockText(clock: QuizClock, alarmNote: String?, compact: Boolean) {
             Text(
                 alarmNote,
                 style = DeshTheme.typography.titleSmall,
-                color = Color.White,
+                color = color,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
@@ -233,7 +240,16 @@ private fun ClockText(clock: QuizClock, alarmNote: String?, compact: Boolean) {
 }
 
 @Composable
-private fun BoxScope.QuizScene(level: Int, route: QuizRoute, clock: QuizClock?, unit: Dp, sheetTop: Dp) {
+private fun BoxScope.QuizScene(
+    level: Int,
+    event: EventArt?,
+    route: QuizRoute,
+    clock: QuizClock?,
+    unit: Dp,
+    sheetTop: Dp,
+    /** Where the bar over the scene ends. */
+    top: Dp,
+) {
     val landmark = rememberLandmark(level)
     val gold = DeshTheme.colors.gold
     val coming = DeshTheme.colors.lineOnBrand
@@ -266,10 +282,19 @@ private fun BoxScope.QuizScene(level: Int, route: QuizRoute, clock: QuizClock?, 
     val line = sheet - LINE_ABOVE_SHEET
     fun stopX(index: Float) = ROUTE_INSET + (SCENE_WIDTH - 2 * ROUTE_INSET) * (index + 0.5f) / count
 
+    if (event != null) {
+        EventScene(event, Modifier.fillMaxSize(), shadeAlpha = EVENT_SHADE, shadeHold = EVENT_SHADE_HOLD)
+        // It stands on the route, and gets smaller where a short phone leaves no room for it.
+        val ground = unit * (LINE_ABOVE_SHEET + 12f)
+        EventFront(event, bottom = SHEET_OVERLAP + ground, height = minOf(FRONT_HEIGHT, sheetTop - top - ground))
+    }
     SceneCanvas(Modifier.fillMaxSize()) {
         val palette = ScenePalette.blend(daylight, ScenePalette.Late, redness.value)
         val height = sunLeft.value
-        drawLandscape(
+        if (event != null) {
+            // The route has to be seen on any picture.
+            drawRouteStep(RouteBed, line, from = -LINE_WIDTH, to = SCENE_WIDTH + LINE_WIDTH, width = ROUTE_BED)
+        } else drawLandscape(
             palette = palette,
             sun = Offset(262f + 49f * height, sheet - 45f - 159f * height * (sheet / DESIGN_HEADER)),
             sunRadius = 52.7f - 8.7f * height,
@@ -367,6 +392,10 @@ private const val DESIGN_HEADER = 280f
 private const val LINE_ABOVE_SHEET = 30f
 private const val LINE_WIDTH = 9f
 private const val ROUTE_INSET = 10f
+private const val ROUTE_BED = 46f
+private val RouteBed = Ink.copy(alpha = 0.6f)
+private const val EVENT_SHADE = 0.72f
+private const val EVENT_SHADE_HOLD = 0.45f
 private const val STOP_SCALE = 0.64f
 private const val CURRENT_SCALE = 0.96f
 private const val CURRENT_SIZE = 36f

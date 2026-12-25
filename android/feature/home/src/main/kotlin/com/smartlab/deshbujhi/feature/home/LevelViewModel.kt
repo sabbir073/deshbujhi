@@ -3,6 +3,7 @@ package com.smartlab.deshbujhi.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.PlayRepository
+import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Level
 import dagger.assisted.Assisted
@@ -34,6 +35,7 @@ sealed interface LevelUiState {
 class LevelViewModel @AssistedInject constructor(
     @Assisted private val levelNumber: Int,
     private val play: PlayRepository,
+    private val session: SessionRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -52,7 +54,10 @@ class LevelViewModel @AssistedInject constructor(
         loadJob = viewModelScope.launch {
             if (_state.value !is LevelUiState.Ready) _state.value = LevelUiState.Loading
             _state.value = try {
-                LevelUiState.Ready(play.level(levelNumber), runningRound = play.runningRound(levelNumber)?.roundNumber)
+                val level = play.level(levelNumber)
+                // Android may open this page first when it brings the app back.
+                session.player.value?.let { play.findRunningRound(it.id) }
+                LevelUiState.Ready(level, runningRound = play.runningRound(levelNumber)?.roundNumber)
             } catch (e: AppError) {
                 LevelUiState.Failed(offline = e is AppError.Offline)
             }

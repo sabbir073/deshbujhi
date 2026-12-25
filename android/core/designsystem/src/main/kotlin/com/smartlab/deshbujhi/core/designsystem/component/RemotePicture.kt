@@ -35,7 +35,12 @@ val LocalPictures = staticCompositionLocalOf<PictureSource> {
 
 /** A picture from our server. It draws nothing until it is there, then fades in over what lies behind. */
 @Composable
-fun RemotePicture(path: String, modifier: Modifier = Modifier, alignment: Alignment = Alignment.Center) {
+fun RemotePicture(
+    path: String,
+    modifier: Modifier = Modifier,
+    alignment: Alignment = Alignment.Center,
+    contentScale: ContentScale = ContentScale.Crop,
+) {
     val pictures = LocalPictures.current
     var picture by remember(path) { mutableStateOf(pictures.inMemory(path)) }
     val alpha = remember(path) { Animatable(if (picture == null) 0f else 1f) }
@@ -47,7 +52,7 @@ fun RemotePicture(path: String, modifier: Modifier = Modifier, alignment: Alignm
         Image(
             bitmap = remember(it) { it.asImageBitmap() },
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            contentScale = contentScale,
             alignment = alignment,
             modifier = modifier.graphicsLayer { this.alpha = alpha.value },
         )

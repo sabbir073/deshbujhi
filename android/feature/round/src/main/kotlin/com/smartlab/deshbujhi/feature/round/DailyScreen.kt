@@ -103,6 +103,7 @@ fun DailyRoute(
             state = s,
             onSelectOption = viewModel::selectOption,
             onNext = viewModel::next,
+            onSubmit = viewModel::submit,
             onSubmitFailureShown = viewModel::submitFailureShown,
             onLeave = onClose,
             modifier = modifier,
@@ -251,13 +252,14 @@ private fun DailyPlay(
     state: DailyUiState.Playing,
     onSelectOption: (String) -> Unit,
     onNext: () -> Unit,
+    onSubmit: () -> Unit,
     onSubmitFailureShown: () -> Unit,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
-    BackHandler(enabled = !confirmLeave) { confirmLeave = true }
+    BackHandler(enabled = !confirmLeave && state.wait == null) { confirmLeave = true }
 
     val submitFailed = stringResource(R.string.round_submit_failed)
     LaunchedEffect(state.submitFailed) {
@@ -291,14 +293,16 @@ private fun DailyPlay(
             question = state.question,
             selected = state.answers[state.question.id].orEmpty(),
             pendingMatchItem = null,
-            enabled = !state.submitting,
+            enabled = !state.locked,
             onSelectOption = onSelectOption,
             onMoveStep = { _, _ -> },
             onTapMatchItem = {},
         )
     }
 
-    if (confirmLeave) {
+    if (state.wait != null) {
+        WaitingDialog(state.wait, busy = state.submitting, onRetry = onSubmit, onLeave = onLeave)
+    } else if (confirmLeave) {
         DeshDialog(onDismiss = { confirmLeave = false }) {
             Mascot(MascotPose.Shocked, 110.dp)
             Text(

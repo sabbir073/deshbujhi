@@ -29,6 +29,13 @@ data class EventDto(
     @SerialName("greeting_en") val greetingEn: String,
     @SerialName("image_url") val imageUrl: String? = null,
     val accent: String = "",
+    // The look the team can set since the special days of version 2. An older server sends none of it.
+    val mood: String? = null,
+    @SerialName("focus_x") val focusX: Float? = null,
+    @SerialName("focus_y") val focusY: Float? = null,
+    @SerialName("front_image_url") val frontImageUrl: String? = null,
+    @SerialName("shade_color") val shadeColor: String? = null,
+    @SerialName("text_on_image") val textOnImage: String? = null,
     @SerialName("themed_home") val themedHome: Boolean = true,
     val date: String,
     @SerialName("ends_at") val endsAt: String,

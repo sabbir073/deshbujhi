@@ -24,6 +24,17 @@ data class Event(
     val theme: String,
     /** The picture of the day, as a path on our server. Null for a day without one. */
     val imageUrl: String?,
+    /** "calm" for a day of remembrance or "festive". Null from a server that does not know moods yet. */
+    val mood: String? = null,
+    /** The point of the picture that must stay in view, from 0 to 1 from its left and its top. */
+    val focusX: Float = 0.5f,
+    val focusY: Float = 0.5f,
+    /** A see-through picture that stands at the bottom right of the scene. */
+    val frontImageUrl: String? = null,
+    /** The colour behind texts over the picture, such as #003a2a. Blank when the main colour decides. */
+    val shadeColor: String = "",
+    /** The colour of texts over the picture: "light" or "dark". */
+    val textOnImage: String = "light",
     /** The main colour of the day, such as #006a4e. Blank when the look decides. */
     val accent: String,
     val titleBn: String,

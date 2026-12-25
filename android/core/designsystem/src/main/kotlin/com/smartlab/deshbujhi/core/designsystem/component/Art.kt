@@ -37,9 +37,10 @@ enum class MascotPose(@DrawableRes internal val drawable: Int) {
     Shocked(R.drawable.mascot_shocked),
 }
 
-/** The mascot is decoration: screen readers skip it and read the text beside it. */
+/** The mascot is decoration: screen readers skip it and read the text beside it. It stays away on a calm day. */
 @Composable
 fun Mascot(pose: MascotPose, size: Dp, modifier: Modifier = Modifier) {
+    if (LocalCalmDay.current) return
     Image(painterResource(pose.drawable), contentDescription = null, modifier = modifier.size(size))
 }
 

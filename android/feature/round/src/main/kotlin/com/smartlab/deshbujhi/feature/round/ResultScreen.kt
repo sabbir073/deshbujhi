@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +61,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.FittingText
 import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
+import com.smartlab.deshbujhi.core.designsystem.component.LocalCalmDay
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
 import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
@@ -107,7 +109,8 @@ fun ResultRoute(
     BackHandler { if (step == ResultStep.Share) step = ResultStep.Comment else backToLevel() }
 
     when (val s = state) {
-        is ResultUiState.Ready -> {
+        // The doyel stays away from a day of remembrance.
+        is ResultUiState.Ready -> CompositionLocalProvider(LocalCalmDay provides s.calm) {
             val nextLevel = s.nextLevel
             val leave = { if (nextLevel != null) openLevel(nextLevel) else backToLevel() }
             val leaveLabel = stringResource(if (nextLevel != null) R.string.comment_next_level else R.string.result_back_to_level)
@@ -247,7 +250,7 @@ private fun ResultContent(
             ScoreScene(
                 palette = if (passed) ScenePalette.Dawn else ScenePalette.Dusk,
                 pose = when (verdict) {
-                    Verdict.Passed -> if (state.calm) MascotPose.Default else MascotPose.Cheer
+                    Verdict.Passed -> MascotPose.Cheer
                     Verdict.Close -> MascotPose.Think
                     Verdict.Failed -> MascotPose.Sad
                 },

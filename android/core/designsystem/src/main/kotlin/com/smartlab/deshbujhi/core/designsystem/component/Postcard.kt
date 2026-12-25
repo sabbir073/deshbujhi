@@ -101,8 +101,9 @@ fun Postcard(
                 Mascot(MascotPose.Cheer, 84.dp, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 6.dp))
             }
             Column(Modifier.padding(horizontal = 24.dp, vertical = 18.dp)) {
-                FittingText(text.title, type.headline, Color.White, minSize = 20.sp)
-                Text(text.line, style = type.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val onPicture = event?.onImage ?: Color.White
+                FittingText(text.title, type.headline, onPicture, minSize = 20.sp)
+                Text(text.line, style = type.bodyMedium, color = onPicture, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Row(

@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -71,6 +73,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.EventArt
 import com.smartlab.deshbujhi.core.designsystem.component.EventBadge
+import com.smartlab.deshbujhi.core.designsystem.component.EventFront
 import com.smartlab.deshbujhi.core.designsystem.component.EventScene
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.FittingText
@@ -181,8 +184,9 @@ fun HomeRoute(
                     onOpenEvent = onOpenEvent,
                     onOpenSignIn = onOpenSignIn,
                     onOpenSky = { skyOpen = true },
-                    header = {
+                    header = { content ->
                         HomeHeader(
+                            content = content,
                             player = s.player,
                             unreadMessages = s.unreadMessages,
                             onOpenProfile = onOpenProfile,
@@ -239,17 +243,19 @@ private fun HomeContent(
     onOpenEvent: () -> Unit,
     onOpenSignIn: () -> Unit,
     onOpenSky: () -> Unit,
-    header: @Composable () -> Unit,
+    /** Takes the colour of its texts. */
+    header: @Composable (Color) -> Unit,
     shortcuts: List<Shortcut>,
 ) {
     val event = state.event
-    val art = remember(event) { event?.let { EventArt.of(it.theme, it.accent, it.imageUrl) } }
+    val art = remember(event) { event?.let { EventArt.of(it) } }
     // The team can keep the home screen in its usual look and show the day as a card only.
     val dressed = event?.takeIf { it.themedHome }
     val next = state.level.nextRound?.number
 
     ScenePage(
         sheetTop = if (event == null) SHEET_TOP else EVENT_SHEET_TOP,
+        headerShade = art?.shade?.takeIf { dressed != null },
         scene = {
             if (dressed != null && art != null) {
                 EventHomeScene(art, onOpenEvent)
@@ -259,9 +265,15 @@ private fun HomeContent(
         },
         header = {
             Column {
-                header()
-                if (dressed != null) {
-                    HomeTitle(local(dressed.greetingBn, dressed.greetingEn), local(dressed.titleBn, dressed.titleEn), onOpenEvent)
+                header(art?.onImage?.takeIf { dressed != null } ?: Color.White)
+                if (dressed != null && art != null) {
+                    HomeTitle(
+                        local(dressed.greetingBn, dressed.greetingEn),
+                        local(dressed.titleBn, dressed.titleEn),
+                        onOpenEvent,
+                        color = art.onImage,
+                        shade = art.shade.copy(alpha = TITLE_SHADE),
+                    )
                 } else {
                     LevelTitle(state, onOpenLevel, onOpenSky)
                 }
@@ -297,6 +309,7 @@ private fun HomeContent(
 
 @Composable
 private fun HomeHeader(
+    content: Color,
     player: Player,
     unreadMessages: Boolean,
     onOpenProfile: () -> Unit,
@@ -322,10 +335,10 @@ private fun HomeHeader(
         }
         // Four equal places, so the numbers never push the bell off a narrow phone.
         Row(Modifier.weight(1f).padding(start = 4.dp)) {
-            HeaderStat(DeshIcons.LocalFireDepartmentFilled, localDigits(player.streakCurrent), R.string.home_streak, onOpenStreak)
-            HeaderStat(DeshIcons.PaidFilled, localGrouped(player.coins.toLong()), R.string.home_coins, onOpenShop)
-            HeaderStat(DeshIcons.BoltFilled, localGrouped(player.xpTotal), R.string.home_xp, onOpenRank)
-            HeaderStat(DeshIcons.ShieldFilled, localDigits(player.shields), R.string.home_shields, onOpenShop)
+            HeaderStat(DeshIcons.LocalFireDepartmentFilled, localDigits(player.streakCurrent), R.string.home_streak, content, onOpenStreak)
+            HeaderStat(DeshIcons.PaidFilled, localGrouped(player.coins.toLong()), R.string.home_coins, content, onOpenShop)
+            HeaderStat(DeshIcons.BoltFilled, localGrouped(player.xpTotal), R.string.home_xp, content, onOpenRank)
+            HeaderStat(DeshIcons.ShieldFilled, localDigits(player.shields), R.string.home_shields, content, onOpenShop)
         }
         val bell = stringResource(if (unreadMessages) R.string.home_inbox_unread else R.string.home_inbox)
         Box(
@@ -336,7 +349,7 @@ private fun HomeHeader(
                 .semantics { contentDescription = bell },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(DeshIcons.Notifications), contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(painterResource(DeshIcons.Notifications), contentDescription = null, tint = content, modifier = Modifier.size(26.dp))
             if (unreadMessages) {
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 11.dp).size(10.dp)
@@ -349,7 +362,13 @@ private fun HomeHeader(
 
 /** A number of the player on the sky. It takes only the width it needs. */
 @Composable
-private fun RowScope.HeaderStat(@DrawableRes iconRes: Int, value: String, @StringRes name: Int, onClick: () -> Unit) {
+private fun RowScope.HeaderStat(
+    @DrawableRes iconRes: Int,
+    value: String,
+    @StringRes name: Int,
+    content: Color,
+    onClick: () -> Unit,
+) {
     val description = "${stringResource(name)}: $value"
     Row(
         modifier = Modifier
@@ -361,8 +380,10 @@ private fun RowScope.HeaderStat(@DrawableRes iconRes: Int, value: String, @Strin
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
     ) {
-        Icon(painterResource(iconRes), contentDescription = null, tint = DeshTheme.colors.gold, modifier = Modifier.size(19.dp))
-        FittingText(value, DeshTheme.typography.labelMedium, Color.White, maxLines = 1, minSize = 10.sp)
+        // Gold is lost on a light picture.
+        val tint = if (content == Color.White) DeshTheme.colors.gold else content
+        Icon(painterResource(iconRes), contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
+        FittingText(value, DeshTheme.typography.labelMedium, content, maxLines = 1, minSize = 10.sp)
     }
 }
 
@@ -372,6 +393,9 @@ private const val STAT_ICON_WEIGHT = 2.4f
 private fun LevelTitle(state: HomeUiState.Ready, onOpen: () -> Unit, onOpenSky: () -> Unit) {
     val level = state.level
     val number = localDigits(level.number)
+    // The line beside the chip gets what the chip leaves, at any text size.
+    var chipWidth by remember { mutableIntStateOf(0) }
+    val chipSpace = with(LocalDensity.current) { chipWidth.toDp() }
     Box {
         HomeTitle(
             line = when {
@@ -381,17 +405,27 @@ private fun LevelTitle(state: HomeUiState.Ready, onOpen: () -> Unit, onOpenSky: 
             },
             title = if (state.allLevelsPassed) stringResource(R.string.home_all_levels_passed_title) else local(level.titleBn, level.titleEn),
             onOpen = onOpen,
-            lineEnd = CHIP_SPACE,
+            lineEnd = if (chipWidth == 0) 0.dp else chipSpace + 8.dp,
         )
         // Its touch area reaches a little over the line beside it, so the pill stays level with the text.
-        SkyChip(onOpenSky, Modifier.align(Alignment.TopEnd).padding(end = 24.dp).offset(y = (-4).dp))
+        SkyChip(
+            onOpenSky,
+            Modifier.align(Alignment.TopEnd).padding(end = 24.dp).offset(y = (-4).dp).onSizeChanged { chipWidth = it.width },
+        )
     }
 }
 
 /** The title on the sky. [lineEnd] keeps the first line clear of what stands beside it. */
 @Composable
-private fun HomeTitle(line: String, title: String, onOpen: () -> Unit, lineEnd: Dp = 0.dp) {
-    val shadow = with(LocalDensity.current) { Shadow(TitleShade, blurRadius = 12.dp.toPx()) }
+private fun HomeTitle(
+    line: String,
+    title: String,
+    onOpen: () -> Unit,
+    lineEnd: Dp = 0.dp,
+    color: Color = Color.White,
+    shade: Color = TitleShade,
+) {
+    val shadow = with(LocalDensity.current) { Shadow(shade, blurRadius = 12.dp.toPx()) }
     Column(
         Modifier
             .fillMaxWidth()
@@ -401,18 +435,18 @@ private fun HomeTitle(line: String, title: String, onOpen: () -> Unit, lineEnd: 
         FittingText(
             line,
             DeshTheme.typography.titleSmall.copy(shadow = shadow),
-            Color.White,
+            color,
             Modifier.padding(end = lineEnd),
             maxLines = 1,
             minSize = 12.sp,
         )
-        FittingText(title, DeshTheme.typography.hero.copy(shadow = shadow), Color.White, Modifier.heightIn(max = 128.dp).padding(end = 16.dp))
+        FittingText(title, DeshTheme.typography.hero.copy(shadow = shadow), color, Modifier.heightIn(max = 128.dp).padding(end = 16.dp))
     }
 }
 
 /** The ring near the sun is light in the morning and the evening. */
 private val TitleShade = Color(0x5914103A)
-private val CHIP_SPACE = 116.dp
+private const val TITLE_SHADE = 0.6f
 
 // ---- Scene ------------------------------------------------------------------
 
@@ -470,10 +504,11 @@ private const val DOYEL = 128f
 private val STOPS_BEHIND = floatArrayOf(106f, 38f)
 private val STOPS_AHEAD = floatArrayOf(348f, 388f)
 
-/** The picture of a special day in place of the level's scene. A calm day goes without the doyel. */
+/** The picture of a special day in place of the level's scene, with its front picture or the doyel on it. */
 @Composable
 private fun BoxScope.EventHomeScene(art: EventArt, onOpen: () -> Unit) {
     EventScene(art, Modifier.fillMaxSize().clickable(interactionSource = null, indication = null, onClick = onOpen))
+    EventFront(art, bottom = 42.dp)
     art.mascot?.let { Mascot(it, 116.dp, Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 42.dp)) }
 }
 

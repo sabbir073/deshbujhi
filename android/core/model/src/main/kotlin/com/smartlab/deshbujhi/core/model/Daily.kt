@@ -23,6 +23,10 @@ data class DailyAttempt(
     val deadlineEpochMillis: Long,
     val timeLimitSeconds: Int,
     val questions: List<Question>,
+    /** What this phone kept of an earlier look at the same try. */
+    val answers: AnswerSheet = emptyMap(),
+    /** Rises with every change of the answers. */
+    val answersSeq: Int = 0,
 )
 
 /** One marked question of the day with the share of players who got it right. */

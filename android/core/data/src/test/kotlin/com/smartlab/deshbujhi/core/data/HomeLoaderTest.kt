@@ -8,6 +8,7 @@ import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.Player
 import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,11 +25,13 @@ class HomeLoaderTest {
         lastLevel: Int = 50,
         signIn: suspend () -> Player = { player(currentLevel) },
         daily: suspend () -> Daily? = { this.daily },
+        findRunningRound: suspend (Player) -> Unit = {},
     ) = HomeLoader(
         signIn = signIn,
         level = { if (it > lastLevel) throw AppError.Server(404, ErrorCodes.LEVEL_COMING_SOON) else level(it) },
         event = { null },
         daily = daily,
+        findRunningRound = findRunningRound,
     )
 
     @Test
@@ -59,6 +62,16 @@ class HomeLoaderTest {
         val home = loader(daily = { throw AppError.Server(404, ErrorCodes.DAILY_NOT_READY) }).load()
         assertNull(home.daily)
         assertEquals(3, home.level?.number)
+    }
+
+    @Test
+    fun `knows the round that still runs before home is drawn`() = runTest {
+        var found: String? = null
+        loader(findRunningRound = {
+            delay(500)
+            found = it.id
+        }).load()
+        assertEquals("me", found)
     }
 
     @Test

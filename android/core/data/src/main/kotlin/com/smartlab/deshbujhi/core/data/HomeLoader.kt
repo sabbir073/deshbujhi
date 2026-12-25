@@ -10,6 +10,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /** Everything the home screen needs before it can be drawn whole. */
 data class HomeData(
@@ -29,6 +30,7 @@ class HomeLoader internal constructor(
     private val level: suspend (Int) -> Level,
     private val event: suspend () -> Event?,
     private val daily: suspend () -> Daily?,
+    private val findRunningRound: suspend (Player) -> Unit = {},
 ) {
     @Inject
     internal constructor(
@@ -36,7 +38,7 @@ class HomeLoader internal constructor(
         play: PlayRepository,
         dailyChallenge: DailyRepository,
         events: EventRepository,
-    ) : this(session::ensureSignedIn, play::level, events::current, dailyChallenge::today)
+    ) : this(session::ensureSignedIn, play::level, events::current, dailyChallenge::today, { play.findRunningRound(it.id) })
 
     @Volatile
     private var prepared: HomeData? = null
@@ -62,6 +64,8 @@ class HomeLoader internal constructor(
         return coroutineScope {
             val event = async { orNull { event() } }
             val daily = async { orNull { daily() } }
+            // After a restart home has to know the round that still runs before it is drawn.
+            launch { findRunningRound(player) }
             HomeData(player, level, allPassed, event.await(), daily.await())
         }.also { onProgress(1f) }
     }

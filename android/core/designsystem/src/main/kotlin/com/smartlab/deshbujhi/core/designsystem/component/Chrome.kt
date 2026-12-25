@@ -254,16 +254,20 @@ fun RowChevron() {
  * and gives them back their colour when it leaves.
  */
 @Composable
-fun LightStatusBarIcons() {
+fun LightStatusBarIcons() = StatusBarIcons(light = true)
+
+/** The same with dark icons for a screen whose top is light in both themes. */
+@Composable
+fun StatusBarIcons(light: Boolean) {
     val view = LocalView.current
     if (view.isInEditMode) return
-    DisposableEffect(view) {
+    DisposableEffect(view, light) {
         val window = view.context.findActivity()?.window
         val bars = window?.let { WindowCompat.getInsetsController(it, view) }
-        // Screens that ask for light icons overlap while one replaces another, so the last to leave restores them.
+        // Screens that ask for a colour overlap while one replaces another, so the last to leave restores them.
         if (lightIconScreens == 0) iconsBefore = bars?.isAppearanceLightStatusBars
         lightIconScreens++
-        bars?.isAppearanceLightStatusBars = false
+        bars?.isAppearanceLightStatusBars = !light
         onDispose {
             lightIconScreens--
             val before = iconsBefore

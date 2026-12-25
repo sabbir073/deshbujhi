@@ -1,5 +1,7 @@
 package com.smartlab.deshbujhi.core.data
 
+import com.smartlab.deshbujhi.core.datastore.RoundSheetStore
+import com.smartlab.deshbujhi.core.datastore.SheetSlot
 import com.smartlab.deshbujhi.core.model.AnswerSheet
 import com.smartlab.deshbujhi.core.model.Daily
 import com.smartlab.deshbujhi.core.model.DailyAttempt
@@ -15,14 +17,28 @@ import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** The daily challenge: the same questions for every player, three minutes, one try. */
 @Singleton
 class DailyRepository @Inject internal constructor(
     private val api: PlayApi,
     private val clock: ServerClock,
-) {
-    suspend fun today(): Daily {
+    sheets: RoundSheetStore,
+    sender: AnswerSender,
+    private val network: NetworkState,
+) : DailyCalls {
+    private val outbox = QuizOutbox(PhoneSheetStore(sheets, SheetSlot.Daily), sender::sendWhenOnline, ::handIn)
+
+    // Outlives the screen, so the last tap before leaving is kept as well.
+    private val keeping = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override suspend fun today(): Daily {
+        // Answers handed in without a network go first, or the challenge would seem to run still.
+        outbox.sendWaiting()
         val dto = apiCall { api.daily() }
         return Daily(
             date = LocalDate.parse(dto.date),
@@ -38,24 +54,41 @@ class DailyRepository @Inject internal constructor(
         )
     }
 
-    /** Starts the try of the day, or hands back the one whose timer is running. */
-    suspend fun start(): DailyAttempt {
-        val dto = apiCall { api.startDaily() }
+    override suspend fun start(): DailyAttempt {
+        val (dto, kept) = outbox.open({ apiCall { api.startDaily() } }, idOf = { it.id })
         return DailyAttempt(
             id = dto.id,
             deadlineEpochMillis = Instant.parse(dto.deadlineAt).toEpochMilli(),
             timeLimitSeconds = dto.timeLimitSeconds,
             questions = dto.questions.map { it.toModel() },
+            answers = kept?.answers.orEmpty(),
+            answersSeq = kept?.seq ?: 0,
         )
     }
 
-    suspend fun submit(answers: AnswerSheet): DailyResult =
+    override fun keepAnswers(attempt: DailyAttempt, seq: Int, answers: AnswerSheet) {
+        val sheet = outbox.sheet(attempt.id, seq, answers, millisUntil(attempt.deadlineEpochMillis))
+        keeping.launch { outbox.keep(sheet) }
+    }
+
+    override suspend fun submit(attempt: DailyAttempt, seq: Int, answers: AnswerSheet): DailyResult =
+        outbox.submit(outbox.sheet(attempt.id, seq, answers, millisUntil(attempt.deadlineEpochMillis), submit = true))
+
+    override suspend fun result(): DailyResult {
+        val result = apiCall { api.dailyResult() }.toModel()
+        // Only the submit says what the map won, and that one may have gone out by itself.
+        return result.copy(light = outbox.takeLate()?.takeIf { it.date == result.date }?.light)
+    }
+
+    /** Sends what waits on the phone. False when it has to be tried again. */
+    internal suspend fun sendWaiting(): Boolean = outbox.sendWaiting()
+
+    private suspend fun handIn(answers: AnswerSheet): DailyResult =
         apiCall { api.submitDaily(PracticeAnswersDto(answers)) }.toModel()
 
-    suspend fun result(): DailyResult = apiCall { api.dailyResult() }.toModel()
+    override fun online(): Boolean = network.online()
 
-    /** Milliseconds left until [epochMillis] by the server's clock. */
-    fun millisUntil(epochMillis: Long): Long = epochMillis - clock.nowMillis()
+    override fun millisUntil(epochMillis: Long): Long = epochMillis - clock.nowMillis()
 
     private fun DailyResultDto.toModel() = DailyResult(
         date = LocalDate.parse(date),

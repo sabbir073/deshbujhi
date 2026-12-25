@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +72,8 @@ fun ScenePage(
     modifier: Modifier = Modifier,
     header: @Composable BoxScope.() -> Unit = {},
     darkHeader: Boolean = true,
+    /** The colour behind the text of the header when it is the same in both themes. Decides in place of [darkHeader]. */
+    headerShade: Color? = null,
     sheetPadding: PaddingValues = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
     spacing: Dp = 12.dp,
     /** The most of the page the scene may take, for a page that is mostly scene. */
@@ -79,7 +82,10 @@ fun ScenePage(
     sheet: @Composable ColumnScope.() -> Unit,
 ) {
     val canvas = DeshTheme.colors.canvas
-    if (darkHeader) LightStatusBarIcons()
+    when {
+        headerShade != null -> StatusBarIcons(light = headerShade.luminance() < MIDDLE_LIGHT)
+        darkHeader -> LightStatusBarIcons()
+    }
     Column(modifier.fillMaxSize().background(canvas)) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val top = minOf(sheetTop, maxHeight * maxShare).coerceAtLeast(minOf(sheetTop, MIN_SCENE))
@@ -108,7 +114,7 @@ fun ScenePage(
                     )
                 }
             }
-            StatusBarShade(if (darkHeader) DeshTheme.colors.hero else canvas) { scroll.value }
+            StatusBarShade(headerShade ?: if (darkHeader) DeshTheme.colors.hero else canvas) { scroll.value }
         }
         if (footer != null) {
             Column(
@@ -124,6 +130,9 @@ fun ScenePage(
 }
 
 private val MIN_SCENE = 260.dp
+
+/** From here on dark icons can be read better than white ones. */
+private const val MIDDLE_LIGHT = 0.18f
 
 /** Keeps the clock and the icons of the phone readable once the page has scrolled under them. */
 @Composable

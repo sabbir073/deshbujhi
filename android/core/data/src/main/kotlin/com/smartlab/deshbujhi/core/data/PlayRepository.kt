@@ -2,6 +2,8 @@ package com.smartlab.deshbujhi.core.data
 
 import com.smartlab.deshbujhi.core.datastore.RoundLaunch
 import com.smartlab.deshbujhi.core.datastore.RoundLaunchStore
+import com.smartlab.deshbujhi.core.datastore.RoundSheetStore
+import com.smartlab.deshbujhi.core.datastore.SheetSlot
 import com.smartlab.deshbujhi.core.model.AnswerSheet
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.ErrorCodes
@@ -17,6 +19,7 @@ import com.smartlab.deshbujhi.core.network.apiCall
 import com.smartlab.deshbujhi.core.network.dto.AnswerSheetDto
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,10 +32,11 @@ class PlayRepository @Inject internal constructor(
     private val clock: ServerClock,
     private val launches: RoundLaunchStore,
     private val rewards: RewardInbox,
-    sheets: PhoneSheetStore,
+    sheets: RoundSheetStore,
     private val sender: AnswerSender,
+    private val network: NetworkState,
 ) : RoundCalls {
-    private val outbox = RoundOutbox(sheets)
+    private val outbox = RoundOutbox(PhoneSheetStore(sheets, SheetSlot.Round))
 
     // Outlives the round screen, so the last tap before leaving is kept as well.
     private val keeping = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -42,13 +46,17 @@ class PlayRepository @Inject internal constructor(
     @Volatile
     private var lastOutcome: RoundOutcome? = null
 
-    // The round the player may have left on the way. Only known while the app stays open.
-    @Volatile
-    private var opened: RoundAttempt? = null
+    private val opened = OpenRound(
+        askServer = ::activeRound,
+        handedIn = { outbox.waiting()?.takeIf { it.submit }?.attemptId },
+        millisUntil = ::millisUntil,
+    )
+
+    /** Lets [runningRound] know a round [player] left before the app was closed. */
+    suspend fun findRunningRound(player: String) = opened.find(player)
 
     /** The round of [level] whose time still runs. */
-    fun runningRound(level: Int): RoundAttempt? =
-        opened?.takeIf { it.levelNumber == level && millisUntil(it.deadlineEpochMillis) > 0 }
+    fun runningRound(level: Int): RoundAttempt? = opened.of(level)
 
     /** The whole minutes left of that round, or null once its time is over. */
     fun runningMinutes(level: Int): Int? = runningRound(level)?.let {
@@ -70,12 +78,12 @@ class PlayRepository @Inject internal constructor(
         }
         if (earlier != null) {
             val running = activeRound()?.takeIf { it.id == earlier.attemptId }?.let { withKept(it) }
-            opened = running
+            opened.set(running)
             return running?.let(RoundOpening::Running) ?: RoundOpening.Finished(earlier.attemptId)
         }
         val attempt = withKept(apiCall { api.startAttempt(level, round) }.toModel())
         launches.save(RoundLaunch(launchId, attempt.id))
-        opened = attempt
+        opened.set(attempt)
         return RoundOpening.Running(attempt)
     }
 
@@ -105,13 +113,19 @@ class PlayRepository @Inject internal constructor(
         return try {
             outbox.send(sheet, ::handIn)
         } catch (e: AppError) {
-            if (e.isPassing) {
-                // For the player this round is over, so home offers no way back into it.
-                opened = null
-                sender.sendWhenOnline()
-            }
+            if (e.isPassing) leaveToSender()
+            throw e
+        } catch (e: CancellationException) {
+            // The player left while the answers were on their way.
+            leaveToSender()
             throw e
         }
+    }
+
+    // For the player this round is over, so home offers no way back into it.
+    private fun leaveToSender() {
+        opened.set(null)
+        sender.sendWhenOnline()
     }
 
     override fun sendKeptLater() = sender.sendWhenOnline()
@@ -148,7 +162,7 @@ class PlayRepository @Inject internal constructor(
 
     private suspend fun handIn(sheet: RoundSheet): RoundOutcome {
         val outcome = apiCall { api.submit(sheet.attemptId, AnswerSheetDto(sheet.seq, sheet.answers)) }.toModel()
-        opened = null
+        opened.set(null)
         // Handed in a second time, for example from the background: the first answer said what was won.
         outcomeOf(sheet.attemptId)?.let { return it }
         lastOutcome = outcome
@@ -159,6 +173,8 @@ class PlayRepository @Inject internal constructor(
     suspend fun review(attemptId: String): RoundReview = apiCall { api.review(attemptId) }.toModel()
 
     fun outcomeOf(attemptId: String): RoundOutcome? = lastOutcome?.takeIf { it.result.attemptId == attemptId }
+
+    override fun online(): Boolean = network.online()
 
     override fun millisUntil(deadlineEpochMillis: Long): Long = deadlineEpochMillis - clock.nowMillis()
 

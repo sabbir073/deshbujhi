@@ -11,7 +11,7 @@ import com.smartlab.deshbujhi.core.model.unpair
 // share these, so both mark and move answers the same way.
 
 /** True once nothing may be changed any more. */
-internal val RoundUiState.Playing.locked: Boolean get() = submitting || timeUp
+internal val RoundUiState.Playing.locked: Boolean get() = submitting || wait != null || timeUp
 
 internal fun RoundUiState.Playing.movedTo(target: Int): RoundUiState.Playing {
     if (target !in attempt.questions.indices || target == index) return this
