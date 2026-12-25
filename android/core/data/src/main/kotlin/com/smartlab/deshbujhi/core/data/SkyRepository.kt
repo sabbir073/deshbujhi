@@ -121,28 +121,30 @@ class SkyRepository @Inject internal constructor(
         )
     }
 
-    /** Asks for the weather unless it is known and recent. Called while the app is on screen. */
+    /**
+     * Follows the phone to where it is now, then asks for the weather there unless it is known and
+     * recent. Called whenever the app comes on screen and while it stays there.
+     */
     suspend fun refresh() = refreshing.withLock {
-        val saved = prefs.sky.first()
-        if (!saved.on) return@withLock
+        if (!prefs.sky.first().on) return@withLock
         try {
             profilePlace.value = session.player.value?.districtId
                 ?.let { id -> profile.districts().firstOrNull { it.id == id } }
                 ?.toPlace()
+            // Without a position the last known place stays.
+            if (followsPhone(prefs.sky.first(), phone.allowed())) nearestToPhone()?.let { savePlace(it, fromPhone = true) }
+
+            val saved = prefs.sky.first()
             val last = saved.report?.let { read(SavedReport.serializer(), it) }
             val current = skyOf(saved, profilePlace.value, isOffline = false)
             val recent = last != null && last.place.id == current.place.districtId &&
                 clock.nowMillis() - last.at in 0..<askAgainAfter(last.kind != null, last.enabled).toMillis()
-            if (recent) return@withLock
-            if (saved.fromPhone) nearestToPhone()?.let { savePlace(it, fromPhone = true) }
-
-            val fresh = skyOf(prefs.sky.first(), profilePlace.value, isOffline = false)
-            if (fresh.source == SkyPlaceSource.NONE) return@withLock
-            val place = fresh.place
+            if (recent || current.source == SkyPlaceSource.NONE) return@withLock
+            val place = current.place
             val answer = apiCall { api.sky(place.districtId) }
             val report = SavedReport(
                 place = SavedPlace(place.districtId, place.nameBn, place.nameEn, place.latitude, place.longitude),
-                ofProfile = fresh.source == SkyPlaceSource.PROFILE,
+                ofProfile = current.source == SkyPlaceSource.PROFILE,
                 at = clock.nowMillis(),
                 enabled = answer.enabled,
                 kind = answer.weather?.kind,
@@ -207,6 +209,9 @@ class SkyRepository @Inject internal constructor(
         val KEEP: Duration = Duration.ofHours(3)
     }
 }
+
+/** The sky follows the phone wherever that is allowed, unless the player picked a district by hand. */
+internal fun followsPhone(saved: SkyPrefs, allowed: Boolean): Boolean = allowed && (saved.fromPhone || saved.place == null)
 
 /** How long an answer of the server counts. Without weather yet in it, the next one may come any minute. */
 internal fun askAgainAfter(weatherKnown: Boolean, enabled: Boolean): Duration =

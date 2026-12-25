@@ -53,7 +53,8 @@ internal class PhonePlace @Inject constructor(@param:ApplicationContext private 
     }
 
     private companion object {
-        const val FRESH_MILLIS = 60 * 60 * 1000L
+        /** A position younger than this is where the phone is now. */
+        const val FRESH_MILLIS = 10 * 60 * 1000L
         const val WAIT_MILLIS = 15_000L
         val PROVIDERS = listOf("fused", LocationManager.NETWORK_PROVIDER)
         val executor = Executors.newSingleThreadExecutor { task -> Thread(task, "place").apply { isDaemon = true } }

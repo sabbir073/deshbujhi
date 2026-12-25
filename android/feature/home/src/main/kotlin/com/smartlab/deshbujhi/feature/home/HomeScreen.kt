@@ -146,8 +146,8 @@ fun HomeRoute(
     LaunchedEffect(ready != null, ready?.player?.districtId) {
         if (ready != null) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { skyViewModel.keepFresh() }
     }
-    // Asked once, and not before the player knows the game.
-    val askPlace = sky.on && sky.askPlace && (ready?.player?.xpTotal ?: 0) > 0
+    // Asked once, the first time the home screen is ready.
+    val askPlace = ready != null && sky.on && sky.askPlace
     LaunchedEffect(askPlace) { if (askPlace) onOpenSkyPlace() }
 
     // The scenes run under the status bar, so only the other states keep clear of it.
