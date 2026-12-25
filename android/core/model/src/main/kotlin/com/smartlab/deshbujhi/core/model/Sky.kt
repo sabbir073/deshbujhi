@@ -120,6 +120,9 @@ object SkyAlmanac {
     /** The night ends and the night starts this long before sunrise and after sunset. */
     private const val TWILIGHT = 40 * MINUTE
 
+    /** The midday sky starts this long before the sun is highest. */
+    private const val NOON_AHEAD = 60 * MINUTE
+
     /** The evening sky starts this long before sunset. */
     private const val EVENING_AHEAD = 100 * MINUTE
     private const val TURN = 20 * MINUTE
@@ -152,7 +155,8 @@ object SkyAlmanac {
         val set = sun.sunset.toEpochMilli()
         return listOf(
             rise - TWILIGHT to DayTime.MORNING,
-            (rise + sun.noon.toEpochMilli()) / 2 to DayTime.NOON,
+            // Near eleven: before that nobody would call it midday.
+            sun.noon.toEpochMilli() - NOON_AHEAD to DayTime.NOON,
             set - EVENING_AHEAD to DayTime.EVENING,
             set + TWILIGHT to DayTime.NIGHT,
         )

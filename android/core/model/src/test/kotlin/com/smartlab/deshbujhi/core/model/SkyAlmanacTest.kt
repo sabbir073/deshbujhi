@@ -39,6 +39,7 @@ class SkyAlmanacTest {
     fun `the day goes through its four skies`() {
         assertEquals(DayTime.NIGHT, moment("2026-12-25T02:00:00").time)
         assertEquals(DayTime.MORNING, moment("2026-12-25T08:00:00").time)
+        assertEquals(DayTime.MORNING, moment("2026-12-25T10:30:00").time)
         assertEquals(DayTime.NOON, moment("2026-12-25T13:00:00").time)
         assertEquals(DayTime.EVENING, moment("2026-12-25T17:00:00").time)
         assertEquals(DayTime.NIGHT, moment("2026-12-25T21:00:00").time)

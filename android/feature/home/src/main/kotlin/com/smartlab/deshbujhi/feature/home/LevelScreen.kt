@@ -261,8 +261,8 @@ private fun LevelScene(
                     DeshTheme.typography.display,
                     Color.White,
                     Modifier.semantics { heading() },
-                    maxLines = 2,
-                    minSize = 24.sp,
+                    maxLines = 1,
+                    minSize = 18.sp,
                     textAlign = TextAlign.Center,
                 )
                 // A passed level shows the comment it gave the player.
