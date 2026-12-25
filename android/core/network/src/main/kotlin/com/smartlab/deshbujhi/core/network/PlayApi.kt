@@ -30,6 +30,7 @@ import com.smartlab.deshbujhi.core.network.dto.LeagueResultDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.LightMapDto
 import com.smartlab.deshbujhi.core.network.dto.LightMoveDto
+import com.smartlab.deshbujhi.core.network.dto.SkyDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
 import com.smartlab.deshbujhi.core.network.dto.MistakeListDto
 import com.smartlab.deshbujhi.core.network.dto.OfficeListDto
@@ -87,6 +88,9 @@ interface PlayApi {
 
     @GET("v1/map/move")
     suspend fun lightMove(@Query("district_id") districtId: Int): LightMoveDto
+
+    @GET("v1/sky")
+    suspend fun sky(@Query("district_id") districtId: Int): SkyDto
 
     /** Sent as the current player, so a guest's account is the one that gets linked. */
     @POST("v1/auth/google")

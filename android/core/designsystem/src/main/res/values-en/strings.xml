@@ -23,4 +23,27 @@
     <string name="share_sheet_failed">That did not work, please try again</string>
     <string name="share_sheet_offline">The link could not be made. Check your internet and try again.</string>
     <string name="share_sheet_text_only">Send the words only</string>
+    <string name="sky_clear">Clear</string>
+    <string name="sky_partly_cloudy">Some cloud</string>
+    <string name="sky_cloudy">Cloudy</string>
+    <string name="sky_fog">Fog</string>
+    <string name="sky_drizzle">Drizzle</string>
+    <string name="sky_rain">Rain</string>
+    <string name="sky_heavy_rain">Heavy rain</string>
+    <string name="sky_thunderstorm">Thunder</string>
+    <string name="sky_storm_wind">Stormy</string>
+    <string name="sky_windy">Windy</string>
+    <string name="sky_heat">Hot sun</string>
+    <string name="sky_cold_wave">Very cold</string>
+    <string name="sky_morning">Morning</string>
+    <string name="sky_noon">Midday</string>
+    <string name="sky_evening">Evening</string>
+    <string name="sky_night">Night</string>
+    <string name="sky_summer">Summer</string>
+    <string name="sky_monsoon">Monsoon</string>
+    <string name="sky_autumn">Autumn</string>
+    <string name="sky_late_autumn">Late autumn</string>
+    <string name="sky_winter">Winter</string>
+    <string name="sky_spring">Spring</string>
+    <string name="sky_degrees">%1$s degrees</string>
 </resources>

@@ -21,6 +21,17 @@ private val Context.appPrefsDataStore: DataStore<Preferences> by preferencesData
 
 data class FeelPrefs(val sound: Boolean?, val haptics: Boolean?, val theme: String?)
 
+/** The living sky. [place] and [report] are JSON the sky repository writes and reads. */
+data class SkyPrefs(
+    val on: Boolean,
+    /** True once the player has answered where they are, either way. */
+    val asked: Boolean,
+    /** The place follows the rough position of the phone. */
+    val fromPhone: Boolean,
+    val place: String?,
+    val report: String?,
+)
+
 data class SplashPrefs(
     val version: String,
     val imageUrl: String,
@@ -80,6 +91,35 @@ class AppPrefsStore @Inject constructor(
         context.appPrefsDataStore.edit { it[CELEBRATED_LIGHTS] = it[CELEBRATED_LIGHTS].orEmpty() + light }
     }
 
+    val sky: Flow<SkyPrefs> = context.appPrefsDataStore.data
+        .map { prefs ->
+            SkyPrefs(
+                on = prefs[SKY_ON] ?: true,
+                asked = prefs[SKY_ASKED] ?: false,
+                fromPhone = prefs[SKY_FROM_PHONE] ?: false,
+                place = prefs[SKY_PLACE],
+                report = prefs[SKY_REPORT],
+            )
+        }
+        .distinctUntilChanged()
+
+    suspend fun setSkyOn(on: Boolean) {
+        context.appPrefsDataStore.edit { it[SKY_ON] = on }
+    }
+
+    /** Where the sky is from now on. Null leaves it to the profile. */
+    suspend fun saveSkyPlace(place: String?, fromPhone: Boolean) {
+        context.appPrefsDataStore.edit { prefs ->
+            prefs[SKY_ASKED] = true
+            prefs[SKY_FROM_PHONE] = fromPhone
+            if (place == null) prefs.remove(SKY_PLACE) else prefs[SKY_PLACE] = place
+        }
+    }
+
+    suspend fun saveSkyReport(report: String) {
+        context.appPrefsDataStore.edit { it[SKY_REPORT] = report }
+    }
+
     /** The opening screen saved for the next start: version, picture, colour and the two lines. */
     suspend fun splash(): SplashPrefs? {
         val prefs = read()
@@ -122,6 +162,11 @@ class AppPrefsStore @Inject constructor(
         val SPLASH_LINE_BN = stringPreferencesKey("splash_line_bn")
         val SPLASH_LINE_EN = stringPreferencesKey("splash_line_en")
         val CELEBRATED_LIGHTS = stringSetPreferencesKey("celebrated_lights")
+        val SKY_ON = booleanPreferencesKey("sky_on")
+        val SKY_ASKED = booleanPreferencesKey("sky_asked")
+        val SKY_FROM_PHONE = booleanPreferencesKey("sky_from_phone")
+        val SKY_PLACE = stringPreferencesKey("sky_place")
+        val SKY_REPORT = stringPreferencesKey("sky_report")
         val THEME = stringPreferencesKey("theme")
     }
 }

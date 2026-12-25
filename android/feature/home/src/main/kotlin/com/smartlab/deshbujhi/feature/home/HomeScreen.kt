@@ -41,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -49,9 +51,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
@@ -71,20 +77,23 @@ import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
+import com.smartlab.deshbujhi.core.designsystem.component.SkyDoyel
 import com.smartlab.deshbujhi.core.designsystem.component.pressScale
 import com.smartlab.deshbujhi.core.designsystem.lineOnBrand
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.designsystem.localPercent
 import com.smartlab.deshbujhi.core.designsystem.onGold
+import com.smartlab.deshbujhi.core.designsystem.scene.LocalLiveSky
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
 import com.smartlab.deshbujhi.core.designsystem.scene.StopState
-import com.smartlab.deshbujhi.core.designsystem.scene.drawLandscape
+import com.smartlab.deshbujhi.core.designsystem.scene.drawLiveLandscape
 import com.smartlab.deshbujhi.core.designsystem.scene.drawRouteStep
 import com.smartlab.deshbujhi.core.designsystem.scene.drawStop
+import com.smartlab.deshbujhi.core.designsystem.scene.liveSkyLook
 import com.smartlab.deshbujhi.core.designsystem.scene.rememberLandmark
-import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.rememberSkyClock
 import com.smartlab.deshbujhi.core.model.Daily
 import com.smartlab.deshbujhi.core.model.DailyState
 import com.smartlab.deshbujhi.core.model.Event
@@ -97,7 +106,7 @@ import java.time.temporal.ChronoUnit
 @Composable
 fun HomeRoute(
     onOpenLevel: (level: Int) -> Unit,
-    onPlayRound: (level: Int, round: Int) -> Unit,
+    onPlayRound: (level: Int, round: Int, minutes: Int) -> Unit,
     onOpenProfile: () -> Unit,
     onOpenRank: () -> Unit,
     onOpenSignIn: () -> Unit,
@@ -111,8 +120,10 @@ fun HomeRoute(
     onOpenClasses: () -> Unit,
     onOpenDirectory: () -> Unit,
     onOpenMap: () -> Unit,
+    onOpenSkyPlace: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
+    skyViewModel: SkyViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var roundToStart by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -120,8 +131,20 @@ fun HomeRoute(
     // Runs again when the player comes back from a round, so XP and rounds are fresh.
     LaunchedEffect(Unit) { viewModel.load() }
 
-    // The scene runs under the status bar, so only the other states keep clear of it.
-    val clear = if (state is HomeUiState.Ready || state is HomeUiState.Failed) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars)
+    var skyOpen by rememberSaveable { mutableStateOf(false) }
+    val sky = LocalLiveSky.current
+    val ready = state as? HomeUiState.Ready
+    // The weather is asked for only while the home screen is in front and somebody is signed in.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(ready != null, ready?.player?.districtId) {
+        if (ready != null) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { skyViewModel.keepFresh() }
+    }
+    // Asked once, and not before the player knows the game.
+    val askPlace = sky.on && sky.askPlace && (ready?.player?.xpTotal ?: 0) > 0
+    LaunchedEffect(askPlace) { if (askPlace) onOpenSkyPlace() }
+
+    // The scenes run under the status bar, so only the other states keep clear of it.
+    val clear = if (state !is HomeUiState.NoLevels) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars)
     Box(modifier.fillMaxSize().then(clear)) {
         when (val s = state) {
             HomeUiState.Loading -> HomeSkeleton()
@@ -146,6 +169,7 @@ fun HomeRoute(
                     onOpenMap = onOpenMap,
                     onOpenEvent = onOpenEvent,
                     onOpenSignIn = onOpenSignIn,
+                    onOpenSky = { skyOpen = true },
                     header = {
                         HomeHeader(
                             player = s.player,
@@ -171,9 +195,19 @@ fun HomeRoute(
                         round = round,
                         onStart = {
                             roundToStart = null
-                            onPlayRound(s.level.number, round)
+                            onPlayRound(s.level.number, round, s.level.timeLimitSeconds / SECONDS_PER_MINUTE)
                         },
                         onDismiss = { roundToStart = null },
+                    )
+                }
+                if (skyOpen) {
+                    SkySheet(
+                        onOpenPlace = {
+                            skyOpen = false
+                            onOpenSkyPlace()
+                        },
+                        onSetOn = skyViewModel::setOn,
+                        onDismiss = { skyOpen = false },
                     )
                 }
             }
@@ -193,6 +227,7 @@ private fun HomeContent(
     onOpenMap: () -> Unit,
     onOpenEvent: () -> Unit,
     onOpenSignIn: () -> Unit,
+    onOpenSky: () -> Unit,
     header: @Composable () -> Unit,
     shortcuts: List<Shortcut>,
 ) {
@@ -217,7 +252,7 @@ private fun HomeContent(
                 if (dressed != null) {
                     HomeTitle(local(dressed.greetingBn, dressed.greetingEn), local(dressed.titleBn, dressed.titleEn), onOpenEvent)
                 } else {
-                    LevelTitle(state, onOpenLevel)
+                    LevelTitle(state, onOpenLevel, onOpenSky)
                 }
             }
         },
@@ -322,39 +357,60 @@ private fun RowScope.HeaderStat(@DrawableRes iconRes: Int, value: String, @Strin
 private const val STAT_ICON_WEIGHT = 2.4f
 
 @Composable
-private fun LevelTitle(state: HomeUiState.Ready, onOpen: () -> Unit) {
+private fun LevelTitle(state: HomeUiState.Ready, onOpen: () -> Unit, onOpenSky: () -> Unit) {
     val level = state.level
-    if (state.allLevelsPassed) {
-        HomeTitle(stringResource(R.string.home_all_levels_passed_short), stringResource(R.string.home_all_levels_passed_title), onOpen)
-        return
-    }
     val number = localDigits(level.number)
-    HomeTitle(
-        line = stringResource(if (state.player.playedToday) R.string.home_today_done else R.string.home_today_left, number),
-        title = local(level.titleBn, level.titleEn),
-        onOpen = onOpen,
-    )
+    Box {
+        HomeTitle(
+            line = when {
+                state.allLevelsPassed -> stringResource(R.string.home_all_levels_passed_short)
+                state.player.playedToday -> stringResource(R.string.home_today_done, number)
+                else -> stringResource(R.string.home_today_left, number)
+            },
+            title = if (state.allLevelsPassed) stringResource(R.string.home_all_levels_passed_title) else local(level.titleBn, level.titleEn),
+            onOpen = onOpen,
+            lineEnd = CHIP_SPACE,
+        )
+        // Its touch area reaches a little over the line beside it, so the pill stays level with the text.
+        SkyChip(onOpenSky, Modifier.align(Alignment.TopEnd).padding(end = 24.dp).offset(y = (-4).dp))
+    }
 }
 
+/** The title on the sky. [lineEnd] keeps the first line clear of what stands beside it. */
 @Composable
-private fun HomeTitle(line: String, title: String, onOpen: () -> Unit) {
+private fun HomeTitle(line: String, title: String, onOpen: () -> Unit, lineEnd: Dp = 0.dp) {
+    val shadow = with(LocalDensity.current) { Shadow(TitleShade, blurRadius = 12.dp.toPx()) }
     Column(
         Modifier
             .fillMaxWidth()
             .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onOpen)
-            .padding(start = 24.dp, end = 40.dp, top = 8.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp),
     ) {
-        Text(line, style = DeshTheme.typography.titleSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        FittingText(title, DeshTheme.typography.hero, Color.White, Modifier.heightIn(max = 128.dp))
+        FittingText(
+            line,
+            DeshTheme.typography.titleSmall.copy(shadow = shadow),
+            Color.White,
+            Modifier.padding(end = lineEnd),
+            maxLines = 1,
+            minSize = 12.sp,
+        )
+        FittingText(title, DeshTheme.typography.hero.copy(shadow = shadow), Color.White, Modifier.heightIn(max = 128.dp).padding(end = 16.dp))
     }
 }
+
+/** The ring near the sun is light in the morning and the evening. */
+private val TitleShade = Color(0x5914103A)
+private val CHIP_SPACE = 116.dp
 
 // ---- Scene ------------------------------------------------------------------
 
 /** The landmark of the level and the route to the next round. A tap anywhere opens the level. */
 @Composable
 private fun BoxScope.LevelScene(level: Level, allLevelsPassed: Boolean, onOpen: () -> Unit) {
-    val palette = scenePalette()
+    val sky = LocalLiveSky.current
+    val look = liveSkyLook()
+    val clock = rememberSkyClock(look)
+    val palette = look.palette
     val landmark = rememberLandmark(level.number)
     val gold = DeshTheme.colors.gold
     val coming = DeshTheme.colors.lineOnBrand
@@ -372,16 +428,7 @@ private fun BoxScope.LevelScene(level: Level, allLevelsPassed: Boolean, onOpen: 
         val sheet = (maxHeight - 40.dp) / unit
         val route = sheet - 60f
         SceneCanvas(Modifier.fillMaxSize()) {
-            drawLandscape(
-                palette = palette,
-                sun = Offset(292f, sheet - 190f),
-                sunRadius = (sheet * 0.19f).coerceAtMost(104f),
-                horizon = sheet - 82f,
-                landmark = landmark,
-                landmarkX = 118f,
-                landmarkScale = 0.95f,
-                palmX = 26f,
-            )
+            drawLiveLandscape(look, clock.longValue, sheet, landmark)
             drawRouteStep(coming, route, from = CURRENT_STOP)
             drawRouteStep(gold, route, to = CURRENT_STOP, drop = 30f)
             repeat(passed.coerceAtMost(STOPS_BEHIND.size)) {
@@ -390,11 +437,8 @@ private fun BoxScope.LevelScene(level: Level, allLevelsPassed: Boolean, onOpen: 
             repeat(ahead) { drawStop(StopState.Coming, Offset(STOPS_AHEAD[it], route), coming, palette.nearGround) }
             drawStop(StopState.Current, Offset(CURRENT_STOP, route), gold, palette.nearGround)
         }
-        Mascot(
-            if (allLevelsPassed) MascotPose.Trophy else MascotPose.Wave,
-            unit * DOYEL,
-            Modifier.offset(x = unit * (CURRENT_STOP - DOYEL / 2), y = unit * (route - DOYEL)),
-        )
+        val doyel = Modifier.offset(x = unit * (CURRENT_STOP - DOYEL / 2), y = unit * (route - DOYEL))
+        if (allLevelsPassed) Mascot(MascotPose.Trophy, unit * DOYEL, doyel) else SkyDoyel(sky, unit * DOYEL, doyel)
     }
 }
 

@@ -38,7 +38,13 @@ import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.R
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
+import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.drawLiveLandscape
+import com.smartlab.deshbujhi.core.designsystem.scene.liveSkyLook
+import com.smartlab.deshbujhi.core.designsystem.scene.rememberSkyClock
+import com.smartlab.deshbujhi.core.designsystem.scene.sceneHeight
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 
 @Composable
@@ -226,25 +232,26 @@ fun SkeletonBlock(modifier: Modifier = Modifier, corner: Int = 24, round: Boolea
     )
 }
 
-/** The home screen while it loads: the shapes of the header, the pills and the cards. */
+/** The home screen while it loads: the sky of the day, and the shapes of the buttons and cards. */
 @Composable
 fun HomeSkeleton(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SkeletonBlock(Modifier.size(48.dp), round = true)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SkeletonBlock(Modifier.size(width = 80.dp, height = 12.dp), corner = 6)
-                SkeletonBlock(Modifier.size(width = 130.dp, height = 18.dp), corner = 8)
+    val look = liveSkyLook()
+    val clock = rememberSkyClock(look)
+    ScenePage(
+        sheetTop = 546.dp,
+        modifier = modifier,
+        scene = {
+            SceneCanvas(Modifier.fillMaxSize()) {
+                drawLiveLandscape(look, clock.longValue, sheet = sceneHeight - SHEET_OVERLAP.toPx() * SCENE_WIDTH / size.width, landmark = null)
             }
+        },
+    ) {
+        SkeletonBlock(Modifier.fillMaxWidth().height(56.dp), corner = 28)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            repeat(2) { SkeletonBlock(Modifier.weight(1f).height(62.dp), corner = 24) }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            repeat(4) { SkeletonBlock(Modifier.size(width = 70.dp, height = 32.dp), corner = 16) }
-        }
-        for (height in listOf(190, 76, 116, 76)) {
-            SkeletonBlock(Modifier.fillMaxWidth().height(height.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            repeat(5) { SkeletonBlock(Modifier.weight(1f).height(50.dp), corner = 18) }
         }
     }
 }

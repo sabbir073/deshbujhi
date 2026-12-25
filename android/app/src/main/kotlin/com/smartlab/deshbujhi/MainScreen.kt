@@ -67,12 +67,13 @@ fun MainScreen(
     selected: Int,
     onSelect: (Int) -> Unit,
     onOpenLevel: (Int) -> Unit,
-    onPlayRound: (level: Int, round: Int) -> Unit,
+    onPlayRound: (level: Int, round: Int, minutes: Int) -> Unit,
     onOpenSignIn: () -> Unit,
     onOpenMistakes: () -> Unit,
     onOpenOffice: (key: String) -> Unit,
     onOpenDirectory: () -> Unit,
     onOpenMap: () -> Unit,
+    onOpenSkyPlace: () -> Unit,
     onChangeDistrict: () -> Unit,
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
@@ -116,6 +117,7 @@ fun MainScreen(
                         onOpenClasses = onOpenClasses,
                         onOpenDirectory = onOpenDirectory,
                         onOpenMap = onOpenMap,
+                        onOpenSkyPlace = onOpenSkyPlace,
                     )
                     TAB_COLLECTION -> CollectionRoute(
                         onOpenMistakes = onOpenMistakes,

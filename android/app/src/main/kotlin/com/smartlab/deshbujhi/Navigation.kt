@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -13,6 +16,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.smartlab.deshbujhi.core.designsystem.component.CloudCurtain
+import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.AnnouncementAction
 import com.smartlab.deshbujhi.core.model.AppLink
 import com.smartlab.deshbujhi.feature.classroom.ClassCodeRoute
@@ -22,6 +27,7 @@ import com.smartlab.deshbujhi.feature.classroom.JoinClassRoute
 import com.smartlab.deshbujhi.feature.classroom.StudentClassRoute
 import com.smartlab.deshbujhi.feature.classroom.TeacherClassRoute
 import com.smartlab.deshbujhi.feature.home.LevelRoute
+import com.smartlab.deshbujhi.feature.home.SkyPlaceRoute
 import com.smartlab.deshbujhi.feature.home.StreakRoute
 import com.smartlab.deshbujhi.feature.map.LightMapRoute
 import com.smartlab.deshbujhi.feature.round.AfterLight
@@ -119,6 +125,10 @@ private data class MapOfLight(
     val thenRound: Int? = null,
 ) : NavKey
 
+/** Where the living sky of the player is. */
+@Serializable
+private data object SkyPlace : NavKey
+
 @Serializable
 private data object NationalEvent : NavKey
 
@@ -206,6 +216,10 @@ fun DeshBujhiNavigation(
         tab = index
     }
 
+    // From the home and level screens clouds close over the way into a round.
+    var intoRound by remember { mutableStateOf<IntoRound?>(null) }
+    val goIntoRound: (Int, Int, Int) -> Unit = { level, round, minutes -> intoRound = IntoRound(newRound(level, round), minutes) }
+
     val screen = backStack.lastOrNull()?.screenName()
     LaunchedEffect(screen) {
         if (screen != null) track("screen_view", mapOf("screen" to screen))
@@ -269,12 +283,13 @@ fun DeshBujhiNavigation(
                     onSelect = { tab = it },
                     onOpenDuels = { backStack.add(DuelInvite(null)) },
                     onOpenLevel = { level -> backStack.add(Level(level)) },
-                    onPlayRound = { level, round -> backStack.add(newRound(level, round)) },
+                    onPlayRound = goIntoRound,
                     onOpenSignIn = { backStack.add(SignIn) },
                     onOpenMistakes = { backStack.add(Mistakes) },
                     onOpenOffice = { key -> backStack.add(OfficeCard(key)) },
                     onOpenDirectory = { backStack.add(OfficeDirectory) },
                     onOpenMap = { backStack.add(MapOfLight()) },
+                    onOpenSkyPlace = { if (backStack.last() !is SkyPlace) backStack.add(SkyPlace) },
                     onChangeDistrict = { backStack.add(MapOfLight(choosing = true)) },
                     onOpenShop = { backStack.add(Shop) },
                     onOpenStreak = { backStack.add(Streak) },
@@ -290,6 +305,9 @@ fun DeshBujhiNavigation(
                     onOpenInbox = { backStack.add(Inbox) },
                     onAnnouncementAction = followAnnouncement,
                 )
+            }
+            entry<SkyPlace> {
+                SkyPlaceRoute(onClose = { backStack.remove(SkyPlace) })
             }
             entry<Settings> {
                 WithMainTabs(tab, goToTab) {
@@ -462,7 +480,7 @@ fun DeshBujhiNavigation(
                 LevelRoute(
                     levelNumber = key.number,
                     onBack = { backStack.removeLastOrNull() },
-                    onPlayRound = { level, round -> backStack.add(newRound(level, round)) },
+                    onPlayRound = goIntoRound,
                 )
             }
             entry<Round> { key ->
@@ -566,6 +584,15 @@ fun DeshBujhiNavigation(
             }
         },
     )
+
+    intoRound?.let { next ->
+        CloudCurtain(
+            title = stringResource(R.string.round_ahead, localDigits(next.round.round)),
+            line = stringResource(R.string.round_ahead_time, localDigits(next.minutes)),
+            onClosed = { backStack.add(next.round) },
+            onGone = { intoRound = null },
+        )
+    }
 }
 
 private fun AppLink.kind(): String = when (this) {
@@ -625,6 +652,9 @@ private fun NavBackStack<NavKey>.openNextLevel(number: Int) {
     removeLastOrNull()
     if (lastOrNull() is Level) replaceTop(Level(number)) else add(Level(number))
 }
+
+/** A round the player is on the way to, and how long it takes. */
+private class IntoRound(val round: Round, val minutes: Int)
 
 private fun newRound(level: Int, round: Int) = Round(level, round, UUID.randomUUID().toString())
 

@@ -72,12 +72,14 @@ import com.smartlab.deshbujhi.core.designsystem.onBrandMuted
 import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
+import com.smartlab.deshbujhi.core.designsystem.scene.drawHeavens
 import com.smartlab.deshbujhi.core.designsystem.scene.drawHill
 import com.smartlab.deshbujhi.core.designsystem.scene.drawLandmark
-import com.smartlab.deshbujhi.core.designsystem.scene.drawSky
 import com.smartlab.deshbujhi.core.designsystem.scene.drawTrees
+import com.smartlab.deshbujhi.core.designsystem.scene.drawWeather
+import com.smartlab.deshbujhi.core.designsystem.scene.liveSkyLook
 import com.smartlab.deshbujhi.core.designsystem.scene.rememberLandmark
-import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.scene.rememberSkyClock
 import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
 import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.Leaderboard
@@ -357,7 +359,9 @@ internal fun ProfilePage(card: PlayerCard, topBar: @Composable RowScope.() -> Un
 
 @Composable
 private fun ProfileScene(card: PlayerCard) {
-    val palette = scenePalette()
+    val look = liveSkyLook()
+    val clock = rememberSkyClock(look)
+    val palette = look.palette
     val landmarks = PROFILE_LANDMARKS.map { rememberLandmark((card.level - 1 + it).coerceAtLeast(1)) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val unit = maxWidth / SCENE_WIDTH
@@ -367,12 +371,13 @@ private fun ProfileScene(card: PlayerCard) {
         val sun = minOf(70.dp, ground * SUN_SIZE)
         SceneCanvas(Modifier.fillMaxSize()) {
             val feet = ground / unit
-            drawSky(palette, Offset(SCENE_WIDTH / 2, sunY / unit), sun / unit)
+            drawHeavens(look, clock.longValue, horizon = feet - 28f, center = Offset(SCENE_WIDTH / 2, sunY / unit), radius = sun / unit)
             drawTrees(palette.farGround, feet - 28f)
             landmarks.forEachIndexed { index, landmark ->
                 drawLandmark(landmark, palette, LANDMARK_X[index], feet, LANDMARK_SCALE)
             }
             drawHill(palette.nearGround, feet)
+            drawWeather(look, clock.longValue, top = 0f, bottom = feet + 30f)
         }
         FramedAvatar(
             AvatarArt.of(card.avatar, card.userId),

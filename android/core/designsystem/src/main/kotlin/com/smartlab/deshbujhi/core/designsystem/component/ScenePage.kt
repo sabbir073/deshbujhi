@@ -51,7 +51,7 @@ import com.smartlab.deshbujhi.core.designsystem.scene.sceneHeight
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 
 /** How far the scene runs on under the round corners of the sheet. */
-private val SHEET_OVERLAP = 40.dp
+val SHEET_OVERLAP = 40.dp
 
 /** The least the sheet may show of itself before the scene gives way on a short phone. */
 private const val SCENE_MAX_SHARE = 0.62f

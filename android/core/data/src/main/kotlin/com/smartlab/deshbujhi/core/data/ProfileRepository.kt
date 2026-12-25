@@ -43,7 +43,7 @@ class ProfileRepository @Inject internal constructor(
 
     suspend fun districts(): List<District> =
         districts ?: apiCall { api.districts() }
-            .map { District(it.id, it.nameBn, it.nameEn) }
+            .map { District(it.id, it.nameBn, it.nameEn, it.divisionBn, it.divisionEn, it.latitude, it.longitude) }
             .also { districts = it }
 }
 

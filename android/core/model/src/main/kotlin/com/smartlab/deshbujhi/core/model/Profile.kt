@@ -3,7 +3,16 @@ package com.smartlab.deshbujhi.core.model
 /** The kind of local government the player lives under. */
 enum class AreaType { CITY_CORPORATION, POURASHAVA, UNION_PARISHAD }
 
-data class District(val id: Int, val nameBn: String, val nameEn: String)
+data class District(
+    val id: Int,
+    val nameBn: String,
+    val nameEn: String,
+    val divisionBn: String = "",
+    val divisionEn: String = "",
+    /** The middle of the district. */
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+)
 
 /** A change to the player's profile. A null field is left as it is. */
 data class ProfileEdit(

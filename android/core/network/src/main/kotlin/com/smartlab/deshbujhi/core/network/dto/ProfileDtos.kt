@@ -28,4 +28,8 @@ data class DistrictDto(
     val id: Int,
     @SerialName("name_bn") val nameBn: String,
     @SerialName("name_en") val nameEn: String,
+    @SerialName("division_bn") val divisionBn: String = "",
+    @SerialName("division_en") val divisionEn: String = "",
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
 )

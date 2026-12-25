@@ -69,14 +69,16 @@ import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.onBrandMuted
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
+import com.smartlab.deshbujhi.core.designsystem.scene.drawHeavens
 import com.smartlab.deshbujhi.core.designsystem.scene.drawHill
 import com.smartlab.deshbujhi.core.designsystem.scene.drawLandmark
 import com.smartlab.deshbujhi.core.designsystem.scene.drawPalm
-import com.smartlab.deshbujhi.core.designsystem.scene.drawSky
 import com.smartlab.deshbujhi.core.designsystem.scene.drawTrees
+import com.smartlab.deshbujhi.core.designsystem.scene.drawWeather
+import com.smartlab.deshbujhi.core.designsystem.scene.liveSkyLook
 import com.smartlab.deshbujhi.core.designsystem.scene.rememberLandmark
+import com.smartlab.deshbujhi.core.designsystem.scene.rememberSkyClock
 import com.smartlab.deshbujhi.core.designsystem.scene.sceneHeight
-import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.Round
 import com.smartlab.deshbujhi.core.model.RoundStatus
@@ -85,7 +87,7 @@ import com.smartlab.deshbujhi.core.model.RoundStatus
 fun LevelRoute(
     levelNumber: Int,
     onBack: () -> Unit,
-    onPlayRound: (level: Int, round: Int) -> Unit,
+    onPlayRound: (level: Int, round: Int, minutes: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LevelViewModel = hiltViewModel<LevelViewModel, LevelViewModel.Factory>(
         key = "level-$levelNumber",
@@ -141,7 +143,7 @@ fun LevelRoute(
                 round = round,
                 onStart = {
                     roundToStart = null
-                    onPlayRound(levelNumber, round)
+                    onPlayRound(levelNumber, round, ready.level.timeLimitSeconds / 60)
                 },
                 onDismiss = { roundToStart = null },
             )
@@ -153,7 +155,7 @@ fun LevelRoute(
                 round = round,
                 onReplay = {
                     roundToReplay = null
-                    onPlayRound(levelNumber, round)
+                    onPlayRound(levelNumber, round, ready.level.timeLimitSeconds / 60)
                 },
                 onReset = {
                     roundToReplay = null
@@ -287,7 +289,9 @@ private fun LevelScene(
 
 @Composable
 private fun LevelLandscape(level: Int, road: LevelRoad, current: Int, passed: Boolean) {
-    val palette = scenePalette()
+    val look = liveSkyLook()
+    val clock = rememberSkyClock(look)
+    val palette = look.palette
     val landmark = rememberLandmark(level)
     val gold = DeshTheme.colors.gold
     val done = remember(road, current, passed) { if (passed) road.pathFrom(-1) else road.pathTo(current) }
@@ -295,7 +299,7 @@ private fun LevelLandscape(level: Int, road: LevelRoad, current: Int, passed: Bo
     SceneCanvas(Modifier.fillMaxSize()) {
         val foot = road.end.y
         fun ground(share: Float) = foot + (sceneHeight - foot) * share
-        drawSky(palette, Offset(212f, foot - 58f), 72f)
+        drawHeavens(look, clock.longValue, horizon = foot - 22f, center = Offset(212f, foot - 58f), radius = 72f)
         drawTrees(palette.farGround, foot - 22f)
         // Hill behind hill, darker the nearer it is.
         drawHill(lerp(palette.farGround, palette.midGround, 0.45f), foot + 26f)
@@ -306,6 +310,7 @@ private fun LevelLandscape(level: Int, road: LevelRoad, current: Int, passed: Bo
         drawLandmark(landmark, palette, road.end.x, foot, LANDMARK_SCALE)
         drawPalm(palette.nearGround, 372f, ground(0.44f), 1f, mirrored = true)
         drawPalm(palette.nearGround, 30f, ground(0.68f), 1.35f)
+        drawWeather(look, clock.longValue, top = 0f, bottom = foot + 64f, rainBottom = sceneHeight)
         if (!passed) drawPath(ahead, RoadAhead)
         drawPath(done, gold)
     }

@@ -26,6 +26,7 @@ import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.data.PictureRepository
 import com.smartlab.deshbujhi.core.data.ShareRepository
+import com.smartlab.deshbujhi.core.data.SkyRepository
 import com.smartlab.deshbujhi.core.data.UsageTracker
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.GameSounds
@@ -33,6 +34,7 @@ import com.smartlab.deshbujhi.core.designsystem.LocalGameSounds
 import com.smartlab.deshbujhi.core.designsystem.LocalHapticsEnabled
 import com.smartlab.deshbujhi.core.designsystem.component.LocalPictures
 import com.smartlab.deshbujhi.core.designsystem.component.PictureSource
+import com.smartlab.deshbujhi.core.designsystem.scene.LocalLiveSky
 import com.smartlab.deshbujhi.core.designsystem.share.LocalShareLinks
 import com.smartlab.deshbujhi.core.designsystem.share.ShareLinks
 import com.smartlab.deshbujhi.core.designsystem.share.Shareable
@@ -63,6 +65,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var pictures: PictureRepository
 
     @Inject lateinit var shares: ShareRepository
+
+    @Inject lateinit var skies: SkyRepository
 
     private val shareLinks by lazy {
         object : ShareLinks {
@@ -114,12 +118,14 @@ class MainActivity : ComponentActivity() {
                 ThemeChoice.LIGHT -> false
                 ThemeChoice.DARK -> true
             }
+            val sky by skies.sky.collectAsStateWithLifecycle()
             DeshTheme(darkTheme = dark) {
                 CompositionLocalProvider(
                     LocalHapticsEnabled provides feel.haptics,
                     LocalGameSounds provides sounds,
                     LocalPictures provides pictureSource,
                     LocalShareLinks provides shareLinks,
+                    LocalLiveSky provides sky,
                 ) {
                     AppGate {
                         DeshBujhiNavigation(
