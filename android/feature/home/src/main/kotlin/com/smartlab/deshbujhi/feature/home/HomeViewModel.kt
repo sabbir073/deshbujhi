@@ -3,8 +3,8 @@ package com.smartlab.deshbujhi.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AnnouncementRepository
-import com.smartlab.deshbujhi.core.data.DailyRepository
-import com.smartlab.deshbujhi.core.data.EventRepository
+import com.smartlab.deshbujhi.core.data.HomeData
+import com.smartlab.deshbujhi.core.data.HomeLoader
 import com.smartlab.deshbujhi.core.data.MapRepository
 import com.smartlab.deshbujhi.core.data.PlayRepository
 import com.smartlab.deshbujhi.core.data.ProfileRepository
@@ -12,7 +12,6 @@ import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Daily
 import com.smartlab.deshbujhi.core.model.District
-import com.smartlab.deshbujhi.core.model.ErrorCodes
 import com.smartlab.deshbujhi.core.model.Event
 import com.smartlab.deshbujhi.core.model.Level
 import com.smartlab.deshbujhi.core.model.LightState
@@ -20,8 +19,6 @@ import com.smartlab.deshbujhi.core.model.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,8 +62,7 @@ sealed interface HomeUiState {
 class HomeViewModel @Inject constructor(
     private val session: SessionRepository,
     private val play: PlayRepository,
-    private val dailyChallenge: DailyRepository,
-    private val events: EventRepository,
+    private val home: HomeLoader,
     private val announcements: AnnouncementRepository,
     private val maps: MapRepository,
     private val profile: ProfileRepository,
@@ -77,7 +73,14 @@ class HomeViewModel @Inject constructor(
 
     private var loadJob: Job? = null
 
+    /** True while the opening screen has just loaded what is on screen. */
+    private var fresh = false
+
     init {
+        home.takePrepared()?.let {
+            _state.value = stateOf(it, known = null)
+            fresh = true
+        }
         // The dot on the bell follows the inbox, wherever a message gets read.
         viewModelScope.launch {
             announcements.inbox.collect { inbox ->
@@ -93,18 +96,8 @@ class HomeViewModel @Inject constructor(
     fun load() {
         if (loadJob?.isActive == true) return
         loadJob = viewModelScope.launch {
-            // Keep showing the level while it refreshes after a round.
-            if (_state.value !is HomeUiState.Ready) _state.value = HomeUiState.Loading
-            val known = _state.value as? HomeUiState.Ready
-            _state.value = try {
-                when (val loaded = loadLevel(session.ensureSignedIn())) {
-                    is HomeUiState.Ready -> withCards(loaded, known)
-                    else -> loaded
-                }
-            } catch (e: AppError) {
-                // Coming back to the app without a network is no reason to take the screen away.
-                if (e is AppError.Offline && known != null) known else HomeUiState.Failed(offline = e is AppError.Offline)
-            }
+            if (!fresh) loadHome()
+            fresh = false
             if (_state.value is HomeUiState.Ready) {
                 loadLight()
                 loadInbox()
@@ -112,34 +105,32 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    // The cards come together with the level, so nothing moves under the finger of the player.
-    private suspend fun withCards(loaded: HomeUiState.Ready, known: HomeUiState.Ready?): HomeUiState.Ready = coroutineScope {
-        val event = async { currentEvent() }
-        val daily = async { today() }
-        loaded.copy(
-            event = event.await(),
-            daily = daily.await(),
-            light = known?.light,
-            runningRound = play.runningRound(loaded.level.number)?.roundNumber,
-            unreadMessages = (announcements.inbox.value?.unread ?: 0) > 0,
-        )
+    private suspend fun loadHome() {
+        // Keep showing the level while it refreshes after a round.
+        if (_state.value !is HomeUiState.Ready) _state.value = HomeUiState.Loading
+        val known = _state.value as? HomeUiState.Ready
+        _state.value = try {
+            stateOf(home.load(), known)
+        } catch (e: AppError) {
+            // Coming back to the app without a network is no reason to take the screen away.
+            if (e is AppError.Offline && known != null) known else HomeUiState.Failed(offline = e is AppError.Offline)
+        }
     }
 
-    // An event is an extra: without it the screen keeps its everyday look.
-    private suspend fun currentEvent(): Event? =
-        try {
-            events.current()
-        } catch (_: AppError) {
-            null
-        }
-
-    // The home screen works without the challenge, so a failure only hides its card.
-    private suspend fun today(): Daily? =
-        try {
-            dailyChallenge.today()
-        } catch (_: AppError) {
-            null
-        }
+    private fun stateOf(data: HomeData, known: HomeUiState.Ready?): HomeUiState {
+        val level = data.level ?: return HomeUiState.NoLevels
+        return HomeUiState.Ready(
+            player = data.player,
+            level = level,
+            allLevelsPassed = data.allLevelsPassed,
+            googleClientId = session.googleWebClientId,
+            daily = data.daily,
+            event = data.event,
+            unreadMessages = (announcements.inbox.value?.unread ?: 0) > 0,
+            light = known?.light,
+            runningRound = play.runningRound(level.number)?.roundNumber,
+        )
+    }
 
     // Without its light the map card still opens the map.
     private suspend fun loadLight() {
@@ -160,20 +151,4 @@ class HomeViewModel @Inject constructor(
         } catch (_: AppError) {
         }
     }
-
-    private suspend fun loadLevel(player: Player): HomeUiState =
-        try {
-            HomeUiState.Ready(player, play.level(player.currentLevel), googleClientId = session.googleWebClientId)
-        } catch (e: AppError.Server) {
-            when {
-                e.code != ErrorCodes.LEVEL_COMING_SOON -> throw e
-                player.currentLevel <= 1 -> HomeUiState.NoLevels
-                else -> HomeUiState.Ready(
-                    player = player,
-                    level = play.level(player.currentLevel - 1),
-                    allLevelsPassed = true,
-                    googleClientId = session.googleWebClientId,
-                )
-            }
-        }
 }

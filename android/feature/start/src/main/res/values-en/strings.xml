@@ -73,4 +73,5 @@
     <string name="start_photo_unusable">That photo could not be used. Please pick another.</string>
     <string name="start_photo_blocked">Your last photo was removed, so you cannot add a new one for now. Please pick an avatar.</string>
     <string name="start_photo_too_many">You have added many photos today. Please try again tomorrow.</string>
+    <string name="start_loading">Loading...</string>
 </resources>

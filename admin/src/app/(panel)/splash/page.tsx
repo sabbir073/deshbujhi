@@ -37,6 +37,10 @@ function SplashForm({ saved }: { saved: Splash }) {
   const [pickedUrl, setPickedUrl] = useState<string>();
   const picture = form.image_id ? (pickedUrl ?? (form.image_id === saved.image_id ? saved.image_url : undefined)) : undefined;
   const ink = inkOn(form.background);
+  // The app darkens the top and the bottom of the picture in the same way.
+  const dark = `color-mix(in srgb, ${form.background} 45%, black)`;
+  const veil = `color-mix(in srgb, ${dark} 85%, transparent)`;
+  const shade = `linear-gradient(${veil}, transparent 40%, transparent 84%, ${veil})`;
   const ready = !form.enabled || Boolean(form.image_id);
 
   function change(part: Partial<Splash>) {
@@ -54,7 +58,7 @@ function SplashForm({ saved }: { saved: Splash }) {
         <div className="grid grid-cols-[minmax(0,1fr)_170px] items-start gap-3">
           <PictureField
             label="Picture"
-            hint="Shown in the middle of the screen. A tall picture fills more of it; a see-through PNG sits on the colour."
+            hint="Fills the whole screen, so a tall picture fits best. The name stands over its top and the loading line over its bottom."
             url={form.image_id === saved.image_id ? saved.image_url : undefined}
             disabled={!canWrite}
             onPicked={(media) => {
@@ -73,7 +77,7 @@ function SplashForm({ saved }: { saved: Splash }) {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <TextField
-            label="Line under the picture (Bangla)"
+            label="Line under the name (Bangla)"
             lang="bn"
             maxLength={60}
             disabled={!canWrite}
@@ -82,7 +86,7 @@ function SplashForm({ saved }: { saved: Splash }) {
             hint="Such as a greeting for the day. It may stay empty."
           />
           <TextField
-            label="Line under the picture (English)"
+            label="Line under the name (English)"
             maxLength={60}
             disabled={!canWrite}
             value={form.line_en}
@@ -116,9 +120,18 @@ function SplashForm({ saved }: { saved: Splash }) {
           ) : (
             <span className="text-xs opacity-70">No picture yet</span>
           )}
-          {form.line_bn.trim() && (
-            <span className="absolute inset-x-4 bottom-10 text-center font-display text-[15px] leading-5 font-bold">{form.line_bn.trim()}</span>
-          )}
+          <div className="absolute inset-0" style={{ background: shade }} />
+          <div className="absolute inset-x-4 top-9 text-center font-display font-bold">
+            <p className="text-[32px] leading-10 text-white">দেশ বুঝি</p>
+            {form.line_bn.trim() && <p className="text-[15px] leading-5 text-[#ffc21f]">{form.line_bn.trim()}</p>}
+          </div>
+          <div className="absolute inset-x-4 bottom-2 flex flex-col items-center text-white">
+            <p className="text-[9px] leading-3 opacity-80">স্বাধীন শিক্ষামূলক অ্যাপ · সরকারি নয়</p>
+            <p className="mt-2 mb-1 text-[10px] leading-3">লোড হচ্ছে...</p>
+            <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/20">
+              <div className="h-full w-3/5 rounded-full bg-[#ffc21f]" />
+            </div>
+          </div>
         </div>
       </div>
     </div>

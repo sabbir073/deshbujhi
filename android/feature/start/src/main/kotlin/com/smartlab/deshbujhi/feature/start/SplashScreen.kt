@@ -1,6 +1,9 @@
 package com.smartlab.deshbujhi.feature.start
 
 import android.graphics.Bitmap
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -21,7 +25,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -37,7 +44,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.data.AppStatusRepository
+import com.smartlab.deshbujhi.core.data.HomeLoader
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.FittingText
 import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
@@ -64,16 +73,26 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Long enough to read the name, short enough not to feel like waiting. */
 private const val SPLASH_MILLIS = 1500L
+
+/** After this the app opens anyway, and home goes on loading by itself. */
+private const val LONGEST_SPLASH_MILLIS = 8000L
+
+/** The line moves this long to a new place, and is seen full before the app opens. */
+private const val LINE_MILLIS = 450
 
 data class SplashUiState(
     /** False until the phone has been asked for a saved opening screen; nothing but colour shows before that. */
     val ready: Boolean = false,
     /** The opening screen the team set in the admin, or null for the built-in one. */
     val custom: Pair<SplashLook, Bitmap>? = null,
+    /** How much of the start is done, from 0 to 1. */
+    val progress: Float = 0f,
     /** Null while the splash is showing; then whether the intro was already seen. */
     val onboarded: Boolean? = null,
 )
@@ -82,6 +101,7 @@ data class SplashUiState(
 class SplashViewModel @Inject constructor(
     settings: AppSettingsRepository,
     appStatus: AppStatusRepository,
+    home: HomeLoader,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SplashUiState())
@@ -90,10 +110,23 @@ class SplashViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             _state.value = SplashUiState(ready = true, custom = appStatus.savedSplash())
+            val shortest = launch { delay(SPLASH_MILLIS - LINE_MILLIS) }
+            progressTo(STARTED)
             val seen = settings.onboarded()
-            delay(SPLASH_MILLIS)
-            _state.value = _state.value.copy(onboarded = seen)
+            // A new player sees the introduction first, and nothing is asked of the server before it.
+            if (seen) withTimeoutOrNull(LONGEST_SPLASH_MILLIS) { home.prepare { progressTo(STARTED + (ALMOST - STARTED) * it) } }
+            shortest.join()
+            progressTo(1f)
+            delay(LINE_MILLIS.toLong())
+            _state.update { it.copy(onboarded = seen) }
         }
+    }
+
+    private fun progressTo(progress: Float) = _state.update { it.copy(progress = progress) }
+
+    private companion object {
+        const val STARTED = 0.12f
+        const val ALMOST = 0.92f
     }
 }
 
@@ -108,14 +141,14 @@ fun SplashRoute(
     val custom = state.custom
     when {
         !state.ready -> Box(Modifier.fillMaxSize().background(SystemSplashColor))
-        custom != null -> CustomSplash(custom.first, custom.second)
-        else -> BuiltInSplash()
+        custom != null -> CustomSplash(custom.first, custom.second, state.progress)
+        else -> BuiltInSplash(state.progress)
     }
 }
 
 /** The opening screen from the admin: its picture, darkened behind the name and the note. */
 @Composable
-private fun CustomSplash(look: SplashLook, picture: Bitmap) {
+private fun CustomSplash(look: SplashLook, picture: Bitmap, progress: Float) {
     val background = parseHexColor(look.background) ?: SystemSplashColor
     val shade = lerp(background, Color.Black, SHADE_DARKNESS)
     val english = LocalConfiguration.current.locales[0].language == "en"
@@ -146,12 +179,12 @@ private fun CustomSplash(look: SplashLook, picture: Bitmap) {
                 FittingText(line, DeshTheme.typography.headline, DeshTheme.colors.gold, textAlign = TextAlign.Center)
             }
         }
-        IndependentNote()
+        SplashFoot(progress)
     }
 }
 
 @Composable
-private fun BuiltInSplash() {
+private fun BuiltInSplash(progress: Float) {
     Box(Modifier.fillMaxSize()) {
         StartScene()
         Column(
@@ -172,22 +205,39 @@ private fun BuiltInSplash() {
                 textAlign = TextAlign.Center,
             )
         }
-        IndependentNote()
+        SplashFoot(progress)
     }
 }
 
+/** The note that we are no government app, and under it the loading line at the very bottom. */
 @Composable
-private fun BoxScope.IndependentNote() {
-    Text(
-        text = stringResource(R.string.start_independent_note),
-        style = DeshTheme.typography.labelSmall,
-        color = DeshTheme.colors.onBrandMuted,
-        textAlign = TextAlign.Center,
+private fun BoxScope.SplashFoot(progress: Float) {
+    val filled by animateFloatAsState(progress, tween(LINE_MILLIS), label = "loading")
+    Column(
         modifier = Modifier
             .align(Alignment.BottomCenter)
+            .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-    )
+            .padding(start = 24.dp, end = 24.dp, bottom = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.start_independent_note),
+            style = DeshTheme.typography.labelSmall,
+            color = DeshTheme.colors.onBrandMuted,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(R.string.start_loading),
+            style = DeshTheme.typography.labelMedium,
+            color = Color.White,
+            modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
+        )
+        val gold = DeshTheme.colors.gold
+        Canvas(Modifier.fillMaxWidth().height(3.dp).clip(Radius.full).background(Color.White.copy(alpha = 0.22f))) {
+            drawRoundRect(gold, size = Size(size.width * filled, size.height), cornerRadius = CornerRadius(size.height / 2))
+        }
+    }
 }
 
 /** The sun behind the fort gate, with the doyel at the start of the route. Fills a whole screen. */

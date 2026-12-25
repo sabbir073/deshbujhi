@@ -73,4 +73,5 @@
     <string name="start_photo_unusable">ছবিটি নেওয়া যায়নি। অন্য একটি ছবি বেছে নিন।</string>
     <string name="start_photo_blocked">আপনার আগের ছবিটি সরানো হয়েছে, তাই এখন নতুন ছবি দেওয়া যাবে না। একটি অবতার বেছে নিন।</string>
     <string name="start_photo_too_many">আজ অনেকবার ছবি দেওয়া হয়েছে। কাল আবার চেষ্টা করুন।</string>
+    <string name="start_loading">লোড হচ্ছে...</string>
 </resources>
