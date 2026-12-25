@@ -34,6 +34,9 @@ type Config struct {
 	// PushCredentialsFile is the service-account file of the Firebase project that delivers
 	// pushes. Empty sends no pushes: they are saved and wait.
 	PushCredentialsFile string
+	// WeatherUserAgent names the app and its public website to the weather service, which
+	// answers nobody without a name. Empty asks for no weather: the sky then shows only the time.
+	WeatherUserAgent string
 	// ErrorReportsDSN is the address of our error tracker for this API. Empty sends no reports.
 	ErrorReportsDSN string
 	// Environment names where this API runs, such as production, in the error reports.
@@ -55,6 +58,8 @@ func Load() (Config, error) {
 		AIDraftModel:    os.Getenv("AI_DRAFT_MODEL"),
 
 		PushCredentialsFile: os.Getenv("FIREBASE_CREDENTIALS_FILE"),
+
+		WeatherUserAgent: os.Getenv("WEATHER_USER_AGENT"),
 
 		ErrorReportsDSN: os.Getenv("SENTRY_DSN"),
 		Environment:     getenv("ENVIRONMENT", "development"),

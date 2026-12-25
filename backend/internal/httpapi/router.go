@@ -13,6 +13,7 @@ import (
 
 	"github.com/sabbir073/deshbujhi/backend/internal/auth"
 	"github.com/sabbir073/deshbujhi/backend/internal/game"
+	"github.com/sabbir073/deshbujhi/backend/internal/weather"
 )
 
 const (
@@ -23,11 +24,12 @@ const (
 
 // Server implements the generated ServerInterface.
 type Server struct {
-	logger *slog.Logger
-	db     *pgxpool.Pool
-	auth   *auth.Service
-	game   *game.Service
-	cards  cardCache
+	logger  *slog.Logger
+	db      *pgxpool.Pool
+	auth    *auth.Service
+	game    *game.Service
+	weather *weather.Service
+	cards   cardCache
 }
 
 var _ ServerInterface = (*Server)(nil)
@@ -35,7 +37,7 @@ var _ ServerInterface = (*Server)(nil)
 // NewRouter builds the full HTTP handler for the API.
 // Each mount adds the routes of another API, such as the admin API, behind the same middleware.
 func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service, gameService *game.Service, mounts ...func(chi.Router)) http.Handler {
-	srv := &Server{logger: logger, db: db, auth: authService, game: gameService}
+	srv := &Server{logger: logger, db: db, auth: authService, game: gameService, weather: weather.NewService(db, time.Now)}
 
 	r := chi.NewRouter()
 	r.Use(requestID)

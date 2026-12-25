@@ -21,6 +21,7 @@ import (
 	"github.com/sabbir073/deshbujhi/backend/internal/game"
 	"github.com/sabbir073/deshbujhi/backend/internal/httpapi"
 	"github.com/sabbir073/deshbujhi/backend/internal/push"
+	"github.com/sabbir073/deshbujhi/backend/internal/weather"
 )
 
 const autoSubmitInterval = 5 * time.Second
@@ -33,6 +34,9 @@ const usageTablesInterval = 6 * time.Hour
 
 // How often the pushes that are due are looked for.
 const pushInterval = 30 * time.Second
+
+// One district is asked about at a time, so all 64 take about 20 minutes.
+const weatherInterval = 20 * time.Second
 
 // How often admin sessions that ended are cleared away.
 const adminSweepInterval = time.Hour
@@ -144,6 +148,12 @@ func run(logger *slog.Logger, cfg config.Config) error {
 	if delivery != nil {
 		// One-off pushes written in the admin panel leave here when their time has come.
 		go delivery.Run(ctx, pushInterval)
+	}
+	if cfg.WeatherUserAgent != "" {
+		source := weather.NewMETNorway(cfg.WeatherUserAgent)
+		go weather.NewUpdater(db, source, logger, time.Now).Run(ctx, weatherInterval)
+	} else {
+		logger.Warn("WEATHER_USER_AGENT is not set, the living sky has no weather")
 	}
 	go adminServer.RunSessionSweep(ctx, adminSweepInterval)
 

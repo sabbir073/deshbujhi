@@ -157,6 +157,8 @@ func (s *Server) ListDistricts(w http.ResponseWriter, r *http.Request) {
 			NameEn:     row.NameEn,
 			DivisionBn: row.DivisionBn,
 			DivisionEn: row.DivisionEn,
+			Latitude:   row.Latitude,
+			Longitude:  row.Longitude,
 		})
 	}
 	// The list changes only with a release, so the app may keep it for a day.

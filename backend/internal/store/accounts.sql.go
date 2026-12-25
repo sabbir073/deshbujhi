@@ -266,7 +266,7 @@ func (q *Queries) LinkIdentity(ctx context.Context, arg LinkIdentityParams) erro
 }
 
 const listDistricts = `-- name: ListDistricts :many
-SELECT id, name_bn, name_en, division_bn, division_en
+SELECT id, name_bn, name_en, division_bn, division_en, latitude::float8 AS latitude, longitude::float8 AS longitude
 FROM districts
 ORDER BY name_en
 `
@@ -277,6 +277,8 @@ type ListDistrictsRow struct {
 	NameEn     string
 	DivisionBn string
 	DivisionEn string
+	Latitude   float64
+	Longitude  float64
 }
 
 func (q *Queries) ListDistricts(ctx context.Context) ([]ListDistrictsRow, error) {
@@ -294,6 +296,8 @@ func (q *Queries) ListDistricts(ctx context.Context) ([]ListDistrictsRow, error)
 			&i.NameEn,
 			&i.DivisionBn,
 			&i.DivisionEn,
+			&i.Latitude,
+			&i.Longitude,
 		); err != nil {
 			return nil, err
 		}

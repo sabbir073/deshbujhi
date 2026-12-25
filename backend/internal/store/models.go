@@ -997,6 +997,14 @@ type DistrictLitDay struct {
 	DistrictID int16
 }
 
+type DistrictWeather struct {
+	DistrictID   int16
+	Hours        []byte
+	LastModified string
+	FetchedAt    *time.Time
+	NextFetchAt  time.Time
+}
+
 type Duel struct {
 	ID           uuid.UUID
 	Code         string

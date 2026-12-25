@@ -141,7 +141,7 @@ SELECT EXISTS (SELECT 1
                  AND user_id <> sqlc.arg(user_id));
 
 -- name: ListDistricts :many
-SELECT id, name_bn, name_en, division_bn, division_en
+SELECT id, name_bn, name_en, division_bn, division_en, latitude::float8 AS latitude, longitude::float8 AS longitude
 FROM districts
 ORDER BY name_en;
 

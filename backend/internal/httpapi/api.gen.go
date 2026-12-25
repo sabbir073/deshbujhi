@@ -371,6 +371,54 @@ func (e StreakDayKind) Valid() bool {
 	}
 }
 
+// Defines values for WeatherKind.
+const (
+	Clear        WeatherKind = "clear"
+	Cloudy       WeatherKind = "cloudy"
+	ColdWave     WeatherKind = "cold_wave"
+	Drizzle      WeatherKind = "drizzle"
+	Fog          WeatherKind = "fog"
+	Heat         WeatherKind = "heat"
+	HeavyRain    WeatherKind = "heavy_rain"
+	PartlyCloudy WeatherKind = "partly_cloudy"
+	Rain         WeatherKind = "rain"
+	StormWind    WeatherKind = "storm_wind"
+	Thunderstorm WeatherKind = "thunderstorm"
+	Windy        WeatherKind = "windy"
+)
+
+// Valid indicates whether the value is a known member of the WeatherKind enum.
+func (e WeatherKind) Valid() bool {
+	switch e {
+	case Clear:
+		return true
+	case Cloudy:
+		return true
+	case ColdWave:
+		return true
+	case Drizzle:
+		return true
+	case Fog:
+		return true
+	case Heat:
+		return true
+	case HeavyRain:
+		return true
+	case PartlyCloudy:
+		return true
+	case Rain:
+		return true
+	case StormWind:
+		return true
+	case Thunderstorm:
+		return true
+	case Windy:
+		return true
+	default:
+		return false
+	}
+}
+
 // AccountDeletionRequest defines model for AccountDeletionRequest.
 type AccountDeletionRequest struct {
 	// IdToken The ID token Google gave the website for the Web client ID of this server.
@@ -739,8 +787,12 @@ type District struct {
 	DivisionBn string `json:"division_bn"`
 	DivisionEn string `json:"division_en"`
 	Id         int    `json:"id"`
-	NameBn     string `json:"name_bn"`
-	NameEn     string `json:"name_en"`
+
+	// Latitude The middle of the district, for its sunrise and for finding the nearest district.
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
+	NameBn    string  `json:"name_bn"`
+	NameEn    string  `json:"name_en"`
 }
 
 // DistrictAverage defines model for DistrictAverage.
@@ -1555,6 +1607,15 @@ type ShopItem struct {
 // ShopItemKind defines model for ShopItemKind.
 type ShopItemKind string
 
+// Sky defines model for Sky.
+type Sky struct {
+	// Enabled Off shows every player the drawn evening sky.
+	Enabled bool `json:"enabled"`
+
+	// Weather From MET Norway, which has to be credited where it is shown.
+	Weather *Weather `json:"weather,omitempty"`
+}
+
 // Splash The opening screen the team set. It is left out while the built-in one is used. The app keeps the picture on the phone and shows it from the next start on.
 type Splash struct {
 	// Background The colour behind the picture, such as
@@ -1633,6 +1694,18 @@ type WearFrameRequest struct {
 	ItemKey *string `json:"item_key"`
 }
 
+// Weather From MET Norway, which has to be credited where it is shown.
+type Weather struct {
+	FetchedAt time.Time   `json:"fetched_at"`
+	Kind      WeatherKind `json:"kind"`
+
+	// Temperature Degrees Celsius.
+	Temperature int `json:"temperature"`
+}
+
+// WeatherKind defines model for WeatherKind.
+type WeatherKind string
+
 // WonComment defines model for WonComment.
 type WonComment struct {
 	LevelNumber  int       `json:"level_number"`
@@ -1679,6 +1752,11 @@ type PreviewLightMoveParams struct {
 // SearchPlayersParams defines parameters for SearchPlayers.
 type SearchPlayersParams struct {
 	Q string `form:"q" json:"q"`
+}
+
+// GetSkyParams defines parameters for GetSky.
+type GetSkyParams struct {
+	DistrictId int `form:"district_id" json:"district_id"`
 }
 
 // GetStreakParams defines parameters for GetStreak.
@@ -1989,6 +2067,9 @@ type ServerInterface interface {
 	// BuyShopItem Buy an item with coins
 	// (POST /v1/shop/items/{itemKey}/buy)
 	BuyShopItem(w http.ResponseWriter, r *http.Request, itemKey ShopItemKey)
+	// GetSky The weather of a district, for the living sky
+	// (GET /v1/sky)
+	GetSky(w http.ResponseWriter, r *http.Request, params GetSkyParams)
 	// GetStreak The player's streak with the marked days of a month
 	// (GET /v1/streak)
 	GetStreak(w http.ResponseWriter, r *http.Request, params GetStreakParams)
@@ -2447,6 +2528,12 @@ func (_ Unimplemented) WearFrame(w http.ResponseWriter, r *http.Request) {
 // BuyShopItem Buy an item with coins
 // (POST /v1/shop/items/{itemKey}/buy)
 func (_ Unimplemented) BuyShopItem(w http.ResponseWriter, r *http.Request, itemKey ShopItemKey) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetSky The weather of a district, for the living sky
+// (GET /v1/sky)
+func (_ Unimplemented) GetSky(w http.ResponseWriter, r *http.Request, params GetSkyParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3979,6 +4066,39 @@ func (siw *ServerInterfaceWrapper) BuyShopItem(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetSky operation middleware
+func (siw *ServerInterfaceWrapper) GetSky(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetSkyParams
+
+	// ------------- Required query parameter "district_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "district_id", r.URL.Query(), &params.DistrictId, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "district_id"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "district_id", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSky(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetStreak operation middleware
 func (siw *ServerInterfaceWrapper) GetStreak(w http.ResponseWriter, r *http.Request) {
 
@@ -4184,6 +4304,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/map/move", wrapper.PreviewLightMove)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/sky", wrapper.GetSky)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/events", wrapper.RecordEvents)

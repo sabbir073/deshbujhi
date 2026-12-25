@@ -276,6 +276,35 @@ paths:
         "404":
           $ref: "#/components/responses/Problem"
 
+  /v1/sky:
+    get:
+      operationId: getSky
+      tags: [sky]
+      summary: The weather of a district, for the living sky
+      description: >
+        The time of day, the season and the moon are worked out on the phone. The app asks at
+        most every 30 minutes, and sends the district only, never a position.
+        404 district_not_found: there is no such district.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: district_id
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The weather now, if it is known.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sky"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
   /v1/events:
     post:
       operationId: recordEvents
@@ -2181,9 +2210,37 @@ components:
         available:
           type: boolean
 
+    Sky:
+      type: object
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+          description: Off shows every player the drawn evening sky.
+        weather:
+          $ref: "#/components/schemas/Weather"
+
+    Weather:
+      type: object
+      description: From MET Norway, which has to be credited where it is shown.
+      required: [kind, temperature, fetched_at]
+      properties:
+        kind:
+          $ref: "#/components/schemas/WeatherKind"
+        temperature:
+          type: integer
+          description: Degrees Celsius.
+        fetched_at:
+          type: string
+          format: date-time
+
+    WeatherKind:
+      type: string
+      enum: [clear, partly_cloudy, cloudy, fog, drizzle, rain, heavy_rain, thunderstorm, storm_wind, windy, heat, cold_wave]
+
     District:
       type: object
-      required: [id, name_bn, name_en, division_bn, division_en]
+      required: [id, name_bn, name_en, division_bn, division_en, latitude, longitude]
       properties:
         id:
           type: integer
@@ -2195,6 +2252,13 @@ components:
           type: string
         division_en:
           type: string
+        latitude:
+          type: number
+          format: double
+          description: The middle of the district, for its sunrise and for finding the nearest district.
+        longitude:
+          type: number
+          format: double
 
     AreaType:
       type: string
