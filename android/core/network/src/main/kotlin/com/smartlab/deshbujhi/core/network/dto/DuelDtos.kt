@@ -45,6 +45,9 @@ data class DuelDto(
     val opponent: DuelSideDto,
     val wins: Int = 0,
     val losses: Int = 0,
+    /** A server from before the question lets both play at once, which is what an accepted duel does. */
+    val accepted: Boolean = true,
+    val declined: Boolean = false,
 )
 
 @Serializable

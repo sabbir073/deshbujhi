@@ -219,7 +219,7 @@ internal fun RoundContent(
             DeshButton(
                 text = stringResource(R.string.round_previous),
                 onClick = onPrevious,
-                modifier = Modifier.weight(PREVIOUS_WEIGHT),
+                modifier = Modifier.weight(1f),
                 style = DeshButtonStyle.Neutral,
                 enabled = state.index > 0 && !state.submitting,
             )
@@ -300,7 +300,6 @@ private fun QuestionHint(type: QuestionType) {
     }
 }
 
-private const val PREVIOUS_WEIGHT = 0.47f
 
 @Composable
 private fun SubmitSheet(state: RoundUiState.Playing, onSubmit: () -> Unit, onDismiss: () -> Unit) {

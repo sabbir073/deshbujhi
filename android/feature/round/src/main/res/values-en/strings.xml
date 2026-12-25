@@ -9,7 +9,7 @@
     <string name="round_option_letters" translatable="false">ABCDEF</string>
     <string name="round_move_up">Move up</string>
     <string name="round_move_down">Move down</string>
-    <string name="round_previous">Back</string>
+    <string name="round_previous">Previous</string>
     <string name="round_next">Next</string>
     <string name="round_submit">Submit</string>
 
@@ -206,10 +206,8 @@
     <string name="duel_wait_label">Duel in progress</string>
     <string name="duel_you">You</string>
     <string name="duel_ready">Ready</string>
-    <string name="duel_waiting">Waiting…</string>
     <string name="duel_playing">Playing…</string>
     <string name="duel_done">Done</string>
-    <string name="duel_sent_body">%1$s can play within 24 hours. Play your part now.</string>
     <string name="duel_invited_body">%1$s has challenged you. The same 5 questions, 2 minutes. Who knows more?</string>
     <string name="duel_their_turn_done_body">%1$s has played. Now it is your turn!</string>
     <string name="duel_wait_body">Your part is done. The result comes when %1$s has played.</string>
@@ -271,4 +269,15 @@
     <string name="result_light_waiting">Your %1$s light is waiting for a district</string>
     <string name="round_clock">Show the time on the lock screen</string>
     <string name="round_clock_body">You see the time outside the app too</string>
+    <string name="duel_ready_label">Ready to play</string>
+    <string name="duel_ready_body">Both are in. Play your part within 24 hours.</string>
+    <string name="duel_calling_body">Waiting for %1$s to say yes. Then you can both play. The invitation stays open for 24 hours.</string>
+    <string name="duel_not_answered">No answer yet</string>
+    <string name="duel_accept">Accept</string>
+    <string name="duel_decline">Decline</string>
+    <string name="duel_cancel">Cancel the duel</string>
+    <string name="duel_declined_title">The duel is off</string>
+    <string name="duel_declined_body">The invitation was turned down or taken back. You can call again.</string>
+    <string name="duel_unanswered_body">Nobody answered within 24 hours. You can call again.</string>
+    <string name="duel_call_again">Call again</string>
 </resources>

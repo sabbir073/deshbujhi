@@ -41,6 +41,8 @@ data class FriendList(
     val requests: List<Friend>,
     /** The busiest friend of this week first. */
     val friends: List<Friend>,
+    /** Requests of the player that wait for the other one's answer. */
+    val sent: List<Friend> = emptyList(),
 )
 
 enum class PlayerReportReason { NAME, PHOTO, CHEATING, HARASSMENT, OTHER }

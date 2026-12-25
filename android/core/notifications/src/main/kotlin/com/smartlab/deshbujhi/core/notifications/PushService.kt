@@ -1,20 +1,18 @@
 package com.smartlab.deshbujhi.core.notifications
 
-import android.app.PendingIntent
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.model.AppLink
+import com.smartlab.deshbujhi.core.model.PushMessage
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Takes what the push service sends this phone. While the app is closed Android shows a
- * push by itself; this shows the ones that arrive while the app is open.
+ * Takes what the push service sends this phone. What players and teachers do comes as plain data and is
+ * drawn here, with buttons, whether the app is open or not. News to everybody Android shows by itself
+ * while the app is closed; this shows the ones that arrive while it is open.
  */
 internal class PushService : FirebaseMessagingService() {
 
@@ -22,32 +20,24 @@ internal class PushService : FirebaseMessagingService() {
     @InstallIn(SingletonComponent::class)
     interface Dependencies {
         fun pushRegistrar(): PushRegistrar
+        fun shade(): PhoneShade
     }
+
+    private val dependencies by lazy { EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java) }
 
     /** The push service gave this install a new address. */
     override fun onNewToken(token: String) {
-        EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java).pushRegistrar().register(token)
+        dependencies.pushRegistrar().register(token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val title = message.notification?.title ?: return
-        if (!mayNotify(this)) return
-
-        val open = packageManager.getLaunchIntentForPackage(packageName)?.let { intent ->
-            intent.putExtra(AppLink.PUSH_OPENS, message.data[AppLink.PUSH_OPENS])
-            // Each push keeps its own target, so an older one in the shade still opens its screen.
-            val requestCode = message.messageId.hashCode()
-            PendingIntent.getActivity(this, requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        PushMessage.of(message.data)?.let { push ->
+            dependencies.shade().show(push)
+            dependencies.pushRegistrar().arrived(push.kind)
+            return
         }
-        val notification = NotificationCompat.Builder(this, PushRegistrar.CHANNEL_ID)
-            .setSmallIcon(DeshIcons.Notifications)
-            .setColor(getColor(R.color.push_accent))
-            .setContentTitle(title)
-            .setContentText(message.notification?.body)
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .build()
-        @Suppress("MissingPermission") // Checked in mayNotify.
-        NotificationManagerCompat.from(this).notify(message.messageId.hashCode(), notification)
+        val title = message.notification?.title ?: return
+        // Each one keeps its own target, so an older one in the shade still opens its screen.
+        dependencies.shade().showNews(message.messageId.hashCode(), title, message.notification?.body, message.data[AppLink.PUSH_OPENS])
     }
 }

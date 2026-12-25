@@ -46,10 +46,22 @@ data class Duel(
     /** Finished duels between the two that the player won, and lost. */
     val wins: Int,
     val losses: Int,
+    /** False until the called player says yes. Nobody plays before that. */
+    val accepted: Boolean = true,
+    /** True when the called player said no, or the challenger took the duel back. */
+    val declined: Boolean = false,
 ) {
-    /** True while the player still has their own part to play. */
+    /** True while the player still has their own part to play and may play it. */
     val myTurn: Boolean
-        get() = state == DuelState.OPEN && me.state != DuelSideState.DONE
+        get() = state == DuelState.OPEN && accepted && me.state != DuelSideState.DONE
+
+    /** The player is called and has yet to say yes or no. */
+    val invited: Boolean
+        get() = state == DuelState.OPEN && !accepted && !sent
+
+    /** The player called the other one and waits for a yes. */
+    val calling: Boolean
+        get() = state == DuelState.OPEN && !accepted && sent
 
     companion object {
         private const val LINK = "${AppLink.HOST}/d/"

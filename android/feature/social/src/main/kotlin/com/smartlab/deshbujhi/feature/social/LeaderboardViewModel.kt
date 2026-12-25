@@ -2,6 +2,7 @@ package com.smartlab.deshbujhi.feature.social
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.FriendsRepository
 import com.smartlab.deshbujhi.core.data.ProfileRepository
 import com.smartlab.deshbujhi.core.data.SocialRepository
 import com.smartlab.deshbujhi.core.model.AppError
@@ -36,7 +37,11 @@ data class LeaderboardUiState(
 class LeaderboardViewModel @Inject constructor(
     private val social: SocialRepository,
     private val profile: ProfileRepository,
+    friends: FriendsRepository,
 ) : ViewModel() {
+
+    /** Friend requests that wait for the player; the tab of the friends shows how many. */
+    val waitingRequests: StateFlow<Int> = friends.waiting
 
     private val _state = MutableStateFlow(LeaderboardUiState())
     val state: StateFlow<LeaderboardUiState> = _state.asStateFlow()

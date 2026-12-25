@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -40,8 +43,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.component.ButtonPair
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
 import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshListRow
@@ -52,16 +58,13 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.LevelArt
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
-import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
 import com.smartlab.deshbujhi.core.designsystem.component.SectionHeader
 import com.smartlab.deshbujhi.core.designsystem.component.StatTile
-import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.ClassReport
-import com.smartlab.deshbujhi.core.model.ClassStudent
 import com.smartlab.deshbujhi.core.model.ClassWork
 import com.smartlab.deshbujhi.core.model.DuelLevel
 import com.smartlab.deshbujhi.core.model.MissedQuestion
@@ -74,7 +77,6 @@ private sealed interface TeacherSheet {
     data object Note : TeacherSheet
     data object ResetCode : TeacherSheet
     data object Close : TeacherSheet
-    data class Remove(val student: ClassStudent) : TeacherSheet
 }
 
 /** The students a class shows before "সব দেখুন" opens the whole list. */
@@ -86,6 +88,9 @@ fun TeacherClassRoute(
     classId: String,
     onBack: () -> Unit,
     onShowCode: () -> Unit,
+    /** The list of everybody, where students are taken out. */
+    onOpenMembers: () -> Unit,
+    onOpenPlayer: (userId: String) -> Unit,
     viewModel: TeacherClassViewModel = hiltViewModel<TeacherClassViewModel, TeacherClassViewModel.Factory>(
         key = "teacher-class-$classId",
         creationCallback = { it.create(classId) },
@@ -116,31 +121,30 @@ fun TeacherClassRoute(
         when (val s = state) {
             TeacherClassUiState.Loading -> LoadingScreen()
             is TeacherClassUiState.Failed -> if (s.gone) {
-                StateScreen(
-                    pose = MascotPose.Think,
-                    title = stringResource(R.string.class_gone_title),
-                    message = stringResource(R.string.class_gone_body),
-                    actionLabel = stringResource(R.string.class_back),
-                    onAction = onBack,
-                )
+                ClassGone(onBack)
             } else {
                 FailedScreen(s.offline, onRetry = viewModel::load)
             }
             is TeacherClassUiState.Ready -> Report(
                 state = s,
                 onSetWork = { sheet = TeacherSheet.Work },
+                onManage = { sheet = TeacherSheet.Manage },
                 onShowCode = onShowCode,
-                onPickStudent = { sheet = TeacherSheet.Remove(it) },
+                onOpenPlayer = onOpenPlayer,
             )
         }
     }
 
     val ready = state as? TeacherClassUiState.Ready ?: return
-    when (val open = sheet) {
+    when (sheet) {
         TeacherSheet.Manage -> ManageSheet(
             report = ready.report,
             busy = ready.busy,
             onDismiss = { sheet = null },
+            onOpenMembers = {
+                sheet = null
+                onOpenMembers()
+            },
             onShowCode = {
                 sheet = null
                 onShowCode()
@@ -186,16 +190,6 @@ fun TeacherClassRoute(
             },
             onDismiss = { sheet = null },
         )
-        is TeacherSheet.Remove -> ConfirmDialog(
-            title = stringResource(R.string.class_remove_title, open.student.displayName),
-            body = stringResource(R.string.class_remove_body),
-            confirmLabel = stringResource(R.string.class_remove_yes),
-            onConfirm = {
-                sheet = null
-                viewModel.removeStudent(open.student.userId)
-            },
-            onDismiss = { sheet = null },
-        )
         null -> Unit
     }
 }
@@ -204,8 +198,9 @@ fun TeacherClassRoute(
 private fun Report(
     state: TeacherClassUiState.Ready,
     onSetWork: () -> Unit,
+    onManage: () -> Unit,
     onShowCode: () -> Unit,
-    onPickStudent: (ClassStudent) -> Unit,
+    onOpenPlayer: (userId: String) -> Unit,
 ) {
     val c = DeshTheme.colors
     val report = state.report
@@ -217,16 +212,21 @@ private fun Report(
             .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(localDigits(report.card.students), stringResource(R.string.class_stat_students), Modifier.weight(1f))
-            StatTile(localDigits(report.playedThisWeek), stringResource(R.string.class_stat_played), Modifier.weight(1f))
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val third = Modifier.weight(1f).fillMaxHeight()
+            StatTile(localDigits(report.card.students), stringResource(R.string.class_stat_students), third)
+            StatTile(localDigits(report.playedThisWeek), stringResource(R.string.class_stat_played), third)
             StatTile(
                 localDigits(String.format(Locale.ROOT, "%.1f", report.averageScore)),
                 stringResource(R.string.class_stat_average),
-                Modifier.weight(1f),
+                third,
             )
         }
 
+        ButtonPair { half ->
+            DeshButton(stringResource(R.string.class_students_code), onShowCode, half, DeshButtonStyle.Neutral, DeshButtonSize.Medium, iconRes = DeshIcons.QrCode2)
+            DeshButton(stringResource(R.string.class_manage_open), onManage, half, size = DeshButtonSize.Medium, iconRes = DeshIcons.Settings)
+        }
         WorkCard(report.work, report.card.students, onSetWork)
         state.problem?.let {
             Text(it.text(), style = DeshTheme.typography.bodySmall, color = c.dangerStrong, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -265,7 +265,7 @@ private fun Report(
                             stringResource(R.string.class_xp, localDigits(student.weekXp))
                         },
                         figureColor = if (done) c.successStrong else c.textSecondary,
-                        onClick = { onPickStudent(student) },
+                        onClick = { onOpenPlayer(student.userId) },
                     )
                 }
             }
@@ -360,6 +360,7 @@ private fun ManageSheet(
     report: ClassReport,
     busy: Boolean,
     onDismiss: () -> Unit,
+    onOpenMembers: () -> Unit,
     onShowCode: () -> Unit,
     onOpen: (TeacherSheet) -> Unit,
     onJoiningOpen: (Boolean) -> Unit,
@@ -368,6 +369,12 @@ private fun ManageSheet(
     val c = DeshTheme.colors
     DeshBottomSheet(onDismiss, horizontalAlignment = Alignment.Start) {
         Text(stringResource(R.string.class_manage), style = DeshTheme.typography.titleLarge, color = c.textPrimary)
+        DeshListRow(
+            DeshIcons.Group,
+            stringResource(R.string.class_manage_students),
+            subtitle = stringResource(R.string.class_students_count, localDigits(report.card.students)),
+            onClick = onOpenMembers,
+        ) { RowChevron() }
         DeshListRow(DeshIcons.QrCode2, stringResource(R.string.class_manage_code), subtitle = report.card.code, onClick = onShowCode) { RowChevron() }
         DeshListRow(DeshIcons.Edit, stringResource(R.string.class_manage_work), onClick = { onOpen(TeacherSheet.Work) }) { RowChevron() }
         DeshListRow(
@@ -382,7 +389,7 @@ private fun ManageSheet(
             subtitle = stringResource(R.string.class_manage_joining_body),
         ) { DeshSwitch(report.joiningOpen, if (busy) null else onJoiningOpen) }
         DeshListRow(
-            DeshIcons.Group,
+            DeshIcons.BarChart,
             stringResource(R.string.class_create_board),
             subtitle = stringResource(R.string.class_create_board_body),
         ) { DeshSwitch(report.showBoard, if (busy) null else onShowBoard) }

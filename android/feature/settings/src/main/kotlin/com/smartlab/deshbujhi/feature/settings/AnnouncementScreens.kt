@@ -1,26 +1,16 @@
 package com.smartlab.deshbujhi.feature.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,10 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,15 +29,11 @@ import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.designsystem.component.BannerScene
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
-import com.smartlab.deshbujhi.core.designsystem.component.IconTile
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
-import com.smartlab.deshbujhi.core.designsystem.component.StatePill
-import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
@@ -60,117 +42,9 @@ import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.model.Announcement
 import com.smartlab.deshbujhi.core.model.AnnouncementAction
 import com.smartlab.deshbujhi.core.model.AnnouncementKind
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.util.Locale
-
-/** The inbox behind the bell on the home screen. */
-@Composable
-fun AnnouncementsRoute(
-    onBack: () -> Unit,
-    onOpen: (id: String) -> Unit,
-    viewModel: AnnouncementsViewModel = hiltViewModel(),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(DeshTheme.colors.canvas)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-    ) {
-        DeshTopBar(stringResource(R.string.inbox_title), onBack, stringResource(R.string.settings_back))
-        when (val s = state) {
-            AnnouncementsUiState.Loading -> LoadingScreen()
-            is AnnouncementsUiState.Failed -> FailedScreen(offline = s.offline, onRetry = viewModel::load)
-            is AnnouncementsUiState.Ready ->
-                if (s.all.isEmpty()) {
-                    StateScreen(
-                        pose = MascotPose.Sleep,
-                        title = stringResource(R.string.inbox_empty_title),
-                        message = stringResource(R.string.inbox_empty_body),
-                        pill = StatePill(DeshIcons.Notifications, stringResource(R.string.inbox_empty_pill)),
-                        actionLabel = stringResource(R.string.inbox_empty_action),
-                        onAction = onBack,
-                    )
-                } else {
-                    Inbox(s, viewModel::filter, onOpen)
-                }
-        }
-    }
-}
-
-@Composable
-private fun Inbox(state: AnnouncementsUiState.Ready, onFilter: (InboxFilter) -> Unit, onOpen: (String) -> Unit) {
-    val english = isEnglish()
-    Column(Modifier.fillMaxSize()) {
-        // Scrolls sideways when the chips are wider than a narrow phone.
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            DeshChip(stringResource(R.string.inbox_filter_all), state.filter == InboxFilter.ALL, { onFilter(InboxFilter.ALL) })
-            DeshChip(stringResource(R.string.inbox_filter_events), state.filter == InboxFilter.EVENTS, { onFilter(InboxFilter.EVENTS) })
-            DeshChip(stringResource(R.string.inbox_filter_levels), state.filter == InboxFilter.LEVELS, { onFilter(InboxFilter.LEVELS) })
-        }
-        val shown = state.shown
-        if (shown.isEmpty()) {
-            StateScreen(
-                pose = MascotPose.Sleep,
-                title = stringResource(R.string.inbox_empty_title),
-                message = stringResource(R.string.inbox_empty_body),
-            )
-        } else {
-            LazyColumn(
-                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(shown, key = { it.id }) { message -> InboxRow(message, english, onClick = { onOpen(message.id) }) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun InboxRow(message: Announcement, english: Boolean, onClick: () -> Unit) {
-    val c = DeshTheme.colors
-    val look = message.kind.look()
-    val unread = stringResource(R.string.inbox_unread)
-    val shape = RoundedCornerShape(20.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(c.surface)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { if (!message.read) stateDescription = unread }
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        IconTile(look.icon, look.container(), look.tint(), size = 44.dp, corner = 14.dp, iconSize = 24.dp)
-        Column(Modifier.weight(1f)) {
-            Text(message.title(english), style = DeshTheme.typography.titleSmall, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(message.summary(english), style = DeshTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(relativeDay(message), style = DeshTheme.typography.bodySmall, color = c.textSecondary)
-        }
-        if (!message.read) {
-            Box(Modifier.size(10.dp).background(c.primary, CircleShape))
-        }
-    }
-}
-
-@Composable
-private fun relativeDay(message: Announcement): String {
-    val zone = ZoneId.systemDefault()
-    val days = ChronoUnit.DAYS.between(message.publishedAt.atZone(zone).toLocalDate(), LocalDate.now(zone)).toInt()
-    return when {
-        days <= 0 -> stringResource(R.string.inbox_today)
-        days == 1 -> stringResource(R.string.inbox_yesterday)
-        else -> stringResource(R.string.inbox_days_ago, localDigits(days))
-    }
-}
 
 /** One message in full. */
 @Composable

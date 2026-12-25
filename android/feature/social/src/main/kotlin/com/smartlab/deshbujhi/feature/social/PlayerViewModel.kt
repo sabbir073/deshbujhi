@@ -13,6 +13,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,13 +33,41 @@ sealed interface PlayerUiState {
     data class Ready(val card: PlayerCard, val busy: Boolean = false, val notice: PlayerNotice? = null) : PlayerUiState
 }
 
-/** Another player's profile, and what one can do about them: add, block, report. */
-@HiltViewModel(assistedFactory = PlayerViewModel.Factory::class)
-class PlayerViewModel @AssistedInject constructor(
-    @Assisted private val userId: String,
+/** What the profile of another player asks for. */
+internal interface PlayerSource {
+    suspend fun player(userId: String): PlayerCard
+    suspend fun add(userId: String)
+    suspend fun accept(userId: String)
+    suspend fun remove(userId: String)
+    suspend fun block(userId: String)
+    suspend fun unblock(userId: String)
+    suspend fun report(userId: String, reason: PlayerReportReason)
+}
+
+internal class ServerPlayerSource @Inject constructor(
     private val social: SocialRepository,
     private val friends: FriendsRepository,
+) : PlayerSource {
+    override suspend fun player(userId: String) = social.player(userId)
+    override suspend fun add(userId: String) {
+        friends.add(userId)
+    }
+    override suspend fun accept(userId: String) = friends.accept(userId)
+    override suspend fun remove(userId: String) = friends.remove(userId)
+    override suspend fun block(userId: String) = friends.block(userId)
+    override suspend fun unblock(userId: String) = friends.unblock(userId)
+    override suspend fun report(userId: String, reason: PlayerReportReason) = friends.report(userId, reason)
+}
+
+/** Another player's profile, and what one can do about them: add, block, report. */
+@HiltViewModel(assistedFactory = PlayerViewModel.Factory::class)
+class PlayerViewModel internal constructor(
+    private val userId: String,
+    private val source: PlayerSource,
 ) : ViewModel() {
+
+    @AssistedInject
+    internal constructor(@Assisted userId: String, source: ServerPlayerSource) : this(userId, source as PlayerSource)
 
     @AssistedFactory
     interface Factory {
@@ -63,20 +92,21 @@ class PlayerViewModel @AssistedInject constructor(
         val relation = (_state.value as? PlayerUiState.Ready)?.card?.relation ?: return
         change {
             when (relation) {
-                Relation.NONE -> friends.add(userId)
-                Relation.INCOMING -> friends.accept(userId)
-                Relation.REQUESTED -> friends.remove(userId)
-                Relation.BLOCKED -> friends.unblock(userId)
+                Relation.NONE -> source.add(userId)
+                Relation.INCOMING -> source.accept(userId)
+                Relation.REQUESTED -> source.remove(userId)
+                Relation.BLOCKED -> source.unblock(userId)
                 Relation.FRIENDS, Relation.SELF -> Unit
             }
         }
     }
 
-    fun removeFriend() = change { friends.remove(userId) }
+    /** Ends the friendship, or turns the request of the other player down. */
+    fun removeFriend() = change { source.remove(userId) }
 
-    fun block() = change { friends.block(userId) }
+    fun block() = change { source.block(userId) }
 
-    fun report(reason: PlayerReportReason) = change(done = PlayerNotice.REPORTED) { friends.report(userId, reason) }
+    fun report(reason: PlayerReportReason) = change(done = PlayerNotice.REPORTED) { source.report(userId, reason) }
 
     fun dismissNotice() = _state.update { (it as? PlayerUiState.Ready)?.copy(notice = null) ?: it }
 
@@ -99,7 +129,7 @@ class PlayerViewModel @AssistedInject constructor(
     private suspend fun reload() {
         _state.value = try {
             val shown = _state.value as? PlayerUiState.Ready
-            PlayerUiState.Ready(social.player(userId), busy = shown?.busy == true, notice = shown?.notice)
+            PlayerUiState.Ready(source.player(userId), busy = shown?.busy == true, notice = shown?.notice)
         } catch (e: AppError) {
             val gone = e is AppError.Server && e.code == ErrorCodes.PLAYER_NOT_FOUND
             // A card that loaded once stays up when a refresh fails, unless the player is gone.

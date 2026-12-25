@@ -28,6 +28,10 @@ sealed interface StudentClassUiState {
         val myId: String?,
         /** The level the player has reached; levels after it are still locked for them. */
         val myLevel: Int,
+        val leaving: Boolean = false,
+        val problem: ClassProblem? = null,
+        /** True once the player is out of the class; the screen then leaves. */
+        val left: Boolean = false,
     ) : StudentClassUiState {
         /** True when the class works on a level the player has not opened yet. */
         val workLocked: Boolean get() = (room.work?.levelNumber ?: 0) > myLevel
@@ -69,6 +73,21 @@ class StudentClassViewModel @AssistedInject constructor(
                     _state.value !is StudentClassUiState.Ready -> _state.value = StudentClassUiState.Failed(e is AppError.Offline)
                 }
             }
+        }
+    }
+
+    fun leave() {
+        val ready = _state.value as? StudentClassUiState.Ready ?: return
+        if (ready.leaving) return
+        _state.value = ready.copy(leaving = true, problem = null)
+        viewModelScope.launch {
+            val ended = try {
+                classes.leave(classId)
+                ready.copy(left = true)
+            } catch (e: AppError) {
+                ready.copy(problem = e.asClassProblem())
+            }
+            _state.value = ended
         }
     }
 

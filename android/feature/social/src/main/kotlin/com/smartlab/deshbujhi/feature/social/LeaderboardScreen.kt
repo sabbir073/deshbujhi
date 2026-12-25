@@ -75,6 +75,7 @@ import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.Avatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.CountBadge
 import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.FittingText
@@ -110,6 +111,7 @@ fun LeaderboardRoute(
     viewModel: LeaderboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val waiting by viewModel.waitingRequests.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
 
     var pickingDistrict by rememberSaveable { mutableStateOf(false) }
@@ -134,7 +136,7 @@ fun LeaderboardRoute(
         },
         header = {
             Column {
-                ScopeTabs(state.scope, onSelect = viewModel::select)
+                ScopeTabs(state.scope, waiting, onSelect = viewModel::select)
                 Row(
                     Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -145,7 +147,7 @@ fun LeaderboardRoute(
                         color = Color.White,
                         modifier = Modifier.weight(1f).semantics { heading() },
                         maxLines = 1,
-                        minSize = 22.sp,
+                        minSize = 16.sp,
                     )
                     if (friends) {
                         DeshIconButton(
@@ -202,23 +204,27 @@ private fun boardTitle(scope: LeaderboardScope, board: Leaderboard?): String = w
 
 /** The boards as plain words over the sky; the chosen one is gold. */
 @Composable
-private fun ScopeTabs(selected: LeaderboardScope, onSelect: (LeaderboardScope) -> Unit) {
+private fun ScopeTabs(selected: LeaderboardScope, waitingRequests: Int, onSelect: (LeaderboardScope) -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp).selectableGroup()) {
         LeaderboardScope.entries.forEach { scope ->
             val chosen = scope == selected
-            Box(
+            Row(
                 Modifier
                     .heightIn(min = 48.dp)
                     .clip(Radius.full)
                     .selectable(chosen, role = Role.Tab) { onSelect(scope) }
                     .padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     stringResource(scope.label()),
                     style = DeshTheme.typography.titleSmall,
                     color = if (chosen) DeshTheme.colors.gold else Color.White,
                 )
+                if (scope == LeaderboardScope.FRIENDS && waitingRequests > 0) {
+                    CountBadge(waitingRequests, stringResource(R.string.friends_waiting, localDigits(waitingRequests)))
+                }
             }
         }
     }
@@ -486,7 +492,7 @@ private fun MyRow(me: Leader, board: Leaderboard) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.lb_you), style = DeshTheme.typography.titleSmall, color = colors.onGold)
             if (detail != null) {
-                Text(detail, style = DeshTheme.typography.bodySmall, color = colors.onGold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, style = DeshTheme.typography.bodySmall, color = colors.onGold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         Text(me.rowValue(board.scope), style = DeshTheme.typography.titleSmall, color = colors.onGold)

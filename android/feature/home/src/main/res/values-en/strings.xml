@@ -75,9 +75,7 @@
     <string name="home_daily_done">Played today</string>
     <string name="home_event_last_day">%1$s questions, last day today</string>
     <string name="home_event_days_left">%1$s questions, %2$s days left</string>
-    <string name="home_inbox">Messages</string>
-    <string name="home_inbox_unread">Messages, some unread</string>
-    <string name="home_go_shop">Shop</string>
+    <string name="home_inbox">Notifications</string>
     <string name="home_go_duel">Duel</string>
     <string name="home_go_mistakes">Mistakes</string>
     <string name="home_go_classes">Classes</string>
@@ -139,4 +137,7 @@
     <string name="home_sky_not_found">The place of the phone could not be found. Pick the district yourself.</string>
     <string name="home_continue_round">Continue round %1$s</string>
     <string name="home_map_begins">%1$s starts to glow</string>
+    <string name="home_go_friends">Friends</string>
+    <string name="home_waiting">%1$s requests are waiting</string>
+    <string name="home_inbox_count">Notifications, %1$s new</string>
 </resources>

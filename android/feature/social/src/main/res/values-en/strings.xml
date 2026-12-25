@@ -116,7 +116,7 @@
     <string name="lb_tab_friends">Friends</string>
     <string name="friends_title">Friends</string>
     <string name="friends_add">Add a friend</string>
-    <string name="friends_count">%1$s friends</string>
+    <string name="friends_count">Friends: %1$s</string>
     <string name="friends_request_title">%1$s wants to be friends</string>
     <string name="friends_accept">Accept</string>
     <string name="friends_decline">Decline</string>
@@ -149,7 +149,6 @@
     <string name="relation_friends">Friends</string>
     <string name="relation_requested">Requested</string>
     <string name="relation_accept">Accept</string>
-    <string name="relation_accept_request">Accept request</string>
     <string name="relation_cancel_request">Cancel request</string>
     <string name="profile_friend_code">My friend code</string>
     <string name="player_add_friend">Add friend</string>
@@ -245,4 +244,14 @@
     <string name="player_report_photo">Offensive photo</string>
     <string name="profile_map">Map of light</string>
     <string name="profile_change_district">Change district</string>
+    <string name="friends_requests">Requests for you (%1$s)</string>
+    <string name="friends_sent">Requests you sent (%1$s)</string>
+    <string name="friends_duels">Duels</string>
+    <string name="friends_search">Search your friends</string>
+    <string name="friends_open_profile">See profile</string>
+    <string name="friends_duel_terms">5 questions, 2 minutes. Will you play?</string>
+    <string name="friends_duel_calling">Waiting for a yes</string>
+    <string name="friends_duel_decline">Decline</string>
+    <string name="player_waits">%1$s wants to be your friend</string>
+    <string name="friends_waiting">%1$s requests are waiting</string>
 </resources>

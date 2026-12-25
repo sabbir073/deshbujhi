@@ -88,7 +88,7 @@ fun DeshTopBar(
             color = contentColor,
             modifier = Modifier.weight(1f).semantics { heading() },
             maxLines = 1,
-            minSize = 18.sp,
+            minSize = 14.sp,
         )
         actions()
     }
@@ -232,7 +232,7 @@ fun DeshListRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = DeshTheme.typography.titleSmall, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
-                Text(subtitle, style = DeshTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = DeshTheme.typography.bodySmall, color = c.textSecondary, maxLines = 4, overflow = TextOverflow.Ellipsis)
             }
         }
         trailing()

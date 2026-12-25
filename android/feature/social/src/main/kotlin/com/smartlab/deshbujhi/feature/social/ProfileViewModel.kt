@@ -3,6 +3,7 @@ package com.smartlab.deshbujhi.feature.social
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.CollectionRepository
+import com.smartlab.deshbujhi.core.data.FriendsRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.data.SocialRepository
 import com.smartlab.deshbujhi.core.data.StreakRepository
@@ -45,7 +46,11 @@ class ProfileViewModel @Inject constructor(
     private val social: SocialRepository,
     private val collection: CollectionRepository,
     private val streak: StreakRepository,
+    private val friends: FriendsRepository,
 ) : ViewModel() {
+
+    /** Friend requests that wait for the player. */
+    val waitingRequests: StateFlow<Int> = friends.waiting
 
     private val _state = MutableStateFlow<ProfileUiState>(ProfileUiState.Loading)
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
@@ -68,6 +73,7 @@ class ProfileViewModel @Inject constructor(
                 (_state.value as? ProfileUiState.Ready) ?: ProfileUiState.Failed(offline = e is AppError.Offline)
             }
         }
+        viewModelScope.launch { orNull { friends.friends() } }
         viewModelScope.launch {
             val board = async { orNull { social.leaderboard(LeaderboardScope.WEEKLY) } }
             val postcards = async { orNull { collection.commentCards() } }

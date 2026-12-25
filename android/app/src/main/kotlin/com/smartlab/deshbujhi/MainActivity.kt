@@ -20,11 +20,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AppLanguage
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
+import com.smartlab.deshbujhi.core.data.NoticeRepository
 import com.smartlab.deshbujhi.core.data.PictureRepository
 import com.smartlab.deshbujhi.core.data.ShareRepository
 import com.smartlab.deshbujhi.core.data.SkyRepository
@@ -42,6 +46,7 @@ import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.AppLink
 import com.smartlab.deshbujhi.core.model.FeelSettings
 import com.smartlab.deshbujhi.core.model.ThemeChoice
+import com.smartlab.deshbujhi.core.notifications.PhoneShade
 import com.smartlab.deshbujhi.core.notifications.RoundTimer
 import com.smartlab.deshbujhi.feature.settings.AppGate
 import dagger.hilt.android.AndroidEntryPoint
@@ -50,6 +55,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** The player's choices that shape the whole app: theme, sounds and the tick of buttons. */
 @HiltViewModel
@@ -71,6 +77,10 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var skies: SkyRepository
 
     @Inject lateinit var roundTimer: RoundTimer
+
+    @Inject lateinit var shade: PhoneShade
+
+    @Inject lateinit var notices: NoticeRepository
 
     private val shareLinks by lazy {
         object : ShareLinks {
@@ -112,6 +122,12 @@ class MainActivity : ComponentActivity() {
             pendingLink = linkOf(intent)
             usage.track("app_open")
         }
+        // The player asked somebody something: the answer arrives as a notification.
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                notices.awaiting.collect { askForNotificationsOnce(KEY_ASKED_FOR_ANSWERS) }
+            }
+        }
         setContent {
             val feel by appViewModel.feel.collectAsStateWithLifecycle()
             val sounds = remember { GameSounds() }
@@ -143,7 +159,8 @@ class MainActivity : ComponentActivity() {
                                     // Every screen is drawn again with the texts of the new language.
                                     recreate()
                                 },
-                                onHomeAfterRound = ::askForNotificationsOnce,
+                                onHomeAfterRound = { askForNotificationsOnce(KEY_NOTIFICATIONS_ASKED) },
+                                onPlace = shade::placeShown,
                             )
                         }
                     }
@@ -154,25 +171,27 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Duel invites and news arrive as notifications, which newer Android versions show only
-     * with the player's leave. Asked once, back home after a round, when the player knows what
-     * the app is about, and never again by the app.
+     * with the player's leave. Asked once back home after a round, when the player knows what the
+     * app is about, and once more after a first request or duel. Never again by the app after that.
      */
-    private fun askForNotificationsOnce() {
+    private fun askForNotificationsOnce(occasion: String) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
-        if (prefs.getBoolean(KEY_NOTIFICATIONS_ASKED, false)) return
-        prefs.edit().putBoolean(KEY_NOTIFICATIONS_ASKED, true).apply()
+        if (prefs.getBoolean(occasion, false)) return
+        prefs.edit().putBoolean(occasion, true).apply()
         askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     override fun onStart() {
         super.onStart()
         roundTimer.appShown()
+        shade.appShown()
     }
 
     override fun onStop() {
         super.onStop()
+        shade.appHidden()
         // Turning the phone or changing the language is no leaving.
         if (!isChangingConfigurations) roundTimer.appHidden()
         // The app left the screen: what was noted goes to the server now.
@@ -188,11 +207,15 @@ class MainActivity : ComponentActivity() {
         intent == null -> null
         intent.action == Intent.ACTION_VIEW -> intent.dataString?.let(AppLink::parse)
         // A tapped push carries the name of its screen.
-        else -> AppLink.ofPush(intent.getStringExtra(AppLink.PUSH_OPENS))
+        else -> when (val link = AppLink.ofPush(intent.getStringExtra(AppLink.PUSH_OPENS))) {
+            is AppLink.Duel -> link.copy(accept = intent.getBooleanExtra(AppLink.PUSH_ACCEPT, false))
+            else -> link
+        }
     }
 
     private companion object {
         const val PREFS = "app"
         const val KEY_NOTIFICATIONS_ASKED = "notifications_asked"
+        const val KEY_ASKED_FOR_ANSWERS = "notifications_asked_answers"
     }
 }

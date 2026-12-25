@@ -25,6 +25,8 @@ data class FriendListDto(
     @SerialName("max_friends") val maxFriends: Int,
     val requests: List<FriendDto>,
     val friends: List<FriendDto>,
+    /** The player's own requests that wait for an answer. */
+    val sent: List<FriendDto> = emptyList(),
 )
 
 @Serializable

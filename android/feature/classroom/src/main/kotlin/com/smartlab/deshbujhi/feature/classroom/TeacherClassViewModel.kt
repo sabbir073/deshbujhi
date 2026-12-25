@@ -88,8 +88,6 @@ class TeacherClassViewModel @AssistedInject constructor(
         classes.setWork(classId, levelNumber, LocalDate.now().plusDays(days.toLong()))
     }
 
-    fun removeStudent(userId: String) = change { classes.removeStudent(classId, userId) }
-
     fun close() {
         val ready = _state.value as? TeacherClassUiState.Ready ?: return
         if (ready.busy) return

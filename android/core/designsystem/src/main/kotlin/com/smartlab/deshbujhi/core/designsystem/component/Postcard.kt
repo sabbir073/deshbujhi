@@ -102,7 +102,7 @@ fun Postcard(
             }
             Column(Modifier.padding(horizontal = 24.dp, vertical = 18.dp)) {
                 val onPicture = event?.onImage ?: Color.White
-                FittingText(text.title, type.headline, onPicture, minSize = 20.sp)
+                FittingText(text.title, type.headline, onPicture, minSize = 15.sp)
                 Text(text.line, style = type.bodyMedium, color = onPicture, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

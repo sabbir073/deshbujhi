@@ -48,6 +48,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.ButtonPair
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
@@ -143,21 +144,21 @@ fun AddFriendRoute(
         },
         spacing = 14.dp,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        ButtonPair { half ->
             DeshButton(
                 text = stringResource(R.string.add_friend_scan),
                 onClick = { context.scanQrCode(viewModel::addScanned, viewModel::scanFailed) },
-                modifier = Modifier.weight(1f),
+                modifier = half,
                 style = DeshButtonStyle.Neutral,
             )
             DeshButton(
                 text = stringResource(R.string.add_friend_share_link),
                 onClick = { sharing = true },
-                modifier = Modifier.weight(1f),
+                modifier = half,
                 enabled = state.code != null,
             )
         }
-        SearchField(state.query, viewModel::onQueryChange)
+        PlayerSearchField(state.query, viewModel::onQueryChange, stringResource(R.string.add_friend_search_hint))
         SearchResults(state, onOpenPlayer, viewModel::add)
     }
 
@@ -165,9 +166,8 @@ fun AddFriendRoute(
 }
 
 @Composable
-private fun SearchField(query: String, onChange: (String) -> Unit) {
+internal fun PlayerSearchField(query: String, onChange: (String) -> Unit, hint: String) {
     val colors = DeshTheme.colors
-    val hint = stringResource(R.string.add_friend_search_hint)
     Row(
         modifier = Modifier
             .fillMaxWidth()

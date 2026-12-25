@@ -69,6 +69,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.CountBadge
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.EventArt
@@ -123,6 +124,7 @@ fun HomeRoute(
     onOpenEvent: () -> Unit,
     onOpenInbox: () -> Unit,
     onOpenMistakes: () -> Unit,
+    onOpenFriends: () -> Unit,
     onOpenDuels: () -> Unit,
     onOpenClasses: () -> Unit,
     onOpenDirectory: () -> Unit,
@@ -188,7 +190,7 @@ fun HomeRoute(
                         HomeHeader(
                             content = content,
                             player = s.player,
-                            unreadMessages = s.unreadMessages,
+                            unread = s.unread,
                             onOpenProfile = onOpenProfile,
                             onOpenStreak = onOpenStreak,
                             onOpenShop = onOpenShop,
@@ -197,7 +199,8 @@ fun HomeRoute(
                         )
                     },
                     shortcuts = listOf(
-                        Shortcut(R.string.home_go_shop, DeshIcons.PaidFilled, onOpenShop),
+                        // The coins on top of the screen open the shop.
+                        Shortcut(R.string.home_go_friends, DeshIcons.Group, onOpenFriends, s.waitingRequests),
                         Shortcut(R.string.home_go_duel, DeshIcons.Swords, onOpenDuels),
                         Shortcut(R.string.home_go_mistakes, DeshIcons.Quiz, onOpenMistakes),
                         Shortcut(R.string.home_go_classes, DeshIcons.School, onOpenClasses),
@@ -231,7 +234,13 @@ fun HomeRoute(
 }
 
 /** One labelled way from the home screen to another part of the app. */
-private class Shortcut(@param:StringRes val label: Int, @param:DrawableRes val icon: Int, val onOpen: () -> Unit)
+private class Shortcut(
+    @param:StringRes val label: Int,
+    @param:DrawableRes val icon: Int,
+    val onOpen: () -> Unit,
+    /** How many things wait there. */
+    val waiting: Int = 0,
+)
 
 @Composable
 private fun HomeContent(
@@ -311,7 +320,7 @@ private fun HomeContent(
 private fun HomeHeader(
     content: Color,
     player: Player,
-    unreadMessages: Boolean,
+    unread: Int,
     onOpenProfile: () -> Unit,
     onOpenStreak: () -> Unit,
     onOpenShop: () -> Unit,
@@ -340,27 +349,25 @@ private fun HomeHeader(
             HeaderStat(DeshIcons.BoltFilled, localGrouped(player.xpTotal), R.string.home_xp, content, onOpenRank)
             HeaderStat(DeshIcons.ShieldFilled, localDigits(player.shields), R.string.home_shields, content, onOpenShop)
         }
-        val bell = stringResource(if (unreadMessages) R.string.home_inbox_unread else R.string.home_inbox)
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onOpenInbox)
-                .semantics { contentDescription = bell },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(DeshIcons.Notifications), contentDescription = null, tint = content, modifier = Modifier.size(26.dp))
-            if (unreadMessages) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 11.dp).size(10.dp)
-                        .background(DeshTheme.colors.gold, CircleShape),
-                )
+        val bell = if (unread > 0) stringResource(R.string.home_inbox_count, localDigits(unread)) else stringResource(R.string.home_inbox)
+        Box {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onOpenInbox)
+                    .semantics { contentDescription = bell },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(DeshIcons.Notifications), contentDescription = null, tint = content, modifier = Modifier.size(26.dp))
             }
+            // The bell says the number itself.
+            if (unread > 0) CountBadge(unread, description = "", Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 2.dp))
         }
     }
 }
 
-/** A number of the player on the sky. It takes only the width it needs. */
+/** A number of the player on the sky. All of them are equally wide. */
 @Composable
 private fun RowScope.HeaderStat(
     @DrawableRes iconRes: Int,
@@ -372,7 +379,7 @@ private fun RowScope.HeaderStat(
     val description = "${stringResource(name)}: $value"
     Row(
         modifier = Modifier
-            .weight(value.length + STAT_ICON_WEIGHT)
+            .weight(1f)
             .height(48.dp)
             .clip(Radius.full)
             .clickable(role = Role.Button, onClick = onClick)
@@ -387,7 +394,6 @@ private fun RowScope.HeaderStat(
     }
 }
 
-private const val STAT_ICON_WEIGHT = 2.4f
 
 @Composable
 private fun LevelTitle(state: HomeUiState.Ready, onOpen: () -> Unit, onOpenSky: () -> Unit) {
@@ -575,7 +581,9 @@ private fun HalfCard(
         Icon(painterResource(iconRes), contentDescription = null, tint = titleColor, modifier = Modifier.size(26.dp))
         Column(Modifier.weight(1f)) {
             FittingText(title, DeshTheme.typography.labelMedium, titleColor, maxLines = 1, minSize = 12.sp)
-            FittingText(body, DeshTheme.typography.caption, bodyColor, maxLines = 1, minSize = 11.sp)
+            // Large text needs a second line; at the normal size the card stays low.
+            val lines = if (LocalDensity.current.fontScale > 1.3f) 2 else 1
+            FittingText(body, DeshTheme.typography.caption, bodyColor, maxLines = lines, minSize = 11.sp)
         }
     }
 }
@@ -684,6 +692,13 @@ private fun Shortcuts(shortcuts: List<Shortcut>) {
                         tint = DeshTheme.colors.textBrand,
                         modifier = Modifier.size(25.dp),
                     )
+                    if (shortcut.waiting > 0) {
+                        CountBadge(
+                            shortcut.waiting,
+                            stringResource(R.string.home_waiting, localDigits(shortcut.waiting)),
+                            Modifier.align(Alignment.TopEnd).padding(4.dp),
+                        )
+                    }
                 }
                 CappedFontScale {
                     Text(

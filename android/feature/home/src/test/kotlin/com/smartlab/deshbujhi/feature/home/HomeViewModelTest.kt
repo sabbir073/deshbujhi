@@ -4,6 +4,7 @@ import com.smartlab.deshbujhi.core.data.HomeData
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Inbox
 import com.smartlab.deshbujhi.core.model.Level
+import com.smartlab.deshbujhi.core.model.NoticeList
 import com.smartlab.deshbujhi.core.model.Player
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,8 @@ class HomeViewModelTest {
 
     private class FakeSource(var prepared: HomeData? = null) : HomeSource {
         override val inbox = MutableStateFlow<Inbox?>(null)
+        override val notices = MutableStateFlow<NoticeList?>(null)
+        override val waitingRequests = MutableStateFlow(0)
         override val googleClientId = "client"
         var error: AppError? = null
         var data = home(level = 2)
@@ -47,6 +50,12 @@ class HomeViewModelTest {
         override suspend fun light(): HomeLight? = throw AppError.Server(500, "internal")
         override suspend fun refreshInbox() {
             inbox.value = Inbox(emptyList(), unread = 1)
+        }
+        override suspend fun refreshNotices() {
+            notices.value = NoticeList(emptyList(), unread = 2)
+        }
+        override suspend fun refreshRequests() {
+            waitingRequests.value = 3
         }
         override fun runningRound(level: Int) = 4.takeIf { level == 2 }
         override fun runningMinutes(level: Int) = null
@@ -78,7 +87,21 @@ class HomeViewModelTest {
         advanceUntilIdle()
         assertEquals(4, viewModel.ready.runningRound)
         assertTrue(viewModel.ready.canSignIn)
-        assertTrue("the bell has its dot", viewModel.ready.unreadMessages)
+        assertEquals("the bell counts messages and notices", 3, viewModel.ready.unread)
+        assertEquals(3, viewModel.ready.waitingRequests)
+    }
+
+    @Test
+    fun `the numbers follow what is read and answered elsewhere`() = runTest(dispatcher) {
+        val source = FakeSource()
+        val viewModel = HomeViewModel(source)
+        viewModel.load()
+        advanceUntilIdle()
+        source.notices.value = NoticeList(emptyList(), unread = 0)
+        source.waitingRequests.value = 0
+        advanceUntilIdle()
+        assertEquals(1, viewModel.ready.unread)
+        assertEquals(0, viewModel.ready.waitingRequests)
     }
 
     @Test

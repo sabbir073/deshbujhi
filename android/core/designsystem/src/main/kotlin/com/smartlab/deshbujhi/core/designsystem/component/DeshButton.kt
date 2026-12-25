@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -26,13 +25,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.LocalHapticsEnabled
@@ -44,13 +44,14 @@ import com.smartlab.deshbujhi.core.designsystem.onStatus
 enum class DeshButtonStyle { Primary, Gold, Strong, Neutral, Success, Danger, Ghost }
 
 enum class DeshButtonSize(internal val height: Dp, internal val sidePadding: Dp) {
-    Large(height = 60.dp, sidePadding = 24.dp),
-    Medium(height = 48.dp, sidePadding = 20.dp),
+    Large(height = 52.dp, sidePadding = 16.dp),
+    Medium(height = 48.dp, sidePadding = 14.dp),
 }
 
 private const val PRESS_MILLIS = 90
 private const val PRESSED_SCALE = 0.97f
 private const val DISABLED_ALPHA = 0.4f
+private const val LARGE_FONT = 1.3f
 
 @Composable
 private fun DeshButtonStyle.colors(): Pair<Color, Color> {
@@ -122,18 +123,19 @@ fun DeshButton(
                     painterResource(iconRes),
                     contentDescription = null,
                     tint = if (tintIcon) content else Color.Unspecified,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(20.dp),
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(8.dp))
             }
-            Text(
+            // One line that shrinks a little when it must, so buttons side by side keep one height.
+            // Only a player who set a large font on the phone gets a second line.
+            FittingText(
                 text = text,
                 style = if (size == DeshButtonSize.Large) DeshTheme.typography.labelLarge else DeshTheme.typography.labelMedium,
                 color = content,
+                maxLines = if (LocalDensity.current.fontScale > LARGE_FONT) 2 else 1,
+                minSize = 12.sp,
                 textAlign = TextAlign.Center,
-                // A second line for large text, so no label loses its end.
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

@@ -42,6 +42,34 @@ class AppLinkTest {
     }
 
     @Test
+    fun `a push opens a player, a duel, a class and the friends`() {
+        val id = "0f8b6a52-3c1d-4e7f-9a2b-5d6c7e8f9a0b"
+        for (link in listOf(AppLink.Friends, AppLink.Inbox, AppLink.Player(id), AppLink.Duel("K7P4Q2"), AppLink.Classroom(id))) {
+            assertEquals(link, AppLink.ofPush(AppLink.asPush(link)))
+        }
+        assertNull(AppLink.asPush(null))
+    }
+
+    @Test
+    fun `a push with anything but our own ids opens nothing`() {
+        assertNull(AppLink.ofPush("player/"))
+        assertNull(AppLink.ofPush("player/me"))
+        assertNull(AppLink.ofPush("player/0f8b6a52-3c1d-4e7f-9a2b-5d6c7e8f9a0b/more"))
+        assertNull(AppLink.ofPush("player/../0f8b6a52-3c1d-4e7f-9a2b-5d6c7e8f9a0b"))
+        assertNull(AppLink.ofPush("duel/K7P4Q2X"))
+        assertNull(AppLink.ofPush("duel/k7p4q2"))
+        assertNull(AppLink.ofPush("duel/K7P4Q2\n"))
+        assertNull(AppLink.ofPush("class/AB12CD"))
+        assertNull(AppLink.ofPush("friends/all"))
+    }
+
+    @Test
+    fun `no address says yes to a duel`() {
+        assertEquals(false, (AppLink.ofPush("duel/K7P4Q2") as AppLink.Duel).accept)
+        assertEquals(false, (AppLink.parse(Duel.link("K7P4Q2") + "?accept_duel=true") as AppLink.Duel).accept)
+    }
+
+    @Test
     fun `a push for the home screen or an unknown one opens nothing more`() {
         assertNull(AppLink.ofPush("home"))
         assertNull(AppLink.ofPush("next_round"))

@@ -2,8 +2,20 @@ package com.smartlab.deshbujhi.core.model
 
 /** A shared link or a tapped push that opens a place inside the app. */
 sealed interface AppLink {
-    /** An invitation to a duel. */
-    data class Duel(val code: String) : AppLink
+    /** A duel. [accept] is set when the player already said yes, with the button of its notification. */
+    data class Duel(val code: String, val accept: Boolean = false) : AppLink
+
+    /** The friends and the requests that wait, from a push. */
+    data object Friends : AppLink
+
+    /** The list under the bell, from several notifications at once. */
+    data object Inbox : AppLink
+
+    /** The profile of a player, from a push. */
+    data class Player(val userId: String) : AppLink
+
+    /** A class the player teaches or studies in, from a push. */
+    data class Classroom(val classId: String) : AppLink
 
     /** An invitation to join a class. */
     data class JoinClass(val code: String) : AppLink
@@ -36,6 +48,9 @@ sealed interface AppLink {
         /** The name under which a push carries the screen a tap opens. The server uses the same. */
         const val PUSH_OPENS = "opens"
 
+        /** Set by the "accept" button of our own duel notification, never by the server. */
+        const val PUSH_ACCEPT = "accept_duel"
+
         /**
          * The place a tapped push opens. Null for the home screen, which the app shows anyway,
          * and for every name this version does not know.
@@ -43,10 +58,40 @@ sealed interface AppLink {
         fun ofPush(opens: String?): AppLink? = when (opens) {
             "daily" -> Daily
             "event" -> Event
-            else -> opens?.let(RoundPush::matchEntire)?.destructured?.let { (level, round, launchId) ->
-                Round(level.toInt(), round.toInt(), launchId)
+            "friends" -> Friends
+            "inbox" -> Inbox
+            null -> null
+            else -> when (opens.substringBefore('/')) {
+                "player" -> playerId(opens.substringAfter('/'))?.let(::Player)
+                "duel" -> duelCode(opens.substringAfter('/'))?.let { Duel(it) }
+                "class" -> classId(opens.substringAfter('/'))?.let(::Classroom)
+                else -> RoundPush.matchEntire(opens)?.destructured?.let { (level, round, launchId) ->
+                    Round(level.toInt(), round.toInt(), launchId)
+                }
             }
         }
+
+        /** The name [ofPush] reads, for the places a notification opens. Null for the home screen. */
+        fun asPush(link: AppLink?): String? = when (link) {
+            Friends -> "friends"
+            Inbox -> "inbox"
+            is Player -> "player/${link.userId}"
+            is Duel -> "duel/${link.code}"
+            is Classroom -> "class/${link.classId}"
+            Daily -> "daily"
+            Event -> "event"
+            is Round -> link.asPush()
+            is JoinClass, is Friend, null -> null
+        }
+
+        /** [text] when it is an id of a player and nothing else. */
+        fun playerId(text: String?): String? = text?.takeIf(Uuid::matches)
+
+        fun classId(text: String?): String? = text?.takeIf(Uuid::matches)
+
+        fun duelCode(text: String?): String? = text?.takeIf(DuelCode::matches)
+
+        private val Uuid = Regex("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
 
         private val RoundPush = Regex("^round/(\\d{1,4})/(\\d{1,4})/([0-9a-f-]{36})$")
 
@@ -62,7 +107,7 @@ sealed interface AppLink {
             if (parts.size != 3 || !parts[0].equals(HOST, ignoreCase = true)) return null
             val code = parts[2]
             return when (parts[1]) {
-                "d" -> code.uppercase().takeIf { DuelCode.matches(it) }?.let(::Duel)
+                "d" -> code.uppercase().takeIf { DuelCode.matches(it) }?.let { Duel(it) }
                 "c" -> ClassCode.parse(code)?.let(::JoinClass)
                 "f" -> FriendCode.parse(code)?.let(::Friend)
                 else -> null

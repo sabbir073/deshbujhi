@@ -266,7 +266,7 @@ private fun LevelScene(
                     Color.White,
                     Modifier.semantics { heading() },
                     maxLines = 1,
-                    minSize = 18.sp,
+                    minSize = 15.sp,
                     textAlign = TextAlign.Center,
                 )
                 // A passed level shows the comment it gave the player.

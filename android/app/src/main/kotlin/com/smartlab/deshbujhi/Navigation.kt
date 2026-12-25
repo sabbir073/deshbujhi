@@ -24,6 +24,8 @@ import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.AnnouncementAction
 import com.smartlab.deshbujhi.core.model.AppLink
 import com.smartlab.deshbujhi.feature.classroom.ClassCodeRoute
+import com.smartlab.deshbujhi.feature.classroom.ClassDoorRoute
+import com.smartlab.deshbujhi.feature.classroom.ClassMembersRoute
 import com.smartlab.deshbujhi.feature.classroom.ClassesRoute
 import com.smartlab.deshbujhi.feature.classroom.CreateClassRoute
 import com.smartlab.deshbujhi.feature.classroom.JoinClassRoute
@@ -44,14 +46,15 @@ import com.smartlab.deshbujhi.feature.round.ResultRoute
 import com.smartlab.deshbujhi.feature.round.ReviewRoute
 import com.smartlab.deshbujhi.feature.round.RoundRoute
 import com.smartlab.deshbujhi.feature.settings.AnnouncementRoute
-import com.smartlab.deshbujhi.feature.settings.AnnouncementsRoute
 import com.smartlab.deshbujhi.feature.settings.DeleteAccountRoute
 import com.smartlab.deshbujhi.feature.settings.HelpRoute
+import com.smartlab.deshbujhi.feature.settings.InboxRoute
 import com.smartlab.deshbujhi.feature.settings.LegalRoute
 import com.smartlab.deshbujhi.feature.settings.LegalText
 import com.smartlab.deshbujhi.feature.settings.SettingsRoute
 import com.smartlab.deshbujhi.feature.settings.SourcesRoute
 import com.smartlab.deshbujhi.feature.social.AddFriendRoute
+import com.smartlab.deshbujhi.feature.social.FriendsRoute
 import com.smartlab.deshbujhi.feature.social.OfficeCardRoute
 import com.smartlab.deshbujhi.feature.social.OfficeDirectoryRoute
 import com.smartlab.deshbujhi.feature.social.PlayerRoute
@@ -146,9 +149,13 @@ private data class AddFriend(val code: String? = null) : NavKey
 @Serializable
 private data class DuelInvite(val rivalId: String?) : NavKey
 
-/** One duel, from the invitation to the result. */
+/** One duel, from the invitation to the result. [accept]: the player said yes on its notification. */
 @Serializable
-private data class DuelMatch(val code: String) : NavKey
+private data class DuelMatch(val code: String, val accept: Boolean = false) : NavKey
+
+/** The friends and the requests that wait. */
+@Serializable
+private data object Friends : NavKey
 
 /** A practice of the player's mistakes; [level] 0 draws from every level. */
 @Serializable
@@ -193,6 +200,14 @@ private data class TeacherClass(val classId: String) : NavKey
 @Serializable
 private data class StudentClass(val classId: String) : NavKey
 
+/** Everybody in a class. */
+@Serializable
+private data class ClassMembers(val classId: String) : NavKey
+
+/** A class from a notification; it is not known yet whether the player teaches it or studies in it. */
+@Serializable
+private data class ClassDoor(val classId: String) : NavKey
+
 @Serializable
 private data class InboxMessage(val id: String) : NavKey
 
@@ -200,7 +215,8 @@ private data class InboxMessage(val id: String) : NavKey
  * [link] is the shared link the app was opened with; [onLinkOpened] tells that its screen is shown.
  * [track] notes what the player does, for our own usage figures.
  * [onChangeLanguage] shows the whole app again in the language the player picked.
- * [onHomeReached] tells that the player is past the start screens.
+ * [onHomeAfterRound] tells that the player is back home from a round.
+ * [onPlace] names the duel, player, class or list on screen, so no notification tells of it too.
  */
 @Composable
 fun DeshBujhiNavigation(
@@ -209,6 +225,7 @@ fun DeshBujhiNavigation(
     track: (name: String, props: Map<String, String>) -> Unit,
     onChangeLanguage: (language: String) -> Unit,
     onHomeAfterRound: () -> Unit,
+    onPlace: (AppLink?) -> Unit,
 ) {
     val backStack = rememberNavBackStack(Splash)
 
@@ -235,6 +252,7 @@ fun DeshBujhiNavigation(
     LaunchedEffect(current) {
         if (current is Result) played = true
         if (current is Home && played) onHomeAfterRound()
+        onPlace(current?.place())
     }
     LaunchedEffect(link, atHome) {
         if (link == null || !atHome) return@LaunchedEffect
@@ -245,16 +263,7 @@ fun DeshBujhiNavigation(
             return@LaunchedEffect
         }
         backStack.backToHome()
-        backStack.add(
-            when (link) {
-                is AppLink.Duel -> DuelMatch(link.code)
-                is AppLink.JoinClass -> JoinClass(link.code)
-                is AppLink.Friend -> AddFriend(link.code)
-                AppLink.Daily -> DailyChallenge
-                AppLink.Event -> NationalEvent
-                is AppLink.Round -> Round(link.level, link.round, link.launchId)
-            },
-        )
+        backStack.add(link.screen())
         track("link_opened", mapOf("kind" to link.kind()))
         onLinkOpened()
     }
@@ -315,6 +324,7 @@ fun DeshBujhiNavigation(
                     onEditProfile = { backStack.add(ProfileSetup) },
                     onOpenPlayer = { userId -> backStack.add(Player(userId)) },
                     onAddFriend = { backStack.add(AddFriend()) },
+                    onOpenFriends = { backStack.add(Friends) },
                     onDuel = { userId -> backStack.add(DuelInvite(userId)) },
                     onOpenDuel = { code -> backStack.add(DuelMatch(code)) },
                     onOpenSettings = { backStack.add(Settings) },
@@ -385,8 +395,28 @@ fun DeshBujhiNavigation(
                         classId = key.classId,
                         onBack = { backStack.removeLastOrNull() },
                         onShowCode = { backStack.add(ClassCodeKey(key.classId, created = false)) },
+                        onOpenMembers = { backStack.add(ClassMembers(key.classId)) },
+                        onOpenPlayer = { userId -> backStack.add(Player(userId)) },
                     )
                 }
+            }
+            entry<ClassMembers> { key ->
+                WithMainTabs(tab, goToTab) {
+                    ClassMembersRoute(
+                        classId = key.classId,
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenPlayer = { userId -> backStack.add(Player(userId)) },
+                        onDuel = { userId -> backStack.add(DuelInvite(userId)) },
+                    )
+                }
+            }
+            entry<ClassDoor> { key ->
+                ClassDoorRoute(
+                    classId = key.classId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onTeacher = { backStack.replaceTop(TeacherClass(key.classId)) },
+                    onStudent = { backStack.replaceTop(StudentClass(key.classId)) },
+                )
             }
             entry<StudentClass> { key ->
                 WithMainTabs(tab, goToTab) {
@@ -394,6 +424,8 @@ fun DeshBujhiNavigation(
                         classId = key.classId,
                         onBack = { backStack.removeLastOrNull() },
                         onOpenLevel = { level -> backStack.add(Level(level)) },
+                        onOpenMembers = { backStack.add(ClassMembers(key.classId)) },
+                        onOpenPlayer = { userId -> backStack.add(Player(userId)) },
                     )
                 }
             }
@@ -422,9 +454,10 @@ fun DeshBujhiNavigation(
             }
             entry<Inbox> {
                 WithMainTabs(tab, goToTab) {
-                    AnnouncementsRoute(
+                    InboxRoute(
                         onBack = { backStack.removeLastOrNull() },
-                        onOpen = { id -> backStack.add(InboxMessage(id)) },
+                        onOpenMessage = { id -> backStack.add(InboxMessage(id)) },
+                        onOpenPlace = { place -> backStack.add(place.screen()) },
                     )
                 }
             }
@@ -446,6 +479,17 @@ fun DeshBujhiNavigation(
                     )
                 }
             }
+            entry<Friends> {
+                WithMainTabs(tab, goToTab) {
+                    FriendsRoute(
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenPlayer = { userId -> backStack.add(Player(userId)) },
+                        onAddFriend = { backStack.add(AddFriend()) },
+                        onDuel = { userId -> backStack.add(DuelInvite(userId)) },
+                        onOpenDuel = { code -> backStack.add(DuelMatch(code)) },
+                    )
+                }
+            }
             entry<DuelInvite> { key ->
                 DuelInviteRoute(
                     rivalId = key.rivalId,
@@ -459,6 +503,7 @@ fun DeshBujhiNavigation(
                     code = key.code,
                     onClose = { backStack.removeLastOrNull() },
                     onOpenDuel = { code -> backStack.replaceTop(DuelMatch(code)) },
+                    acceptAtOnce = key.accept,
                 )
             }
             entry<AddFriend> { key ->
@@ -566,7 +611,10 @@ fun DeshBujhiNavigation(
                 }
             }
             entry<NationalEvent> {
-                EventRoute(onClose = { backStack.removeLastOrNull() })
+                EventRoute(
+                    onClose = { backStack.removeLastOrNull() },
+                    onOpenPlayer = { userId -> backStack.add(Player(userId)) },
+                )
             }
             entry<DailyChallenge> {
                 DailyRoute(
@@ -612,7 +660,36 @@ fun DeshBujhiNavigation(
     }
 }
 
+/** The screen a link leads to. */
+private fun AppLink.screen(): NavKey = when (this) {
+    is AppLink.Duel -> DuelMatch(code, accept)
+    is AppLink.JoinClass -> JoinClass(code)
+    is AppLink.Friend -> AddFriend(code)
+    AppLink.Friends -> Friends
+    AppLink.Inbox -> Inbox
+    is AppLink.Player -> Player(userId)
+    is AppLink.Classroom -> ClassDoor(classId)
+    AppLink.Daily -> DailyChallenge
+    AppLink.Event -> NationalEvent
+    is AppLink.Round -> Round(level, round, launchId)
+}
+
+/** What a screen shows that a notification could tell of too. */
+private fun NavKey.place(): AppLink? = when (this) {
+    is DuelMatch -> AppLink.Duel(code)
+    is Player -> AppLink.Player(userId)
+    is TeacherClass -> AppLink.Classroom(classId)
+    is StudentClass -> AppLink.Classroom(classId)
+    is ClassMembers -> AppLink.Classroom(classId)
+    Friends -> AppLink.Friends
+    else -> null
+}
+
 private fun AppLink.kind(): String = when (this) {
+    AppLink.Friends -> "push_friends"
+    AppLink.Inbox -> "push_inbox"
+    is AppLink.Player -> "push_player"
+    is AppLink.Classroom -> "push_class"
     is AppLink.Duel -> "duel"
     is AppLink.JoinClass -> "class"
     is AppLink.Friend -> "friend"
@@ -662,6 +739,9 @@ private fun NavKey.screenName(): String = when (this) {
     is ClassCodeKey -> "class_code"
     is TeacherClass -> "teacher_class"
     is StudentClass -> "student_class"
+    is ClassMembers -> "class_members"
+    is ClassDoor -> "class_door"
+    Friends -> "friends"
     else -> "other"
 }
 

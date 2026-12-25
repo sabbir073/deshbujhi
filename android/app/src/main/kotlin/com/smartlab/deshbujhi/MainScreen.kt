@@ -82,6 +82,7 @@ fun MainScreen(
     onOpenEvent: () -> Unit,
     onEditProfile: () -> Unit,
     onOpenPlayer: (userId: String) -> Unit,
+    onOpenFriends: () -> Unit,
     onAddFriend: () -> Unit,
     onDuel: (userId: String) -> Unit,
     onOpenDuel: (code: String) -> Unit,
@@ -113,6 +114,7 @@ fun MainScreen(
                         onOpenEvent = onOpenEvent,
                         onOpenInbox = onOpenInbox,
                         onOpenMistakes = onOpenMistakes,
+                        onOpenFriends = onOpenFriends,
                         onOpenDuels = onOpenDuels,
                         onOpenClasses = onOpenClasses,
                         onOpenDirectory = onOpenDirectory,
@@ -127,6 +129,7 @@ fun MainScreen(
                     TAB_RANK -> LeaderboardRoute(onOpenPlayer = onOpenPlayer, onAddFriend = onAddFriend, onDuel = onDuel, onOpenDuel = onOpenDuel)
                     else -> ProfileRoute(
                         onEditProfile = onEditProfile,
+                        onOpenFriends = onOpenFriends,
                         onOpenFriendCode = onAddFriend,
                         onOpenSettings = onOpenSettings,
                         onOpenClasses = onOpenClasses,

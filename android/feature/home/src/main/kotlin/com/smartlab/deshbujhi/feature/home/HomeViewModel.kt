@@ -16,6 +16,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -36,8 +37,10 @@ sealed interface HomeUiState {
         val daily: Daily? = null,
         /** The national-day event that runs today. It dresses the whole screen in its colours. */
         val event: Event? = null,
-        /** True when the inbox behind the bell holds a message the player has not opened. */
-        val unreadMessages: Boolean = false,
+        /** How much behind the bell the player has not seen. */
+        val unread: Int = 0,
+        /** Friend requests that wait for the player. */
+        val waitingRequests: Int = 0,
         /** Null while the player has no district, or while it is unknown. */
         val light: HomeLight? = null,
         /** The number of a round of this level the player left while its time runs. */
@@ -71,13 +74,15 @@ class HomeViewModel internal constructor(private val source: HomeSource) : ViewM
             _state.value = stateOf(it, known = null)
             fresh = true
         }
-        // The dot on the bell follows the inbox, wherever a message gets read.
+        // The numbers follow the lists, wherever something is read or answered.
         viewModelScope.launch {
-            source.inbox.collect { inbox ->
-                _state.update { if (it is HomeUiState.Ready) it.copy(unreadMessages = (inbox?.unread ?: 0) > 0) else it }
+            combine(source.inbox, source.notices, source.waitingRequests) { _, _, _ -> }.collect {
+                _state.update { if (it is HomeUiState.Ready) it.copy(unread = unread(), waitingRequests = source.waitingRequests.value) else it }
             }
         }
     }
+
+    private fun unread(): Int = (source.inbox.value?.unread ?: 0) + (source.notices.value?.unread ?: 0)
 
     /** The whole minutes left of the round the player left, or null once its time is over. */
     fun minutesLeft(level: Int): Int? = source.runningMinutes(level)
@@ -90,7 +95,10 @@ class HomeViewModel internal constructor(private val source: HomeSource) : ViewM
             fresh = false
             if (_state.value is HomeUiState.Ready) {
                 loadLight()
-                loadInbox()
+                // The bell and the shortcuts work without their numbers, so a failure here is silent.
+                launch { quietly { source.refreshInbox() } }
+                launch { quietly { source.refreshNotices() } }
+                launch { quietly { source.refreshRequests() } }
             }
         }
     }
@@ -116,7 +124,8 @@ class HomeViewModel internal constructor(private val source: HomeSource) : ViewM
             googleClientId = source.googleClientId,
             daily = data.daily,
             event = data.event,
-            unreadMessages = (source.inbox.value?.unread ?: 0) > 0,
+            unread = unread(),
+            waitingRequests = source.waitingRequests.value,
             light = known?.light,
             runningRound = source.runningRound(level.number),
         )
@@ -132,10 +141,9 @@ class HomeViewModel internal constructor(private val source: HomeSource) : ViewM
         _state.update { if (it is HomeUiState.Ready) it.copy(light = light) else it }
     }
 
-    // The bell works without its dot, so a failure here is silent.
-    private suspend fun loadInbox() {
+    private suspend fun quietly(refresh: suspend () -> Unit) {
         try {
-            source.refreshInbox()
+            refresh()
         } catch (_: AppError) {
         }
     }

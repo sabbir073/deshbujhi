@@ -33,10 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -135,8 +137,10 @@ fun StatTile(
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (iconRes != null) Icon(painterResource(iconRes), null, tint = iconTint, modifier = Modifier.size(24.dp))
-            FittingText(value, DeshTheme.typography.titleLarge, valueColor, maxLines = 1, minSize = 14.sp)
-            FittingText(label, DeshTheme.typography.bodySmall, labelColor, maxLines = 1, minSize = 11.sp)
+            FittingText(value, DeshTheme.typography.titleMedium, valueColor, maxLines = 1, minSize = 13.sp)
+            // Large text needs a second line; at the normal size the tiles stay low.
+            val lines = if (LocalDensity.current.fontScale > 1.3f) 2 else 1
+            FittingText(label, DeshTheme.typography.bodySmall, labelColor, maxLines = lines, minSize = 11.sp, textAlign = TextAlign.Center)
         }
     }
 }

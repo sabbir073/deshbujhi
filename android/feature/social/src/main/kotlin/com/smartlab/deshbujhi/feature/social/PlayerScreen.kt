@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.ButtonPair
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
@@ -103,29 +104,12 @@ private fun Player(state: PlayerUiState.Ready, onBack: () -> Unit, onDuel: (Stri
         topBar = {
             HeroIconButton(DeshIcons.ArrowBack, stringResource(R.string.social_back), onBack)
             Spacer(Modifier.weight(1f))
-            HeroIconButton(DeshIcons.MoreVert, stringResource(R.string.player_more), onClick = { sheet = PlayerSheet.MENU })
+            if (card.relation != Relation.SELF) {
+                HeroIconButton(DeshIcons.MoreVert, stringResource(R.string.player_more), onClick = { sheet = PlayerSheet.MENU })
+            }
         },
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (card.relation != Relation.BLOCKED) {
-                DeshButton(stringResource(R.string.player_duel), { onDuel(card.userId) }, Modifier.weight(1f))
-            }
-            val (label, style) = when (card.relation) {
-                Relation.INCOMING -> R.string.relation_accept_request to DeshButtonStyle.Gold
-                Relation.REQUESTED -> R.string.relation_cancel_request to DeshButtonStyle.Neutral
-                Relation.FRIENDS -> R.string.relation_friends to DeshButtonStyle.Neutral
-                Relation.BLOCKED -> R.string.player_unblock to DeshButtonStyle.Neutral
-                else -> R.string.player_add_friend to DeshButtonStyle.Neutral
-            }
-            DeshButton(
-                text = stringResource(label),
-                onClick = { if (card.relation == Relation.FRIENDS) sheet = PlayerSheet.MENU else viewModel.friendAction() },
-                modifier = Modifier.weight(1f),
-                style = style,
-                enabled = !state.busy,
-                iconRes = DeshIcons.Check.takeIf { card.relation == Relation.FRIENDS },
-            )
-        }
+PlayerButtons(card, state.busy, onDuel, viewModel, onRemoveFriend = { sheet = PlayerSheet.CONFIRM_REMOVE })
         ProfileStats(card)
         card.latestComment?.let { comment ->
             SectionHeader(stringResource(R.string.player_latest_postcard))
@@ -186,6 +170,47 @@ private fun Player(state: PlayerUiState.Ready, onBack: () -> Unit, onDuel: (Stri
         DeshDialog(viewModel::dismissNotice) {
             DialogText(stringResource(title), stringResource(body))
             DeshButton(stringResource(R.string.social_ok), viewModel::dismissNotice, Modifier.fillMaxWidth().padding(top = 8.dp))
+        }
+    }
+}
+
+/** What the two players can do now. Every relation has its own buttons; the own profile has none. */
+@Composable
+private fun PlayerButtons(
+    card: PlayerCard,
+    busy: Boolean,
+    onDuel: (String) -> Unit,
+    viewModel: PlayerViewModel,
+    onRemoveFriend: () -> Unit,
+) {
+    val duel: @Composable (Modifier) -> Unit = { DeshButton(stringResource(R.string.player_duel), { onDuel(card.userId) }, it, enabled = !busy) }
+    when (card.relation) {
+        Relation.SELF -> Unit
+        Relation.BLOCKED ->
+            DeshButton(stringResource(R.string.player_unblock), viewModel::friendAction, Modifier.fillMaxWidth(), DeshButtonStyle.Neutral, enabled = !busy)
+        Relation.INCOMING -> {
+            Text(
+                stringResource(R.string.player_waits, card.displayName),
+                style = DeshTheme.typography.bodyLarge,
+                color = DeshTheme.colors.textPrimary,
+            )
+            ButtonPair { half ->
+                DeshButton(stringResource(R.string.friends_decline), viewModel::removeFriend, half, DeshButtonStyle.Neutral, enabled = !busy)
+                DeshButton(stringResource(R.string.friends_accept), viewModel::friendAction, half, DeshButtonStyle.Success, enabled = !busy)
+            }
+            duel(Modifier.fillMaxWidth())
+        }
+        Relation.NONE -> ButtonPair { half ->
+            duel(half)
+            DeshButton(stringResource(R.string.player_add_friend), viewModel::friendAction, half, DeshButtonStyle.Neutral, enabled = !busy)
+        }
+        Relation.REQUESTED -> ButtonPair { half ->
+            duel(half)
+            DeshButton(stringResource(R.string.relation_cancel_request), viewModel::friendAction, half, DeshButtonStyle.Neutral, enabled = !busy)
+        }
+        Relation.FRIENDS -> ButtonPair { half ->
+            duel(half)
+            DeshButton(stringResource(R.string.player_remove), onRemoveFriend, half, DeshButtonStyle.Neutral, enabled = !busy)
         }
     }
 }
@@ -254,7 +279,7 @@ private fun ReportSheet(onPick: (PlayerReportReason) -> Unit, onDismiss: () -> U
 }
 
 @Composable
-private fun ConfirmDialog(title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+internal fun ConfirmDialog(title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     DeshDialog(onDismiss) {
         DialogText(title, body)
         DeshButton(confirm, onConfirm, Modifier.fillMaxWidth().padding(top = 8.dp), style = DeshButtonStyle.Danger)

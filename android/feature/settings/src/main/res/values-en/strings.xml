@@ -78,7 +78,7 @@
     <string name="sources_disclaimer_game">This is a learning game, not legal advice.</string>
     <string name="sources_disclaimer_change">Laws and rules can change; check the latest with the office concerned.</string>
     <string name="sources_disclaimer_independent">Desh Bujhi is not the app of any political party or government body.</string>
-    <string name="inbox_title">Messages</string>
+    <string name="inbox_title">Notifications</string>
     <string name="inbox_filter_all">All</string>
     <string name="inbox_filter_events">Events</string>
     <string name="inbox_filter_levels">New levels</string>
@@ -86,7 +86,7 @@
     <string name="inbox_today">Today</string>
     <string name="inbox_yesterday">Yesterday</string>
     <string name="inbox_days_ago">%1$s days ago</string>
-    <string name="inbox_empty_title">No messages yet</string>
+    <string name="inbox_empty_title">No notifications yet</string>
     <string name="inbox_empty_body">New levels, special days and important news will show up here.</string>
     <string name="inbox_empty_pill">All caught up</string>
     <string name="inbox_empty_action">Back to home</string>
@@ -121,4 +121,18 @@
     <string name="sources_census_body">Population and Housing Census 2022, Bangladesh Bureau of Statistics</string>
     <string name="sources_weather">Weather</string>
     <string name="sources_weather_body">Data from MET Norway, CC BY 4.0. We draw the sky ourselves.</string>
+    <string name="sources_font">Font</string>
+    <string name="sources_font_body">Noto Serif Bengali, SIL Open Font License 1.1</string>
+    <string name="inbox_filter_players">Friends and duels</string>
+    <string name="inbox_filter_classes">Classes</string>
+    <string name="inbox_accept">Accept</string>
+    <string name="inbox_remove">Remove</string>
+    <string name="inbox_decline">Decline</string>
+    <string name="inbox_open_profile">See profile</string>
+    <string name="inbox_answer_accepted">You are friends now.</string>
+    <string name="inbox_answer_removed">You removed the request.</string>
+    <string name="inbox_answer_declined">You declined the duel.</string>
+    <string name="inbox_problem_offline">No internet. Check the connection and try again.</string>
+    <string name="inbox_problem_full">The friends list is full.</string>
+    <string name="inbox_problem_other">That did not work. Please try again.</string>
 </resources>

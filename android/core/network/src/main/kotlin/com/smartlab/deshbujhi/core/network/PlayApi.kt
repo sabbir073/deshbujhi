@@ -6,6 +6,7 @@ import com.smartlab.deshbujhi.core.network.dto.AttemptDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptOutcomeDto
 import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
 import com.smartlab.deshbujhi.core.network.dto.BadgeListDto
+import com.smartlab.deshbujhi.core.network.dto.ClassMembersDto
 import com.smartlab.deshbujhi.core.network.dto.CreateDuelRequest
 import com.smartlab.deshbujhi.core.network.dto.CreateShareRequest
 import com.smartlab.deshbujhi.core.network.dto.DailyAttemptDto
@@ -30,9 +31,9 @@ import com.smartlab.deshbujhi.core.network.dto.LeagueResultDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
 import com.smartlab.deshbujhi.core.network.dto.LightMapDto
 import com.smartlab.deshbujhi.core.network.dto.LightMoveDto
-import com.smartlab.deshbujhi.core.network.dto.SkyDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
 import com.smartlab.deshbujhi.core.network.dto.MistakeListDto
+import com.smartlab.deshbujhi.core.network.dto.NoticeListDto
 import com.smartlab.deshbujhi.core.network.dto.OfficeListDto
 import com.smartlab.deshbujhi.core.network.dto.PlayerCardDto
 import com.smartlab.deshbujhi.core.network.dto.PlayerReportRequest
@@ -45,6 +46,7 @@ import com.smartlab.deshbujhi.core.network.dto.PushTokenRequest
 import com.smartlab.deshbujhi.core.network.dto.QuestionReportRequest
 import com.smartlab.deshbujhi.core.network.dto.ShareDto
 import com.smartlab.deshbujhi.core.network.dto.ShopDto
+import com.smartlab.deshbujhi.core.network.dto.SkyDto
 import com.smartlab.deshbujhi.core.network.dto.StreakCalendarDto
 import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
 import com.smartlab.deshbujhi.core.network.dto.UploadedPhotoDto
@@ -173,6 +175,14 @@ interface PlayApi {
     @GET("v1/duels/{code}")
     suspend fun duel(@Path("code") code: String): DuelDto
 
+    /** Says yes to an invitation. From then on both have a day to play. */
+    @POST("v1/duels/{code}/accept")
+    suspend fun acceptDuel(@Path("code") code: String): DuelDto
+
+    /** Says no to an invitation, or takes back the player's own. */
+    @POST("v1/duels/{code}/decline")
+    suspend fun declineDuel(@Path("code") code: String)
+
     @POST("v1/duels/{code}/start")
     suspend fun startDuel(@Path("code") code: String): DuelPlayDto
 
@@ -191,6 +201,13 @@ interface PlayApi {
 
     @DELETE("v1/friends/{id}")
     suspend fun removeFriend(@Path("id") userId: String)
+
+    /** What other players and teachers did, the newest first. */
+    @GET("v1/notifications")
+    suspend fun notices(): NoticeListDto
+
+    @POST("v1/notifications/read")
+    suspend fun markNoticesRead()
 
     @GET("v1/badges")
     suspend fun badges(): BadgeListDto
@@ -260,6 +277,9 @@ interface PlayApi {
 
     @GET("v1/classes/{id}")
     suspend fun classRoom(@Path("id") classId: String): com.smartlab.deshbujhi.core.network.dto.ClassRoomDto
+
+    @GET("v1/classes/{id}/members")
+    suspend fun classMembers(@Path("id") classId: String): ClassMembersDto
 
     @GET("v1/classes/{id}/progress")
     suspend fun classReport(@Path("id") classId: String): com.smartlab.deshbujhi.core.network.dto.ClassReportDto

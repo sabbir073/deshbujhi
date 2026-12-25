@@ -2,6 +2,7 @@ package com.smartlab.deshbujhi.feature.round
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.DuelCalls
 import com.smartlab.deshbujhi.core.data.DuelRepository
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Duel
@@ -30,12 +31,15 @@ sealed interface DuelUiState {
         enum class Reason { OFFLINE, GONE, OTHER }
     }
 
-    /** Before the player's part, and after it while the other player has yet to play. */
+    /** Until both said yes, before the player's part, and after it while the other player has yet to play. */
     data class Waiting(
         val duel: Duel,
-        val starting: Boolean = false,
-        val startFailed: Boolean = false,
-    ) : DuelUiState
+        /** An answer or a start is on its way to the server. */
+        val busy: Boolean = false,
+        val problem: Problem? = null,
+    ) : DuelUiState {
+        enum class Problem { START, OFFLINE, OTHER }
+    }
 
     data class Playing(
         val duel: Duel,
@@ -61,14 +65,20 @@ sealed interface DuelUiState {
 
 /** One duel from the invitation to the result. The server keeps the time and marks every answer. */
 @HiltViewModel(assistedFactory = DuelViewModel.Factory::class)
-class DuelViewModel @AssistedInject constructor(
-    @Assisted private val code: String,
-    private val duels: DuelRepository,
+class DuelViewModel internal constructor(
+    private val code: String,
+    /** The player said yes on the notification already. */
+    private var acceptAtOnce: Boolean,
+    private val duels: DuelCalls,
 ) : ViewModel() {
+
+    @AssistedInject
+    internal constructor(@Assisted code: String, @Assisted acceptAtOnce: Boolean, duels: DuelRepository) :
+        this(code, acceptAtOnce, duels as DuelCalls)
 
     @AssistedFactory
     interface Factory {
-        fun create(code: String): DuelViewModel
+        fun create(code: String, acceptAtOnce: Boolean): DuelViewModel
     }
 
     private val _state = MutableStateFlow<DuelUiState>(DuelUiState.Loading)
@@ -77,6 +87,10 @@ class DuelViewModel @AssistedInject constructor(
     /** The code of the duel a rematch opened, until the screen has moved on to it. */
     private val _rematch = MutableStateFlow<String?>(null)
     val rematch: StateFlow<String?> = _rematch.asStateFlow()
+
+    /** True once the player said no or took the duel back: there is nothing left to show. */
+    private val _left = MutableStateFlow(false)
+    val left: StateFlow<Boolean> = _left.asStateFlow()
 
     private var timerJob: Job? = null
 
@@ -95,13 +109,17 @@ class DuelViewModel @AssistedInject constructor(
         }
     }
 
-    /** Looks again while the player waits for the other one to play. */
+    /** Looks again while the player waits for the other one to answer or to play. */
     fun refresh() {
         if (_state.value !is DuelUiState.Waiting) return
         viewModelScope.launch {
-            val fresh = runCatching { duels.duel(code) }.getOrNull() ?: return@launch
-            val waiting = _state.value as? DuelUiState.Waiting ?: return@launch
-            if (!waiting.starting) show(fresh)
+            try {
+                val fresh = duels.duel(code)
+                val waiting = _state.value as? DuelUiState.Waiting ?: return@launch
+                if (!waiting.busy) show(fresh)
+            } catch (_: AppError) {
+                // What is on screen stays; the next look comes soon.
+            }
         }
     }
 
@@ -110,27 +128,58 @@ class DuelViewModel @AssistedInject constructor(
             duel.state != DuelState.OPEN -> _state.value = DuelUiState.Over(duel)
             // The timer is running on the server, so the questions come back at once.
             duel.me.state == DuelSideState.PLAYING -> begin(duels.start(code))
-            else -> _state.value = DuelUiState.Waiting(duel)
+            else -> {
+                _state.value = DuelUiState.Waiting(duel)
+                if (acceptAtOnce && duel.invited) accept()
+                acceptAtOnce = false
+            }
+        }
+    }
+
+    /** Says yes to the invitation. After that both can play. */
+    fun accept() = answerInvitation(allowed = { it.invited }) { show(duels.accept(code)) }
+
+    /** The called player says no; the challenger takes the duel back. */
+    fun decline() = answerInvitation(allowed = { it.invited || it.calling }) {
+        duels.decline(code)
+        _left.value = true
+    }
+
+    private fun answerInvitation(allowed: (Duel) -> Boolean, send: suspend () -> Unit) {
+        val waiting = _state.value as? DuelUiState.Waiting ?: return
+        if (waiting.busy || !allowed(waiting.duel)) return
+        _state.value = waiting.copy(busy = true, problem = null)
+        viewModelScope.launch {
+            try {
+                send()
+            } catch (e: AppError) {
+                when {
+                    // The other player was faster, or the day ran out: show where the duel stands.
+                    e is AppError.Server && e.code in MOVED_ON -> load()
+                    e is AppError.Offline -> _state.value = waiting.copy(problem = DuelUiState.Waiting.Problem.OFFLINE)
+                    else -> _state.value = waiting.copy(problem = DuelUiState.Waiting.Problem.OTHER)
+                }
+            }
         }
     }
 
     fun start() {
         val waiting = _state.value as? DuelUiState.Waiting ?: return
-        if (waiting.starting || !waiting.duel.myTurn) return
-        _state.value = waiting.copy(starting = true, startFailed = false)
+        if (waiting.busy || !waiting.duel.myTurn) return
+        _state.value = waiting.copy(busy = true, problem = null)
         viewModelScope.launch {
             try {
                 begin(duels.start(code))
             } catch (e: AppError) {
-                // Played on another phone, or the day ran out: show where the duel stands.
-                if (e is AppError.Server && (e.code == ErrorCodes.DUEL_PART_DONE || e.code == ErrorCodes.DUEL_OVER)) load()
-                else _state.value = waiting.copy(starting = false, startFailed = true)
+                // Played on another phone, not accepted yet, or the day ran out: show where the duel stands.
+                if (e is AppError.Server && e.code in MOVED_ON) load()
+                else _state.value = waiting.copy(busy = false, problem = DuelUiState.Waiting.Problem.START)
             }
         }
     }
 
-    fun startFailureShown() {
-        _state.update { if (it is DuelUiState.Waiting) it.copy(startFailed = false) else it }
+    fun problemShown() {
+        _state.update { if (it is DuelUiState.Waiting) it.copy(problem = null) else it }
     }
 
     private fun begin(play: DuelPlay) {
@@ -224,6 +273,13 @@ class DuelViewModel @AssistedInject constructor(
     }
 
     private companion object {
+        val MOVED_ON = setOf(
+            ErrorCodes.DUEL_PART_DONE,
+            ErrorCodes.DUEL_OVER,
+            ErrorCodes.DUEL_NOT_ACCEPTED,
+            ErrorCodes.DUEL_ALREADY_ACCEPTED,
+            ErrorCodes.DUEL_NOT_YOURS_TO_ACCEPT,
+        )
         const val TICK_MILLIS = 250L
         const val MILLIS_PER_SECOND = 1000L
         const val TIME_UP_TRIES = 3

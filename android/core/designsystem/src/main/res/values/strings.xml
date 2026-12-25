@@ -8,9 +8,9 @@
     <string name="time_night">রাত %1$s</string>
     <string name="time_whole_hour">%1$sটা</string>
     <string name="state_offline_title">ইন্টারনেট নেই</string>
-    <string name="state_offline_body">রাউন্ড খেলতে সংযোগ লাগে, কারণ টাইমার আর স্কোর সার্ভারে থাকে। সংযোগ ফিরলে আবার চেষ্টা করুন।</string>
+    <string name="state_offline_body">রাউন্ড খেলতে ইন্টারনেট লাগে। নেট এলে আবার চেষ্টা করুন।</string>
     <string name="state_error_title">কিছু একটা ভুল হয়েছে</string>
-    <string name="state_error_body">চিন্তা করবেন না, আপনার অগ্রগতি সেভ আছে। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="state_error_body">চিন্তা নেই, আপনার প্রোগ্রেস সেভ আছে। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="state_retry">আবার চেষ্টা করুন</string>
     <string name="state_loading">লোড হচ্ছে</string>
     <string name="share_sheet_title">শেয়ার করুন</string>
@@ -25,7 +25,7 @@
     <string name="share_sheet_offline">লিংক তৈরি করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
     <string name="share_sheet_text_only">লেখাটুকু পাঠান</string>
     <string name="sky_clear">পরিষ্কার</string>
-    <string name="sky_partly_cloudy">আংশিক মেঘ</string>
+    <string name="sky_partly_cloudy">হালকা মেঘ</string>
     <string name="sky_cloudy">মেঘলা</string>
     <string name="sky_fog">কুয়াশা</string>
     <string name="sky_drizzle">গুঁড়ি বৃষ্টি</string>
@@ -36,7 +36,7 @@
     <string name="sky_windy">জোর হাওয়া</string>
     <string name="sky_heat">কড়া রোদ</string>
     <string name="sky_cold_wave">কনকনে শীত</string>
-    <string name="sky_snow">তুষারপাত</string>
+    <string name="sky_snow">বরফ পড়ছে</string>
     <string name="sky_morning">সকাল</string>
     <string name="sky_noon">দুপুর</string>
     <string name="sky_evening">সন্ধ্যা</string>

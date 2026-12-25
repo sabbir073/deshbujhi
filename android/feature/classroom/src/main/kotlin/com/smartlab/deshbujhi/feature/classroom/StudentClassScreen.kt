@@ -18,9 +18,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,14 +38,16 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.DeshListRow
 import com.smartlab.deshbujhi.core.designsystem.component.DeshProgressBar
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.LevelArt
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
 import com.smartlab.deshbujhi.core.designsystem.component.SectionHeader
-import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Tag
 import com.smartlab.deshbujhi.core.designsystem.isEnglish
 import com.smartlab.deshbujhi.core.designsystem.localDigits
@@ -54,12 +61,17 @@ fun StudentClassRoute(
     onBack: () -> Unit,
     /** Opens a level, to play the work of the class. */
     onOpenLevel: (levelNumber: Int) -> Unit,
+    onOpenMembers: () -> Unit,
+    onOpenPlayer: (userId: String) -> Unit,
     viewModel: StudentClassViewModel = hiltViewModel<StudentClassViewModel, StudentClassViewModel.Factory>(
         key = "student-class-$classId",
         creationCallback = { it.create(classId) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    val left = (state as? StudentClassUiState.Ready)?.left == true
+    LaunchedEffect(left) { if (left) onBack() }
     LifecycleResumeEffect(Unit) {
         viewModel.load()
         onPauseOrDispose { }
@@ -75,23 +87,36 @@ fun StudentClassRoute(
         when (val s = state) {
             StudentClassUiState.Loading -> LoadingScreen()
             is StudentClassUiState.Failed -> if (s.gone) {
-                StateScreen(
-                    pose = MascotPose.Think,
-                    title = stringResource(R.string.class_gone_title),
-                    message = stringResource(R.string.class_gone_body),
-                    actionLabel = stringResource(R.string.class_back),
-                    onAction = onBack,
-                )
+                ClassGone(onBack)
             } else {
                 FailedScreen(s.offline, onRetry = viewModel::load)
             }
-            is StudentClassUiState.Ready -> Room(s, onOpenLevel)
+            is StudentClassUiState.Ready -> Room(s, onOpenLevel, onOpenMembers, onOpenPlayer, onLeave = { leaving = true })
         }
+    }
+
+    if (leaving) {
+        ConfirmDialog(
+            title = stringResource(R.string.class_leave_title),
+            body = stringResource(R.string.class_leave_body),
+            confirmLabel = stringResource(R.string.class_leave_yes),
+            onConfirm = {
+                leaving = false
+                viewModel.leave()
+            },
+            onDismiss = { leaving = false },
+        )
     }
 }
 
 @Composable
-private fun Room(state: StudentClassUiState.Ready, onOpenLevel: (Int) -> Unit) {
+private fun Room(
+    state: StudentClassUiState.Ready,
+    onOpenLevel: (Int) -> Unit,
+    onOpenMembers: () -> Unit,
+    onOpenPlayer: (userId: String) -> Unit,
+    onLeave: () -> Unit,
+) {
     val c = DeshTheme.colors
     val room = state.room
     Column(
@@ -132,6 +157,15 @@ private fun Room(state: StudentClassUiState.Ready, onOpenLevel: (Int) -> Unit) {
             }
         }
 
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface)) {
+            DeshListRow(
+                DeshIcons.Group,
+                stringResource(R.string.class_members),
+                subtitle = stringResource(R.string.class_students_count, localDigits(room.card.students)),
+                onClick = onOpenMembers,
+            ) { RowChevron() }
+        }
+
         SectionHeader(stringResource(R.string.class_board))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (student in room.board) {
@@ -143,12 +177,25 @@ private fun Room(state: StudentClassUiState.Ready, onOpenLevel: (Int) -> Unit) {
                     figureColor = c.textBrand,
                     rank = localDigits(student.rank),
                     highlighted = mine,
+                    onClick = { onOpenPlayer(student.userId) }.takeIf { !mine },
                 )
             }
         }
         if (!room.boardShown) {
             Text(stringResource(R.string.class_board_hidden), style = DeshTheme.typography.caption, color = c.textSecondary)
         }
+        state.problem?.let {
+            Text(it.text(), style = DeshTheme.typography.bodyMedium, color = c.dangerStrong)
+        }
+        DeshButton(
+            stringResource(R.string.class_hub_leave),
+            onLeave,
+            Modifier.fillMaxWidth(),
+            style = DeshButtonStyle.Ghost,
+            size = DeshButtonSize.Medium,
+            enabled = !state.leaving,
+            contentColor = c.dangerStrong,
+        )
     }
 }
 

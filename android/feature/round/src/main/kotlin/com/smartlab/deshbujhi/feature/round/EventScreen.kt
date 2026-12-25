@@ -2,6 +2,7 @@ package com.smartlab.deshbujhi.feature.round
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,9 +28,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -76,11 +79,16 @@ private enum class EventPane { Result, Answers }
 
 /** A special day: its page, the quiz against the clock, and the result. */
 @Composable
-fun EventRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: EventViewModel = hiltViewModel()) {
+fun EventRoute(
+    onClose: () -> Unit,
+    onOpenPlayer: (userId: String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: EventViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // No doyel on a day of remembrance, not even in the dialogs of its quiz.
     CompositionLocalProvider(LocalCalmDay provides (state.event?.art?.calm == true)) {
-        EventStates(state, viewModel, onClose, modifier)
+        EventStates(state, viewModel, onClose, onOpenPlayer, modifier)
     }
 }
 
@@ -93,12 +101,25 @@ private val EventUiState.event: Event?
     }
 
 @Composable
-private fun EventStates(state: EventUiState, viewModel: EventViewModel, onClose: () -> Unit, modifier: Modifier) {
+private fun EventStates(
+    state: EventUiState,
+    viewModel: EventViewModel,
+    onClose: () -> Unit,
+    onOpenPlayer: (String) -> Unit,
+    modifier: Modifier,
+) {
     var pane by rememberSaveable { mutableStateOf(EventPane.Result) }
     var sharing by rememberSaveable { mutableStateOf(false) }
 
     when (val s = state) {
-        is EventUiState.Page -> EventPage(s, onStart = viewModel::start, onStartFailureShown = viewModel::startFailureShown, onClose, modifier)
+        is EventUiState.Page -> EventPage(
+            state = s,
+            onStart = viewModel::start,
+            onStartFailureShown = viewModel::startFailureShown,
+            onClose = onClose,
+            onOpenPlayer = onOpenPlayer,
+            modifier = modifier,
+        )
 
         is EventUiState.Playing -> RoundContent(
             state = s.round.copy(heading = s.event.title()),
@@ -198,6 +219,7 @@ private fun EventPage(
     onStart: () -> Unit,
     onStartFailureShown: () -> Unit,
     onClose: () -> Unit,
+    onOpenPlayer: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val art = state.event.art
@@ -268,7 +290,7 @@ private fun EventPage(
                 Text(intro, style = DeshTheme.typography.bodyLarge, color = DeshTheme.colors.textSecondary)
             }
             LimitedBadgeCard(event)
-            if (art.calm) CalmNumbers(event) else Leaderboard(event, state.player)
+            if (art.calm) CalmNumbers(event) else Leaderboard(event, state.player, onOpenPlayer)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
     }
@@ -330,7 +352,7 @@ private fun CalmNumbers(event: Event) {
 }
 
 @Composable
-private fun Leaderboard(event: Event, player: Player?) {
+private fun Leaderboard(event: Event, player: Player?, onOpenPlayer: (String) -> Unit) {
     val colors = DeshTheme.colors
     Column {
         Text(
@@ -342,17 +364,24 @@ private fun Leaderboard(event: Event, player: Player?) {
         if (event.leaders.isEmpty()) {
             Text(stringResource(R.string.event_leaderboard_empty), style = DeshTheme.typography.bodyMedium, color = colors.textSecondary)
         }
-        event.leaders.forEach { leader -> LeaderRow(event, leader, own = leader.userId == player?.id) }
+        event.leaders.forEach { leader ->
+            LeaderRow(event, leader, own = leader.userId == player?.id, onOpen = { onOpenPlayer(leader.userId) })
+        }
         // A player below the top rows gets a row of their own under them.
         val me = event.me
         if (me != null && player != null && event.leaders.none { it.userId == player.id }) {
-            LeaderRow(event, EventLeader(me.rank, player.id, player.displayName, player.avatar, null, null, me.score), own = true)
+            LeaderRow(
+                event = event,
+                leader = EventLeader(me.rank, player.id, player.displayName, player.avatar, null, null, me.score),
+                own = true,
+                onOpen = { onOpenPlayer(player.id) },
+            )
         }
     }
 }
 
 @Composable
-private fun LeaderRow(event: Event, leader: EventLeader, own: Boolean) {
+private fun LeaderRow(event: Event, leader: EventLeader, own: Boolean, onOpen: () -> Unit) {
     val colors = DeshTheme.colors
     val content = if (own) colors.onGold else colors.textPrimary
     val name = when {
@@ -366,7 +395,9 @@ private fun LeaderRow(event: Event, leader: EventLeader, own: Boolean) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (own) colors.gold else Color.Transparent, Radius.lg)
+            .clip(Radius.lg)
+            .background(if (own) colors.gold else Color.Transparent)
+            .clickable(role = Role.Button, onClick = onOpen)
             .padding(horizontal = if (own) 12.dp else 4.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,

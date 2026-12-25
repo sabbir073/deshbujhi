@@ -54,7 +54,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
@@ -63,6 +66,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.AnswerTile
 import com.smartlab.deshbujhi.core.designsystem.component.AnswerTileState
 import com.smartlab.deshbujhi.core.designsystem.component.Avatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
+import com.smartlab.deshbujhi.core.designsystem.component.ButtonPair
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
@@ -78,6 +82,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.component.StatTile
+import com.smartlab.deshbujhi.core.designsystem.component.StateScreen
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.component.answerTextColor
 import com.smartlab.deshbujhi.core.designsystem.localDigits
@@ -96,7 +101,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * One duel: the invitation, the player's two minutes and the result.
+ * One duel: the invitation and its answer, the player's two minutes and the result.
+ * [acceptAtOnce]: the player said yes on the notification already.
  * [onOpenDuel] moves on to the duel a rematch opened.
  */
 @Composable
@@ -105,14 +111,17 @@ fun DuelRoute(
     onClose: () -> Unit,
     onOpenDuel: (code: String) -> Unit,
     modifier: Modifier = Modifier,
+    acceptAtOnce: Boolean = false,
 ) {
     val viewModel = hiltViewModel<DuelViewModel, DuelViewModel.Factory>(
         key = "duel-$code",
-        creationCallback = { factory -> factory.create(code) },
+        creationCallback = { factory -> factory.create(code, acceptAtOnce) },
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val rematch by viewModel.rematch.collectAsStateWithLifecycle()
     LaunchedEffect(rematch) { rematch?.let(onOpenDuel) }
+    val left by viewModel.left.collectAsStateWithLifecycle()
+    LaunchedEffect(left) { if (left) onClose() }
 
     when (val s = state) {
         DuelUiState.Loading -> PlainPage(modifier) {
@@ -128,8 +137,10 @@ fun DuelRoute(
         is DuelUiState.Waiting -> DuelWaiting(
             state = s,
             onPlay = viewModel::start,
+            onAccept = viewModel::accept,
+            onDecline = viewModel::decline,
             onRefresh = viewModel::refresh,
-            onStartFailureShown = viewModel::startFailureShown,
+            onProblemShown = viewModel::problemShown,
             onClose = onClose,
             modifier = modifier,
         )
@@ -146,12 +157,7 @@ fun DuelRoute(
             if (s.duel.state == DuelState.EXPIRED) {
                 PlainPage(modifier) {
                     DeshTopBar(stringResource(R.string.duel_title), onClose, stringResource(R.string.duel_close), close = true)
-                    MessageScreen(
-                        title = stringResource(R.string.duel_expired_title),
-                        message = stringResource(R.string.duel_expired_body),
-                        actionLabel = stringResource(R.string.round_back),
-                        onAction = onClose,
-                    )
+                    DuelWithoutResult(s, onCallAgain = viewModel::rematch, onClose = onClose)
                 }
             } else {
                 DuelResult(
@@ -163,6 +169,26 @@ fun DuelRoute(
                 )
             }
     }
+}
+
+/** A duel that was turned down, never answered, or not played in time. */
+@Composable
+private fun DuelWithoutResult(state: DuelUiState.Over, onCallAgain: () -> Unit, onClose: () -> Unit) {
+    val duel = state.duel
+    val (title, body) = when {
+        duel.declined -> R.string.duel_declined_title to R.string.duel_declined_body
+        !duel.accepted -> R.string.duel_expired_title to R.string.duel_unanswered_body
+        else -> R.string.duel_expired_title to R.string.duel_expired_body
+    }
+    StateScreen(
+        pose = MascotPose.Think,
+        title = stringResource(title),
+        message = stringResource(if (state.rematchFailed) R.string.duel_problem_other else body),
+        actionLabel = stringResource(R.string.duel_call_again),
+        onAction = onCallAgain,
+        secondaryLabel = stringResource(R.string.round_back),
+        onSecondary = onClose,
+    )
 }
 
 @Composable
@@ -190,8 +216,10 @@ private fun DuelFailed(reason: DuelUiState.Failed.Reason, onRetry: () -> Unit, o
 private fun DuelWaiting(
     state: DuelUiState.Waiting,
     onPlay: () -> Unit,
+    onAccept: () -> Unit,
+    onDecline: () -> Unit,
     onRefresh: () -> Unit,
-    onStartFailureShown: () -> Unit,
+    onProblemShown: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -199,34 +227,46 @@ private fun DuelWaiting(
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val startFailed = stringResource(R.string.duel_start_failed)
-    LaunchedEffect(state.startFailed) {
-        if (state.startFailed) {
-            snackbar.showSnackbar(startFailed)
-            onStartFailureShown()
+    val problem = when (state.problem) {
+        DuelUiState.Waiting.Problem.START -> stringResource(R.string.duel_start_failed)
+        DuelUiState.Waiting.Problem.OFFLINE -> stringResource(R.string.duel_problem_offline)
+        DuelUiState.Waiting.Problem.OTHER -> stringResource(R.string.duel_problem_other)
+        null -> null
+    }
+    LaunchedEffect(problem) {
+        if (problem != null) {
+            snackbar.showSnackbar(problem)
+            onProblemShown()
         }
     }
-    // The result arrives when the other player finishes; look for it now and then.
-    LaunchedEffect(duel.myTurn) {
-        while (!duel.myTurn) {
-            delay(REFRESH_MILLIS)
-            onRefresh()
+    // The yes and the result come from the other player; look for them now and then, only while on screen.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val lookEvery = if (duel.accepted) REFRESH_MILLIS else ANSWER_REFRESH_MILLIS
+    LaunchedEffect(lifecycle, duel.myTurn, lookEvery) {
+        if (duel.myTurn) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(lookEvery)
+                onRefresh()
+            }
         }
     }
 
     val rival = duel.opponent.displayName
     val label = stringResource(
         when {
-            !duel.myTurn -> R.string.duel_wait_label
-            duel.sent -> R.string.duel_sent_label
-            else -> R.string.duel_invited_label
+            duel.calling -> R.string.duel_sent_label
+            duel.invited -> R.string.duel_invited_label
+            duel.myTurn -> R.string.duel_ready_label
+            else -> R.string.duel_wait_label
         },
     )
     val body = when {
+        duel.calling -> stringResource(R.string.duel_calling_body, rival)
+        duel.invited -> stringResource(R.string.duel_invited_body, rival)
         !duel.myTurn -> stringResource(R.string.duel_wait_body, rival)
         duel.opponent.state == DuelSideState.DONE -> stringResource(R.string.duel_their_turn_done_body, rival)
-        duel.sent -> stringResource(R.string.duel_sent_body, rival)
-        else -> stringResource(R.string.duel_invited_body, rival)
+        else -> stringResource(R.string.duel_ready_body)
     }
     val linkCopied = stringResource(R.string.duel_link_copied)
     val copyLink = stringResource(R.string.duel_copy_link)
@@ -238,37 +278,48 @@ private fun DuelWaiting(
     DuelPage(
         title = label,
         duel = duel,
-        myLine = stringResource(if (duel.myTurn) R.string.duel_ready else R.string.duel_done),
+        myLine = stringResource(
+            when {
+                duel.invited -> R.string.duel_not_answered
+                duel.me.state == DuelSideState.DONE -> R.string.duel_done
+                else -> R.string.duel_ready
+            },
+        ),
         rivalLine = stringResource(
-            when (duel.opponent.state) {
-                DuelSideState.WAITING -> R.string.duel_waiting
-                DuelSideState.PLAYING -> R.string.duel_playing
-                DuelSideState.DONE -> R.string.duel_done
+            when {
+                duel.calling -> R.string.duel_not_answered
+                duel.opponent.state == DuelSideState.PLAYING -> R.string.duel_playing
+                duel.opponent.state == DuelSideState.DONE -> R.string.duel_done
+                else -> R.string.duel_ready
             },
         ),
         snackbar = snackbar,
         onClose = onClose,
         modifier = modifier,
         footer = {
-            if (duel.myTurn) {
-                DeshButton(stringResource(R.string.duel_play_now), onPlay, Modifier.fillMaxWidth(), enabled = !state.starting)
-            } else {
-                DeshButton(stringResource(R.string.duel_ok), onClose, Modifier.fillMaxWidth())
-            }
-            // Only the one who sent the duel has someone to call.
-            if (duel.sent && duel.opponent.state == DuelSideState.WAITING) {
-                DeshButton(
-                    stringResource(R.string.duel_send_link),
-                    { sharing = true },
-                    Modifier.fillMaxWidth(),
-                    style = DeshButtonStyle.Neutral,
-                    iconRes = DeshIcons.Share,
-                )
+            when {
+                duel.invited -> ButtonPair { half ->
+                    DeshButton(stringResource(R.string.duel_decline), onDecline, half, style = DeshButtonStyle.Neutral, enabled = !state.busy)
+                    DeshButton(stringResource(R.string.duel_accept), onAccept, half, enabled = !state.busy)
+                }
+                duel.calling -> {
+                    DeshButton(stringResource(R.string.duel_send_link), { sharing = true }, Modifier.fillMaxWidth(), iconRes = DeshIcons.Share)
+                    DeshButton(
+                        stringResource(R.string.duel_cancel),
+                        onDecline,
+                        Modifier.fillMaxWidth(),
+                        style = DeshButtonStyle.Neutral,
+                        enabled = !state.busy,
+                    )
+                }
+                duel.myTurn -> DeshButton(stringResource(R.string.duel_play_now), onPlay, Modifier.fillMaxWidth(), enabled = !state.busy)
+                else -> DeshButton(stringResource(R.string.duel_ok), onClose, Modifier.fillMaxWidth())
             }
         },
     ) {
         Text(body, style = DeshTheme.typography.bodyLarge, color = DeshTheme.colors.textPrimary)
-        SurfaceCard(
+        // Only the one who called has someone to send the link to.
+        if (duel.calling) SurfaceCard(
             Modifier.fillMaxWidth().semantics { contentDescription = copyLink },
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
             onClick = {
@@ -510,7 +561,7 @@ private fun ProgressRow(side: DuelSide, name: String, total: Int) {
             color = colors.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(56.dp),
+            modifier = Modifier.weight(1f),
         )
         repeat(total) { index ->
             when (side.marks.getOrNull(index)) {
@@ -613,3 +664,4 @@ private val CardShape = RoundedCornerShape(20.dp)
 private const val SECONDS_PER_MINUTE = 60
 private const val LAST_SECONDS = 20L
 private const val REFRESH_MILLIS = 15_000L
+private const val ANSWER_REFRESH_MILLIS = 5_000L

@@ -1,6 +1,8 @@
 package com.smartlab.deshbujhi.core.data
 
 import com.smartlab.deshbujhi.core.model.ClassCard
+import com.smartlab.deshbujhi.core.model.ClassMember
+import com.smartlab.deshbujhi.core.model.ClassMembers
 import com.smartlab.deshbujhi.core.model.ClassReport
 import com.smartlab.deshbujhi.core.model.ClassRoom
 import com.smartlab.deshbujhi.core.model.ClassStudent
@@ -12,6 +14,7 @@ import com.smartlab.deshbujhi.core.network.PlayApi
 import com.smartlab.deshbujhi.core.network.apiCall
 import com.smartlab.deshbujhi.core.network.dto.ClassCardDto
 import com.smartlab.deshbujhi.core.network.dto.ClassChangeRequest
+import com.smartlab.deshbujhi.core.network.dto.ClassMemberDto
 import com.smartlab.deshbujhi.core.network.dto.ClassStudentDto
 import com.smartlab.deshbujhi.core.network.dto.ClassWorkDto
 import com.smartlab.deshbujhi.core.network.dto.ClassWorkRequest
@@ -57,6 +60,12 @@ class ClassRepository @Inject internal constructor(
             boardShown = dto.boardShown,
             board = dto.board.map { it.toModel() },
         )
+    }
+
+    /** Everybody in the class, for its teacher and its students. */
+    suspend fun members(classId: String): ClassMembers {
+        val dto = apiCall { api.classMembers(classId) }
+        return ClassMembers(dto.teacher.toModel(), dto.members.map { it.toModel() })
     }
 
     suspend fun report(classId: String): ClassReport {
@@ -107,6 +116,16 @@ class ClassRepository @Inject internal constructor(
         apiCall { api.deleteClass(classId) }
     }
 }
+
+private fun ClassMemberDto.toModel() = ClassMember(
+    userId = userId,
+    username = username,
+    displayName = displayName,
+    avatar = avatar,
+    frame = frame?.takeIf { it.isNotBlank() },
+    level = level,
+    relation = relationOf(relation),
+)
 
 private fun ClassCardDto.toModel() = ClassCard(
     id = id,

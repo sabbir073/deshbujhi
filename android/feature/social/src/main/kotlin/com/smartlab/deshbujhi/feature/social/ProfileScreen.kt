@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -46,12 +47,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smartlab.deshbujhi.core.designsystem.CappedFontScale
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.BadgeStamp
+import com.smartlab.deshbujhi.core.designsystem.component.CountBadge
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshListRow
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
@@ -92,6 +95,7 @@ import java.time.temporal.TemporalAdjusters
 @Composable
 fun ProfileRoute(
     onEditProfile: () -> Unit,
+    onOpenFriends: () -> Unit,
     onOpenFriendCode: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenClasses: () -> Unit,
@@ -107,6 +111,7 @@ fun ProfileRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val extras by viewModel.extras.collectAsStateWithLifecycle()
+    val waiting by viewModel.waitingRequests.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load() }
 
     Box(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
@@ -122,10 +127,11 @@ fun ProfileRoute(
                 onOpenCollection = onOpenCollection,
                 onOpenStreak = onOpenStreak,
                 links = listOf(
+                    ProfileLink(R.string.friends_title, DeshIcons.Group, onOpenFriends, waiting),
+                    ProfileLink(R.string.profile_classes, DeshIcons.School, onOpenClasses),
+                    ProfileLink(R.string.profile_friend_code, DeshIcons.PersonAdd, onOpenFriendCode),
                     ProfileLink(R.string.profile_map, DeshIcons.LocationOn, onOpenMap),
                     ProfileLink(R.string.profile_change_district, DeshIcons.Edit, onChangeDistrict),
-                    ProfileLink(R.string.profile_friend_code, DeshIcons.PersonAdd, onOpenFriendCode),
-                    ProfileLink(R.string.profile_classes, DeshIcons.School, onOpenClasses),
                     ProfileLink(R.string.shop_title, DeshIcons.PaidFilled, onOpenShop),
                     ProfileLink(R.string.col_mistakes, DeshIcons.Quiz, onOpenMistakes),
                     ProfileLink(R.string.profile_settings, DeshIcons.Settings, onOpenSettings),
@@ -160,6 +166,8 @@ private fun Profile(
         },
     ) {
         ProfileStats(card, onStreak = onOpenStreak, onCollection = onOpenCollection, onRank = onOpenRank)
+        // Friends and classes stand high up, where nobody has to look for them.
+        LinkCard(links.take(PEOPLE_LINKS))
         extras.board?.let { LeagueCard(it, onOpenRank) }
         if (extras.postcards.isNotEmpty()) {
             SectionHeader(
@@ -206,7 +214,7 @@ private fun Profile(
                 repeat(BADGES_SHOWN - extras.badges.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        LinkCard(links)
+        LinkCard(links.drop(PEOPLE_LINKS))
         DeshButton(stringResource(R.string.profile_share), { sharing = true }, Modifier.fillMaxWidth().padding(top = 4.dp))
     }
 }
@@ -234,25 +242,44 @@ internal fun ProfileStats(
     onRank: (() -> Unit)? = null,
 ) {
     val colors = DeshTheme.colors
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile(
-            localGrouped(card.xp), stringResource(R.string.profile_stat_xp), Modifier.weight(1f),
-            iconRes = DeshIcons.BoltFilled, iconTint = colors.textBrand, onClick = onRank,
-        )
-        StatTile(
-            localDigits(card.streakCurrent), stringResource(R.string.profile_stat_streak), Modifier.weight(1f),
-            iconRes = DeshIcons.LocalFireDepartmentFilled, iconTint = colors.coral, onClick = onStreak,
-        )
-        StatTile(
-            localDigits(card.badges), stringResource(R.string.profile_stat_badges), Modifier.weight(1f),
-            iconRes = DeshIcons.WorkspacePremiumFilled, iconTint = colors.goldStrong, onClick = onCollection,
-        )
-        StatTile(
-            localDigits(card.offices), stringResource(R.string.profile_stat_offices), Modifier.weight(1f),
-            iconRes = DeshIcons.StyleFilled, iconTint = colors.textBrand, onClick = onCollection,
-        )
+    val tiles = listOf<@Composable (Modifier) -> Unit>(
+        {
+            StatTile(
+                localGrouped(card.xp), stringResource(R.string.profile_stat_xp), it,
+                iconRes = DeshIcons.BoltFilled, iconTint = colors.textBrand, onClick = onRank,
+            )
+        },
+        {
+            StatTile(
+                localDigits(card.streakCurrent), stringResource(R.string.profile_stat_streak), it,
+                iconRes = DeshIcons.LocalFireDepartmentFilled, iconTint = colors.coral, onClick = onStreak,
+            )
+        },
+        {
+            StatTile(
+                localDigits(card.badges), stringResource(R.string.profile_stat_badges), it,
+                iconRes = DeshIcons.WorkspacePremiumFilled, iconTint = colors.goldStrong, onClick = onCollection,
+            )
+        },
+        {
+            StatTile(
+                localDigits(card.offices), stringResource(R.string.profile_stat_offices), it,
+                iconRes = DeshIcons.StyleFilled, iconTint = colors.textBrand, onClick = onCollection,
+            )
+        },
+    )
+    // With large text four in a row leave no room for the words.
+    val perRow = if (LocalDensity.current.fontScale > LARGE_TEXT) 2 else tiles.size
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        tiles.chunked(perRow).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { tile -> tile(Modifier.weight(1f)) }
+            }
+        }
     }
 }
+
+private const val LARGE_TEXT = 1.3f
 
 /** Where the player stands in their league this week. */
 @Composable
@@ -327,12 +354,23 @@ private fun WeekStrip(calendar: StreakCalendar, onClick: () -> Unit) {
 }
 
 /** One named row of the profile that opens another part of the app. */
-private class ProfileLink(val label: Int, val icon: Int, val onOpen: () -> Unit)
+private class ProfileLink(
+    val label: Int,
+    val icon: Int,
+    val onOpen: () -> Unit,
+    /** How many things wait there. */
+    val waiting: Int = 0,
+)
 
 @Composable
 private fun LinkCard(links: List<ProfileLink>) {
     Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(Radius.lg).background(DeshTheme.colors.surface).padding(vertical = 4.dp)) {
-        links.forEach { link -> DeshListRow(link.icon, stringResource(link.label), onClick = link.onOpen) { RowChevron() } }
+        links.forEach { link ->
+            DeshListRow(link.icon, stringResource(link.label), onClick = link.onOpen) {
+                if (link.waiting > 0) CountBadge(link.waiting, stringResource(R.string.friends_waiting, localDigits(link.waiting)))
+                RowChevron()
+            }
+        }
     }
 }
 
@@ -386,31 +424,37 @@ private fun ProfileScene(card: PlayerCard) {
             Modifier.align(Alignment.TopCenter).offset(y = sunY - sun),
             frame = FrameArt.of(card.frame),
         )
-        Column(
-            modifier = Modifier.align(Alignment.TopCenter).offset(y = ground + 10.dp).padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            FittingText(
-                card.displayName,
-                DeshTheme.typography.display,
-                Color.White,
-                Modifier.semantics { heading() },
-                maxLines = 1,
-                minSize = 22.sp,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                listOfNotNull("@${card.username}", localName(card.districtBn, card.districtEn)).joinToString(", "),
-                style = DeshTheme.typography.bodyMedium,
-                color = DeshTheme.colors.onBrandMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        // The ground has a fixed height, so the name grows only as far as it fits.
+        CappedFontScale {
+            Column(
+                modifier = Modifier.align(Alignment.TopCenter).offset(y = ground + 10.dp).padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                FittingText(
+                    card.displayName,
+                    DeshTheme.typography.display,
+                    Color.White,
+                    Modifier.semantics { heading() },
+                    maxLines = 1,
+                    minSize = 16.sp,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    listOfNotNull("@${card.username}", localName(card.districtBn, card.districtEn)).joinToString(", "),
+                    style = DeshTheme.typography.bodyMedium,
+                    color = DeshTheme.colors.onBrandMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
 
 private const val BADGES_SHOWN = 4
+
+/** The links to other people, shown over the rest: friends and classes. */
+private const val PEOPLE_LINKS = 2
 private val KiteCoral = Color(0xFFF27660)
 private val KiteBrand = Color(0xFF4326E8)
 private val SHEET_OVERLAP = 40.dp

@@ -217,7 +217,7 @@ private fun ClockText(clock: QuizClock, alarmNote: String?, color: Color, compac
     Column(Modifier.padding(start = 24.dp)) {
         Text(
             time,
-            style = DeshTheme.typography.timer.let { if (compact) it.copy(fontSize = 42.sp, lineHeight = 48.sp) else it },
+            style = DeshTheme.typography.timer.let { if (compact) it.copy(fontSize = 26.sp, lineHeight = 34.sp) else it },
             color = color,
             maxLines = 1,
             modifier = Modifier

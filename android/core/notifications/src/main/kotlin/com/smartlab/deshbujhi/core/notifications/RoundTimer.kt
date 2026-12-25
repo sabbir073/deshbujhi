@@ -258,11 +258,12 @@ internal class RoundTimerReceiver : BroadcastReceiver() {
 }
 
 /** Brings the app back as the player left it, or on the place that [opens] names. */
-internal fun openApp(context: Context, opens: String? = null): PendingIntent? =
+internal fun openApp(context: Context, opens: String? = null, accept: Boolean = false): PendingIntent? =
     context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
         it.putExtra(AppLink.PUSH_OPENS, opens)
+        it.putExtra(AppLink.PUSH_ACCEPT, accept)
         // Intents that differ in their extras only need a number of their own.
-        PendingIntent.getActivity(context, opens.hashCode(), it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        PendingIntent.getActivity(context, "$opens:$accept".hashCode(), it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
 internal fun mayNotify(context: Context): Boolean {

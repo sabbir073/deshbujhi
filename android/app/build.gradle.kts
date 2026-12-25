@@ -25,7 +25,7 @@ val sentryDsn = providers.gradleProperty("deshbujhi.sentryDsn").getOrElse("")
 
 // The version players see. Play needs a number that grows with every upload; it is
 // worked out from the name, so the two can never disagree: 1.4.2 becomes 10402.
-val appVersionName = "0.4.0"
+val appVersionName = "0.5.0"
 val appVersionCode = appVersionName.split(".").map(String::toInt).let { (major, minor, patch) ->
     require(minor < 100 && patch < 100) { "minor and patch must stay under 100" }
     major * 10_000 + minor * 100 + patch

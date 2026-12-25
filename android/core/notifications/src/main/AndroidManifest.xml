@@ -13,6 +13,11 @@
             android:name=".RoundTimerReceiver"
             android:exported="false" />
 
+        <!-- The buttons of a notification that answer without opening the app. -->
+        <receiver
+            android:name=".NoticeAnswerReceiver"
+            android:exported="false" />
+
         <service
             android:name=".PushService"
             android:exported="false">

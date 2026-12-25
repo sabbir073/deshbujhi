@@ -112,6 +112,7 @@ private val Credits = listOf(
     OfficialSource(DeshIcons.LocationOn, R.string.sources_borders, R.string.sources_borders_body, "www.geoboundaries.org"),
     OfficialSource(DeshIcons.Group, R.string.sources_census, R.string.sources_census_body, "bbs.gov.bd"),
     OfficialSource(DeshIcons.Visibility, R.string.sources_weather, R.string.sources_weather_body, "www.met.no/en"),
+    OfficialSource(DeshIcons.MenuBook, R.string.sources_font, R.string.sources_font_body, "openfontlicense.org"),
 )
 
 @Composable

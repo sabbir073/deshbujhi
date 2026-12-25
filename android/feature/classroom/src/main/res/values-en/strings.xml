@@ -4,7 +4,7 @@
     <string name="class_back">Back</string>
     <string name="class_problem_offline">No internet. Please try again.</string>
     <string name="class_problem_other">That did not work. Please try again.</string>
-    <string name="class_students_count">%1$s students</string>
+    <string name="class_students_count">Students: %1$s</string>
     <string name="class_teacher_line">Teacher: %1$s · %2$s students</string>
     <string name="class_hub_empty_title">Learn with your class</string>
     <string name="class_hub_empty_body">Join a class with the code your teacher gave you, or open a class for your own students.</string>
@@ -114,4 +114,17 @@
     <string name="class_board_hidden">Your teacher keeps the class board off, so you see only your own score.</string>
     <string name="class_gone_title">This class is gone</string>
     <string name="class_gone_body">The teacher closed the class, or you are no longer in it.</string>
+    <string name="class_members">Everybody in the class</string>
+    <string name="class_teacher">Teacher</string>
+    <string name="class_member_profile">See profile</string>
+    <string name="class_member_remove">Remove from the class</string>
+    <string name="class_member_you">%1$s (you)</string>
+    <string name="class_member_level">Level %1$s</string>
+    <string name="class_member_requested">Level %1$s · request sent</string>
+    <string name="class_member_add">Add</string>
+    <string name="class_member_accept">Accept</string>
+    <string name="class_member_duel">Call %1$s to a duel</string>
+    <string name="class_member_more">More</string>
+    <string name="class_manage_open">Manage</string>
+    <string name="class_manage_students">See and remove students</string>
 </resources>

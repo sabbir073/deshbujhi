@@ -1,16 +1,15 @@
 package com.smartlab.deshbujhi.core.notifications
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.Context
-import androidx.core.app.NotificationManagerCompat
+import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
-import com.google.firebase.messaging.FirebaseMessaging
-import com.smartlab.deshbujhi.core.data.AppLanguage
+import com.smartlab.deshbujhi.core.data.FriendsRepository
+import com.smartlab.deshbujhi.core.data.NoticeRepository
 import com.smartlab.deshbujhi.core.data.PushTokenRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
+import com.smartlab.deshbujhi.core.model.NoticeKind
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -18,7 +17,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -28,20 +26,30 @@ import kotlinx.coroutines.launch
  */
 @Singleton
 class PushRegistrar @Inject internal constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val config: PushConfig,
     private val session: SessionRepository,
     private val tokens: PushTokenRepository,
+    private val notices: NoticeRepository,
+    private val friends: FriendsRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var started = false
 
-    /** Called once when the app starts. Does nothing in a build that has no Firebase project. */
-    fun start() {
-        if (started || !config.isSet) return
-        started = true
+    private val sender = PushTokenSender(
+        token = { firebaseToken(context) },
+        send = tokens::send,
+        warn = { Log.w(LOG_TAG, it) },
+        later = { PushTokenWorker.enqueue(context) },
+    )
 
-        if (FirebaseApp.getApps(context).isEmpty()) {
+    /** Called once when the app starts. Without a Firebase project no push arrives, and the rest works. */
+    fun start() {
+        if (started) return
+        started = true
+        NoticeChannel.createAll(context)
+
+        if (config.isSet && FirebaseApp.getApps(context).isEmpty()) {
             val options = FirebaseOptions.Builder()
                 .setProjectId(config.projectId)
                 .setApplicationId(config.appId)
@@ -50,39 +58,41 @@ class PushRegistrar @Inject internal constructor(
                 .build()
             FirebaseApp.initializeApp(context, options)
         }
-        createChannel()
 
         scope.launch {
-            session.player.map { it?.id }.distinctUntilChanged().filterNotNull().collect {
-                FirebaseMessaging.getInstance().token.addOnSuccessListener(::register)
+            var before: String? = null
+            session.player.map { it?.id }.distinctUntilChanged().collect { player ->
+                // What the shade and the bell tell belongs to the player who left.
+                if (before != null) {
+                    notices.forget()
+                    friends.forget()
+                }
+                before = player
+                if (player != null && config.isSet) launch { sender.register() }
             }
         }
     }
 
-    /** Sends the address to the server. A failure waits for the next start of the app. */
+    /** The push service gave this install a new address. */
     internal fun register(token: String) {
+        scope.launch { sender.register(token) }
+    }
+
+    internal suspend fun tryAgain(): Boolean = sender.attempt()
+
+    /** A push told of something new, so the bell and the count of requests are read again. */
+    internal fun arrived(kind: NoticeKind) {
         scope.launch {
             try {
-                tokens.send(token)
+                notices.refresh()
+                if (kind == NoticeKind.FRIEND_REQUEST) friends.friends()
             } catch (_: AppError) {
-                // Offline, or not signed in yet.
+                // The next look at the home screen reads them.
             }
         }
     }
 
-    /** The channel pushes arrive in. The server names the same one. */
-    private fun createChannel() {
-        val texts = AppLanguage.wrap(context)
-        NotificationManagerCompat.from(context).createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                texts.getString(R.string.push_channel_name),
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply { description = texts.getString(R.string.push_channel_description) },
-        )
-    }
-
-    internal companion object {
-        const val CHANNEL_ID = "messages"
+    private companion object {
+        const val LOG_TAG = "Push"
     }
 }

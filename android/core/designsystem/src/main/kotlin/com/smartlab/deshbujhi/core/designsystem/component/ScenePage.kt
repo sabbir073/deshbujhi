@@ -199,7 +199,7 @@ fun FittingText(
     color: Color,
     modifier: Modifier = Modifier,
     maxLines: Int = 2,
-    minSize: TextUnit = 26.sp,
+    minSize: TextUnit = 16.sp,
     textAlign: TextAlign = TextAlign.Start,
 ) {
     BasicText(
@@ -208,8 +208,8 @@ fun FittingText(
         style = style.copy(color = color, textAlign = textAlign, lineHeight = HEADLINE_LINE_HEIGHT),
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
-        autoSize = TextAutoSize.StepBased(minFontSize = minSize, maxFontSize = style.fontSize, stepSize = 2.sp),
+        autoSize = TextAutoSize.StepBased(minFontSize = minOf(minSize.value, style.fontSize.value).sp, maxFontSize = style.fontSize, stepSize = 1.sp),
     )
 }
 
-private val HEADLINE_LINE_HEIGHT = 1.14.em
+private val HEADLINE_LINE_HEIGHT = 1.35.em
