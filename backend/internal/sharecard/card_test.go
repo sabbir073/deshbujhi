@@ -11,6 +11,10 @@ import (
 
 // Set SHARECARD_OUT to a folder to look at the pictures this test draws.
 func TestDraw(t *testing.T) {
+	lit := map[int]int{}
+	for id := 1; id <= 64; id++ {
+		lit[id] = id * 37 % 101
+	}
 	cards := map[string]Card{
 		"round": {Scene: 1, Avatar: "rafi", Name: "মাহেদী হাসান", Title: "লেভেল ৩, রাউন্ড ২ পাস!", Big: "৯/১০", Line: "আপনি কতটা পারবেন?", Stars: 2},
 		"long": {
@@ -19,6 +23,10 @@ func TestDraw(t *testing.T) {
 			Line:  "পণ্য কিনে ঠকলে, ওজনে কম পেলে বা মেয়াদ পেরোনো জিনিস পেলে এখানে অভিযোগ করা যায়। অভিযোগ প্রমাণ হলে জরিমানার একটি অংশ অভিযোগকারী পান।",
 		},
 		"empty": {Scene: 99, Stars: -1},
+		"map": {
+			Avatar: "rafi", Name: "মাহেদী হাসান", Title: "দেশ আলোয় ভরে উঠছে", Big: "ঢাকা: আমার আলো ১,২৪০",
+			Line: "প্রতিটি সঠিক উত্তরে জেলা আলোকিত হয়।", Map: &Map{Percent: lit, Mine: 18},
+		},
 	}
 	sizes := map[Format][2]int{Wide: {1200, 630}, Square: {1080, 1080}}
 	for name, card := range cards {

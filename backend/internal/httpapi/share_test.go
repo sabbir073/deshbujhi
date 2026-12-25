@@ -101,6 +101,7 @@ func TestShareOtherThings(t *testing.T) {
 		t.Fatal(err)
 	}
 	env.page(t, env.sharePath(t, token, CreateShareRequestKindOffice, "helpline"), http.StatusOK, "তথ্য সেবা")
+	env.page(t, env.sharePath(t, token, CreateShareRequestKindMap, ""), http.StatusOK, "দেশ আলোয় ভরে উঠছে")
 	for kind, ref := range map[CreateShareRequestKind]string{
 		CreateShareRequestKindRound:  uuid.NewString(),
 		CreateShareRequestKindDaily:  "",

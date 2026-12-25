@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/sabbir073/deshbujhi/backend/internal/game"
+	"github.com/sabbir073/deshbujhi/backend/internal/sharecard"
 	"github.com/sabbir073/deshbujhi/backend/internal/store"
 )
 
@@ -33,6 +34,8 @@ type shareContent struct {
 	Line  string `json:"line,omitempty"`
 	// Stars is nil when what is shared has none.
 	Stars *int `json:"stars,omitempty"`
+	// Map is the map of light as it was when it was shared.
+	Map *sharecard.Map `json:"map,omitempty"`
 }
 
 var errNothingToShare = errors.New("nothing to share")
@@ -218,6 +221,33 @@ func (s *Server) shareContent(ctx context.Context, q *store.Queries, userID uuid
 		content.Big = words.pick(days+" দিন", days+" days")
 		content.Line = words.pick("প্রতিদিন একটু করে দেশকে জানছি।", "Learning about the country a little every day.")
 		return content, strconv.Itoa(int(profile.StreakCurrent)), nil
+
+	case CreateShareRequestKindMap:
+		lights, err := s.game.Map(ctx, userID)
+		if err != nil {
+			return content, "", err
+		}
+		picture := sharecard.Map{Percent: make(map[int]int, len(lights.Districts))}
+		for _, d := range lights.Districts {
+			percent := int(d.Progress * 100)
+			if d.Lights > 0 {
+				percent = 100
+			}
+			picture.Percent[int(d.DistrictID)] = percent
+		}
+		content.Title = words.pick("দেশ আলোয় ভরে উঠছে", "The country is filling with light")
+		content.Line = words.pick("প্রতিটি সঠিক উত্তরে জেলা আলোকিত হয়।", "Every right answer lights up a district.")
+		if lights.DistrictID != nil {
+			picture.Mine = int(*lights.DistrictID)
+			district, err := q.GetSharedDistrict(ctx, *lights.DistrictID)
+			if err != nil {
+				return content, "", err
+			}
+			total := words.grouped(int64(lights.MyTotal))
+			content.Big = words.pick(district.NameBn+": আমার আলো "+total, "My light for "+district.NameEn+": "+total)
+		}
+		content.Map = &picture
+		return content, "", nil
 
 	default: // The profile.
 		content.Title = words.pick("দেশ বুঝি খেলছি!", "I play Desh Bujhi!")

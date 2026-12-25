@@ -84,6 +84,11 @@ FROM duels d
 WHERE d.code = sqlc.arg(code)
   AND d.settled_at IS NOT NULL;
 
+-- name: GetSharedDistrict :one
+SELECT name_bn, name_en
+FROM districts
+WHERE id = $1;
+
 -- name: GetSharedProfile :one
 SELECT current_level, xp_total, streak_current
 FROM profiles

@@ -174,6 +174,24 @@ func (q *Queries) GetSharedDaily(ctx context.Context, arg GetSharedDailyParams) 
 	return i, err
 }
 
+const getSharedDistrict = `-- name: GetSharedDistrict :one
+SELECT name_bn, name_en
+FROM districts
+WHERE id = $1
+`
+
+type GetSharedDistrictRow struct {
+	NameBn string
+	NameEn string
+}
+
+func (q *Queries) GetSharedDistrict(ctx context.Context, id int16) (GetSharedDistrictRow, error) {
+	row := q.db.QueryRow(ctx, getSharedDistrict, id)
+	var i GetSharedDistrictRow
+	err := row.Scan(&i.NameBn, &i.NameEn)
+	return i, err
+}
+
 const getSharedDuel = `-- name: GetSharedDuel :one
 SELECT cardinality(d.question_ids)::int AS questions,
        mine.correct_count               AS my_count,

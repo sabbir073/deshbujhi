@@ -2142,7 +2142,7 @@ components:
       properties:
         kind:
           type: string
-          enum: [round, daily, event, level, badge, office, duel, profile, streak]
+          enum: [round, daily, event, level, badge, office, duel, profile, streak, map]
         ref:
           type: string
           maxLength: 64

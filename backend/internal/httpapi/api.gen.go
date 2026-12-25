@@ -42,6 +42,7 @@ const (
 	CreateShareRequestKindDuel    CreateShareRequestKind = "duel"
 	CreateShareRequestKindEvent   CreateShareRequestKind = "event"
 	CreateShareRequestKindLevel   CreateShareRequestKind = "level"
+	CreateShareRequestKindMap     CreateShareRequestKind = "map"
 	CreateShareRequestKindOffice  CreateShareRequestKind = "office"
 	CreateShareRequestKindProfile CreateShareRequestKind = "profile"
 	CreateShareRequestKindRound   CreateShareRequestKind = "round"
@@ -60,6 +61,8 @@ func (e CreateShareRequestKind) Valid() bool {
 	case CreateShareRequestKindEvent:
 		return true
 	case CreateShareRequestKindLevel:
+		return true
+	case CreateShareRequestKindMap:
 		return true
 	case CreateShareRequestKindOffice:
 		return true

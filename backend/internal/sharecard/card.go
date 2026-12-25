@@ -40,6 +40,8 @@ type Card struct {
 	Line  string
 	// Stars is how many of three stars were won, or -1 to show none.
 	Stars int
+	// Map is set on the card of the map of light, which has a look of its own.
+	Map *Map
 }
 
 var (
@@ -52,6 +54,13 @@ var (
 
 // Draw returns the card as a JPEG.
 func Draw(card Card, format Format) ([]byte, error) {
+	if card.Map != nil {
+		canvas, err := drawMap(card, format)
+		if err != nil {
+			return nil, err
+		}
+		return encode(canvas)
+	}
 	canvas, err := background(card.Scene, format)
 	if err != nil {
 		return nil, err
@@ -75,7 +84,10 @@ func Draw(card Card, format Format) ([]byte, error) {
 		below.Min.Y = at.big.Min.Y
 	}
 	pen.write(card.Line, below, textStyle{size: 32, minSize: 24, weight: 500, color: ink2, lines: below.Dy() / 42})
+	return encode(canvas)
+}
 
+func encode(canvas image.Image) ([]byte, error) {
 	var out bytes.Buffer
 	if err := jpeg.Encode(&out, canvas, &jpeg.Options{Quality: jpegQuality}); err != nil {
 		return nil, err
@@ -124,16 +136,19 @@ func (p *pen) avatar(card Card, box image.Rectangle) {
 }
 
 func (p *pen) circle(box image.Rectangle, fill image.Image) {
-	const k = 0.5522847 // How far the handles of a quarter circle reach.
 	r := float32(box.Dx()) / 2
-	p.fill(box, fill, func(v *vector.Rasterizer) {
-		v.MoveTo(2*r, r)
-		v.CubeTo(2*r, r+k*r, r+k*r, 2*r, r, 2*r)
-		v.CubeTo(r-k*r, 2*r, 0, r+k*r, 0, r)
-		v.CubeTo(0, r-k*r, r-k*r, 0, r, 0)
-		v.CubeTo(r+k*r, 0, 2*r, r-k*r, 2*r, r)
-		v.ClosePath()
-	})
+	p.fill(box, fill, func(v *vector.Rasterizer) { disc(v, r, r, r) })
+}
+
+// disc traces a circle around (x, y).
+func disc(v *vector.Rasterizer, x, y, r float32) {
+	const k = 0.5522847 // How far the handles of a quarter circle reach.
+	v.MoveTo(x+r, y)
+	v.CubeTo(x+r, y+k*r, x+k*r, y+r, x, y+r)
+	v.CubeTo(x-k*r, y+r, x-r, y+k*r, x-r, y)
+	v.CubeTo(x-r, y-k*r, x-k*r, y-r, x, y-r)
+	v.CubeTo(x+k*r, y-r, x+r, y-k*r, x+r, y)
+	v.ClosePath()
 }
 
 // starShape is the outline of a star in a box of 24 by 24, the same as the icon in the app.

@@ -201,6 +201,7 @@ func loadShare(ctx context.Context, q *store.Queries, code string) (sharedLink, 
 	link.card.Title = content.Title
 	link.card.Big = content.Big
 	link.card.Line = content.Line
+	link.card.Map = content.Map
 	if content.Stars != nil {
 		link.card.Stars = *content.Stars
 	}

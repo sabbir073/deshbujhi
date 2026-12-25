@@ -29,6 +29,19 @@ func (w shareWords) digits(text string) string {
 
 func (w shareWords) number(n int64) string { return w.digits(strconv.FormatInt(n, 10)) }
 
+// grouped writes a large number the way Bangladesh does: 12,34,567.
+func (w shareWords) grouped(n int64) string {
+	text := strconv.FormatInt(n, 10)
+	if len(text) <= 3 {
+		return w.digits(text)
+	}
+	head, out := text[:len(text)-3], text[len(text)-3:]
+	for len(head) > 2 {
+		head, out = head[:len(head)-2], head[len(head)-2:]+","+out
+	}
+	return w.digits(head + "," + out)
+}
+
 func (w shareWords) score(correct *int16, questions int32) string {
 	if correct == nil {
 		return ""
