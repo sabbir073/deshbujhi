@@ -41,8 +41,7 @@
     <string name="class_code_go">Go to class</string>
     <string name="class_code_copied">Code copied</string>
     <string name="class_code_qr">QR code of the class</string>
-    <string name="class_code_share_text">Join my class “%1$s” in the Desh Bujhi app. Code: %2$s
-%3$s</string>
+    <string name="class_code_share_text">Join my class “%1$s” in the Desh Bujhi app. Code: %2$s</string>
     <string name="class_join_title">Join a class</string>
     <string name="class_join_prompt">Enter the code your teacher gave you</string>
     <string name="class_join_field">Class code, 6 characters</string>

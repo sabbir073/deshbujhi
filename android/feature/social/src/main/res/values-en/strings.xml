@@ -33,7 +33,6 @@
     <string name="profile_stat_streak">Day streak</string>
     <string name="profile_share">Share profile</string>
     <string name="profile_share_text">I am playing Desh Bujhi: level %1$s, %2$s XP. Try it and see how well you know the country!</string>
-    <string name="profile_share_chooser">Share your profile</string>
     <string name="col_title">Collection</string>
     <string name="col_mistakes">My mistakes</string>
     <string name="col_tab_badges">Badges</string>
@@ -138,7 +137,7 @@
     <string name="add_friend_copy">Copy the code</string>
     <string name="add_friend_scan">Scan QR</string>
     <string name="add_friend_share_link">Share link</string>
-    <string name="add_friend_share_text">Be my friend on Desh Bujhi and let us learn the country together: %1$s</string>
+    <string name="add_friend_share_text">Be my friend on Desh Bujhi and let us learn the country together.</string>
     <string name="add_notice_added_title">Friend added!</string>
     <string name="add_notice_added_body">You will now see each other in your friends lists.</string>
     <string name="add_notice_wrong_title">Could not add</string>

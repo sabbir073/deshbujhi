@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="{{.Lang}}" prefix="og: https://ogp.me/ns#">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · {{.Name}}</title>
+<meta name="description" content="{{.Description}}">
+<meta name="robots" content="noindex">
+<meta property="og:site_name" content="{{.Name}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Description}}">
+{{- if .Picture}}
+<meta property="og:url" content="{{.Address}}">
+<meta property="og:image" content="{{.Picture}}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{.PictureAlt}}">
+<meta name="twitter:card" content="summary_large_image">
+{{- end}}
+<meta name="theme-color" content="#2a1b7a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body class="link">
+<header class="top">
+  <a class="brand" href="{{.Home}}"><img src="/mascot.svg" alt="" width="36" height="36"><span>{{.Name}}</span></a>
+</header>
+<main id="main">
+  <section class="invite">
+    {{- if .Picture}}
+    <img class="card" src="{{.Picture}}" alt="{{.PictureAlt}}" width="1200" height="630">
+    {{- else}}
+    <img src="/mascot.svg" alt="" width="96" height="96">
+    {{- end}}
+    <h1>{{.Heading}}</h1>
+    {{- if .Code}}
+    <p class="code">{{.Code}}</p>
+    {{- end}}
+    {{- if .How}}
+    <p>{{.How}}</p>
+    {{- end}}
+    <a class="button" href="{{.Play}}">{{.Get}}</a>
+  </section>
+</main>
+<footer class="foot">
+  <nav>
+    <a href="{{.Home}}privacy/">{{.Privacy}}</a>
+    <a href="{{.Home}}terms/">{{.Terms}}</a>
+  </nav>
+  <p>{{.Independent}}</p>
+</footer>
+</body>
+</html>

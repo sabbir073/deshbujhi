@@ -12,4 +12,15 @@
     <string name="state_error_title">কিছু একটা ভুল হয়েছে</string>
     <string name="state_error_body">চিন্তা করবেন না, আপনার অগ্রগতি সেভ আছে। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="state_retry">আবার চেষ্টা করুন</string>
+    <string name="share_sheet_title">শেয়ার করুন</string>
+    <string name="share_sheet_card">শেয়ারের ছবি</string>
+    <string name="share_sheet_picture">ছবিসহ পাঠান</string>
+    <string name="share_sheet_link">শুধু লিংক পাঠান</string>
+    <string name="share_sheet_copy">লিংক কপি</string>
+    <string name="share_sheet_save">ছবি সেভ</string>
+    <string name="share_sheet_saved">ছবি গ্যালারিতে সেভ হয়েছে</string>
+    <string name="share_sheet_copied">লিংক কপি হয়েছে</string>
+    <string name="share_sheet_failed">এবার হলো না, আবার চেষ্টা করুন</string>
+    <string name="share_sheet_offline">লিংক তৈরি করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="share_sheet_text_only">লেখাটুকু পাঠান</string>
 </resources>

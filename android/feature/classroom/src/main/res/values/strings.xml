@@ -41,8 +41,7 @@
     <string name="class_code_go">ক্লাসে যান</string>
     <string name="class_code_copied">কোড কপি হয়েছে</string>
     <string name="class_code_qr">ক্লাসের QR কোড</string>
-    <string name="class_code_share_text">দেশ বুঝি অ্যাপে আমার ক্লাস “%1$s”-এ যোগ দিন। কোড: %2$s
-%3$s</string>
+    <string name="class_code_share_text">দেশ বুঝি অ্যাপে আমার ক্লাস “%1$s”-এ যোগ দিন। কোড: %2$s</string>
     <string name="class_join_title">ক্লাসে যোগ দিন</string>
     <string name="class_join_prompt">শিক্ষকের দেওয়া কোড লিখুন</string>
     <string name="class_join_field">ক্লাসের কোড, ৬ অক্ষর</string>

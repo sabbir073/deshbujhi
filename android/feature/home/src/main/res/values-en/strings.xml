@@ -100,4 +100,6 @@
     <string name="streak_days">%1$s-day streak</string>
     <string name="streak_play">Play today\'s round</string>
     <string name="streak_play_more">Keep playing</string>
+    <string name="streak_share">Share your streak</string>
+    <string name="streak_share_text">My Desh Bujhi streak is %1$s days long! Learn a little about the country every day.</string>
 </resources>

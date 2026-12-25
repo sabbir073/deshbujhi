@@ -83,6 +83,8 @@ import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.onStatus
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.Duel
 import com.smartlab.deshbujhi.core.model.DuelOutcome
 import com.smartlab.deshbujhi.core.model.DuelSide
@@ -226,6 +228,10 @@ private fun DuelWaiting(
     }
     val linkCopied = stringResource(R.string.duel_link_copied)
     val copyLink = stringResource(R.string.duel_copy_link)
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) {
+        ShareSheet(Shareable.Invitation(Duel.link(duel.code)), stringResource(R.string.duel_invite_text), onDismiss = { sharing = false })
+    }
 
     DuelPage(
         title = label,
@@ -246,6 +252,16 @@ private fun DuelWaiting(
                 DeshButton(stringResource(R.string.duel_play_now), onPlay, Modifier.fillMaxWidth(), enabled = !state.starting)
             } else {
                 DeshButton(stringResource(R.string.duel_ok), onClose, Modifier.fillMaxWidth())
+            }
+            // Only the one who sent the duel has someone to call.
+            if (duel.sent && duel.opponent.state == DuelSideState.WAITING) {
+                DeshButton(
+                    stringResource(R.string.duel_send_link),
+                    { sharing = true },
+                    Modifier.fillMaxWidth(),
+                    style = DeshButtonStyle.Neutral,
+                    iconRes = DeshIcons.Share,
+                )
             }
         },
     ) {
@@ -538,9 +554,9 @@ private fun DuelResult(
         if (duel.outcome == DuelOutcome.WON) R.string.duel_share_won else R.string.duel_share_other,
         rival,
         localDigits("${duel.me.correctCount}/${duel.questionCount}"),
-        Duel.link(duel.code).substringBefore("/d/"),
     )
-    val shareTitle = stringResource(R.string.duel_share)
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) ShareSheet(Shareable.Made(Shareable.Kind.DUEL, duel.code), shareText, onDismiss = { sharing = false })
 
     DuelPage(
         title = title,
@@ -554,7 +570,7 @@ private fun DuelResult(
             DeshButton(stringResource(R.string.duel_rematch), onRematch, Modifier.fillMaxWidth(), enabled = !state.rematching)
             DeshButton(
                 stringResource(R.string.duel_share),
-                { context.shareText(shareText, shareTitle) },
+                { sharing = true },
                 Modifier.fillMaxWidth(),
                 style = DeshButtonStyle.Neutral,
             )
@@ -582,11 +598,6 @@ private fun scoreLine(side: DuelSide, total: Int): String = stringResource(
 
 private fun Context.copyText(text: String) {
     getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(text, text))
-}
-
-private fun Context.shareText(text: String, chooserTitle: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    startActivity(Intent.createChooser(send, chooserTitle))
 }
 
 private val CardShape = RoundedCornerShape(20.dp)

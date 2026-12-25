@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.data.PictureRepository
+import com.smartlab.deshbujhi.core.data.ShareRepository
 import com.smartlab.deshbujhi.core.data.UsageTracker
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.GameSounds
@@ -32,6 +33,9 @@ import com.smartlab.deshbujhi.core.designsystem.LocalGameSounds
 import com.smartlab.deshbujhi.core.designsystem.LocalHapticsEnabled
 import com.smartlab.deshbujhi.core.designsystem.component.LocalPictures
 import com.smartlab.deshbujhi.core.designsystem.component.PictureSource
+import com.smartlab.deshbujhi.core.designsystem.share.LocalShareLinks
+import com.smartlab.deshbujhi.core.designsystem.share.ShareLinks
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.AppLink
 import com.smartlab.deshbujhi.core.model.FeelSettings
 import com.smartlab.deshbujhi.core.model.ThemeChoice
@@ -57,6 +61,21 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var usage: UsageTracker
 
     @Inject lateinit var pictures: PictureRepository
+
+    @Inject lateinit var shares: ShareRepository
+
+    private val shareLinks by lazy {
+        object : ShareLinks {
+            override suspend fun linkTo(what: Shareable, english: Boolean): String? = when (what) {
+                is Shareable.Invitation -> what.link
+                is Shareable.Made -> shares.link(what.kind.name.lowercase(), what.ref, english)
+            }
+
+            override suspend fun cardOf(link: String): Bitmap? = shares.card(link)
+
+            override val home = ShareRepository.HOME
+        }
+    }
 
     private val pictureSource by lazy {
         object : PictureSource {
@@ -100,6 +119,7 @@ class MainActivity : ComponentActivity() {
                     LocalHapticsEnabled provides feel.haptics,
                     LocalGameSounds provides sounds,
                     LocalPictures provides pictureSource,
+                    LocalShareLinks provides shareLinks,
                 ) {
                     AppGate {
                         DeshBujhiNavigation(

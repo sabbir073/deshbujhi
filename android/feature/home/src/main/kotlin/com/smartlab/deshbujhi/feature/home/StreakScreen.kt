@@ -17,6 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,6 +39,7 @@ import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.FittingText
@@ -51,6 +55,8 @@ import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.ReminderSettings
 import com.smartlab.deshbujhi.core.model.StreakCalendar
 import java.time.DayOfWeek
@@ -108,6 +114,16 @@ private fun StreakPage(
     modifier: Modifier,
 ) {
     val playedToday = calendar.today in calendar.played
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) {
+        ShareSheet(
+            Shareable.Made(Shareable.Kind.STREAK),
+            stringResource(R.string.streak_share_text, localDigits(calendar.streakCurrent)),
+            onDismiss = { sharing = false },
+        )
+    }
+    // There is nothing to show off before the first day.
+    val onShare = { sharing = true }.takeIf { calendar.streakCurrent > 0 }
     ScenePage(
         sheetTop = 316.dp,
         modifier = modifier,
@@ -124,7 +140,7 @@ private fun StreakPage(
                 poseSize = 100.dp,
             )
         },
-        header = { StreakHeader(calendar, playedToday, onBack) },
+        header = { StreakHeader(calendar, playedToday, onShare, onBack) },
         footer = {
             DeshButton(
                 stringResource(if (playedToday) R.string.streak_play_more else R.string.streak_play),
@@ -156,9 +172,13 @@ private fun StreakPage(
 }
 
 @Composable
-private fun StreakHeader(calendar: StreakCalendar, playedToday: Boolean, onBack: () -> Unit) {
+private fun StreakHeader(calendar: StreakCalendar, playedToday: Boolean, onShare: (() -> Unit)?, onBack: () -> Unit) {
     Column {
-        DeshTopBar("", onBack, stringResource(R.string.streak_back), contentColor = Color.White)
+        DeshTopBar("", onBack, stringResource(R.string.streak_back), contentColor = Color.White) {
+            if (onShare != null) {
+                DeshIconButton(DeshIcons.Share, stringResource(R.string.streak_share), onShare, container = Color.Transparent, tint = Color.White)
+            }
+        }
         Column(Modifier.padding(horizontal = 24.dp).semantics(mergeDescendants = true) { heading() }) {
             FittingText(
                 stringResource(R.string.streak_days, localDigits(calendar.streakCurrent)),

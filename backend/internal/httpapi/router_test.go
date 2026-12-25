@@ -223,7 +223,7 @@ func TestGuestSignIn(t *testing.T) {
 		session := env.signInGuest(t)
 
 		me := session.Me
-		if !me.IsGuest || me.CurrentLevel != 1 || me.Language != Bn || me.Coins != 0 {
+		if !me.IsGuest || me.CurrentLevel != 1 || me.Language != LanguageBn || me.Coins != 0 {
 			t.Fatalf("me = %+v", me)
 		}
 		if !regexp.MustCompile(`^guest_[0-9a-f]{10}$`).MatchString(me.Username) {

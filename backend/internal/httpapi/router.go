@@ -27,6 +27,7 @@ type Server struct {
 	db     *pgxpool.Pool
 	auth   *auth.Service
 	game   *game.Service
+	cards  cardCache
 }
 
 var _ ServerInterface = (*Server)(nil)
@@ -52,6 +53,7 @@ func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service,
 		writeProblem(w, http.StatusMethodNotAllowed, "method_not_allowed", "")
 	})
 
+	srv.mountSharePages(r)
 	for _, mount := range mounts {
 		mount(r)
 	}

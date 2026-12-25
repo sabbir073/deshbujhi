@@ -36,11 +36,10 @@
 		file_server
 	}
 
-	# One page answers every link of a kind, such as /d/K7P4Q2.
-	@shared path_regexp shared ^/(d|c|f|u)/[^/]+/?$
+	# The pages behind shared links, such as /d/K7P4Q2, and the pictures chats show next to them.
+	@shared path /s/* /d/* /c/* /f/*
 	handle @shared {
-		rewrite * /{re.shared.1}/index.html
-		file_server
+		reverse_proxy api:8080
 	}
 
 	handle {

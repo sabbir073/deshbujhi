@@ -20,6 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,6 +52,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.onStatus
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Office
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -130,6 +135,8 @@ private fun OfficeCard(office: Office, onClose: () -> Unit, modifier: Modifier) 
     val name = localName(office.nameBn, office.nameEn).orEmpty()
     val chooserTitle = stringResource(R.string.col_share)
     val shareText = stringResource(R.string.office_share_text, name, localName(office.summaryBn, office.summaryEn).orEmpty())
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) ShareSheet(Shareable.Made(Shareable.Kind.OFFICE, office.key), shareText, onDismiss = { sharing = false })
     ScenePage(
         sheetTop = 346.dp,
         modifier = modifier,
@@ -137,7 +144,7 @@ private fun OfficeCard(office: Office, onClose: () -> Unit, modifier: Modifier) 
         scene = { LandscapeScene(office.levelNumber, sunX = 206f, landmarkX = 206f, landmarkScale = 1f, palmX = 44f) },
         header = {
             DeshTopBar("", onClose, stringResource(R.string.social_back), contentColor = Color.White) {
-                HeroIconButton(DeshIcons.Share, chooserTitle, onClick = { context.shareText(shareText, chooserTitle) })
+                HeroIconButton(DeshIcons.Share, chooserTitle, onClick = { sharing = true })
             }
         },
         // The first number of a hotline can be called straight away.

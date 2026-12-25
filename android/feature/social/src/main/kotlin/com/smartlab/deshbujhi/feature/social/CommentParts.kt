@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -22,6 +26,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.Postcard
 import com.smartlab.deshbujhi.core.designsystem.component.PostcardText
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.Player
 import com.smartlab.deshbujhi.core.model.WonComment
 import java.time.Instant
@@ -32,11 +38,12 @@ import java.util.Locale
 /** A won postcard at full size, over the page it was opened from. */
 @Composable
 internal fun PostcardDialog(comment: WonComment, player: Player?, onDismiss: () -> Unit) {
-    val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val level = localName(comment.levelTitleBn, comment.levelTitleEn).orEmpty()
     val chooserTitle = stringResource(R.string.col_share)
     val shareText = stringResource(R.string.postcard_share_text, comment.title, level)
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) ShareSheet(Shareable.Made(Shareable.Kind.LEVEL, comment.levelNumber.toString()), shareText, onDismiss = { sharing = false })
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
@@ -55,7 +62,7 @@ internal fun PostcardDialog(comment: WonComment, player: Player?, onDismiss: () 
                 Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 560.dp),
                 level = comment.levelNumber,
             )
-            DeshButton(chooserTitle, { context.shareText(shareText, chooserTitle) }, Modifier.fillMaxWidth(), style = DeshButtonStyle.Gold)
+            DeshButton(chooserTitle, { sharing = true }, Modifier.fillMaxWidth(), style = DeshButtonStyle.Gold)
             DeshButton(stringResource(R.string.office_close), onDismiss, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
         }
     }

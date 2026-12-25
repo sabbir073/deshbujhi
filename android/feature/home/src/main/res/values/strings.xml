@@ -100,4 +100,6 @@
     <string name="streak_days">%1$s দিন</string>
     <string name="streak_play">আজকের রাউন্ড খেলুন</string>
     <string name="streak_play_more">আরও খেলুন</string>
+    <string name="streak_share">স্ট্রিক শেয়ার করুন</string>
+    <string name="streak_share_text">দেশ বুঝি-তে আমার স্ট্রিক %1$s দিনের! আপনিও প্রতিদিন একটু করে দেশ চিনুন।</string>
 </resources>

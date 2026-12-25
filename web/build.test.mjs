@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { assetLinks, loadSite } from "./build.mjs";
-import { escapeHtml, href, linkPage, page } from "./src/layout.mjs";
+import { escapeHtml, href, page } from "./src/layout.mjs";
 import { pages } from "./src/pages.mjs";
 
 test("the environment replaces the values of site.json", async () => {
@@ -55,12 +55,6 @@ test("the delete page offers Google sign-in only when a client ID is set", async
   const withId = page(await loadSite({ GOOGLE_CLIENT_ID: "123.apps.googleusercontent.com" }), entry, "en");
   assert.match(withId, /accounts\.google\.com\/gsi\/client/);
   assert.match(withId, /data-client-id="123\.apps\.googleusercontent\.com"/);
-});
-
-test("a link page is kept out of search engines", async () => {
-  const html = linkPage(await loadSite({}), "d");
-  assert.match(html, /noindex/);
-  assert.match(html, /data-kind="d"/);
 });
 
 test("the app carries the same privacy policy and terms as the website", async () => {

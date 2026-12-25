@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -52,6 +54,14 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSegmentedTabs
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.share.LocalShareLinks
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
+import com.smartlab.deshbujhi.core.designsystem.share.canSaveToGallery
+import com.smartlab.deshbujhi.core.designsystem.share.copyLink
+import com.smartlab.deshbujhi.core.designsystem.share.savePicture
+import com.smartlab.deshbujhi.core.designsystem.share.shareLine
+import com.smartlab.deshbujhi.core.designsystem.share.shareMessage
+import com.smartlab.deshbujhi.core.designsystem.share.sharePicture
 import kotlinx.coroutines.launch
 
 private const val FORMAT_SQUARE = 0
@@ -103,14 +113,17 @@ internal fun CommentRevealContent(
 
 /** The card in the shape the player picks, and the ways to send it: as a picture, to the gallery, or as a link. */
 @Composable
-internal fun ShareContent(card: ShareCardContent, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ShareContent(card: ShareCardContent, what: Shareable, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val picture = rememberGraphicsLayer()
     var format by rememberSaveable { mutableIntStateOf(FORMAT_SQUARE) }
 
-    val link = context.appLink()
-    val line = card.shareText ?: stringResource(R.string.share_text, localDigits(card.levelNumber), link)
+    val links = LocalShareLinks.current
+    val english = LocalConfiguration.current.locales[0].language == "en"
+    val words = card.shareText ?: stringResource(R.string.share_text, localDigits(card.levelNumber))
+    // Asked for as the screen opens, so it is there by the time the player taps.
+    val link by produceState<String?>(null, what) { value = links.linkTo(what, english) }
     val saved = stringResource(R.string.share_saved)
     val failed = stringResource(R.string.share_failed)
     val copied = stringResource(R.string.share_copied)
@@ -118,7 +131,7 @@ internal fun ShareContent(card: ShareCardContent, onBack: () -> Unit, modifier: 
     fun toast(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 
     fun sendPicture() {
-        scope.launch { if (!context.sharePicture(picture.toBitmap(), line)) toast(failed) }
+        scope.launch { if (!context.sharePicture(picture.toBitmap(), shareMessage(words, link ?: links.home))) toast(failed) }
     }
 
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas).safeDrawingPadding()) {
@@ -163,11 +176,11 @@ internal fun ShareContent(card: ShareCardContent, onBack: () -> Unit, modifier: 
                 }
             }
             ShareAction(DeshIcons.Link, R.string.share_copy, colors.infoSoft) {
-                context.copyLink(link)
+                context.copyLink(link ?: links.home)
                 toast(copied)
             }
             ShareAction(DeshIcons.MoreVert, R.string.share_more, colors.surfaceMuted) {
-                if (!context.shareLine(line)) toast(failed)
+                if (!context.shareLine(shareMessage(words, link ?: links.home))) toast(failed)
             }
         }
     }

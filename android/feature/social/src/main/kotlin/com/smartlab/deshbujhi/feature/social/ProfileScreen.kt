@@ -28,6 +28,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,6 +81,8 @@ import com.smartlab.deshbujhi.core.designsystem.scene.drawSky
 import com.smartlab.deshbujhi.core.designsystem.scene.drawTrees
 import com.smartlab.deshbujhi.core.designsystem.scene.rememberLandmark
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.Leaderboard
 import com.smartlab.deshbujhi.core.model.PlayerCard
 import com.smartlab.deshbujhi.core.model.StreakCalendar
@@ -138,17 +143,16 @@ private fun Profile(
     onOpenStreak: () -> Unit,
     links: List<ProfileLink>,
 ) {
-    val context = LocalContext.current
     val shareText = stringResource(R.string.profile_share_text, localDigits(card.level), localGrouped(card.xp))
-    val chooserTitle = stringResource(R.string.profile_share_chooser)
-    val share = { context.shareText(shareText, chooserTitle) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) ShareSheet(Shareable.Made(Shareable.Kind.PROFILE), shareText, onDismiss = { sharing = false })
 
     ProfilePage(
         card = card,
         topBar = {
             EditPill(onEditProfile)
             Spacer(Modifier.weight(1f))
-            HeroIconButton(DeshIcons.Share, stringResource(R.string.profile_share), share)
+            HeroIconButton(DeshIcons.Share, stringResource(R.string.profile_share), { sharing = true })
             HeroIconButton(DeshIcons.Settings, stringResource(R.string.profile_settings), onOpenSettings)
         },
     ) {
@@ -200,7 +204,7 @@ private fun Profile(
             }
         }
         LinkCard(links)
-        DeshButton(stringResource(R.string.profile_share), share, Modifier.fillMaxWidth().padding(top = 4.dp))
+        DeshButton(stringResource(R.string.profile_share), { sharing = true }, Modifier.fillMaxWidth().padding(top = 4.dp))
     }
 }
 
@@ -398,11 +402,6 @@ private fun ProfileScene(card: PlayerCard) {
             )
         }
     }
-}
-
-internal fun Context.shareText(text: String, chooserTitle: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    startActivity(Intent.createChooser(send, chooserTitle))
 }
 
 private const val BADGES_SHOWN = 4

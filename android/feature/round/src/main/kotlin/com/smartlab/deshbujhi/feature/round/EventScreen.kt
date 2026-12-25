@@ -60,8 +60,10 @@ import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.component.StatTile
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
-import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
+import com.smartlab.deshbujhi.core.designsystem.onGold
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.Event
 import com.smartlab.deshbujhi.core.model.EventLeader
 import com.smartlab.deshbujhi.core.model.EventResult
@@ -129,7 +131,7 @@ fun EventRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Ev
 
                 EventPane.Share -> {
                     BackHandler { pane = EventPane.Result }
-                    ShareContent(shareCard(s.event, s.result, s.player), onBack = { pane = EventPane.Result }, modifier)
+                    ShareContent(shareCard(s.event, s.result, s.player), Shareable.Made(Shareable.Kind.EVENT, s.event.key), onBack = { pane = EventPane.Result }, modifier)
                 }
             }
         }
@@ -168,7 +170,6 @@ private fun Event.title(): String = local(titleBn, titleEn)
 
 @Composable
 private fun shareCard(event: Event, result: EventResult, player: Player?): ShareCardContent {
-    val context = LocalContext.current
     val score = localDigits(result.correctCount)
     val total = localDigits(result.total)
     val name = player?.displayName.orEmpty()
@@ -181,7 +182,7 @@ private fun shareCard(event: Event, result: EventResult, player: Player?): Share
         title = title,
         comment = stringResource(R.string.event_share_comment, title, score, total),
         headline = stringResource(R.string.event_share_line, score, total),
-        shareText = stringResource(R.string.event_share_text, title, score, total, context.appLink()),
+        shareText = stringResource(R.string.event_share_text, title, score, total),
         event = event.art,
     )
 }
@@ -206,8 +207,14 @@ private fun EventPage(
         }
     }
     val event = state.event
-    val context = LocalContext.current
-    val shareText = stringResource(R.string.event_invite_text, event.title(), context.appLink())
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) {
+        ShareSheet(
+            Shareable.Made(Shareable.Kind.EVENT, event.key),
+            stringResource(R.string.event_invite_text, event.title()),
+            onDismiss = { sharing = false },
+        )
+    }
 
     Box(modifier) {
         ScenePage(
@@ -218,7 +225,7 @@ private fun EventPage(
                     DeshIconButton(
                         DeshIcons.Share,
                         stringResource(R.string.event_share),
-                        onClick = { context.shareLine(shareText) },
+                        onClick = { sharing = true },
                         container = Color.Transparent,
                         tint = Color.White,
                     )

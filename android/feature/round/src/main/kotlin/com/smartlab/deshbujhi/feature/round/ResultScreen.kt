@@ -44,6 +44,7 @@ import com.smartlab.deshbujhi.core.designsystem.LocalGameSounds
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
+import com.smartlab.deshbujhi.core.designsystem.component.DeshIconButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.FittingText
@@ -56,6 +57,8 @@ import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.RoundResult
 
 @Composable
@@ -98,7 +101,7 @@ fun ResultRoute(
                     CommentRevealContent(card, leaveLabel, onShare = { step = ResultStep.Share }, leave, onBackToLevel, modifier)
                 }
                 ResultStep.Share -> if (card != null) {
-                    ShareContent(card, onBack = { step = ResultStep.Comment }, modifier)
+                    ShareContent(card, Shareable.Made(Shareable.Kind.LEVEL, s.result.levelNumber.toString()), onBack = { step = ResultStep.Comment }, modifier)
                 }
             }
         }
@@ -161,6 +164,16 @@ private fun ResultContent(
     val result = state.result
     val verdict = result.verdict()
     val nextRound = state.nextRound
+    val score = localDigits("${result.correctCount}/${result.total}")
+
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) {
+        ShareSheet(
+            Shareable.Made(Shareable.Kind.ROUND, result.attemptId),
+            stringResource(R.string.result_share_text, localDigits(result.levelNumber), localDigits(result.roundNumber), score),
+            onDismiss = { sharing = false },
+        )
+    }
 
     // One sound for how the round went, when the score first shows.
     val sounds = LocalGameSounds.current
@@ -199,8 +212,9 @@ private fun ResultContent(
                         Verdict.Failed -> R.string.result_failed_title
                     },
                 ),
-                score = localDigits("${result.correctCount}/${result.total}"),
+                score = score,
                 color = onSky,
+                onShare = { sharing = true },
                 stars = result.stars,
             )
         },
@@ -277,9 +291,14 @@ internal fun BoxScope.ScoreHeader(
     score: String,
     color: Color,
     stars: Int? = null,
+    onShare: (() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        DeshTopBar(title, onClose, closeLabel, close = true, contentColor = color)
+        DeshTopBar(title, onClose, closeLabel, close = true, contentColor = color) {
+            if (onShare != null) {
+                DeshIconButton(DeshIcons.Share, stringResource(R.string.comment_share), onShare, container = Color.Transparent, tint = color)
+            }
+        }
         if (headline != null) {
             FittingText(
                 headline,

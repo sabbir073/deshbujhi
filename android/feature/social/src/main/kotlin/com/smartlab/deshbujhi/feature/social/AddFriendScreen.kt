@@ -56,14 +56,16 @@ import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.QrCode
-import com.smartlab.deshbujhi.core.designsystem.component.scanQrCode
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
+import com.smartlab.deshbujhi.core.designsystem.component.QrCode
+import com.smartlab.deshbujhi.core.designsystem.component.scanQrCode
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.Friend
 import com.smartlab.deshbujhi.core.model.FriendCode
 import com.smartlab.deshbujhi.core.model.Relation
@@ -86,7 +88,14 @@ fun AddFriendRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.add_friend_share_link)
-    val shareText = state.code?.let { stringResource(R.string.add_friend_share_text, FriendCode.link(it)) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    state.code?.takeIf { sharing }?.let { code ->
+        ShareSheet(
+            Shareable.Invitation(FriendCode.link(code)),
+            stringResource(R.string.add_friend_share_text),
+            onDismiss = { sharing = false },
+        )
+    }
     val codeLabel = stringResource(R.string.add_friend_my_code)
     // A friend link asks first: opening a link must not make a friend by itself.
     var linkAnswered by rememberSaveable { mutableStateOf(false) }
@@ -146,9 +155,9 @@ fun AddFriendRoute(
                 )
                 DeshButton(
                     text = shareTitle,
-                    onClick = { shareText?.let { context.shareText(it, shareTitle) } },
+                    onClick = { sharing = true },
                     modifier = Modifier.weight(1f),
-                    enabled = shareText != null,
+                    enabled = state.code != null,
                 )
             }
         }

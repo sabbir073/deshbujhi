@@ -25,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +52,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.QrCode
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.ClassCard
 import com.smartlab.deshbujhi.core.model.ClassCode
@@ -136,7 +141,9 @@ private fun Code(card: ClassCard, justCreated: Boolean, onGoToClass: () -> Unit)
     val code = card.code.orEmpty()
     val link = ClassCode.link(code)
     val copied = stringResource(R.string.class_code_copied)
-    val shareText = stringResource(R.string.class_code_share_text, card.name, code, link)
+    val shareText = stringResource(R.string.class_code_share_text, card.name, code)
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) ShareSheet(Shareable.Invitation(link), shareText, onDismiss = { sharing = false })
     val shareTitle = stringResource(R.string.class_code_share)
 
     Column(Modifier.fillMaxSize()) {
@@ -182,7 +189,7 @@ private fun Code(card: ClassCard, justCreated: Boolean, onGoToClass: () -> Unit)
                     Modifier.weight(1f),
                     style = DeshButtonStyle.Neutral,
                 )
-                DeshButton(shareTitle, { context.shareText(shareText, shareTitle) }, Modifier.weight(1f), style = DeshButtonStyle.Neutral)
+                DeshButton(shareTitle, { sharing = true }, Modifier.weight(1f), style = DeshButtonStyle.Neutral)
             }
         }
         DeshButton(
@@ -195,9 +202,4 @@ private fun Code(card: ClassCard, justCreated: Boolean, onGoToClass: () -> Unit)
 
 private fun Context.copyText(text: String) {
     getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(text, text))
-}
-
-private fun Context.shareText(text: String, chooserTitle: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    startActivity(Intent.createChooser(send, chooserTitle))
 }

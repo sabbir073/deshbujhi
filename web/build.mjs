@@ -10,7 +10,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { linkPage, page } from "./src/layout.mjs";
+import { page } from "./src/layout.mjs";
 import { pages } from "./src/pages.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -66,14 +66,9 @@ async function build() {
       await write(`${prefix}${folder}index.html`, page(site, entry, lang));
     }
   }
-  // One page answers every link of a kind, such as /d/K7P4Q2. The web server sends them all here.
-  for (const kind of ["d", "c", "f", "u"]) {
-    await write(`${kind}/index.html`, linkPage(site, kind));
-  }
 
   await cp(join(root, "static"), dist, { recursive: true });
   await cp(join(root, "src", "site.css"), join(dist, "site.css"));
-  await cp(join(root, "src", "link.js"), join(dist, "link.js"));
   await cp(join(root, "src", "delete-account.js"), join(dist, "delete-account.js"));
   for (const [family, weights] of fonts) {
     for (const weight of weights) {
@@ -85,13 +80,13 @@ async function build() {
   }
 
   await write(".well-known/assetlinks.json", JSON.stringify(assetLinks(site), null, 2) + "\n");
-  await write("robots.txt", `User-agent: *\nDisallow: /d/\nDisallow: /c/\nDisallow: /f/\nDisallow: /u/\nSitemap: ${site.site_url}/sitemap.txt\n`);
+  await write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.site_url}/sitemap.txt\n`);
   const listed = pages.filter((entry) => !entry.unlisted);
   await write(
     "sitemap.txt",
     listed.flatMap((entry) => ["", "en/"].map((prefix) => `${site.site_url}/${prefix}${entry.slug === "" ? "" : `${entry.slug}/`}`)).join("\n") + "\n",
   );
-  console.log(`Wrote ${pages.length * 2 + 4} pages to dist/`);
+  console.log(`Wrote ${pages.length * 2} pages to dist/`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

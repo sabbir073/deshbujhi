@@ -3,6 +3,7 @@ package com.smartlab.deshbujhi.core.network
 import com.smartlab.deshbujhi.core.network.dto.AddFriendRequest
 import com.smartlab.deshbujhi.core.network.dto.AnswerSheetDto
 import com.smartlab.deshbujhi.core.network.dto.CreateDuelRequest
+import com.smartlab.deshbujhi.core.network.dto.CreateShareRequest
 import com.smartlab.deshbujhi.core.network.dto.DuelAnswerRequest
 import com.smartlab.deshbujhi.core.network.dto.EventBatchRequest
 import com.smartlab.deshbujhi.core.network.dto.PushTokenRequest
@@ -39,6 +40,7 @@ import com.smartlab.deshbujhi.core.network.dto.PracticeDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeRequest
 import com.smartlab.deshbujhi.core.network.dto.PracticeResultDto
 import com.smartlab.deshbujhi.core.network.dto.QuestionReportRequest
+import com.smartlab.deshbujhi.core.network.dto.ShareDto
 import com.smartlab.deshbujhi.core.network.dto.ShopDto
 import com.smartlab.deshbujhi.core.network.dto.StreakCalendarDto
 import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
@@ -68,6 +70,9 @@ interface PlayApi {
 
     @POST("v1/me/photo")
     suspend fun uploadPhoto(@Body jpeg: RequestBody): UploadedPhotoDto
+
+    @POST("v1/shares")
+    suspend fun createShare(@Body body: CreateShareRequest): ShareDto
 
     @GET("v1/usernames/{username}")
     suspend fun checkUsername(@Path("username") username: String): UsernameAvailabilityDto

@@ -33,7 +33,6 @@
     <string name="profile_stat_streak">দিনের ধারা</string>
     <string name="profile_share">প্রোফাইল শেয়ার</string>
     <string name="profile_share_text">আমি "দেশ বুঝি" খেলছি: লেভেল %1$s, %2$s XP। তুমিও খেলে দেখো, দেশটা কতটা বোঝো!</string>
-    <string name="profile_share_chooser">প্রোফাইল শেয়ার করুন</string>
     <string name="col_title">সংগ্রহ</string>
     <string name="col_mistakes">আমার ভুল</string>
     <string name="col_tab_badges">ব্যাজ</string>
@@ -138,7 +137,7 @@
     <string name="add_friend_copy">কোড কপি করুন</string>
     <string name="add_friend_scan">QR স্ক্যান</string>
     <string name="add_friend_share_link">লিংক শেয়ার</string>
-    <string name="add_friend_share_text">"দেশ বুঝি"-তে আমার বন্ধু হোন, একসঙ্গে দেশটা বুঝি: %1$s</string>
+    <string name="add_friend_share_text">"দেশ বুঝি"-তে আমার বন্ধু হোন, একসঙ্গে দেশটা বুঝি।</string>
     <string name="add_notice_added_title">বন্ধু যোগ হয়েছে!</string>
     <string name="add_notice_added_body">এখন থেকে বন্ধু তালিকায় একে অপরকে দেখতে পাবেন।</string>
     <string name="add_notice_wrong_title">যোগ করা গেল না</string>

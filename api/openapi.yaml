@@ -357,6 +357,37 @@ paths:
         "429":
           $ref: "#/components/responses/Problem"
 
+  /v1/shares:
+    post:
+      operationId: createShare
+      tags: [me]
+      summary: Get a link that shows something to others
+      description: >
+        Answers with the path of a page that anyone can open. The page has a preview picture for
+        chats, and next to it lie the pictures <path>/wide.jpg and <path>/square.jpg. The server
+        writes the words and the score itself. Sharing the same thing again gives the same link.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateShareRequest"
+      responses:
+        "201":
+          description: The link is ready.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Share"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
   /v1/photos/{photoId}:
     get:
       operationId: getPhoto
@@ -2057,6 +2088,33 @@ components:
         complete_setup:
           type: boolean
           description: Sent by the profile setup form, so the app does not show it again.
+
+    CreateShareRequest:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [round, daily, event, level, badge, office, duel, profile, streak]
+        ref:
+          type: string
+          maxLength: 64
+          description: >
+            What is shared: the id of the round attempt, the day of the daily challenge, the key of
+            the event, badge or office, the number of the level or the code of the duel. Empty for
+            the profile and the streak.
+        language:
+          type: string
+          enum: [bn, en]
+          description: The language of the page and the pictures. Bangla when it is missing.
+
+    Share:
+      type: object
+      required: [path]
+      properties:
+        path:
+          type: string
+          description: The path of the page on the website, such as /s/Kq7Pz3mR2a.
 
     UploadedPhoto:
       type: object

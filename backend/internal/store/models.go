@@ -1347,6 +1347,17 @@ type RoundAttempt struct {
 	CoinsAwarded  int32
 }
 
+type Share struct {
+	Code      string
+	UserID    uuid.UUID
+	Kind      string
+	Ref       string
+	Language  AppLanguage
+	Content   []byte
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
 type ShopItem struct {
 	Key       string
 	Kind      ShopItemKind

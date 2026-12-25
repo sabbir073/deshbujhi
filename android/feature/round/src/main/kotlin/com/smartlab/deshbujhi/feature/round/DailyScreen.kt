@@ -61,6 +61,7 @@ import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.paleSkyText
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.DailyQuestion
 import com.smartlab.deshbujhi.core.model.DailyResult
 import com.smartlab.deshbujhi.core.model.isAnsweredBy
@@ -114,7 +115,7 @@ fun DailyRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Da
 
             DailyPane.Share -> {
                 BackHandler { pane = DailyPane.Result }
-                ShareContent(s.shareCard(), onBack = { pane = DailyPane.Result }, modifier)
+                ShareContent(s.shareCard(), Shareable.Made(Shareable.Kind.DAILY), onBack = { pane = DailyPane.Result }, modifier)
             }
         }
 
@@ -141,7 +142,6 @@ fun DailyRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Da
 
 @Composable
 private fun DailyUiState.Done.shareCard(): ShareCardContent {
-    val context = LocalContext.current
     val score = localDigits(result.correctCount)
     val total = localDigits(result.total)
     val name = player?.displayName.orEmpty()
@@ -154,7 +154,7 @@ private fun DailyUiState.Done.shareCard(): ShareCardContent {
             ?.let { stringResource(R.string.daily_better_than, localDigits(it)) }
             ?: stringResource(R.string.daily_share_score, score, total),
         headline = stringResource(R.string.daily_share_headline, name),
-        shareText = stringResource(R.string.daily_share_text, score, total, context.appLink()),
+        shareText = stringResource(R.string.daily_share_text, score, total),
     )
 }
 

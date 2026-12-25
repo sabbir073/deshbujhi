@@ -35,6 +35,63 @@ func (e AreaType) Valid() bool {
 	}
 }
 
+// Defines values for CreateShareRequestKind.
+const (
+	CreateShareRequestKindBadge   CreateShareRequestKind = "badge"
+	CreateShareRequestKindDaily   CreateShareRequestKind = "daily"
+	CreateShareRequestKindDuel    CreateShareRequestKind = "duel"
+	CreateShareRequestKindEvent   CreateShareRequestKind = "event"
+	CreateShareRequestKindLevel   CreateShareRequestKind = "level"
+	CreateShareRequestKindOffice  CreateShareRequestKind = "office"
+	CreateShareRequestKindProfile CreateShareRequestKind = "profile"
+	CreateShareRequestKindRound   CreateShareRequestKind = "round"
+	CreateShareRequestKindStreak  CreateShareRequestKind = "streak"
+)
+
+// Valid indicates whether the value is a known member of the CreateShareRequestKind enum.
+func (e CreateShareRequestKind) Valid() bool {
+	switch e {
+	case CreateShareRequestKindBadge:
+		return true
+	case CreateShareRequestKindDaily:
+		return true
+	case CreateShareRequestKindDuel:
+		return true
+	case CreateShareRequestKindEvent:
+		return true
+	case CreateShareRequestKindLevel:
+		return true
+	case CreateShareRequestKindOffice:
+		return true
+	case CreateShareRequestKindProfile:
+		return true
+	case CreateShareRequestKindRound:
+		return true
+	case CreateShareRequestKindStreak:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateShareRequestLanguage.
+const (
+	CreateShareRequestLanguageBn CreateShareRequestLanguage = "bn"
+	CreateShareRequestLanguageEn CreateShareRequestLanguage = "en"
+)
+
+// Valid indicates whether the value is a known member of the CreateShareRequestLanguage enum.
+func (e CreateShareRequestLanguage) Valid() bool {
+	switch e {
+	case CreateShareRequestLanguageBn:
+		return true
+	case CreateShareRequestLanguageEn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DailyState.
 const (
 	Done    DailyState = "done"
@@ -118,16 +175,16 @@ func (e HealthStatus) Valid() bool {
 
 // Defines values for Language.
 const (
-	Bn Language = "bn"
-	En Language = "en"
+	LanguageBn Language = "bn"
+	LanguageEn Language = "en"
 )
 
 // Valid indicates whether the value is a known member of the Language enum.
 func (e Language) Valid() bool {
 	switch e {
-	case Bn:
+	case LanguageBn:
 		return true
-	case En:
+	case LanguageEn:
 		return true
 	default:
 		return false
@@ -594,6 +651,23 @@ type CreateDuelRequest struct {
 	LevelNumber *int               `json:"level_number"`
 	OpponentId  openapi_types.UUID `json:"opponent_id"`
 }
+
+// CreateShareRequest defines model for CreateShareRequest.
+type CreateShareRequest struct {
+	Kind CreateShareRequestKind `json:"kind"`
+
+	// Language The language of the page and the pictures. Bangla when it is missing.
+	Language *CreateShareRequestLanguage `json:"language,omitempty"`
+
+	// Ref What is shared: the id of the round attempt, the day of the daily challenge, the key of the event, badge or office, the number of the level or the code of the duel. Empty for the profile and the streak.
+	Ref *string `json:"ref,omitempty"`
+}
+
+// CreateShareRequestKind defines model for CreateShareRequest.Kind.
+type CreateShareRequestKind string
+
+// CreateShareRequestLanguage The language of the page and the pictures. Bangla when it is missing.
+type CreateShareRequestLanguage string
 
 // Daily defines model for Daily.
 type Daily struct {
@@ -1340,6 +1414,12 @@ type Round struct {
 // RoundStatus defines model for RoundStatus.
 type RoundStatus string
 
+// Share defines model for Share.
+type Share struct {
+	// Path The path of the page on the website, such as /s/Kq7Pz3mR2a.
+	Path string `json:"path"`
+}
+
 // Shop defines model for Shop.
 type Shop struct {
 	Coins int        `json:"coins"`
@@ -1571,6 +1651,9 @@ type CheckMistakesPracticeJSONRequestBody = PracticeAnswers
 // ReportQuestionJSONRequestBody defines body for ReportQuestion for application/json ContentType.
 type ReportQuestionJSONRequestBody = QuestionReportRequest
 
+// CreateShareJSONRequestBody defines body for CreateShare for application/json ContentType.
+type CreateShareJSONRequestBody = CreateShareRequest
+
 // WearFrameJSONRequestBody defines body for WearFrame for application/json ContentType.
 type WearFrameJSONRequestBody = WearFrameRequest
 
@@ -1783,6 +1866,9 @@ type ServerInterface interface {
 	// ReportQuestion Tell the reviewers that something is wrong with a question
 	// (POST /v1/questions/{questionId}/reports)
 	ReportQuestion(w http.ResponseWriter, r *http.Request, questionId openapi_types.UUID)
+	// CreateShare Get a link that shows something to others
+	// (POST /v1/shares)
+	CreateShare(w http.ResponseWriter, r *http.Request)
 	// GetShop What the coin shop sells, with the player's coins and shields
 	// (GET /v1/shop)
 	GetShop(w http.ResponseWriter, r *http.Request)
@@ -2214,6 +2300,12 @@ func (_ Unimplemented) CheckMistakesPractice(w http.ResponseWriter, r *http.Requ
 // ReportQuestion Tell the reviewers that something is wrong with a question
 // (POST /v1/questions/{questionId}/reports)
 func (_ Unimplemented) ReportQuestion(w http.ResponseWriter, r *http.Request, questionId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// CreateShare Get a link that shows something to others
+// (POST /v1/shares)
+func (_ Unimplemented) CreateShare(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3649,6 +3741,20 @@ func (siw *ServerInterfaceWrapper) ReportQuestion(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// CreateShare operation middleware
+func (siw *ServerInterfaceWrapper) CreateShare(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateShare(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetShop operation middleware
 func (siw *ServerInterfaceWrapper) GetShop(w http.ResponseWriter, r *http.Request) {
 
@@ -3917,6 +4023,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/me/photo", wrapper.UploadMyPhoto)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/shares", wrapper.CreateShare)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/photos/{photoId}", wrapper.GetPhoto)

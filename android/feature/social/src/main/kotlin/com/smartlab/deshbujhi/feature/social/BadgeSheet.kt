@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -30,6 +34,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
+import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.Badge
 
 private val FactShape = RoundedCornerShape(20.dp)
@@ -38,11 +44,11 @@ private val FactShape = RoundedCornerShape(20.dp)
 @Composable
 internal fun BadgeSheet(badge: Badge, onDismiss: () -> Unit) {
     val colors = DeshTheme.colors
-    val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val title = localName(badge.titleBn, badge.titleEn).orEmpty()
     val shareText = stringResource(R.string.col_badge_share_text, title)
-    val chooserTitle = stringResource(R.string.col_share)
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (sharing) ShareSheet(Shareable.Made(Shareable.Kind.BADGE, badge.key), shareText, onDismiss = { sharing = false })
 
     DeshBottomSheet(onDismiss) {
         BadgeStamp(badge.icon, badge.color, Modifier.width(132.dp), locked = !badge.earned)
@@ -81,7 +87,7 @@ internal fun BadgeSheet(badge: Badge, onDismiss: () -> Unit) {
         if (badge.earned) {
             DeshButton(
                 text = stringResource(R.string.col_share),
-                onClick = { context.shareText(shareText, chooserTitle) },
+                onClick = { sharing = true },
                 modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
             )
         } else {

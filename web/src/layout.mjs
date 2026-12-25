@@ -47,7 +47,7 @@ export function href(slug, lang) {
   return `${lang === "en" ? "/en" : ""}/${slug === "" ? "" : `${slug}/`}`;
 }
 
-function head({ site, lang, title, description, path, noindex, scripts = [] }) {
+function head({ site, lang, title, description, path, scripts = [] }) {
   const other = lang === "bn" ? "en" : "bn";
   return `<!doctype html>
 <html lang="${lang}">
@@ -56,9 +56,9 @@ function head({ site, lang, title, description, path, noindex, scripts = [] }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
-${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${site.site_url}${path[lang]}">
+<link rel="canonical" href="${site.site_url}${path[lang]}">
 <link rel="alternate" hreflang="${lang}" href="${site.site_url}${path[lang]}">
-<link rel="alternate" hreflang="${other}" href="${site.site_url}${path[other]}">`}
+<link rel="alternate" hreflang="${other}" href="${site.site_url}${path[other]}">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:type" content="website">
@@ -107,41 +107,6 @@ ${topBar(lang, path[lang === "bn" ? "en" : "bn"])}
 ${entry.body(site, lang)}
 </main>
 ${footer(site, lang)}
-</body>
-</html>
-`;
-}
-
-/**
- * The page behind a shared link. A phone with the app opens the link in the app and never
- * sees this page. Everyone else gets the code and the way to the app. link.js fills in
- * the words for the kind of link and the code from the address.
- */
-export function linkPage(site, kind) {
-  return `${head({
-    site,
-    lang: "bn",
-    title: "দেশ বুঝি",
-    description: "দেশ বুঝি অ্যাপে খেলার আমন্ত্রণ।",
-    path: {},
-    noindex: true,
-    scripts: ['<script src="/link.js" defer></script>'],
-  })}
-<body class="link" data-kind="${kind}" data-play="${site.play_url}">
-${topBar("bn", null)}
-<main id="main">
-  <section class="invite">
-    <img src="/mascot.svg" alt="" width="96" height="96">
-    <h1 id="invite-title">দেশ বুঝি-তে আমন্ত্রণ</h1>
-    <p id="invite-title-en" lang="en" class="second">You are invited to Desh Bujhi</p>
-    <p class="code" id="invite-code" aria-live="polite"></p>
-    <p id="invite-how">অ্যাপটি খুলে কোডটি লিখুন।</p>
-    <p id="invite-how-en" lang="en" class="second">Open the app and enter the code.</p>
-    <a class="button" href="${site.play_url}">Google Play থেকে অ্যাপ নিন</a>
-    <p lang="en" class="second">Get the app on Google Play</p>
-  </section>
-</main>
-${footer(site, "bn")}
 </body>
 </html>
 `;
