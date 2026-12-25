@@ -49,6 +49,8 @@ data class RoundOutcome(
     val newBadges: List<Badge> = emptyList(),
     /** Office cards this round won. */
     val newOffices: List<Office> = emptyList(),
+    /** The light the round gave; null when it brought nothing new. */
+    val light: LightGain? = null,
 )
 
 data class ReviewItem(

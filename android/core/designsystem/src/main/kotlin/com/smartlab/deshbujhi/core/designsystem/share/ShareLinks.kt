@@ -12,7 +12,7 @@ sealed interface Shareable {
     data class Invitation(val link: String) : Shareable
 
     /** The names are the ones the server knows, in small letters. */
-    enum class Kind { ROUND, DAILY, EVENT, LEVEL, BADGE, OFFICE, DUEL, PROFILE, STREAK }
+    enum class Kind { ROUND, DAILY, EVENT, LEVEL, BADGE, OFFICE, DUEL, PROFILE, STREAK, MAP }
 }
 
 /** Makes links and fetches the pictures that belong to them. The app provides it; previews have none. */

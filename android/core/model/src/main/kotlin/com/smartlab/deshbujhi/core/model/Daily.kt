@@ -41,4 +41,6 @@ data class DailyResult(
     val nextAtEpochMillis: Long,
     /** In the order asked. */
     val questions: List<DailyQuestion>,
+    /** The light the challenge gave; null when it brought nothing new, and on a later look. */
+    val light: LightGain? = null,
 )

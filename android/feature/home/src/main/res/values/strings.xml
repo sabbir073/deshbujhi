@@ -69,10 +69,10 @@
         <item>বৃহঃ</item>
         <item>শুক্র</item>
     </string-array>
-    <string name="home_daily_title">আজকের চ্যালেঞ্জ</string>
-    <string name="home_daily_ready">%1$s প্রশ্ন, %2$s মিনিট, আজ একবারই</string>
-    <string name="home_daily_running">চ্যালেঞ্জ চলছে, সময় যাচ্ছে!</string>
-    <string name="home_daily_done">আজ খেলা হয়েছে। ফলাফল দেখুন</string>
+    <string name="home_daily_title">চ্যালেঞ্জ</string>
+    <string name="home_daily_ready">%1$s প্রশ্ন, %2$s মিনিট</string>
+    <string name="home_daily_running">সময় যাচ্ছে!</string>
+    <string name="home_daily_done">আজ খেলা হয়েছে</string>
     <string name="home_event_last_day">%1$s প্রশ্ন, আজ শেষ দিন</string>
     <string name="home_event_days_left">%1$s প্রশ্ন, আর %2$s দিন</string>
     <string name="home_inbox">বার্তা</string>
@@ -102,4 +102,9 @@
     <string name="streak_play_more">আরও খেলুন</string>
     <string name="streak_share">স্ট্রিক শেয়ার করুন</string>
     <string name="streak_share_text">দেশ বুঝি-তে আমার স্ট্রিক %1$s দিনের! আপনিও প্রতিদিন একটু করে দেশ চিনুন।</string>
+    <string name="home_map_title">আলোর মানচিত্র</string>
+    <string name="home_map_light">%1$s %2$s আলো</string>
+    <string name="home_map_next_light">%1$s, আলো %2$s: %3$s</string>
+    <string name="home_map_choose">আপনার জেলা বাছুন</string>
+    <string name="home_map_all">৬৪ জেলার আলো</string>
 </resources>

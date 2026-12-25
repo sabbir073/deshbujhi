@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,6 +55,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
@@ -72,6 +75,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.pressScale
 import com.smartlab.deshbujhi.core.designsystem.lineOnBrand
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
+import com.smartlab.deshbujhi.core.designsystem.localPercent
 import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
@@ -106,6 +110,7 @@ fun HomeRoute(
     onOpenDuels: () -> Unit,
     onOpenClasses: () -> Unit,
     onOpenDirectory: () -> Unit,
+    onOpenMap: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -138,6 +143,7 @@ fun HomeRoute(
                     // The rounds are asked for by name; with none left the level shows them all.
                     onPlay = { s.level.nextRound?.let { roundToStart = it.number } ?: openLevel() },
                     onOpenDaily = onOpenDaily,
+                    onOpenMap = onOpenMap,
                     onOpenEvent = onOpenEvent,
                     onOpenSignIn = onOpenSignIn,
                     header = {
@@ -184,6 +190,7 @@ private fun HomeContent(
     onOpenLevel: () -> Unit,
     onPlay: () -> Unit,
     onOpenDaily: () -> Unit,
+    onOpenMap: () -> Unit,
     onOpenEvent: () -> Unit,
     onOpenSignIn: () -> Unit,
     header: @Composable () -> Unit,
@@ -229,7 +236,11 @@ private fun HomeContent(
             // Ink goes with the colour of any special day.
             style = if (event != null) DeshButtonStyle.Strong else DeshButtonStyle.Primary,
         )
-        state.daily?.let { DailyCard(it, onOpenDaily) }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val half = Modifier.weight(1f).fillMaxHeight()
+            state.daily?.let { DailyCard(it, onOpenDaily, half) }
+            MapCard(state, onOpenMap, half)
+        }
         Shortcuts(shortcuts)
         if (state.canSignIn) SaveProgressCard(onOpenSignIn)
     }
@@ -409,7 +420,6 @@ private fun BannerCard(
     container: Color,
     content: Color,
     onClick: () -> Unit,
-    trailingIcon: Int = DeshIcons.ChevronRight,
     leading: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -430,17 +440,50 @@ private fun BannerCard(
             Text(title, style = DeshTheme.typography.titleSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(body, style = DeshTheme.typography.bodySmall, color = content, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Icon(painterResource(trailingIcon), contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
+        Icon(painterResource(DeshIcons.ChevronRight), contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
     }
 }
 
 private val BannerShape = RoundedCornerShape(24.dp)
 
+/** Half a row: an icon with a name and one line. The daily challenge and the map stand side by side. */
+@Composable
+private fun HalfCard(
+    @DrawableRes iconRes: Int,
+    title: String,
+    body: String,
+    container: Color,
+    titleColor: Color,
+    bodyColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier = modifier
+            .pressScale(interaction)
+            .clip(BannerShape)
+            .background(container)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
+            .heightIn(min = 62.dp)
+            .padding(start = 12.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(painterResource(iconRes), contentDescription = null, tint = titleColor, modifier = Modifier.size(26.dp))
+        Column(Modifier.weight(1f)) {
+            FittingText(title, DeshTheme.typography.labelMedium, titleColor, maxLines = 1, minSize = 12.sp)
+            FittingText(body, DeshTheme.typography.caption, bodyColor, maxLines = 1, minSize = 11.sp)
+        }
+    }
+}
+
 /** The way into the daily challenge: the same questions for every player, once a day. */
 @Composable
-private fun DailyCard(daily: Daily, onOpen: () -> Unit) {
+private fun DailyCard(daily: Daily, onOpen: () -> Unit, modifier: Modifier) {
     val colors = DeshTheme.colors
-    BannerCard(
+    HalfCard(
+        iconRes = if (daily.state == DailyState.DONE) DeshIcons.CheckCircleFilled else DeshIcons.BoltFilled,
         title = stringResource(R.string.home_daily_title),
         body = when (daily.state) {
             DailyState.READY -> stringResource(
@@ -452,15 +495,44 @@ private fun DailyCard(daily: Daily, onOpen: () -> Unit) {
             DailyState.DONE -> stringResource(R.string.home_daily_done)
         },
         container = colors.gold,
-        content = colors.onGold,
+        titleColor = colors.onGold,
+        bodyColor = colors.onGold,
         onClick = onOpen,
-        trailingIcon = if (daily.state == DailyState.DONE) DeshIcons.Check else DeshIcons.ChevronRight,
-    ) {
-        Icon(painterResource(DeshIcons.BoltFilled), contentDescription = null, tint = colors.onGold, modifier = Modifier.size(30.dp))
-    }
+        modifier = modifier,
+    )
 }
 
 private const val SECONDS_PER_MINUTE = 60
+
+/** The way to the map of light, with the light of the player's own district. */
+@Composable
+private fun MapCard(state: HomeUiState.Ready, onOpen: () -> Unit, modifier: Modifier) {
+    val light = state.light
+    HalfCard(
+        iconRes = DeshIcons.LocationOn,
+        title = stringResource(R.string.home_map_title),
+        body = when {
+            light != null -> {
+                val name = local(light.district.nameBn, light.district.nameEn)
+                val share = localPercent(light.state.progress)
+                if (light.state.lights == 0) {
+                    stringResource(R.string.home_map_light, name, share)
+                } else {
+                    stringResource(R.string.home_map_next_light, name, localDigits(light.state.lights + 1), share)
+                }
+            }
+            state.player.districtId == null -> stringResource(R.string.home_map_choose)
+            else -> stringResource(R.string.home_map_all)
+        },
+        container = if (DeshTheme.colors.isDark) DeshTheme.colors.hero else Ink,
+        titleColor = DeshTheme.colors.gold,
+        bodyColor = MapCardText,
+        onClick = onOpen,
+        modifier = modifier,
+    )
+}
+
+private val MapCardText = Color(0xFFFFF0C4)
 
 /** The way into the special day that runs now. */
 @Composable

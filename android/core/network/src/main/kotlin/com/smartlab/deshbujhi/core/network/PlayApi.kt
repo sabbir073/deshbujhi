@@ -2,43 +2,45 @@ package com.smartlab.deshbujhi.core.network
 
 import com.smartlab.deshbujhi.core.network.dto.AddFriendRequest
 import com.smartlab.deshbujhi.core.network.dto.AnswerSheetDto
+import com.smartlab.deshbujhi.core.network.dto.AttemptDto
+import com.smartlab.deshbujhi.core.network.dto.AttemptOutcomeDto
+import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
+import com.smartlab.deshbujhi.core.network.dto.BadgeListDto
 import com.smartlab.deshbujhi.core.network.dto.CreateDuelRequest
 import com.smartlab.deshbujhi.core.network.dto.CreateShareRequest
+import com.smartlab.deshbujhi.core.network.dto.DailyAttemptDto
+import com.smartlab.deshbujhi.core.network.dto.DailyDto
+import com.smartlab.deshbujhi.core.network.dto.DailyResultDto
+import com.smartlab.deshbujhi.core.network.dto.DistrictDto
 import com.smartlab.deshbujhi.core.network.dto.DuelAnswerRequest
-import com.smartlab.deshbujhi.core.network.dto.EventBatchRequest
-import com.smartlab.deshbujhi.core.network.dto.PushTokenRequest
 import com.smartlab.deshbujhi.core.network.dto.DuelDto
 import com.smartlab.deshbujhi.core.network.dto.DuelListDto
 import com.smartlab.deshbujhi.core.network.dto.DuelPlayDto
 import com.smartlab.deshbujhi.core.network.dto.DuelTopicsDto
+import com.smartlab.deshbujhi.core.network.dto.EventAttemptDto
+import com.smartlab.deshbujhi.core.network.dto.EventBatchRequest
+import com.smartlab.deshbujhi.core.network.dto.EventDto
+import com.smartlab.deshbujhi.core.network.dto.EventResultDto
 import com.smartlab.deshbujhi.core.network.dto.FriendListDto
 import com.smartlab.deshbujhi.core.network.dto.FriendStatusDto
-import com.smartlab.deshbujhi.core.network.dto.PlayerReportRequest
-import com.smartlab.deshbujhi.core.network.dto.PlayerSearchDto
-import com.smartlab.deshbujhi.core.network.dto.AttemptDto
-import com.smartlab.deshbujhi.core.network.dto.AttemptOutcomeDto
-import com.smartlab.deshbujhi.core.network.dto.BadgeListDto
-import com.smartlab.deshbujhi.core.network.dto.AttemptReviewDto
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInSessionDto
-import com.smartlab.deshbujhi.core.network.dto.DistrictDto
 import com.smartlab.deshbujhi.core.network.dto.LeaderboardDto
 import com.smartlab.deshbujhi.core.network.dto.LeagueResultDto
 import com.smartlab.deshbujhi.core.network.dto.LevelDto
+import com.smartlab.deshbujhi.core.network.dto.LightMapDto
+import com.smartlab.deshbujhi.core.network.dto.LightMoveDto
 import com.smartlab.deshbujhi.core.network.dto.MeDto
 import com.smartlab.deshbujhi.core.network.dto.MistakeListDto
 import com.smartlab.deshbujhi.core.network.dto.OfficeListDto
 import com.smartlab.deshbujhi.core.network.dto.PlayerCardDto
-import com.smartlab.deshbujhi.core.network.dto.DailyAttemptDto
-import com.smartlab.deshbujhi.core.network.dto.DailyDto
-import com.smartlab.deshbujhi.core.network.dto.DailyResultDto
-import com.smartlab.deshbujhi.core.network.dto.EventAttemptDto
-import com.smartlab.deshbujhi.core.network.dto.EventDto
-import com.smartlab.deshbujhi.core.network.dto.EventResultDto
+import com.smartlab.deshbujhi.core.network.dto.PlayerReportRequest
+import com.smartlab.deshbujhi.core.network.dto.PlayerSearchDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeAnswersDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeDto
 import com.smartlab.deshbujhi.core.network.dto.PracticeRequest
 import com.smartlab.deshbujhi.core.network.dto.PracticeResultDto
+import com.smartlab.deshbujhi.core.network.dto.PushTokenRequest
 import com.smartlab.deshbujhi.core.network.dto.QuestionReportRequest
 import com.smartlab.deshbujhi.core.network.dto.ShareDto
 import com.smartlab.deshbujhi.core.network.dto.ShopDto
@@ -79,6 +81,12 @@ interface PlayApi {
 
     @GET("v1/districts")
     suspend fun districts(): List<DistrictDto>
+
+    @GET("v1/map")
+    suspend fun lightMap(): LightMapDto
+
+    @GET("v1/map/move")
+    suspend fun lightMove(@Query("district_id") districtId: Int): LightMoveDto
 
     /** Sent as the current player, so a guest's account is the one that gets linked. */
     @POST("v1/auth/google")

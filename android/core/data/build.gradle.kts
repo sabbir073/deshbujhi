@@ -1,6 +1,7 @@
 plugins {
     id("deshbujhi.android.library")
     id("deshbujhi.hilt")
+    id("deshbujhi.serialization")
 }
 
 android {

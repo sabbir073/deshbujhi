@@ -99,6 +99,7 @@ internal fun AttemptOutcomeDto.toModel() = RoundOutcome(
     shieldsUsed = shieldsUsed,
     newBadges = newBadges.map { it.toModel() },
     newOffices = newOffices.map { it.toModel() },
+    light = light?.toModel(),
 )
 
 internal fun BadgeDto.toModel() = Badge(

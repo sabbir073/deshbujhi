@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AnnouncementRepository
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
+import com.smartlab.deshbujhi.core.data.MapRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.FeelSettings
 import com.smartlab.deshbujhi.core.model.Player
@@ -36,6 +37,7 @@ class SettingsViewModel @Inject constructor(
     private val session: SessionRepository,
     private val settings: AppSettingsRepository,
     private val announcements: AnnouncementRepository,
+    private val maps: MapRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState(canSignIn = session.googleWebClientId.isNotBlank()))
@@ -78,6 +80,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             session.signOut()
             announcements.forget()
+            maps.forget()
             _state.update { it.copy(signingOut = false, signedOut = true) }
         }
     }

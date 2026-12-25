@@ -3,6 +3,7 @@ package com.smartlab.deshbujhi.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AnnouncementRepository
+import com.smartlab.deshbujhi.core.data.MapRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,6 +29,7 @@ data class DeleteAccountUiState(
 class DeleteAccountViewModel @Inject constructor(
     private val session: SessionRepository,
     private val announcements: AnnouncementRepository,
+    private val maps: MapRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DeleteAccountUiState(isGuest = session.player.value?.isGuest ?: true))
@@ -42,6 +44,7 @@ class DeleteAccountViewModel @Inject constructor(
             try {
                 session.deleteAccount()
                 announcements.forget()
+                maps.forget()
                 _state.update { it.copy(deleting = false, deleted = true) }
             } catch (e: AppError) {
                 val problem = if (e is AppError.Offline) DeleteAccountUiState.Problem.OFFLINE else DeleteAccountUiState.Problem.OTHER

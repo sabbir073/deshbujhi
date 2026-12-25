@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -73,9 +72,20 @@ private enum class DailyPane { Result, Answers, Share }
 
 /** The daily challenge: its intro, the five questions against the clock, and the result. */
 @Composable
-fun DailyRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: DailyViewModel = hiltViewModel()) {
+fun DailyRoute(
+    onClose: () -> Unit,
+    onOpenMap: () -> Unit,
+    onLightArrives: (added: Int) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DailyViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var pane by rememberSaveable { mutableStateOf(DailyPane.Result) }
+
+    // The first light of the day is watched on the map before the player goes on.
+    val arriving = (state as? DailyUiState.Done)?.result?.light?.takeIf { it.firstToday }?.added
+    val leave = { if (arriving != null) onLightArrives(arriving) else onClose() }
+    BackHandler(enabled = arriving != null && pane == DailyPane.Result, onBack = leave)
 
     when (val s = state) {
         is DailyUiState.Intro -> DailyIntro(s, onStart = viewModel::start, onStartFailureShown = viewModel::startFailureShown, onClose, modifier)
@@ -94,7 +104,8 @@ fun DailyRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Da
                 result = s.result,
                 onSeeAnswers = { pane = DailyPane.Answers },
                 onShare = { pane = DailyPane.Share },
-                onClose = onClose,
+                onOpenMap = onOpenMap,
+                onClose = leave,
                 modifier = modifier,
             )
 
@@ -335,6 +346,7 @@ private fun DailyResultContent(
     result: DailyResult,
     onSeeAnswers: () -> Unit,
     onShare: () -> Unit,
+    onOpenMap: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -374,6 +386,7 @@ private fun DailyResultContent(
             style = DeshTheme.typography.bodyMedium,
             color = DeshTheme.colors.textSecondary,
         )
+        result.light?.let { LightLine(it, onOpenMap) }
         Text(
             stringResource(R.string.daily_stats_title),
             style = DeshTheme.typography.titleMedium,

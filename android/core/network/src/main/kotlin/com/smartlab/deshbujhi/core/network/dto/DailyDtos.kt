@@ -36,4 +36,5 @@ data class DailyResultDto(
     @SerialName("better_than_percent") val betterThanPercent: Int? = null,
     @SerialName("next_at") val nextAt: String,
     val questions: List<DailyQuestionDto>,
+    val light: LightGainDto? = null,
 )

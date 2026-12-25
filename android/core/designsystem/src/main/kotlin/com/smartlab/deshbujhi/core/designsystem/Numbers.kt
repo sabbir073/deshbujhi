@@ -5,6 +5,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import java.util.Locale
+import kotlin.math.floor
+import kotlin.math.pow
 
 private const val BANGLA_ZERO = '০'
 
@@ -31,6 +33,29 @@ fun localDigits(number: Int): String = localDigits(number.toString())
 @Composable
 @ReadOnlyComposable
 fun localGrouped(number: Long): String = localDigits("%,d".format(java.util.Locale.ROOT, number))
+
+/**
+ * A share as the player reads it, rounded down. Small shares
+ * get decimals, so slow progress can still be seen.
+ */
+fun percentText(share: Float): String {
+    val percent = share.toDouble() * 100
+    val decimals = when {
+        percent <= 0.0 || percent >= 10 -> 0
+        percent >= 1 -> 1
+        else -> 2
+    }
+    val step = 10.0.pow(decimals)
+    // The tiny addition keeps 0.29 from becoming 0.28 through the way computers store fractions.
+    return "%.${decimals}f%%".format(Locale.ROOT, floor(percent * step + ROUNDING) / step)
+}
+
+private const val ROUNDING = 1e-4
+
+/** [percentText] in the script of the app's language. */
+@Composable
+@ReadOnlyComposable
+fun localPercent(share: Float): String = localDigits(percentText(share))
 
 /**
  * A time of day as people say it: "রাত ৮:০০" in Bangla, "8:00 PM" in English.

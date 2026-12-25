@@ -243,4 +243,6 @@
     <string name="postcard_line">%1$s, লেভেল %2$s পাস</string>
     <string name="postcard_share_text">দেশ বুঝি অ্যাপে "%2$s" লেভেল পাস করে এই পোস্টকার্ড জিতেছি: %1$s</string>
     <string name="player_report_photo">আপত্তিকর ছবি</string>
+    <string name="profile_map">আলোর মানচিত্র</string>
+    <string name="profile_change_district">জেলা বদলাই</string>
 </resources>

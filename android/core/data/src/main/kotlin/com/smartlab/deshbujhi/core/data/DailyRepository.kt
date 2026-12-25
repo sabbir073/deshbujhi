@@ -65,6 +65,7 @@ class DailyRepository @Inject internal constructor(
         betterThanPercent = betterThanPercent,
         nextAtEpochMillis = Instant.parse(nextAt).toEpochMilli(),
         questions = questions.map { DailyQuestion(it.question.toModel(), it.rightPercent) },
+        light = light?.toModel(),
     )
 
     private companion object {

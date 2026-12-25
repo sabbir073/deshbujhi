@@ -135,6 +135,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:notifications"))
     implementation(project(":feature:home"))
+    implementation(project(":feature:map"))
     implementation(project(":feature:round"))
     implementation(project(":feature:classroom"))
     implementation(project(":feature:settings"))

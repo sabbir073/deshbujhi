@@ -4,9 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.PlayRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
-import com.smartlab.deshbujhi.core.model.Badge
-import com.smartlab.deshbujhi.core.model.Player
 import com.smartlab.deshbujhi.core.model.AppError
+import com.smartlab.deshbujhi.core.model.Badge
+import com.smartlab.deshbujhi.core.model.LightGain
+import com.smartlab.deshbujhi.core.model.Player
 import com.smartlab.deshbujhi.core.model.RoundResult
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -42,6 +43,8 @@ sealed interface ResultUiState {
         /** Streak shields this round spent to cover missed days. */
         val shieldsUsed: Int = 0,
         val passMark: Int? = null,
+        /** The light the round gave to the player's district. */
+        val light: LightGain? = null,
     ) : ResultUiState
 }
 
@@ -78,6 +81,7 @@ class ResultViewModel @AssistedInject constructor(
                 player = session.player.value,
                 streak = outcome.streak,
                 shieldsUsed = outcome.shieldsUsed,
+                light = outcome.light,
             )
             loadPassMark(outcome.result.levelNumber)
             if (outcome.levelPassed) loadNextLevel(outcome.result.levelNumber + 1)

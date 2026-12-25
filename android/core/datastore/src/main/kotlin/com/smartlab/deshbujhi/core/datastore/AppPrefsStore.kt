@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -72,6 +73,13 @@ class AppPrefsStore @Inject constructor(
         context.appPrefsDataStore.edit { it[THEME] = theme }
     }
 
+    /** The lights of districts this phone has celebrated, each as district and number. */
+    suspend fun celebratedLights(): Set<String> = read()[CELEBRATED_LIGHTS].orEmpty()
+
+    suspend fun addCelebratedLight(light: String) {
+        context.appPrefsDataStore.edit { it[CELEBRATED_LIGHTS] = it[CELEBRATED_LIGHTS].orEmpty() + light }
+    }
+
     /** The opening screen saved for the next start: version, picture, colour and the two lines. */
     suspend fun splash(): SplashPrefs? {
         val prefs = read()
@@ -113,6 +121,7 @@ class AppPrefsStore @Inject constructor(
         val SPLASH_BACKGROUND = stringPreferencesKey("splash_background")
         val SPLASH_LINE_BN = stringPreferencesKey("splash_line_bn")
         val SPLASH_LINE_EN = stringPreferencesKey("splash_line_en")
+        val CELEBRATED_LIGHTS = stringSetPreferencesKey("celebrated_lights")
         val THEME = stringPreferencesKey("theme")
     }
 }

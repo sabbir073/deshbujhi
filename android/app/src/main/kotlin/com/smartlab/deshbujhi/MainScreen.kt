@@ -72,6 +72,8 @@ fun MainScreen(
     onOpenMistakes: () -> Unit,
     onOpenOffice: (key: String) -> Unit,
     onOpenDirectory: () -> Unit,
+    onOpenMap: () -> Unit,
+    onChangeDistrict: () -> Unit,
     onOpenShop: () -> Unit,
     onOpenStreak: () -> Unit,
     onOpenDuels: () -> Unit,
@@ -113,6 +115,7 @@ fun MainScreen(
                         onOpenDuels = onOpenDuels,
                         onOpenClasses = onOpenClasses,
                         onOpenDirectory = onOpenDirectory,
+                        onOpenMap = onOpenMap,
                     )
                     TAB_COLLECTION -> CollectionRoute(
                         onOpenMistakes = onOpenMistakes,
@@ -130,6 +133,8 @@ fun MainScreen(
                         onOpenRank = { onSelect(TAB_RANK) },
                         onOpenCollection = { onSelect(TAB_COLLECTION) },
                         onOpenStreak = onOpenStreak,
+                        onOpenMap = onOpenMap,
+                        onChangeDistrict = onChangeDistrict,
                     )
                 }
             }

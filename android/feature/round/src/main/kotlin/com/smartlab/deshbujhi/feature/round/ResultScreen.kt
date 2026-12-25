@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,14 +52,17 @@ import com.smartlab.deshbujhi.core.designsystem.component.FittingText
 import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.component.RowChevron
 import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.component.StarRow
+import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
 import com.smartlab.deshbujhi.core.designsystem.share.Shareable
+import com.smartlab.deshbujhi.core.model.LightGain
 import com.smartlab.deshbujhi.core.model.RoundResult
 
 @Composable
@@ -68,6 +72,8 @@ fun ResultRoute(
     onReview: () -> Unit,
     onBackToLevel: () -> Unit,
     onOpenLevel: (level: Int) -> Unit,
+    onOpenMap: () -> Unit,
+    onLightArrives: (added: Int, next: AfterLight) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel = hiltViewModel<ResultViewModel, ResultViewModel.Factory>(
@@ -78,18 +84,26 @@ fun ResultRoute(
 
     var step by rememberSaveable { mutableStateOf(ResultStep.Score) }
 
+    // The first light of the day is watched on the map, on the way to wherever the player goes next.
+    val arriving = (state as? ResultUiState.Ready)?.light?.takeIf { it.firstToday }?.added
+    val backToLevel = { if (arriving != null) onLightArrives(arriving, AfterLight.Back) else onBackToLevel() }
+    val openLevel = { level: Int -> if (arriving != null) onLightArrives(arriving, AfterLight.OpenLevel(level)) else onOpenLevel(level) }
+    val playRound = { level: Int, round: Int ->
+        if (arriving != null) onLightArrives(arriving, AfterLight.PlayRound(level, round)) else onPlayRound(level, round)
+    }
+
     // The round is over, so back goes to the level and never into the round again.
-    BackHandler { if (step == ResultStep.Share) step = ResultStep.Comment else onBackToLevel() }
+    BackHandler { if (step == ResultStep.Share) step = ResultStep.Comment else backToLevel() }
 
     when (val s = state) {
         is ResultUiState.Ready -> {
             val nextLevel = s.nextLevel
-            val leave = { if (nextLevel != null) onOpenLevel(nextLevel) else onBackToLevel() }
+            val leave = { if (nextLevel != null) openLevel(nextLevel) else backToLevel() }
             val leaveLabel = stringResource(if (nextLevel != null) R.string.comment_next_level else R.string.result_back_to_level)
             val card = s.shareCard()
             when (step) {
                 ResultStep.Score -> ResultContent(
-                    s, onPlayRound, onReview, onBackToLevel, onCelebrate = { step = ResultStep.LevelUp }, modifier,
+                    s, playRound, onReview, backToLevel, onOpenMap, onCelebrate = { step = ResultStep.LevelUp }, modifier,
                 )
                 ResultStep.LevelUp -> LevelUpContent(
                     state = s,
@@ -98,7 +112,7 @@ fun ResultRoute(
                     modifier = modifier,
                 )
                 ResultStep.Comment -> if (card != null) {
-                    CommentRevealContent(card, leaveLabel, onShare = { step = ResultStep.Share }, leave, onBackToLevel, modifier)
+                    CommentRevealContent(card, leaveLabel, onShare = { step = ResultStep.Share }, leave, backToLevel, modifier)
                 }
                 ResultStep.Share -> if (card != null) {
                     ShareContent(card, Shareable.Made(Shareable.Kind.LEVEL, s.result.levelNumber.toString()), onBack = { step = ResultStep.Comment }, modifier)
@@ -121,6 +135,15 @@ fun ResultRoute(
             if (s is ResultUiState.Failed) LoadFailed(s.offline, onRetry = viewModel::load) else LoadingScreen()
         }
     }
+}
+
+/** Where the player goes once the light of their round has arrived on the map. */
+sealed interface AfterLight {
+    data object Back : AfterLight
+
+    data class OpenLevel(val level: Int) : AfterLight
+
+    data class PlayRound(val level: Int, val round: Int) : AfterLight
 }
 
 @Composable
@@ -158,6 +181,7 @@ private fun ResultContent(
     onPlayRound: (Int, Int) -> Unit,
     onReview: () -> Unit,
     onBackToLevel: () -> Unit,
+    onOpenMap: () -> Unit,
     onCelebrate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -252,6 +276,7 @@ private fun ResultContent(
             style = DeshTheme.typography.bodySmall,
             color = DeshTheme.colors.textSecondary,
         )
+        state.light?.let { LightLine(it, onOpenMap) }
         if (state.shieldsUsed > 0) ShieldSavedNote(state.shieldsUsed)
         // A level pass shows its badges on the celebration that follows.
         if (!state.levelPassed) state.newBadges.forEach { NewBadgeRow(it) }
@@ -354,6 +379,23 @@ private fun ShieldSavedNote(shields: Int) {
             style = DeshTheme.typography.bodySmall,
             color = DeshTheme.colors.textSecondary,
         )
+    }
+}
+
+/** The light a round or a challenge gave, and the way to the map. */
+@Composable
+internal fun LightLine(light: LightGain, onOpenMap: () -> Unit) {
+    SurfaceCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), onClick = onOpenMap) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(painterResource(DeshIcons.LocationOn), null, tint = DeshTheme.colors.goldStrong, modifier = Modifier.size(24.dp))
+            Text(
+                stringResource(if (light.districtId == null) R.string.result_light_waiting else R.string.result_light, localDigits(light.added)),
+                style = DeshTheme.typography.labelMedium,
+                color = DeshTheme.colors.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            RowChevron()
+        }
     }
 }
 

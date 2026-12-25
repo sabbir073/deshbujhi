@@ -84,6 +84,7 @@ data class AttemptOutcomeDto(
     @SerialName("shields_used") val shieldsUsed: Int = 0,
     @SerialName("new_badges") val newBadges: List<BadgeDto> = emptyList(),
     @SerialName("new_offices") val newOffices: List<OfficeDto> = emptyList(),
+    val light: LightGainDto? = null,
 )
 
 @Serializable

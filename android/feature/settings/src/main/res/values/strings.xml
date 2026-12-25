@@ -115,4 +115,5 @@
     <string name="settings_classes">আমার ক্লাস</string>
     <string name="settings_saved">Google দিয়ে সেভ করা আছে</string>
     <string name="settings_guest_hint">অগ্রগতি সেভ করতে সাইন ইন করুন</string>
+    <string name="settings_district">জেলা বদলাই</string>
 </resources>

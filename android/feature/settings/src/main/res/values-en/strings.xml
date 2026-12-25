@@ -113,4 +113,5 @@
     <string name="settings_classes">My class</string>
     <string name="settings_saved">Saved with Google</string>
     <string name="settings_guest_hint">Sign in to save your progress</string>
+    <string name="settings_district">Change district</string>
 </resources>

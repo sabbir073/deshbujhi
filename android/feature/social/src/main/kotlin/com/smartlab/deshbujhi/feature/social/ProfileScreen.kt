@@ -1,7 +1,5 @@
 package com.smartlab.deshbujhi.feature.social
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -36,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -101,6 +98,8 @@ fun ProfileRoute(
     onOpenRank: () -> Unit,
     onOpenCollection: () -> Unit,
     onOpenStreak: () -> Unit,
+    onOpenMap: () -> Unit,
+    onChangeDistrict: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
@@ -121,6 +120,8 @@ fun ProfileRoute(
                 onOpenCollection = onOpenCollection,
                 onOpenStreak = onOpenStreak,
                 links = listOf(
+                    ProfileLink(R.string.profile_map, DeshIcons.LocationOn, onOpenMap),
+                    ProfileLink(R.string.profile_change_district, DeshIcons.Edit, onChangeDistrict),
                     ProfileLink(R.string.profile_friend_code, DeshIcons.PersonAdd, onOpenFriendCode),
                     ProfileLink(R.string.profile_classes, DeshIcons.School, onOpenClasses),
                     ProfileLink(R.string.shop_title, DeshIcons.PaidFilled, onOpenShop),

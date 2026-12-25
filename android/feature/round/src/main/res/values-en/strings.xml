@@ -264,4 +264,6 @@
     <string name="result_share_text">I got %3$s in level %1$s, round %2$s on Desh Bujhi. How many can you get?</string>
     <string name="duel_send_link">Send the link in a chat</string>
     <string name="duel_invite_text">I challenge you to a duel on Desh Bujhi! Play within 24 hours.</string>
+    <string name="result_light">Your district got +%1$s light</string>
+    <string name="result_light_waiting">Your %1$s light is waiting for a district</string>
 </resources>

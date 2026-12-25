@@ -77,6 +77,7 @@ fun SettingsRoute(
     onOpenHelp: () -> Unit,
     onOpenLegal: (LegalText) -> Unit,
     onOpenClasses: () -> Unit,
+    onChangeDistrict: () -> Unit,
     onDeleteAccount: () -> Unit,
     /** The phone was signed out, so the app starts over as a new guest. */
     onSignedOut: () -> Unit,
@@ -119,6 +120,11 @@ fun SettingsRoute(
                         else -> stringResource(R.string.settings_reminder_off)
                     },
                     onClick = onOpenReminder,
+                ) { RowChevron() }
+                DeshListRow(
+                    iconRes = DeshIcons.LocationOn,
+                    title = stringResource(R.string.settings_district),
+                    onClick = onChangeDistrict,
                 ) { RowChevron() }
                 ToggleRow(DeshIcons.VolumeUp, R.string.settings_sound, state.feel.sound, viewModel::setSound)
                 ToggleRow(DeshIcons.MobileVibrate, R.string.settings_haptics, state.feel.haptics, viewModel::setHaptics)

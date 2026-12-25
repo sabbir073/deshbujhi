@@ -5,22 +5,29 @@ import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AnnouncementRepository
 import com.smartlab.deshbujhi.core.data.DailyRepository
 import com.smartlab.deshbujhi.core.data.EventRepository
+import com.smartlab.deshbujhi.core.data.MapRepository
 import com.smartlab.deshbujhi.core.data.PlayRepository
+import com.smartlab.deshbujhi.core.data.ProfileRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Daily
+import com.smartlab.deshbujhi.core.model.District
 import com.smartlab.deshbujhi.core.model.ErrorCodes
 import com.smartlab.deshbujhi.core.model.Event
 import com.smartlab.deshbujhi.core.model.Level
+import com.smartlab.deshbujhi.core.model.LightState
 import com.smartlab.deshbujhi.core.model.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+
+/** How far the light of the player's district is. */
+data class HomeLight(val district: District, val state: LightState)
 
 sealed interface HomeUiState {
     data object Loading : HomeUiState
@@ -38,6 +45,8 @@ sealed interface HomeUiState {
         val event: Event? = null,
         /** True when the inbox behind the bell holds a message the player has not opened. */
         val unreadMessages: Boolean = false,
+        /** Null while the player has no district, or while it is unknown. */
+        val light: HomeLight? = null,
     ) : HomeUiState {
         val canSignIn: Boolean get() = player.isGuest && googleClientId.isNotBlank()
     }
@@ -55,6 +64,8 @@ class HomeViewModel @Inject constructor(
     private val dailyChallenge: DailyRepository,
     private val events: EventRepository,
     private val announcements: AnnouncementRepository,
+    private val maps: MapRepository,
+    private val profile: ProfileRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -84,6 +95,7 @@ class HomeViewModel @Inject constructor(
                     is HomeUiState.Ready -> loaded.copy(
                         daily = known?.daily,
                         event = known?.event,
+                        light = known?.light,
                         unreadMessages = (announcements.inbox.value?.unread ?: 0) > 0,
                     )
                     else -> loaded
@@ -94,6 +106,7 @@ class HomeViewModel @Inject constructor(
             if (_state.value is HomeUiState.Ready) {
                 loadEvent()
                 loadDaily()
+                loadLight()
                 loadInbox()
             }
         }
@@ -107,6 +120,18 @@ class HomeViewModel @Inject constructor(
             null
         }
         _state.update { if (it is HomeUiState.Ready) it.copy(daily = today) else it }
+    }
+
+    // Without its light the map card still opens the map.
+    private suspend fun loadLight() {
+        val light = try {
+            maps.map().mine?.let { mine ->
+                profile.districts().firstOrNull { it.id == mine.districtId }?.let { HomeLight(it, mine.state) }
+            }
+        } catch (_: AppError) {
+            null
+        }
+        _state.update { if (it is HomeUiState.Ready) it.copy(light = light) else it }
     }
 
     // The bell works without its dot, so a failure here is silent.

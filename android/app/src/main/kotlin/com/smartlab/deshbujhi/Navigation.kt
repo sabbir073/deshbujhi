@@ -22,34 +22,36 @@ import com.smartlab.deshbujhi.feature.classroom.JoinClassRoute
 import com.smartlab.deshbujhi.feature.classroom.StudentClassRoute
 import com.smartlab.deshbujhi.feature.classroom.TeacherClassRoute
 import com.smartlab.deshbujhi.feature.home.LevelRoute
-import com.smartlab.deshbujhi.feature.settings.AnnouncementRoute
-import com.smartlab.deshbujhi.feature.settings.AnnouncementsRoute
-import com.smartlab.deshbujhi.feature.settings.DeleteAccountRoute
-import com.smartlab.deshbujhi.feature.settings.HelpRoute
-import com.smartlab.deshbujhi.feature.settings.SettingsRoute
-import com.smartlab.deshbujhi.feature.settings.LegalRoute
-import com.smartlab.deshbujhi.feature.settings.LegalText
-import com.smartlab.deshbujhi.feature.settings.SourcesRoute
 import com.smartlab.deshbujhi.feature.home.StreakRoute
-import com.smartlab.deshbujhi.feature.round.ResultRoute
-import com.smartlab.deshbujhi.feature.social.AddFriendRoute
-import com.smartlab.deshbujhi.feature.social.OfficeCardRoute
-import com.smartlab.deshbujhi.feature.social.PlayerRoute
-import com.smartlab.deshbujhi.feature.social.OfficeDirectoryRoute
-import com.smartlab.deshbujhi.feature.social.ShopRoute
-import com.smartlab.deshbujhi.feature.start.OnboardingRoute
-import com.smartlab.deshbujhi.feature.start.ProfileSetupRoute
-import com.smartlab.deshbujhi.feature.start.ReminderRoute
-import com.smartlab.deshbujhi.feature.start.SignInRoute
-import com.smartlab.deshbujhi.feature.start.SplashRoute
+import com.smartlab.deshbujhi.feature.map.LightMapRoute
+import com.smartlab.deshbujhi.feature.round.AfterLight
 import com.smartlab.deshbujhi.feature.round.DailyRoute
 import com.smartlab.deshbujhi.feature.round.DuelInviteRoute
 import com.smartlab.deshbujhi.feature.round.DuelRoute
 import com.smartlab.deshbujhi.feature.round.EventRoute
 import com.smartlab.deshbujhi.feature.round.MistakesRoute
 import com.smartlab.deshbujhi.feature.round.PracticeRoute
+import com.smartlab.deshbujhi.feature.round.ResultRoute
 import com.smartlab.deshbujhi.feature.round.ReviewRoute
 import com.smartlab.deshbujhi.feature.round.RoundRoute
+import com.smartlab.deshbujhi.feature.settings.AnnouncementRoute
+import com.smartlab.deshbujhi.feature.settings.AnnouncementsRoute
+import com.smartlab.deshbujhi.feature.settings.DeleteAccountRoute
+import com.smartlab.deshbujhi.feature.settings.HelpRoute
+import com.smartlab.deshbujhi.feature.settings.LegalRoute
+import com.smartlab.deshbujhi.feature.settings.LegalText
+import com.smartlab.deshbujhi.feature.settings.SettingsRoute
+import com.smartlab.deshbujhi.feature.settings.SourcesRoute
+import com.smartlab.deshbujhi.feature.social.AddFriendRoute
+import com.smartlab.deshbujhi.feature.social.OfficeCardRoute
+import com.smartlab.deshbujhi.feature.social.OfficeDirectoryRoute
+import com.smartlab.deshbujhi.feature.social.PlayerRoute
+import com.smartlab.deshbujhi.feature.social.ShopRoute
+import com.smartlab.deshbujhi.feature.start.OnboardingRoute
+import com.smartlab.deshbujhi.feature.start.ProfileSetupRoute
+import com.smartlab.deshbujhi.feature.start.ReminderRoute
+import com.smartlab.deshbujhi.feature.start.SignInRoute
+import com.smartlab.deshbujhi.feature.start.SplashRoute
 import java.util.UUID
 import kotlinx.serialization.Serializable
 
@@ -104,6 +106,18 @@ private data object Streak : NavKey
 
 @Serializable
 private data object DailyChallenge : NavKey
+
+/**
+ * The map of light. After a round it shows the [added] light arrive and then goes on to
+ * [thenRound] of [thenLevel]. With [choosing] it opens on the choice of a district.
+ */
+@Serializable
+private data class MapOfLight(
+    val added: Int = 0,
+    val choosing: Boolean = false,
+    val thenLevel: Int? = null,
+    val thenRound: Int? = null,
+) : NavKey
 
 @Serializable
 private data object NationalEvent : NavKey
@@ -260,6 +274,8 @@ fun DeshBujhiNavigation(
                     onOpenMistakes = { backStack.add(Mistakes) },
                     onOpenOffice = { key -> backStack.add(OfficeCard(key)) },
                     onOpenDirectory = { backStack.add(OfficeDirectory) },
+                    onOpenMap = { backStack.add(MapOfLight()) },
+                    onChangeDistrict = { backStack.add(MapOfLight(choosing = true)) },
                     onOpenShop = { backStack.add(Shop) },
                     onOpenStreak = { backStack.add(Streak) },
                     onOpenDaily = { backStack.add(DailyChallenge) },
@@ -285,6 +301,7 @@ fun DeshBujhiNavigation(
                         onOpenHelp = { backStack.add(Help) },
                         onOpenLegal = { text -> backStack.add(Legal(text, withTabs = true)) },
                         onOpenClasses = { backStack.add(Classes) },
+                        onChangeDistrict = { backStack.add(MapOfLight(choosing = true)) },
                         onDeleteAccount = { backStack.add(DeleteAccount) },
                         onSignedOut = { backStack.startOver() },
                         onChangeLanguage = onChangeLanguage,
@@ -463,10 +480,17 @@ fun DeshBujhiNavigation(
                     onPlayRound = { level, round -> backStack.replaceTop(newRound(level, round)) },
                     onReview = { backStack.add(Review(key.attemptId)) },
                     onBackToLevel = { backStack.removeLastOrNull() },
-                    // The result leaves, and the level under it gives way to the next one.
-                    onOpenLevel = { level ->
-                        backStack.removeLastOrNull()
-                        if (backStack.lastOrNull() is Level) backStack.replaceTop(Level(level)) else backStack.add(Level(level))
+                    onOpenLevel = { level -> backStack.openNextLevel(level) },
+                    onOpenMap = { backStack.add(MapOfLight()) },
+                    onLightArrives = { added, next ->
+                        when (next) {
+                            AfterLight.Back -> backStack.replaceTop(MapOfLight(added))
+                            is AfterLight.OpenLevel -> {
+                                backStack.openNextLevel(next.level)
+                                backStack.add(MapOfLight(added))
+                            }
+                            is AfterLight.PlayRound -> backStack.replaceTop(MapOfLight(added, thenLevel = next.level, thenRound = next.round))
+                        }
                     },
                 )
             }
@@ -510,7 +534,25 @@ fun DeshBujhiNavigation(
                 EventRoute(onClose = { backStack.removeLastOrNull() })
             }
             entry<DailyChallenge> {
-                DailyRoute(onClose = { backStack.removeLastOrNull() })
+                DailyRoute(
+                    onClose = { backStack.removeLastOrNull() },
+                    onOpenMap = { backStack.add(MapOfLight()) },
+                    onLightArrives = { added -> backStack.replaceTop(MapOfLight(added)) },
+                )
+            }
+            entry<MapOfLight> { key ->
+                val level = key.thenLevel
+                val round = key.thenRound
+                LightMapRoute(
+                    added = key.added,
+                    choosing = key.choosing,
+                    onClose = { backStack.removeLastOrNull() },
+                    onPlay = { goToTab(TAB_HOME) },
+                    onOpenEvent = { backStack.replaceTop(NationalEvent) },
+                    onGoOn = {
+                        if (level != null && round != null) backStack.replaceTop(newRound(level, round)) else backStack.removeLastOrNull()
+                    },
+                )
             }
             entry<Practice> { key ->
                 PracticeRoute(levelNumber = key.level, onClose = { backStack.removeLastOrNull() })
@@ -555,6 +597,7 @@ private fun NavKey.screenName(): String = when (this) {
     Shop -> "shop"
     Streak -> "streak"
     DailyChallenge -> "daily"
+    is MapOfLight -> "map"
     NationalEvent -> "event"
     is Player -> "player"
     is AddFriend -> "add_friend"
@@ -575,6 +618,12 @@ private fun NavKey.screenName(): String = when (this) {
     is TeacherClass -> "teacher_class"
     is StudentClass -> "student_class"
     else -> "other"
+}
+
+/** The result on top leaves, and the level under it gives way to the next one. */
+private fun NavBackStack<NavKey>.openNextLevel(number: Int) {
+    removeLastOrNull()
+    if (lastOrNull() is Level) replaceTop(Level(number)) else add(Level(number))
 }
 
 private fun newRound(level: Int, round: Int) = Round(level, round, UUID.randomUUID().toString())

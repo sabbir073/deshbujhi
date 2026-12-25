@@ -264,4 +264,6 @@
     <string name="result_share_text">আমি দেশ বুঝি-তে লেভেল %1$s, রাউন্ড %2$s-এ %3$s পেয়েছি। আপনি কত পাবেন?</string>
     <string name="duel_send_link">চ্যাটে লিংক পাঠান</string>
     <string name="duel_invite_text">দেশ বুঝি-তে আপনাকে ডুয়েলে ডাকছি! ২৪ ঘণ্টার মধ্যে খেলুন।</string>
+    <string name="result_light">আপনার জেলা +%1$s আলো পেল</string>
+    <string name="result_light_waiting">আপনার %1$s আলো একটি জেলার অপেক্ষায়</string>
 </resources>

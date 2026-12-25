@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_title">Map of light</string>
+    <string name="map_back">Go back</string>
+    <string name="map_share">Share the map</string>
+    <string name="map_list">All districts</string>
+    <string name="map_description">A map of the 64 districts. Use the All districts button above to find one by name.</string>
+    <string name="map_since_start">From the start until today</string>
+    <string name="map_saved_at">No internet. This is from %1$s</string>
+    <string name="map_day_note">%1$s, the whole country</string>
+    <string name="map_legend_little">Little light</string>
+    <string name="map_legend_full">Full light</string>
+    <string name="map_light_number">Light %1$s:</string>
+    <string name="map_my_light">The light of your %1$s right answers</string>
+    <string name="map_fully_lit">%1$s districts fully lit</string>
+    <string name="map_total_light">The light of %1$s right answers in all</string>
+    <string name="map_no_district">Choose the district for your light when you are online again.</string>
+    <string name="map_first_days_title">The light of %1$s begins</string>
+    <string name="map_first_days_body">Every right answer lights the district a little. The more answers, the more light.</string>
+    <string name="map_first_days_call">Let us light all 64 districts together</string>
+    <string name="map_few_players">The numbers show once more players join in %1$s. Invite your friends!</string>
+    <string name="map_count_lights">Full lights</string>
+    <string name="map_count_answers">Right answers</string>
+    <string name="map_count_players">Players</string>
+    <string name="map_play">Play for more light</string>
+    <string name="map_play_first">Give light</string>
+    <string name="map_play_day">Play the quiz of the day</string>
+    <string name="map_tell_friend">Tell a friend in %1$s</string>
+    <string name="map_tell_everyone">Tell everyone</string>
+    <string name="map_choose_title">Which district gets your light?</string>
+    <string name="map_choose_hint_title">Pick a district</string>
+    <string name="map_choose_body">Every right answer of yours gives this district light. You can change it at any time, and all your light moves along.</string>
+    <string name="map_choose_tap">Tap a district on the map</string>
+    <string name="map_choose_confirm">Give light to %1$s</string>
+    <string name="map_change_title">Change district</string>
+    <string name="map_change_moves">Your light of %1$s moves along</string>
+    <string name="map_change_hint">Tap the new district on the map. You will see what changes before you decide.</string>
+    <string name="map_change_counting">Counting…</string>
+    <string name="map_change_confirm">Move to %1$s</string>
+    <string name="map_from_to">%1$s to %2$s</string>
+    <string name="map_arrived_title">More light!</string>
+    <string name="map_added">+%1$s light</string>
+    <string name="map_arrived_now">%1$s is at %2$s</string>
+    <string name="map_arrived_rest">%1$s more completes this light.</string>
+    <string name="map_go_on">Go on</string>
+    <string name="map_full_title">%1$s is fully lit!</string>
+    <string name="map_full_players">The light of %1$s players</string>
+    <string name="map_next_light">Now the next light</string>
+    <string name="map_next_light_body">The new light grows along the border of %1$s.</string>
+    <string name="map_next_light_hint">New answers and new players bring more light</string>
+    <string name="map_day_count">%1$s districts gave light today</string>
+    <string name="map_day_waiting">Still to come: %1$s</string>
+    <string name="map_day_left">%1$s districts are still to come</string>
+    <string name="map_day_all">All 64 districts gave light today!</string>
+    <string name="map_day_hint">Play a round or the challenge today and your district gives light too</string>
+    <string name="map_problem_offline">No internet. Choosing a district needs a connection.</string>
+    <string name="map_problem_failed">That did not work. Please try again in a moment.</string>
+    <string name="map_share_mine">The country is filling with light. I gave %2$s to %1$s! How bright is your district?</string>
+    <string name="map_share_full">%1$s is fully lit! How far is your district?</string>
+    <string name="map_share_friend">More light for %1$s! Let us play the quiz and light up the district together.</string>
+    <string name="map_share_all">We are lighting up 64 districts by playing a quiz. Come and join!</string>
+    <string-array name="map_light_names">
+        <item>First light</item>
+        <item>Second light</item>
+        <item>Third light</item>
+        <item>Fourth light</item>
+        <item>Fifth light</item>
+    </string-array>
+</resources>
