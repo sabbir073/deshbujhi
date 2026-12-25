@@ -259,17 +259,20 @@ private fun BoxScope.Kites(board: Leaderboard, onOpenPlayer: (String) -> Unit) {
         val size = (sky / KITE_SCENE.value).coerceIn(0.62f, 1f)
         val brand = Color(0xFF4326E8)
         // The first kite hangs just under the headline, however tall the status bar is.
-        val headline = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() / unit + HEADLINE_UNITS
+        val headline = (WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + HEADLINE) / unit
         val first = maxOf(0.44f, (headline + 74f * size) / sky)
+        // A low sky has room for one row of kites only.
+        val low = sky < LOW_SKY
+        val step = if (low) 0f else 1f
         val places = listOf(
             KitePlace(206f, first, 132f * size, DeshTheme.colors.gold, Coral),
-            KitePlace(78f, first + 0.09f, 110f * size, Peach, DeshTheme.colors.gold),
-            KitePlace(334f, first + 0.13f, 110f * size, Mint, Color.White),
+            KitePlace(78f, first + 0.09f * step, 110f * size, Peach, DeshTheme.colors.gold),
+            KitePlace(334f, first + 0.13f * step, 110f * size, Mint, Color.White),
         )
         top.forEachIndexed { index, leader ->
             LeaderKite(leader, leader.displayName, leader.kiteValue(board.scope), places[index], unit, sky, onClick = { onOpenPlayer(leader.userId) })
         }
-        if (me != null) {
+        if (me != null && !low) {
             // The own kite climbs with the points, up to just under the third place.
             val third = top.getOrNull(KITES - 1)?.xp ?: me.xp
             val climbed = (me.xp.toFloat() / third.coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -487,7 +490,8 @@ private fun EmptyBoard(body: String) {
 }
 
 private const val KITES = 3
-private const val HEADLINE_UNITS = 100f
+private val HEADLINE = 104.dp
+private const val LOW_SKY = 360f
 private const val MILLIS_PER_DAY = 24 * 60 * 60 * 1000L
 private val KITE_SCENE = 500.dp
 private val LOW_SCENE = 260.dp

@@ -114,7 +114,7 @@ fun Postcard(
                     }
                 }
                 if (text.postmark != null) {
-                    Postmark(text.postmark, Modifier.align(Alignment.BottomStart).offset(x = (-22).dp, y = 30.dp))
+                    Postmark(text.postmark, Modifier.align(Alignment.BottomStart).offset(x = (-40).dp, y = 26.dp))
                 }
             }
         }

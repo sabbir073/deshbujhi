@@ -62,8 +62,8 @@ internal fun LevelUpContent(
                 LandscapeScene(
                     level = result.levelNumber,
                     sunX = 206f,
-                    sunAbove = 180f,
-                    sunRadius = 130f,
+                    sunAbove = 130f,
+                    sunRadius = 112f,
                     landmarkX = 84f,
                     palmX = 384f,
                 )
@@ -80,9 +80,6 @@ internal fun LevelUpContent(
                         style = DeshTheme.typography.titleMedium,
                         color = colors.gold,
                     )
-                    if (title.isNotBlank()) {
-                        Text(stringResource(R.string.levelup_you_are), style = DeshTheme.typography.bodyLarge, color = Color.White)
-                    }
                     FittingText(
                         title.ifBlank { stringResource(R.string.levelup_fallback_title) },
                         DeshTheme.typography.hero,

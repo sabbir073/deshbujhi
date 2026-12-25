@@ -37,7 +37,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -137,13 +136,7 @@ fun StatTile(
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (iconRes != null) Icon(painterResource(iconRes), null, tint = iconTint, modifier = Modifier.size(24.dp))
             FittingText(value, DeshTheme.typography.titleLarge, valueColor, maxLines = 1, minSize = 14.sp)
-            Text(
-                label,
-                style = DeshTheme.typography.bodySmall,
-                color = labelColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FittingText(label, DeshTheme.typography.bodySmall, labelColor, maxLines = 1, minSize = 11.sp)
         }
     }
 }

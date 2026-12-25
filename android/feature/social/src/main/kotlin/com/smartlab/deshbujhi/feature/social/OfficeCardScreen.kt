@@ -144,7 +144,7 @@ private fun OfficeCard(office: Office, onClose: () -> Unit, modifier: Modifier) 
         footer = office.hotline.takeIf { it.isNotBlank() }?.let { hotline ->
             {
                 DeshButton(
-                    stringResource(R.string.office_call, localDigits(hotline)),
+                    stringResource(R.string.office_call, localDigits(hotline.westernDigits())),
                     onClick = { context.open(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", hotline.westernDigits(), null))) },
                     Modifier.fillMaxWidth(),
                 )

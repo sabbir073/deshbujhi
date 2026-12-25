@@ -20,6 +20,9 @@ internal data class RoadPoint(val x: Float, val y: Float, val half: Float) {
 internal class LevelRoad(rounds: Int, height: Float) {
     private val down = height / DESIGN_HEIGHT
 
+    /** The height of the first round: on a short phone it still stands clear of the button. */
+    private val nearest = minOf(DesignStops.first().y * down, height - BUTTON_ROOM)
+
     /** The rounds, first one nearest. */
     val stops: List<RoadPoint> = List(rounds) { index ->
         // Where this round is on the five stops the road was drawn for.
@@ -31,13 +34,19 @@ internal class LevelRoad(rounds: Int, height: Float) {
         val side = if (index % 2 == 0) -1 else 1
         RoadPoint(
             x = SCENE_WIDTH / 2 + side * mix(lower.swing, upper.swing),
-            y = mix(lower.y, upper.y) * down,
+            y = placed(mix(lower.y, upper.y)),
             half = mix(lower.half, upper.half),
         )
     }
 
     /** The foot of the landmark, where the road ends. */
     val end = RoadPoint(212f, LANDMARK_Y * down, 3f)
+
+    /** A height of the design, moved between the landmark and the first round of this phone. */
+    private fun placed(y: Float): Float {
+        val landmark = LANDMARK_Y * down
+        return landmark + (y - LANDMARK_Y) / (DesignStops.first().y - LANDMARK_Y) * (nearest - landmark)
+    }
 
     private val all = listOf(RoadPoint(58f, height + 8f, 30f)) + stops + end
 
@@ -85,6 +94,7 @@ internal class LevelRoad(rounds: Int, height: Float) {
     private companion object {
         const val DESIGN_HEIGHT = 915f
         const val LANDMARK_Y = 358f
+        const val BUTTON_ROOM = 159f
         const val SAMPLES = 24
         const val CURVE = 0.42f
         val DesignStops = listOf(

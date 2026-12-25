@@ -102,7 +102,6 @@
     <string name="mistakes_learned">%1$s/%2$s শিখেছেন</string>
     <string name="mistakes_empty_title">কোনো ভুল জমা নেই</string>
     <string name="levelup_done">লেভেল %1$s সম্পূর্ণ!</string>
-    <string name="levelup_you_are">আপনি এখন</string>
     <string name="levelup_fallback_title">দারুণ খেলেছেন!</string>
     <string name="levelup_new_badge">নতুন ব্যাজ</string>
     <string name="levelup_office_cards">অফিস কার্ড</string>

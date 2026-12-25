@@ -102,7 +102,6 @@
     <string name="mistakes_learned">%1$s/%2$s learned</string>
     <string name="mistakes_empty_title">No mistakes saved</string>
     <string name="levelup_done">Level %1$s complete!</string>
-    <string name="levelup_you_are">You are now</string>
     <string name="levelup_fallback_title">Well played!</string>
     <string name="levelup_new_badge">New badge</string>
     <string name="levelup_office_cards">Office card</string>
