@@ -2425,7 +2425,7 @@ components:
 
     AppSettings:
       type: object
-      required: [versions, maintenance, game, features, links]
+      required: [versions, maintenance, game, features, map, sky, links]
       properties:
         versions:
           $ref: "#/components/schemas/VersionSettings"
@@ -2435,6 +2435,10 @@ components:
           $ref: "#/components/schemas/GameSettings"
         features:
           $ref: "#/components/schemas/FeatureSettings"
+        map:
+          $ref: "#/components/schemas/MapSettings"
+        sky:
+          $ref: "#/components/schemas/SkySettings"
         links:
           $ref: "#/components/schemas/LinkSettings"
         reason:
@@ -2513,6 +2517,55 @@ components:
           description: Ask for a store review after a level-up.
         english:
           type: boolean
+
+    MapSettings:
+      type: object
+      description: How many right answers light up a district on the map.
+      required: [per_million, least, step]
+      properties:
+        per_million:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          description: The first light of a district asks for this many right answers per million people.
+        least:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          description: The first light never asks for less than this.
+        step:
+          type: integer
+          minimum: 2
+          maximum: 10
+          description: Every next light is this many times harder.
+
+    SkySettings:
+      type: object
+      description: When the live sky of the app shows which weather.
+      required: [enabled, storm_wind, windy, heat, cold]
+      properties:
+        enabled:
+          type: boolean
+          description: Off shows every player the drawn evening sky.
+        storm_wind:
+          type: integer
+          minimum: 1
+          maximum: 60
+          description: Wind in metres a second that turns rain into a storm.
+        windy:
+          type: integer
+          minimum: 1
+          maximum: 60
+        heat:
+          type: integer
+          minimum: 20
+          maximum: 60
+          description: Degrees Celsius from which a dry day is a heat wave.
+        cold:
+          type: integer
+          minimum: -10
+          maximum: 25
+          description: Degrees Celsius up to which it is a cold wave.
 
     LinkSettings:
       type: object
@@ -4282,13 +4335,16 @@ components:
       allOf:
         - $ref: "#/components/schemas/EventTexts"
         - type: object
-          required: [badge_key, themed_home, published]
+          required: [badge_key, themed_home, map_day, published]
           properties:
             badge_key:
               type: string
             themed_home:
               type: boolean
               description: The home screen wears the colours of the event while it runs.
+            map_day:
+              type: boolean
+              description: On the day itself the map of light marks the districts that gave light that day.
             published:
               type: boolean
               description: False keeps the event a draft that no player sees.
@@ -4297,7 +4353,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/EventTexts"
         - type: object
-          required: [key, badge_key, badge_title_bn, themed_home, status, questions, players]
+          required: [key, badge_key, badge_title_bn, themed_home, map_day, status, questions, players]
           properties:
             key:
               type: string
@@ -4310,6 +4366,8 @@ components:
             badge_title_bn:
               type: string
             themed_home:
+              type: boolean
+            map_day:
               type: boolean
             status:
               $ref: "#/components/schemas/EventStatus"

@@ -26,15 +26,22 @@ const featureRows: { key: keyof Schemas["FeatureSettings"]; label: string }[] = 
   { key: "english", label: "English interface" },
 ];
 
+const skyRows: { key: "windy" | "storm_wind" | "heat" | "cold"; label: string; unit: string }[] = [
+  { key: "windy", label: "Windy from", unit: "m/s" },
+  { key: "storm_wind", label: "Storm with rain from", unit: "m/s" },
+  { key: "heat", label: "Heat wave from", unit: "°C" },
+  { key: "cold", label: "Cold wave up to", unit: "°C" },
+];
+
 /** A whole number from a number box. An empty or broken entry counts as zero, which the API then refuses. */
 function wholeNumber(text: string): number {
   const value = Number.parseInt(text, 10);
   return Number.isNaN(value) ? 0 : value;
 }
 
-/** Every setting of the app, grouped as on the design: versions, maintenance, game numbers, features, links. */
+/** Every setting of the app, grouped as on the design: versions, maintenance, game numbers, map, sky, features, links. */
 export function SettingsForm({ value, onChange, readOnly }: Props) {
-  const { versions, maintenance, game, features, links } = value;
+  const { versions, maintenance, game, features, map, sky, links } = value;
 
   // One helper per group keeps each field to a single line.
   const setVersions = (change: Partial<Schemas["VersionSettings"]>) => onChange({ ...value, versions: { ...versions, ...change } });
@@ -42,6 +49,8 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
     onChange({ ...value, maintenance: { ...maintenance, ...change } });
   const setGame = (change: Partial<Schemas["GameSettings"]>) => onChange({ ...value, game: { ...game, ...change } });
   const setFeatures = (change: Partial<Schemas["FeatureSettings"]>) => onChange({ ...value, features: { ...features, ...change } });
+  const setMap = (change: Partial<Schemas["MapSettings"]>) => onChange({ ...value, map: { ...map, ...change } });
+  const setSky = (change: Partial<Schemas["SkySettings"]>) => onChange({ ...value, sky: { ...sky, ...change } });
   const setLinks = (change: Partial<Schemas["LinkSettings"]>) => onChange({ ...value, links: { ...links, ...change } });
 
   return (
@@ -174,6 +183,66 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
               onChange={(event) => setGame({ report_reward_coins: wholeNumber(event.target.value) })}
             />
           </div>
+        </Card>
+
+        <Card className="flex flex-col gap-3.5">
+          <CardTitle>Map of light</CardTitle>
+          <div className="grid grid-cols-3 gap-3">
+            <TextField
+              label="First light, per million people"
+              suffix="answers"
+              type="number"
+              min={1}
+              disabled={readOnly}
+              value={map.per_million}
+              onChange={(event) => setMap({ per_million: wholeNumber(event.target.value) })}
+            />
+            <TextField
+              label="First light, at least"
+              suffix="answers"
+              type="number"
+              min={1}
+              disabled={readOnly}
+              value={map.least}
+              onChange={(event) => setMap({ least: wholeNumber(event.target.value) })}
+            />
+            <TextField
+              label="Each next light is harder"
+              suffix="times"
+              type="number"
+              min={2}
+              max={10}
+              disabled={readOnly}
+              value={map.step}
+              onChange={(event) => setMap({ step: wholeNumber(event.target.value) })}
+            />
+          </div>
+          <p className="text-xs leading-[17px] text-ink-3">
+            Do not raise these once players have started: districts that are lit would go dark again. Lowering is fine.
+          </p>
+        </Card>
+
+        <Card className="flex flex-col gap-3.5">
+          <div className="flex items-center justify-between">
+            <CardTitle>Live sky</CardTitle>
+            <Switch label="Live sky" disabled={readOnly} checked={sky.enabled} onChange={(enabled) => setSky({ enabled })} />
+          </div>
+          <div className="grid grid-cols-4 gap-3">
+            {skyRows.map((row) => (
+              <TextField
+                key={row.key}
+                label={row.label}
+                suffix={row.unit}
+                type="number"
+                disabled={readOnly}
+                value={sky[row.key]}
+                onChange={(event) => setSky({ [row.key]: wholeNumber(event.target.value) })}
+              />
+            ))}
+          </div>
+          <p className="text-xs leading-[17px] text-ink-3">
+            From which wind and heat the drawn sky of the app changes. With the live sky off, everyone sees the evening sky.
+          </p>
         </Card>
       </div>
 

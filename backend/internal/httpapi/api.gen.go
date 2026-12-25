@@ -474,6 +474,9 @@ type AttemptOutcome struct {
 	// LevelPassed True only on the submit that passes the level for the first time.
 	LevelPassed bool `json:"level_passed"`
 
+	// Light The light a finished round or daily challenge gave. Left out when it brought nothing new.
+	Light *LightGain `json:"light,omitempty"`
+
 	// NewBadges Badges this round earned.
 	NewBadges []Badge `json:"new_badges"`
 
@@ -703,11 +706,14 @@ type DailyQuestion struct {
 // DailyResult defines model for DailyResult.
 type DailyResult struct {
 	// BetterThanPercent The share of the other players with a lower score. Left out while nobody else has finished.
-	BetterThanPercent *int      `json:"better_than_percent,omitempty"`
-	CorrectCount      int       `json:"correct_count"`
-	Date              string    `json:"date"`
-	NextAt            time.Time `json:"next_at"`
-	Players           int       `json:"players"`
+	BetterThanPercent *int   `json:"better_than_percent,omitempty"`
+	CorrectCount      int    `json:"correct_count"`
+	Date              string `json:"date"`
+
+	// Light The light a finished round or daily challenge gave. Left out when it brought nothing new.
+	Light   *LightGain `json:"light,omitempty"`
+	NextAt  time.Time  `json:"next_at"`
+	Players int        `json:"players"`
 
 	// Questions In the order asked.
 	Questions []DailyQuestion `json:"questions"`
@@ -742,6 +748,35 @@ type DistrictAverage struct {
 	NameBn  string  `json:"name_bn"`
 	NameEn  string  `json:"name_en"`
 	Rank    int     `json:"rank"`
+}
+
+// DistrictLight defines model for DistrictLight.
+type DistrictLight struct {
+	DistrictId int `json:"district_id"`
+
+	// Goal The total of right answers that completes the next light.
+	Goal int64 `json:"goal"`
+
+	// Lights How many lights are complete.
+	Lights int `json:"lights"`
+
+	// LitToday A player of the district gave light today. It stays true until midnight in Dhaka.
+	LitToday bool `json:"lit_today"`
+
+	// Players How many players gave the light. Left out in a district with fewer than five players.
+	Players *int `json:"players,omitempty"`
+
+	// Progress The part of the next light that is there.
+	Progress float64 `json:"progress"`
+
+	// Reached The most lights the district ever had.
+	Reached int `json:"reached"`
+
+	// ReachedAt When it got the last of them.
+	ReachedAt *time.Time `json:"reached_at,omitempty"`
+
+	// Total The right answers of all its players. Left out in a district with fewer than five players.
+	Total *int64 `json:"total,omitempty"`
 }
 
 // DistrictSummary defines model for DistrictSummary.
@@ -1095,6 +1130,68 @@ type Level struct {
 	TimeLimitSeconds  int     `json:"time_limit_seconds"`
 	TitleBn           string  `json:"title_bn"`
 	TitleEn           string  `json:"title_en"`
+}
+
+// LightGain The light a finished round or daily challenge gave. Left out when it brought nothing new.
+type LightGain struct {
+	Added int `json:"added"`
+
+	// DistrictId Left out while the player has no district. Their light waits for one.
+	DistrictId *int `json:"district_id,omitempty"`
+
+	// FirstToday True for the first light of the player's day.
+	FirstToday bool `json:"first_today"`
+
+	// Total All the light the player ever gave.
+	Total int `json:"total"`
+}
+
+// LightMap defines model for LightMap.
+type LightMap struct {
+	// Day A national day on which the map marks the districts that gave light today.
+	Day *struct {
+		TitleBn string `json:"title_bn"`
+		TitleEn string `json:"title_en"`
+	} `json:"day,omitempty"`
+	Districts []DistrictLight `json:"districts"`
+
+	// MyDistrictId Left out until the player chooses a district.
+	MyDistrictId *int `json:"my_district_id,omitempty"`
+
+	// MyTotal All the light the player ever gave.
+	MyTotal int `json:"my_total"`
+}
+
+// LightMove defines model for LightMove.
+type LightMove struct {
+	FromAfter  *LightState `json:"from_after,omitempty"`
+	FromBefore *LightState `json:"from_before,omitempty"`
+
+	// FromId Left out for a player without a district.
+	FromId *int `json:"from_id,omitempty"`
+
+	// MyTotal The light that moves along.
+	MyTotal  int        `json:"my_total"`
+	ToAfter  LightState `json:"to_after"`
+	ToBefore LightState `json:"to_before"`
+}
+
+// LightState defines model for LightState.
+type LightState struct {
+	// Goal The total of right answers that completes the next light.
+	Goal int64 `json:"goal"`
+
+	// Lights How many lights are complete.
+	Lights int `json:"lights"`
+
+	// Players How many players gave the light. Left out in a district with fewer than five players.
+	Players *int `json:"players,omitempty"`
+
+	// Progress The part of the next light that is there.
+	Progress float64 `json:"progress"`
+
+	// Total The right answers of all its players. Left out in a district with fewer than five players.
+	Total *int64 `json:"total,omitempty"`
 }
 
 // Me defines model for Me.
@@ -1571,6 +1668,11 @@ type GetLeaderboardParams struct {
 	DistrictId *int `form:"district_id,omitempty" json:"district_id,omitempty"`
 }
 
+// PreviewLightMoveParams defines parameters for PreviewLightMove.
+type PreviewLightMoveParams struct {
+	DistrictId int `form:"district_id" json:"district_id"`
+}
+
 // SearchPlayersParams defines parameters for SearchPlayers.
 type SearchPlayersParams struct {
 	Q string `form:"q" json:"q"`
@@ -1818,6 +1920,12 @@ type ServerInterface interface {
 	// StartAttempt Start a round, or resume the one already running
 	// (POST /v1/levels/{number}/rounds/{round}/attempts)
 	StartAttempt(w http.ResponseWriter, r *http.Request, number LevelNumber, round int)
+	// GetLightMap The map of light, with every district as bright as the right answers of its players
+	// (GET /v1/map)
+	GetLightMap(w http.ResponseWriter, r *http.Request)
+	// PreviewLightMove What a change of district would do to both districts
+	// (GET /v1/map/move)
+	PreviewLightMove(w http.ResponseWriter, r *http.Request, params PreviewLightMoveParams)
 	// DeleteMe Delete the player's own account
 	// (DELETE /v1/me)
 	DeleteMe(w http.ResponseWriter, r *http.Request)
@@ -2204,6 +2312,18 @@ func (_ Unimplemented) ResetLevel(w http.ResponseWriter, r *http.Request, number
 // StartAttempt Start a round, or resume the one already running
 // (POST /v1/levels/{number}/rounds/{round}/attempts)
 func (_ Unimplemented) StartAttempt(w http.ResponseWriter, r *http.Request, number LevelNumber, round int) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetLightMap The map of light, with every district as bright as the right answers of its players
+// (GET /v1/map)
+func (_ Unimplemented) GetLightMap(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// PreviewLightMove What a change of district would do to both districts
+// (GET /v1/map/move)
+func (_ Unimplemented) PreviewLightMove(w http.ResponseWriter, r *http.Request, params PreviewLightMoveParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3414,6 +3534,53 @@ func (siw *ServerInterfaceWrapper) StartAttempt(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetLightMap operation middleware
+func (siw *ServerInterfaceWrapper) GetLightMap(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetLightMap(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PreviewLightMove operation middleware
+func (siw *ServerInterfaceWrapper) PreviewLightMove(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PreviewLightMoveParams
+
+	// ------------- Required query parameter "district_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "district_id", r.URL.Query(), &params.DistrictId, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "district_id"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "district_id", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PreviewLightMove(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // DeleteMe operation middleware
 func (siw *ServerInterfaceWrapper) DeleteMe(w http.ResponseWriter, r *http.Request) {
 
@@ -4008,6 +4175,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/v1/devices/{installId}/push-token", wrapper.SetPushToken)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/map", wrapper.GetLightMap)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/map/move", wrapper.PreviewLightMove)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/events", wrapper.RecordEvents)

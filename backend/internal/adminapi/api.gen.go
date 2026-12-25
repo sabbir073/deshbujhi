@@ -760,6 +760,7 @@ type AdminEvent struct {
 	IntroBn  string  `json:"intro_bn"`
 	IntroEn  string  `json:"intro_en"`
 	Key      string  `json:"key"`
+	MapDay   bool    `json:"map_day"`
 
 	// Players How many players finished the quiz at least once.
 	Players int `json:"players"`
@@ -885,8 +886,14 @@ type AppSettings struct {
 	Links       LinkSettings        `json:"links"`
 	Maintenance MaintenanceSettings `json:"maintenance"`
 
+	// Map How many right answers light up a district on the map.
+	Map MapSettings `json:"map"`
+
 	// Reason Why the settings change. Needed when saving.
-	Reason   *string         `json:"reason,omitempty"`
+	Reason *string `json:"reason,omitempty"`
+
+	// Sky When the live sky of the app shows which weather.
+	Sky      SkySettings     `json:"sky"`
 	Versions VersionSettings `json:"versions"`
 }
 
@@ -1111,6 +1118,9 @@ type EventInput struct {
 	ImageId *openapi_types.UUID `json:"image_id"`
 	IntroBn string              `json:"intro_bn"`
 	IntroEn string              `json:"intro_en"`
+
+	// MapDay On the day itself the map of light marks the districts that gave light that day.
+	MapDay bool `json:"map_day"`
 
 	// Published False keeps the event a draft that no player sees.
 	Published bool `json:"published"`
@@ -1354,6 +1364,18 @@ type MaintenanceSettings struct {
 	Enabled   bool   `json:"enabled"`
 	MessageBn string `json:"message_bn"`
 	MessageEn string `json:"message_en"`
+}
+
+// MapSettings How many right answers light up a district on the map.
+type MapSettings struct {
+	// Least The first light never asks for less than this.
+	Least int `json:"least"`
+
+	// PerMillion The first light of a district asks for this many right answers per million people.
+	PerMillion int `json:"per_million"`
+
+	// Step Every next light is this many times harder.
+	Step int `json:"step"`
 }
 
 // Media defines model for Media.
@@ -2187,6 +2209,22 @@ type Session struct {
 
 // SessionStep set_up: the member must add the secret to an authenticator app first. verify: a code is needed. done: the session is fully signed in.
 type SessionStep string
+
+// SkySettings When the live sky of the app shows which weather.
+type SkySettings struct {
+	// Cold Degrees Celsius up to which it is a cold wave.
+	Cold int `json:"cold"`
+
+	// Enabled Off shows every player the drawn evening sky.
+	Enabled bool `json:"enabled"`
+
+	// Heat Degrees Celsius from which a dry day is a heat wave.
+	Heat int `json:"heat"`
+
+	// StormWind Wind in metres a second that turns rain into a storm.
+	StormWind int `json:"storm_wind"`
+	Windy     int `json:"windy"`
+}
 
 // Source defines model for Source.
 type Source struct {

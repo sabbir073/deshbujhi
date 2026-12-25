@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type AdminRole string
@@ -980,6 +981,20 @@ type District struct {
 	NameEn     string
 	DivisionBn string
 	DivisionEn string
+	Population int32
+	Latitude   pgtype.Numeric
+	Longitude  pgtype.Numeric
+}
+
+type DistrictLight struct {
+	DistrictID int16
+	Lights     int32
+	ReachedAt  time.Time
+}
+
+type DistrictLitDay struct {
+	Day        time.Time
+	DistrictID int16
 }
 
 type Duel struct {
@@ -1025,6 +1040,7 @@ type Event struct {
 	ThemedHome bool
 	ImageID    *uuid.UUID
 	Accent     string
+	MapDay     bool
 }
 
 type EventAttempt struct {
@@ -1108,6 +1124,12 @@ type LevelComment struct {
 	IsActive  bool
 	CreatedAt time.Time
 	TitleBn   string
+}
+
+type LightDay struct {
+	UserID      uuid.UUID
+	Day         time.Time
+	QuestionIds []uuid.UUID
 }
 
 type Medium struct {
@@ -1201,6 +1223,7 @@ type Profile struct {
 	PhotoBlockedUntil  *time.Time
 	PhotoUploads       int16
 	PhotoUploadsDay    *time.Time
+	LightTotal         int32
 }
 
 type Push struct {

@@ -165,6 +165,7 @@ export function toForm(event: AdminEvent): EventForm {
     day: event.day,
     badge_key: event.badge_key,
     themed_home: event.themed_home,
+    map_day: event.map_day,
     image_id: event.image_id ?? null,
     accent: event.accent ?? "",
   };

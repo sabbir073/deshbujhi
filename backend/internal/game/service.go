@@ -115,6 +115,8 @@ type Outcome struct {
 	NewBadges []Badge
 	// NewOffices are the office cards this round won.
 	NewOffices []Office
+	// Light is what the round gave to the map, or nil when it brought nothing new.
+	Light *LightGain
 }
 
 // Review is the answer review shown after a round, wrong answers first.
@@ -668,6 +670,11 @@ func (s *Service) finish(
 		if err != nil {
 			return Outcome{}, err
 		}
+	}
+
+	outcome.Light, err = addLight(ctx, q, userID, dhakaDay(submittedAt), correctIDs)
+	if err != nil {
+		return Outcome{}, err
 	}
 
 	facts := roundFacts{passed: passed, perfect: total > 0 && correct == total, streak: outcome.StreakCurrent}

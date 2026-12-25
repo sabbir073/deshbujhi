@@ -75,6 +75,8 @@ type DailyResult struct {
 	NextAt            time.Time
 	// Questions keep the order they were asked in.
 	Questions []DailyQuestion
+	// Light is what the try gave to the map. It is set only on the submit itself.
+	Light *LightGain
 }
 
 // Daily returns today's challenge and where the player stands with it.
@@ -186,6 +188,8 @@ type dailyTurn struct {
 	challenge store.GetDailyChallengeRow
 	// attempt is nil until the player starts.
 	attempt *store.DailyAttempt
+	// light is what a try finished in this turn gave to the map.
+	light *LightGain
 }
 
 func (d dailyTurn) state() string {
@@ -276,6 +280,10 @@ func (d *dailyTurn) finish(ctx context.Context, answers Answers, at time.Time) e
 	}
 	d.attempt.SubmittedAt, d.attempt.Answers = &at, raw
 	d.attempt.CorrectIds, d.attempt.CorrectCount = correctIDs, &count
+	d.light, err = addLight(ctx, d.q, d.userID, d.challenge.Day, correctIDs)
+	if err != nil {
+		return err
+	}
 
 	if len(answers) == 0 {
 		return nil
@@ -317,6 +325,7 @@ func (d dailyTurn) result(ctx context.Context) (DailyResult, error) {
 		Total:        len(d.challenge.QuestionIds),
 		Players:      int(players),
 		NextAt:       nextDhakaMidnight(d.now),
+		Light:        d.light,
 	}
 	if others := players - 1; others > 0 {
 		below, err := d.q.CountDailyPlayersBelow(ctx, store.CountDailyPlayersBelowParams{

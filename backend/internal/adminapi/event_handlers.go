@@ -103,6 +103,7 @@ func (s *Server) toAdminEvent(row store.AdminListEventsRow) AdminEvent {
 		BadgeKey:     row.BadgeKey,
 		BadgeTitleBn: row.BadgeTitleBn,
 		ThemedHome:   row.ThemedHome,
+		MapDay:       row.MapDay,
 		ImageId:      row.ImageID,
 		ImageUrl:     mediaURLOrNil(row.ImageID),
 		Accent:       &row.Accent,
@@ -321,6 +322,7 @@ func (s *Server) AdminUpdateEvent(w http.ResponseWriter, r *http.Request, eventK
 			BadgeKey:   req.BadgeKey,
 			IsActive:   req.Published,
 			ThemedHome: req.ThemedHome,
+			MapDay:     req.MapDay,
 			ImageID:    texts.ImageId,
 			Accent:     *texts.Accent,
 		})

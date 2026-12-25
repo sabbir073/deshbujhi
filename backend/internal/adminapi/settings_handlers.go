@@ -18,6 +18,8 @@ const (
 	configGame          = "game"
 	configFeatures      = "features"
 	configLinks         = "links"
+	configMap           = "map"
+	configSky           = "sky"
 
 	maintenanceMessageMax = 300
 	linkMax               = 200
@@ -57,6 +59,8 @@ func defaultSettings() AppSettings {
 			ReviewPrompt:  true,
 			English:       true,
 		},
+		Map: MapSettings{PerMillion: 5000, Least: 5000, Step: 4},
+		Sky: SkySettings{Enabled: true, StormWind: 14, Windy: 10, Heat: 36, Cold: 10},
 	}
 }
 
@@ -107,6 +111,16 @@ func loadSettings(ctx context.Context, q *store.Queries) (AppSettings, error) {
 			var l LinkSettings
 			if json.Unmarshal(row.Value, &l) == nil {
 				settings.Links = l
+			}
+		case configMap:
+			var m MapSettings
+			if json.Unmarshal(row.Value, &m) == nil {
+				settings.Map = m
+			}
+		case configSky:
+			var sky SkySettings
+			if json.Unmarshal(row.Value, &sky) == nil {
+				settings.Sky = sky
 			}
 		}
 	}
@@ -161,6 +175,8 @@ func (s *Server) AdminSaveSettings(w http.ResponseWriter, r *http.Request) {
 		configGame:     req.Game,
 		configFeatures: req.Features,
 		configLinks:    req.Links,
+		configMap:      req.Map,
+		configSky:      req.Sky,
 	}
 	err := s.inTx(r.Context(), func(q *store.Queries) error {
 		before, err := loadSettings(r.Context(), q)
@@ -225,6 +241,20 @@ func invalidSetting(s AppSettings) string {
 		return "game.free_shields_per_week"
 	case g.ReportRewardCoins < 0 || g.ReportRewardCoins > 1000:
 		return "game.report_reward_coins"
+	case s.Map.PerMillion < 1 || s.Map.PerMillion > 1_000_000:
+		return "map.per_million"
+	case s.Map.Least < 1 || s.Map.Least > 1_000_000:
+		return "map.least"
+	case s.Map.Step < 2 || s.Map.Step > 10:
+		return "map.step"
+	case s.Sky.StormWind < 1 || s.Sky.StormWind > 60:
+		return "sky.storm_wind"
+	case s.Sky.Windy < 1 || s.Sky.Windy > 60:
+		return "sky.windy"
+	case s.Sky.Heat < 20 || s.Sky.Heat > 60:
+		return "sky.heat"
+	case s.Sky.Cold < -10 || s.Sky.Cold > 25 || s.Sky.Cold >= s.Sky.Heat:
+		return "sky.cold"
 	case !validLink(s.Links.PrivacyUrl):
 		return "links.privacy_url"
 	case !validLink(s.Links.DeleteUrl):
@@ -260,6 +290,12 @@ func settingsSummary(before, after AppSettings) string {
 	}
 	if before.Features != after.Features {
 		parts = append(parts, "features")
+	}
+	if before.Map != after.Map {
+		parts = append(parts, "map of light")
+	}
+	if before.Sky != after.Sky {
+		parts = append(parts, "live sky")
 	}
 	if before.Links != after.Links {
 		parts = append(parts, "links")

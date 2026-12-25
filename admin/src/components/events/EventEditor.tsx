@@ -125,6 +125,15 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
         />
         Switch the home theme while the event runs
       </div>
+      <div className="flex items-center gap-2.5 text-sm leading-5 text-ink">
+        <Switch
+          label="Mark the districts that play on this day on the map"
+          checked={form.map_day}
+          disabled={!canWrite}
+          onChange={(map_day) => change({ map_day })}
+        />
+        Mark the districts that play on this day on the map
+      </div>
 
       <h3 className="mt-2 border-t border-line pt-4 text-[13px] leading-[18px] font-semibold text-ink">What players read</h3>
       <div className="grid grid-cols-2 gap-3">

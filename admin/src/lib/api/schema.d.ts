@@ -1800,6 +1800,8 @@ export interface components {
             maintenance: components["schemas"]["MaintenanceSettings"];
             game: components["schemas"]["GameSettings"];
             features: components["schemas"]["FeatureSettings"];
+            map: components["schemas"]["MapSettings"];
+            sky: components["schemas"]["SkySettings"];
             links: components["schemas"]["LinkSettings"];
             /** @description Why the settings change. Needed when saving. */
             reason?: string;
@@ -1834,6 +1836,27 @@ export interface components {
             /** @description Ask for a store review after a level-up. */
             review_prompt: boolean;
             english: boolean;
+        };
+        /** @description How many right answers light up a district on the map. */
+        MapSettings: {
+            /** @description The first light of a district asks for this many right answers per million people. */
+            per_million: number;
+            /** @description The first light never asks for less than this. */
+            least: number;
+            /** @description Every next light is this many times harder. */
+            step: number;
+        };
+        /** @description When the live sky of the app shows which weather. */
+        SkySettings: {
+            /** @description Off shows every player the drawn evening sky. */
+            enabled: boolean;
+            /** @description Wind in metres a second that turns rain into a storm. */
+            storm_wind: number;
+            windy: number;
+            /** @description Degrees Celsius from which a dry day is a heat wave. */
+            heat: number;
+            /** @description Degrees Celsius up to which it is a cold wave. */
+            cold: number;
         };
         LinkSettings: {
             privacy_url: string;
@@ -2663,6 +2686,8 @@ export interface components {
             badge_key: string;
             /** @description The home screen wears the colours of the event while it runs. */
             themed_home: boolean;
+            /** @description On the day itself the map of light marks the districts that gave light that day. */
+            map_day: boolean;
             /** @description False keeps the event a draft that no player sees. */
             published: boolean;
         };
@@ -2673,6 +2698,7 @@ export interface components {
             badge_key: string;
             badge_title_bn: string;
             themed_home: boolean;
+            map_day: boolean;
             status: components["schemas"]["EventStatus"];
             /** @description How many published questions the quiz of the event can draw from. */
             questions: number;

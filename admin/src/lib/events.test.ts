@@ -16,6 +16,7 @@ const event = {
   badge_key: "victory_day_2026",
   badge_title_bn: "বিজয় দিবস ২০২৬",
   themed_home: true,
+  map_day: false,
   status: "scheduled",
   questions: 15,
   players: 0,

@@ -81,5 +81,6 @@ func toDailyResult(result game.DailyResult) DailyResult {
 		BetterThanPercent: result.BetterThanPercent,
 		NextAt:            result.NextAt,
 		Questions:         questions,
+		Light:             toLightGain(result.Light),
 	}
 }

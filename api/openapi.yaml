@@ -12,6 +12,8 @@ servers:
 tags:
   - name: system
   - name: auth
+  - name: map
+    description: The map of light.
   - name: me
   - name: play
 
@@ -227,6 +229,51 @@ paths:
         "404":
           $ref: "#/components/responses/Problem"
         "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/map:
+    get:
+      operationId: getLightMap
+      tags: [map]
+      summary: The map of light, with every district as bright as the right answers of its players
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All 64 districts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LightMap"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/map/move:
+    get:
+      operationId: previewLightMove
+      tags: [map]
+      summary: What a change of district would do to both districts
+      description: >
+        Changes nothing. The move itself is a new district_id on the profile.
+        404 district_not_found: there is no such district.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: district_id
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Both districts before and after.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LightMove"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
           $ref: "#/components/responses/Problem"
 
   /v1/events:
@@ -2741,6 +2788,110 @@ components:
         coins_awarded:
           type: integer
 
+    LightState:
+      type: object
+      required: [lights, progress, goal]
+      properties:
+        lights:
+          type: integer
+          description: How many lights are complete.
+        progress:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: The part of the next light that is there.
+        goal:
+          type: integer
+          format: int64
+          description: The total of right answers that completes the next light.
+        total:
+          type: integer
+          format: int64
+          description: The right answers of all its players. Left out in a district with fewer than five players.
+        players:
+          type: integer
+          description: How many players gave the light. Left out in a district with fewer than five players.
+
+    DistrictLight:
+      allOf:
+        - $ref: "#/components/schemas/LightState"
+        - type: object
+          required: [district_id, reached, lit_today]
+          properties:
+            district_id:
+              type: integer
+            reached:
+              type: integer
+              description: The most lights the district ever had.
+            reached_at:
+              type: string
+              format: date-time
+              description: When it got the last of them.
+            lit_today:
+              type: boolean
+              description: A player of the district gave light today. It stays true until midnight in Dhaka.
+
+    LightMap:
+      type: object
+      required: [my_total, districts]
+      properties:
+        my_district_id:
+          type: integer
+          description: Left out until the player chooses a district.
+        my_total:
+          type: integer
+          description: All the light the player ever gave.
+        districts:
+          type: array
+          items:
+            $ref: "#/components/schemas/DistrictLight"
+        day:
+          type: object
+          description: A national day on which the map marks the districts that gave light today.
+          required: [title_bn, title_en]
+          properties:
+            title_bn:
+              type: string
+            title_en:
+              type: string
+
+    LightMove:
+      type: object
+      required: [my_total, to_before, to_after]
+      properties:
+        my_total:
+          type: integer
+          description: The light that moves along.
+        from_id:
+          type: integer
+          description: Left out for a player without a district.
+        from_before:
+          $ref: "#/components/schemas/LightState"
+        from_after:
+          $ref: "#/components/schemas/LightState"
+        to_before:
+          $ref: "#/components/schemas/LightState"
+        to_after:
+          $ref: "#/components/schemas/LightState"
+
+    LightGain:
+      type: object
+      description: The light a finished round or daily challenge gave. Left out when it brought nothing new.
+      required: [added, total, first_today]
+      properties:
+        added:
+          type: integer
+        total:
+          type: integer
+          description: All the light the player ever gave.
+        first_today:
+          type: boolean
+          description: True for the first light of the player's day.
+        district_id:
+          type: integer
+          description: Left out while the player has no district. Their light waits for one.
+
     AttemptOutcome:
       type: object
       required: [result, next_round_unlocked, level_passed, level_comment_bn, level_comment_title_bn, streak_current, shields_used, new_badges, new_offices]
@@ -2775,6 +2926,8 @@ components:
           description: Office cards this round won.
           items:
             $ref: "#/components/schemas/Office"
+        light:
+          $ref: "#/components/schemas/LightGain"
 
     ReviewItem:
       type: object
@@ -3774,6 +3927,8 @@ components:
           description: In the order asked.
           items:
             $ref: "#/components/schemas/DailyQuestion"
+        light:
+          $ref: "#/components/schemas/LightGain"
 
     EventLeader:
       type: object

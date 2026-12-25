@@ -271,15 +271,23 @@ FROM districts
 ORDER BY name_en
 `
 
-func (q *Queries) ListDistricts(ctx context.Context) ([]District, error) {
+type ListDistrictsRow struct {
+	ID         int16
+	NameBn     string
+	NameEn     string
+	DivisionBn string
+	DivisionEn string
+}
+
+func (q *Queries) ListDistricts(ctx context.Context) ([]ListDistrictsRow, error) {
 	rows, err := q.db.Query(ctx, listDistricts)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []District
+	var items []ListDistrictsRow
 	for rows.Next() {
-		var i District
+		var i ListDistrictsRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.NameBn,

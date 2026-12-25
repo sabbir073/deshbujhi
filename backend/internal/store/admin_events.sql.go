@@ -161,6 +161,7 @@ SELECT e.key,
        b.title_bn                                                                                     AS badge_title_bn,
        e.is_active,
        e.themed_home,
+       e.map_day,
        e.image_id,
        e.accent,
        (SELECT count(*) FROM questions q WHERE q.event_key = e.key AND q.status = 'published' AND NOT q.pulled)::int AS questions,
@@ -187,6 +188,7 @@ type AdminListEventsRow struct {
 	BadgeTitleBn string
 	IsActive     bool
 	ThemedHome   bool
+	MapDay       bool
 	ImageID      *uuid.UUID
 	Accent       string
 	Questions    int32
@@ -218,6 +220,7 @@ func (q *Queries) AdminListEvents(ctx context.Context, eventKey *string) ([]Admi
 			&i.BadgeTitleBn,
 			&i.IsActive,
 			&i.ThemedHome,
+			&i.MapDay,
 			&i.ImageID,
 			&i.Accent,
 			&i.Questions,
@@ -234,7 +237,7 @@ func (q *Queries) AdminListEvents(ctx context.Context, eventKey *string) ([]Admi
 }
 
 const adminLockEvent = `-- name: AdminLockEvent :one
-SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent
+SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent, map_day
 FROM events
 WHERE key = $1 FOR UPDATE
 `
@@ -258,6 +261,7 @@ func (q *Queries) AdminLockEvent(ctx context.Context, key string) (Event, error)
 		&i.ThemedHome,
 		&i.ImageID,
 		&i.Accent,
+		&i.MapDay,
 	)
 	return i, err
 }
@@ -276,9 +280,10 @@ SET theme       = $1,
     badge_key   = $10,
     is_active   = $11,
     themed_home = $12,
-    image_id    = $13,
-    accent      = $14
-WHERE key = $15
+    map_day     = $13,
+    image_id    = $14,
+    accent      = $15
+WHERE key = $16
 `
 
 type AdminUpdateEventParams struct {
@@ -294,6 +299,7 @@ type AdminUpdateEventParams struct {
 	BadgeKey   string
 	IsActive   bool
 	ThemedHome bool
+	MapDay     bool
 	ImageID    *uuid.UUID
 	Accent     string
 	Key        string
@@ -313,6 +319,7 @@ func (q *Queries) AdminUpdateEvent(ctx context.Context, arg AdminUpdateEventPara
 		arg.BadgeKey,
 		arg.IsActive,
 		arg.ThemedHome,
+		arg.MapDay,
 		arg.ImageID,
 		arg.Accent,
 		arg.Key,

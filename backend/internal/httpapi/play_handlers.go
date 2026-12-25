@@ -165,6 +165,7 @@ func (s *Server) SubmitAttempt(w http.ResponseWriter, r *http.Request, attemptId
 		ShieldsUsed:         outcome.ShieldsUsed,
 		NewBadges:           toBadges(outcome.NewBadges),
 		NewOffices:          toOffices(outcome.NewOffices),
+		Light:               toLightGain(outcome.Light),
 	})
 }
 
