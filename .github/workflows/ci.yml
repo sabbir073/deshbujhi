@@ -3,8 +3,11 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # claude/** branches too: GitHub runs no pull_request workflow while a pull request
+    # has a merge conflict, and those branches would then go untested.
+    branches: [main, "claude/**"]
   pull_request:
+  workflow_dispatch:
 
 # A newer push to the same branch makes the older run pointless.
 concurrency:
