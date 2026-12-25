@@ -199,12 +199,38 @@ func TestContentUpdate(t *testing.T) {
 		}
 		expect(t, editor.do(t, http.MethodPost, "/admin/v1/question-imports/"+upload.Id.String()+"/commit", nil), http.StatusOK, "")
 	}
+	oldOffices := os.Getenv("CONTENT_OLD_OFFICES")
+	if oldOffices != "" {
+		raw, err := os.ReadFile(oldOffices)
+		if err != nil {
+			t.Fatal(err)
+		}
+		env.exec(t, string(raw))
+	}
 	sql, err := os.ReadFile(update)
 	if err != nil {
 		t.Fatal(err)
 	}
 	env.exec(t, string(sql))
 	env.exec(t, string(sql))
+	if oldOffices != "" {
+		// The updated cards must read exactly as a fresh load of content/offices does.
+		raw, err := os.ReadFile(filepath.Join(dir, "offices", "offices.sql"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		env.exec(t, "CREATE TABLE updated_offices AS SELECT * FROM offices; DELETE FROM offices;")
+		env.exec(t, string(raw))
+		var differ int
+		if err := env.db.QueryRow(ctx, `SELECT count(*) FROM
+			((SELECT * FROM offices EXCEPT SELECT * FROM updated_offices)
+			 UNION ALL (SELECT * FROM updated_offices EXCEPT SELECT * FROM offices)) d`).Scan(&differ); err != nil {
+			t.Fatal(err)
+		}
+		if differ != 0 {
+			t.Errorf("%d office rows differ from content/offices after the update", differ)
+		}
+	}
 
 	checked := 0
 	for _, level := range levels {
