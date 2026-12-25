@@ -53,7 +53,22 @@ The API applies the database changes by itself when it starts. Check:
 - `https://deshbujhi.com` shows the website, and `https://deshbujhi.app/.well-known/assetlinks.json` shows JSON.
 - `https://admin.deshbujhi.com` shows the sign-in. The address in `ADMIN_OWNER_EMAIL` is the first owner.
 
-To update later: `git pull`, then the same `up -d --build` command.
+To update later: make a backup (below), `git pull`, then the same `up -d --build` command.
+
+### Backups
+
+The `backup` service saves the database and the media volume every night at 03:30 Bangladesh time, checks
+the result and keeps 14 days of them in the Docker volume `deshbujhi_backups`. The first one is made
+as soon as it starts. `docker compose ... ps backup` shows it as unhealthy when the newest good backup is
+over 26 hours old. Make one by hand before every update, with the same `-f` files as above:
+
+```sh
+docker compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file infra/.env \
+  exec backup sh /opt/backup/backup.sh once
+```
+
+Restoring, and trying a restore: `docs/runbooks/restore.md`. Never run `docker compose down -v` on the server:
+it deletes the data and the backups.
 
 ### One hostname
 
@@ -146,7 +161,9 @@ Put it in `CERT_FINGERPRINTS` in `infra/.env` and start the server again. From t
 
 ## 9. Not set up yet
 
-- Nightly off-site backups of the database and the pictures. Until then, take a dump before every update:
-  `docker compose -f infra/compose.yaml exec -T postgres pg_dump -U deshbujhi deshbujhi | gzip > backup-$(date +%F).sql.gz`
+- A copy of the backups off the server. They are on the same disk as the database, so losing the server loses both.
+  The storage has to be chosen first; `infra/backup/offsite.sh.example` tells how to connect it.
+  Keep `infra/.env` and `infra/secrets/` somewhere safe too: they are in no backup.
+- Alerts when a backup fails. For now, look at `docker compose ... ps backup` and its logs.
 - Server metrics (Prometheus and Grafana) and an outside uptime check.
 - Uploading the bundle to Play from CI. Bundles are built and uploaded by hand.

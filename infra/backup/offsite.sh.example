@@ -1,0 +1,19 @@
+#!/bin/sh
+# Example of the off-site copy. It is off until all of this is done:
+#   1. The owner chooses where the copies go.
+#   2. Copy this file to infra/backup/offsite.sh (git-ignored) and fill in the command.
+#   3. Set BACKUP_OFFSITE_HOOK=/opt/backup/offsite.sh in infra/.env and start the backup service again.
+#
+# It is called after every good backup, with the folder of that backup as $1:
+#   db.dump, media.tar.gz and SHA256SUMS. An exit code other than 0 means it failed.
+# It runs without rights of its own, sees infra/backup at /opt/backup (read-only) and should write
+# only to /tmp. The image has no upload program; put a static one, and its settings, in infra/backup.
+# Files there must be readable by the container user (uid 70).
+#
+# The dump holds names and e-mail addresses of players: encrypt it before it leaves the server,
+# and keep the key somewhere else than on the server.
+set -eu
+backup=$1
+
+echo "no off-site storage is set up for $backup" >&2
+exit 1

@@ -1,0 +1,5 @@
+# Only the script and the example belong in Git; the rest names or opens the off-site storage.
+*
+!.gitignore
+!backup.sh
+!offsite.sh.example

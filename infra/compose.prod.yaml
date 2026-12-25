@@ -62,3 +62,51 @@ services:
         condition: service_started
       glitchtip:
         condition: service_started
+
+  # A copy of the database and the media volume every night, kept on this server.
+  # By hand: docker compose <the same files> exec backup sh /opt/backup/backup.sh once
+  # Restoring: docs/runbooks/restore.md
+  backup:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    init: true
+    user: postgres
+    working_dir: /var/lib/postgresql
+    entrypoint: ["sh", "/opt/backup/backup.sh"]
+    command: ["run"]
+    environment:
+      TZ: Asia/Dhaka
+      PGHOST: postgres
+      PGUSER: deshbujhi
+      PGDATABASE: deshbujhi
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGCONNECT_TIMEOUT: "10"
+      BACKUP_TIME: ${BACKUP_TIME:-03:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_MIN_FREE_MB: ${BACKUP_MIN_FREE_MB:-2048}
+      BACKUP_OFFSITE_HOOK: ${BACKUP_OFFSITE_HOOK:-}
+    volumes:
+      - ./backup:/opt/backup:ro
+      # A path the image does not have: Docker copies what it finds there into an empty volume.
+      - media:/srv/media:ro
+      # This folder of the image belongs to the postgres user, and a new volume takes that over.
+      - backups:/var/lib/postgresql
+    # No depends_on: the script waits for the database itself, so starting only this service
+    # never touches the others.
+    healthcheck:
+      test: ["CMD", "sh", "/opt/backup/backup.sh", "health"]
+      interval: 5m
+      timeout: 10s
+      retries: 2
+      start_period: 10m
+    cpus: 0.5
+    mem_limit: 256m
+    pids_limit: 50
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  backups:
