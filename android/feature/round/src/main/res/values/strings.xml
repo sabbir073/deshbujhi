@@ -153,8 +153,6 @@
     <string name="daily_not_ready_body">একটু পরে আবার দেখুন।</string>
     <string name="daily_start_failed">শুরু করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
     <string name="daily_review_title">আজকের উত্তর</string>
-    <string name="daily_share_headline">%1$s আজকের চ্যালেঞ্জ খেলেছে</string>
-    <string name="daily_share_score">%2$sটির মধ্যে %1$sটি ঠিক!</string>
     <string name="daily_share_text">আমি দেশ বুঝি-র আজকের চ্যালেঞ্জে %1$s/%2$s পেয়েছি। আপনি কত পাবেন?</string>
     <string name="event_back">ফিরে যান</string>
     <string name="event_badge_title">সীমিত ব্যাজ: %1$s</string>
@@ -180,7 +178,6 @@
     <string name="event_result_badge_missed">ব্যাজের জন্য %1$s/%2$s লাগবে। আবার চেষ্টা করুন!</string>
     <string name="event_result_badge_have">এই ইভেন্টের ব্যাজ আপনার সংগ্রহে আছে।</string>
     <string name="event_review_title">ইভেন্টের উত্তর</string>
-    <string name="event_share_comment">%1$s: %3$sটির %2$sটিই ঠিক!</string>
     <string name="event_share_text">আমি দেশ বুঝির %1$s-এ %2$s/%3$s পেয়েছি। আপনি কত পাবেন?</string>
     <string name="duel_title">ডুয়েল</string>
     <string name="duel_close">বন্ধ করুন</string>
@@ -247,7 +244,6 @@
     <string name="share_postmark">পাস</string>
     <string name="event_share">শেয়ার করুন</string>
     <string name="event_invite_text">দেশ বুঝি-তে চলছে %1$s। আপনিও খেলুন।</string>
-    <string name="event_share_line">স্কোর %1$s/%2$s</string>
     <string name="event_left_days">বাকি %1$s দিন %2$s ঘণ্টা</string>
     <string name="event_left_hours">বাকি %1$s ঘণ্টা %2$s মিনিট</string>
     <string name="duel_with">%1$s-এর সঙ্গে ডুয়েল</string>

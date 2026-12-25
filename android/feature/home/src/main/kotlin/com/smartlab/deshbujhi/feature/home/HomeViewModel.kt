@@ -20,6 +20,8 @@ import com.smartlab.deshbujhi.core.model.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -93,40 +95,51 @@ class HomeViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             // Keep showing the level while it refreshes after a round.
             if (_state.value !is HomeUiState.Ready) _state.value = HomeUiState.Loading
-            // The challenge card stays as it was until its fresh state arrives.
             val known = _state.value as? HomeUiState.Ready
             _state.value = try {
                 when (val loaded = loadLevel(session.ensureSignedIn())) {
-                    is HomeUiState.Ready -> loaded.copy(
-                        daily = known?.daily,
-                        event = known?.event,
-                        light = known?.light,
-                        runningRound = play.runningRound(loaded.level.number)?.roundNumber,
-                        unreadMessages = (announcements.inbox.value?.unread ?: 0) > 0,
-                    )
+                    is HomeUiState.Ready -> withCards(loaded, known)
                     else -> loaded
                 }
             } catch (e: AppError) {
-                HomeUiState.Failed(offline = e is AppError.Offline)
+                // Coming back to the app without a network is no reason to take the screen away.
+                if (e is AppError.Offline && known != null) known else HomeUiState.Failed(offline = e is AppError.Offline)
             }
             if (_state.value is HomeUiState.Ready) {
-                loadEvent()
-                loadDaily()
                 loadLight()
                 loadInbox()
             }
         }
     }
 
+    // The cards come together with the level, so nothing moves under the finger of the player.
+    private suspend fun withCards(loaded: HomeUiState.Ready, known: HomeUiState.Ready?): HomeUiState.Ready = coroutineScope {
+        val event = async { currentEvent() }
+        val daily = async { today() }
+        loaded.copy(
+            event = event.await(),
+            daily = daily.await(),
+            light = known?.light,
+            runningRound = play.runningRound(loaded.level.number)?.roundNumber,
+            unreadMessages = (announcements.inbox.value?.unread ?: 0) > 0,
+        )
+    }
+
+    // An event is an extra: without it the screen keeps its everyday look.
+    private suspend fun currentEvent(): Event? =
+        try {
+            events.current()
+        } catch (_: AppError) {
+            null
+        }
+
     // The home screen works without the challenge, so a failure only hides its card.
-    private suspend fun loadDaily() {
-        val today = try {
+    private suspend fun today(): Daily? =
+        try {
             dailyChallenge.today()
         } catch (_: AppError) {
             null
         }
-        _state.update { if (it is HomeUiState.Ready) it.copy(daily = today) else it }
-    }
 
     // Without its light the map card still opens the map.
     private suspend fun loadLight() {
@@ -146,16 +159,6 @@ class HomeViewModel @Inject constructor(
             announcements.refresh()
         } catch (_: AppError) {
         }
-    }
-
-    // An event is an extra: without it the screen keeps its everyday look.
-    private suspend fun loadEvent() {
-        val current = try {
-            events.current()
-        } catch (_: AppError) {
-            null
-        }
-        _state.update { if (it is HomeUiState.Ready) it.copy(event = current) else it }
     }
 
     private suspend fun loadLevel(player: Player): HomeUiState =

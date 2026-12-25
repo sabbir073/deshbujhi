@@ -1,5 +1,6 @@
 package com.smartlab.deshbujhi.core.data
 
+import android.content.Context
 import android.os.Build
 import com.smartlab.deshbujhi.core.datastore.SessionStore
 import com.smartlab.deshbujhi.core.model.AppError
@@ -14,6 +15,9 @@ import com.smartlab.deshbujhi.core.network.dto.DeviceInfoDto
 import com.smartlab.deshbujhi.core.network.dto.GoogleSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.GuestSignInRequest
 import com.smartlab.deshbujhi.core.network.dto.RefreshRequest
+import com.smartlab.deshbujhi.core.network.dto.MeDto
+import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +33,7 @@ class SessionRepository @Inject internal constructor(
     private val playApi: PlayApi,
     private val store: SessionStore,
     private val config: ApiConfig,
+    @param:ApplicationContext private val app: Context,
 ) {
     private val signInLock = Mutex()
 
@@ -39,7 +44,7 @@ class SessionRepository @Inject internal constructor(
     suspend fun ensureSignedIn(): Player = signInLock.withLock {
         if (store.tokens() != null) {
             try {
-                return apiCall { playApi.me() }.toModel().also { _player.value = it }
+                return apiCall { playApi.me() }.also { tellLanguage(it) }.toModel().also { _player.value = it }
             } catch (e: AppError.Server) {
                 // The server no longer accepts this sign-in (the account was removed or
                 // the tokens were revoked). Start again as a new guest.
@@ -51,7 +56,21 @@ class SessionRepository @Inject internal constructor(
             authApi.guestSignIn(GuestSignInRequest(installId = store.installId(), device = thisDevice()))
         }
         store.save(AuthTokens(session.tokens.accessToken, session.tokens.refreshToken))
+        tellLanguage(session.me)
         session.me.toModel().also { _player.value = it }
+    }
+
+    /**
+     * Invitations of the player are shown to others in the language of the app, so the server has to
+     * know it. Nothing waits for it to work: the next start of the app tries again.
+     */
+    private suspend fun tellLanguage(me: MeDto) {
+        val language = AppLanguage.current(app)
+        if (me.language == language) return
+        try {
+            apiCall { playApi.updateMe(UpdateProfileRequest(language = language)) }
+        } catch (_: AppError) {
+        }
     }
 
     /** The client ID Google sign-in asks tokens for. Blank when this build has none. */

@@ -11,6 +11,7 @@ data class UpdateProfileRequest(
     val avatar: String? = null,
     @SerialName("district_id") val districtId: Int? = null,
     @SerialName("area_type") val areaType: String? = null,
+    val language: String? = null,
     @SerialName("complete_setup") val completeSetup: Boolean? = null,
 )
 

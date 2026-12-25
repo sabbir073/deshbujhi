@@ -153,8 +153,6 @@
     <string name="daily_not_ready_body">Please look again a little later.</string>
     <string name="daily_start_failed">Could not start. Check the internet and try again.</string>
     <string name="daily_review_title">Today\'s answers</string>
-    <string name="daily_share_headline">%1$s played today\'s challenge</string>
-    <string name="daily_share_score">%1$s of %2$s right!</string>
     <string name="daily_share_text">I got %1$s/%2$s in today\'s Desh Bujhi challenge. How many can you get?</string>
     <string name="event_back">Back</string>
     <string name="event_badge_title">Limited badge: %1$s</string>
@@ -180,7 +178,6 @@
     <string name="event_result_badge_missed">The badge takes %1$s/%2$s. Try again!</string>
     <string name="event_result_badge_have">This event\'s badge is in your collection.</string>
     <string name="event_review_title">Event answers</string>
-    <string name="event_share_comment">%1$s: %2$s of %3$s right!</string>
     <string name="event_share_text">I scored %2$s/%3$s in the %1$s on Desh Bujhi. How many can you get?</string>
     <string name="duel_title">Duel</string>
     <string name="duel_close">Close</string>
@@ -247,7 +244,6 @@
     <string name="share_postmark">PASS</string>
     <string name="event_share">Share</string>
     <string name="event_invite_text">%1$s is on in Desh Bujhi. Play it too.</string>
-    <string name="event_share_line">Score %1$s/%2$s</string>
     <string name="event_left_days">%1$s days %2$s hours left</string>
     <string name="event_left_hours">%1$s hours %2$s minutes left</string>
     <string name="duel_with">Duel with %1$s</string>

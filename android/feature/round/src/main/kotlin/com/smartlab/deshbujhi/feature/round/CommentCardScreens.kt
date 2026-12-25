@@ -121,7 +121,7 @@ internal fun ShareContent(card: ShareCardContent, what: Shareable, onBack: () ->
 
     val links = LocalShareLinks.current
     val english = LocalConfiguration.current.locales[0].language == "en"
-    val words = card.shareText ?: stringResource(R.string.share_text, localDigits(card.levelNumber))
+    val words = stringResource(R.string.share_text, localDigits(card.levelNumber))
     // Asked for as the screen opens, so it is there by the time the player taps.
     val link by produceState<String?>(null, what) { value = links.linkTo(what, english) }
     val saved = stringResource(R.string.share_saved)

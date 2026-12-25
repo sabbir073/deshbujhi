@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -70,13 +69,14 @@ import com.smartlab.deshbujhi.core.model.EventResult
 import com.smartlab.deshbujhi.core.model.Player
 
 /** What the result of an event quiz shows on top of itself. */
-private enum class EventPane { Result, Answers, Share }
+private enum class EventPane { Result, Answers }
 
 /** A special day: its page, the quiz against the clock, and the result. */
 @Composable
 fun EventRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: EventViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var pane by rememberSaveable { mutableStateOf(EventPane.Result) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
 
     when (val s = state) {
         is EventUiState.Page -> EventPage(s, onStart = viewModel::start, onStartFailureShown = viewModel::startFailureShown, onClose, modifier)
@@ -101,6 +101,13 @@ fun EventRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Ev
                 pane = EventPane.Result
                 viewModel.load()
             }
+            if (sharing) {
+                ShareSheet(
+                    Shareable.Made(Shareable.Kind.EVENT, s.event.key),
+                    stringResource(R.string.event_share_text, s.event.title(), localDigits(s.result.correctCount), localDigits(s.result.total)),
+                    onDismiss = { sharing = false },
+                )
+            }
             when (pane) {
                 EventPane.Result -> {
                     BackHandler(onBack = backToEvent)
@@ -108,7 +115,7 @@ fun EventRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Ev
                         event = s.event,
                         result = s.result,
                         onSeeAnswers = { pane = EventPane.Answers },
-                        onShare = { pane = EventPane.Share },
+                        onShare = { sharing = true },
                         onBack = backToEvent,
                         modifier = modifier,
                     )
@@ -127,11 +134,6 @@ fun EventRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Ev
                         questions = s.result.questions,
                         onClose = { pane = EventPane.Result },
                     )
-                }
-
-                EventPane.Share -> {
-                    BackHandler { pane = EventPane.Result }
-                    ShareContent(shareCard(s.event, s.result, s.player), Shareable.Made(Shareable.Kind.EVENT, s.event.key), onBack = { pane = EventPane.Result }, modifier)
                 }
             }
         }
@@ -167,25 +169,6 @@ private fun local(bn: String, en: String): String = if (english() && en.isNotBla
 
 @Composable
 private fun Event.title(): String = local(titleBn, titleEn)
-
-@Composable
-private fun shareCard(event: Event, result: EventResult, player: Player?): ShareCardContent {
-    val score = localDigits(result.correctCount)
-    val total = localDigits(result.total)
-    val name = player?.displayName.orEmpty()
-    val title = event.title()
-    return ShareCardContent(
-        playerName = name,
-        avatar = AvatarArt.of(player?.avatar, seed = player?.id.orEmpty()),
-        levelNumber = 0,
-        xp = player?.xpTotal,
-        title = title,
-        comment = stringResource(R.string.event_share_comment, title, score, total),
-        headline = stringResource(R.string.event_share_line, score, total),
-        shareText = stringResource(R.string.event_share_text, title, score, total),
-        event = event.art,
-    )
-}
 
 // ---- Page -----------------------------------------------------------------
 

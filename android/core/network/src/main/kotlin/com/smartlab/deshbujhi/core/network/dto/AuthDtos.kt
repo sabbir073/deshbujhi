@@ -52,6 +52,7 @@ data class MeDto(
     val id: String,
     @SerialName("is_guest") val isGuest: Boolean,
     val username: String,
+    val language: String = "bn",
     @SerialName("display_name") val displayName: String,
     val email: String? = null,
     val avatar: String? = null,

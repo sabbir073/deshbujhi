@@ -122,10 +122,10 @@ fun AddFriendRoute(
     }
 
     ScenePage(
-        sheetTop = 372.dp,
+        sheetTop = 392.dp,
         modifier = modifier.imePadding(),
         scene = {
-            LandscapeScene(level = null, sunX = 206f, sunAbove = 150f, sunRadius = 150f, palmX = 34f, pose = MascotPose.Default, poseSize = 92.dp)
+            LandscapeScene(level = null, sunX = 206f, sunAbove = 150f, sunRadius = 150f, palmX = 34f, pose = MascotPose.Default, poseSize = 76.dp)
         },
         header = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

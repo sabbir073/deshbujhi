@@ -40,7 +40,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
-import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
@@ -60,6 +59,7 @@ import com.smartlab.deshbujhi.core.designsystem.localGrouped
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.paleSkyText
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
 import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.DailyQuestion
 import com.smartlab.deshbujhi.core.model.DailyResult
@@ -68,7 +68,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /** What the result of the daily challenge shows on top of itself. */
-private enum class DailyPane { Result, Answers, Share }
+private enum class DailyPane { Result, Answers }
 
 /** The daily challenge: its intro, the five questions against the clock, and the result. */
 @Composable
@@ -81,11 +81,20 @@ fun DailyRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var pane by rememberSaveable { mutableStateOf(DailyPane.Result) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
 
     // The first light of the day is watched on the map before the player goes on.
     val arriving = (state as? DailyUiState.Done)?.result?.light?.takeIf { it.firstToday }?.added
     val leave = { if (arriving != null) onLightArrives(arriving) else onClose() }
     BackHandler(enabled = arriving != null && pane == DailyPane.Result, onBack = leave)
+
+    (state as? DailyUiState.Done)?.result?.takeIf { sharing }?.let { result ->
+        ShareSheet(
+            Shareable.Made(Shareable.Kind.DAILY),
+            stringResource(R.string.daily_share_text, localDigits(result.correctCount), localDigits(result.total)),
+            onDismiss = { sharing = false },
+        )
+    }
 
     when (val s = state) {
         is DailyUiState.Intro -> DailyIntro(s, onStart = viewModel::start, onStartFailureShown = viewModel::startFailureShown, onClose, modifier)
@@ -103,7 +112,7 @@ fun DailyRoute(
             DailyPane.Result -> DailyResultContent(
                 result = s.result,
                 onSeeAnswers = { pane = DailyPane.Answers },
-                onShare = { pane = DailyPane.Share },
+                onShare = { sharing = true },
                 onOpenMap = onOpenMap,
                 onClose = leave,
                 modifier = modifier,
@@ -122,11 +131,6 @@ fun DailyRoute(
                     questions = s.result.questions.map { it.question },
                     onClose = { pane = DailyPane.Result },
                 )
-            }
-
-            DailyPane.Share -> {
-                BackHandler { pane = DailyPane.Result }
-                ShareContent(s.shareCard(), Shareable.Made(Shareable.Kind.DAILY), onBack = { pane = DailyPane.Result }, modifier)
             }
         }
 
@@ -149,24 +153,6 @@ fun DailyRoute(
             }
         }
     }
-}
-
-@Composable
-private fun DailyUiState.Done.shareCard(): ShareCardContent {
-    val score = localDigits(result.correctCount)
-    val total = localDigits(result.total)
-    val name = player?.displayName.orEmpty()
-    return ShareCardContent(
-        playerName = name,
-        avatar = AvatarArt.of(player?.avatar, seed = player?.id.orEmpty()),
-        levelNumber = 0,
-        title = "$score/$total",
-        comment = result.betterThanPercent?.takeIf { it > 0 }
-            ?.let { stringResource(R.string.daily_better_than, localDigits(it)) }
-            ?: stringResource(R.string.daily_share_score, score, total),
-        headline = stringResource(R.string.daily_share_headline, name),
-        shareText = stringResource(R.string.daily_share_text, score, total),
-    )
 }
 
 // ---- Intro ----------------------------------------------------------------
