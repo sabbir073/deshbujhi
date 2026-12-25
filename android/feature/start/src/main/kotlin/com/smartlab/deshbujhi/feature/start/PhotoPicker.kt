@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,6 +60,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
@@ -161,6 +165,14 @@ private suspend fun Bitmap.cropped(square: Rect): ByteArray = withContext(Dispat
 @Composable
 private fun CropDialog(photo: Bitmap, onDone: (Rect) -> Unit, onDismiss: () -> Unit) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        // The dialog has a window of its own, which does not know that the page is light.
+        val view = LocalView.current
+        val dark = DeshTheme.colors.isDark
+        SideEffect {
+            (view.parent as? DialogWindowProvider)?.window?.let {
+                WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = !dark
+            }
+        }
         CropPage(photo, onDone, onDismiss)
     }
 }

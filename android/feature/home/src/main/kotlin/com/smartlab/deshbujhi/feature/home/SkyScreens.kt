@@ -395,7 +395,7 @@ private fun DistrictPicker(districts: List<District>, selectedId: Int?, onSelect
         LazyColumn(
             Modifier.fillMaxWidth().weight(1f),
             state = list,
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (divisions.isEmpty()) {
@@ -404,7 +404,7 @@ private fun DistrictPicker(districts: List<District>, selectedId: Int?, onSelect
                         stringResource(R.string.home_sky_no_match),
                         style = DeshTheme.typography.bodyLarge,
                         color = DeshTheme.colors.textSecondary,
-                        modifier = Modifier.padding(8.dp),
+                        modifier = Modifier.padding(vertical = 8.dp),
                     )
                 }
             }
@@ -414,7 +414,7 @@ private fun DistrictPicker(districts: List<District>, selectedId: Int?, onSelect
                         stringResource(R.string.home_sky_division, division),
                         style = DeshTheme.typography.labelMedium,
                         color = DeshTheme.colors.textSecondary,
-                        modifier = Modifier.padding(start = 8.dp, top = 8.dp).semantics { heading() },
+                        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                     )
                 }
                 items(members, key = District::id) { DistrictRow(it, it.id == selectedId) { onSelect(it.id) } }

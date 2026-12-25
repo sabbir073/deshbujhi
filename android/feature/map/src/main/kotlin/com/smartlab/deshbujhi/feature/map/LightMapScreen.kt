@@ -391,6 +391,7 @@ private fun ColumnScope.PanelContent(state: MapUiState.Ready, onChoose: () -> Un
             state.map.justStarted -> {
                 PanelTitle(stringResource(R.string.map_first_days_title, mine.nameOf()))
                 PanelLine(stringResource(R.string.map_first_days_body))
+                if (state.map.myTotal > 0) PanelLine(stringResource(R.string.map_my_light, localGrouped(state.map.myTotal)), Color.White, strong = true)
                 PanelLine(stringResource(R.string.map_first_days_call), FullLight, strong = true)
                 if (state.map.savedAtEpochMillis == null) ChangeDistrict(onChoose)
             }

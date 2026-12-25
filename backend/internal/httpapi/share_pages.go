@@ -110,7 +110,7 @@ func (s *Server) sharedPage(kind string, load linkLoader) http.HandlerFunc {
 		} else {
 			card := link.card
 			address := siteOrigin(r) + "/" + kind + "/" + chi.URLParam(r, "code")
-			data.Heading = strings.TrimSpace(card.Title + " " + card.Big)
+			data.Heading = heading(card.Title, card.Big)
 			if link.code != "" {
 				data.Heading = card.Title
 			}
@@ -141,6 +141,18 @@ func (s *Server) sharedPage(kind string, load linkLoader) http.HandlerFunc {
 		h.Set("X-Robots-Tag", "noindex")
 		w.WriteHeader(status)
 		_, _ = w.Write(page.Bytes())
+	}
+}
+
+// heading puts the two lines of a card on one. A dot parts them unless the first ends a sentence.
+func heading(title, big string) string {
+	switch {
+	case title == "" || big == "":
+		return title + big
+	case strings.ContainsAny(title[len(title)-1:], "!?.:"), strings.HasSuffix(title, "।"):
+		return title + " " + big
+	default:
+		return title + " · " + big
 	}
 }
 

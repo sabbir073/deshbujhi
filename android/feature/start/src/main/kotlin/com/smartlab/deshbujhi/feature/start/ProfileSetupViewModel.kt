@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.data.ProfileRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
+import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.AreaType
 import com.smartlab.deshbujhi.core.model.District
@@ -98,7 +99,7 @@ class ProfileSetupViewModel @Inject constructor(
                     editing = player?.profileComplete == true,
                     google = player?.isGuest == false,
                     frame = player?.frame,
-                    avatar = player?.avatar ?: it.avatar,
+                    avatar = player?.let { p -> AvatarArt.of(p.avatar, seed = p.id).key } ?: it.avatar,
                     name = player?.displayName.orEmpty(),
                     username = player?.username.orEmpty(),
                     districtId = player?.districtId,
