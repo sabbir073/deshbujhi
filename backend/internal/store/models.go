@@ -1033,22 +1033,28 @@ type DuelPart struct {
 }
 
 type Event struct {
-	Key        string
-	Theme      string
-	TitleBn    string
-	TitleEn    string
-	IntroBn    string
-	IntroEn    string
-	GreetingBn string
-	GreetingEn string
-	Day        time.Time
-	StartsOn   time.Time
-	BadgeKey   string
-	IsActive   bool
-	ThemedHome bool
-	ImageID    *uuid.UUID
-	Accent     string
-	MapDay     bool
+	Key          string
+	Theme        string
+	TitleBn      string
+	TitleEn      string
+	IntroBn      string
+	IntroEn      string
+	GreetingBn   string
+	GreetingEn   string
+	Day          time.Time
+	StartsOn     time.Time
+	BadgeKey     string
+	IsActive     bool
+	ThemedHome   bool
+	ImageID      *uuid.UUID
+	Accent       string
+	MapDay       bool
+	Mood         string
+	FocusX       float64
+	FocusY       float64
+	FrontImageID *uuid.UUID
+	ShadeColor   string
+	TextOnImage  string
 }
 
 type EventAttempt struct {

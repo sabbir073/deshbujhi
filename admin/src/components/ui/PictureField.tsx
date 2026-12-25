@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- an uploaded picture, served by the API as it is */
 "use client";
 
+import clsx from "clsx";
 import { useEffect, useId, useState } from "react";
 
 import { useUploadMedia } from "@/lib/api/media";
@@ -16,12 +17,14 @@ type Props = {
   /** Where the saved picture is served, if there is one. */
   url?: string | null;
   disabled?: boolean;
+  /** Shows a see-through picture whole, instead of filling the box with it. */
+  whole?: boolean;
   onPicked: (media: Media) => void;
   onCleared?: () => void;
 };
 
 /** Shows the picture of a special day or of the opening screen, and lets a member replace it. */
-export function PictureField({ label, hint, url, disabled, onPicked, onCleared }: Props) {
+export function PictureField({ label, hint, url, disabled, whole, onPicked, onCleared }: Props) {
   const id = useId();
   const upload = useUploadMedia();
   // The picture just picked is shown from the browser's own copy, so there is nothing to wait for.
@@ -49,7 +52,7 @@ export function PictureField({ label, hint, url, disabled, onPicked, onCleared }
       <span className="text-[13px] leading-[18px] text-ink-2">{label}</span>
       <div className="flex items-center gap-3">
         <div className="flex h-[84px] w-[132px] shrink-0 items-center justify-center overflow-hidden rounded-control border border-line-strong bg-canvas">
-          {shown ? <img src={shown} alt="" className="h-full w-full object-cover" /> : <span className="text-xs text-ink-3">No picture yet</span>}
+          {shown ? <img src={shown} alt="" className={clsx("h-full w-full", whole ? "object-contain" : "object-cover")} /> : <span className="text-xs text-ink-3">No picture yet</span>}
         </div>
         <div className="flex flex-col items-start gap-1.5">
           <input

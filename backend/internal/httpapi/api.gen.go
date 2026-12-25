@@ -116,6 +116,42 @@ func (e DailyState) Valid() bool {
 	}
 }
 
+// Defines values for EventMood.
+const (
+	MoodCalm    EventMood = "calm"
+	MoodFestive EventMood = "festive"
+)
+
+// Valid indicates whether the value is a known member of the EventMood enum.
+func (e EventMood) Valid() bool {
+	switch e {
+	case MoodCalm:
+		return true
+	case MoodFestive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EventTextOnImage.
+const (
+	TextDark  EventTextOnImage = "dark"
+	TextLight EventTextOnImage = "light"
+)
+
+// Valid indicates whether the value is a known member of the EventTextOnImage enum.
+func (e EventTextOnImage) Valid() bool {
+	switch e {
+	case TextDark:
+		return true
+	case TextLight:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GoogleSignInSessionOutcome.
 const (
 	Created  GoogleSignInSessionOutcome = "created"
@@ -939,6 +975,15 @@ type Event struct {
 	Date   string    `json:"date"`
 	EndsAt time.Time `json:"ends_at"`
 
+	// FocusX The point of the picture that must stay visible when it is cropped, from its left edge. Always sent.
+	FocusX *float64 `json:"focus_x,omitempty"`
+
+	// FocusY The same point, from the top edge of the picture. Always sent.
+	FocusY *float64 `json:"focus_y,omitempty"`
+
+	// FrontImageUrl A see-through picture that stands on the scene, bottom right, as a path on the API host.
+	FrontImageUrl *string `json:"front_image_url"`
+
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
@@ -953,9 +998,18 @@ type Event struct {
 	Leaders []EventLeader  `json:"leaders"`
 	Me      *EventStanding `json:"me,omitempty"`
 
+	// Mood A calm day has no confetti, no sound and no cheering, and no doyel unless a front picture is uploaded. Always sent.
+	Mood *EventMood `json:"mood,omitempty"`
+
 	// Players How many players have finished the quiz at least once.
 	Players       int `json:"players"`
 	QuestionCount int `json:"question_count"`
+
+	// ShadeColor The colour of the shade behind the texts on the picture, such as
+	ShadeColor *string `json:"shade_color,omitempty"`
+
+	// TextOnImage The colour of the texts on the picture. Always sent.
+	TextOnImage *EventTextOnImage `json:"text_on_image,omitempty"`
 
 	// Theme Key of the colours and pictures drawn into the app, such as victory_day. Custom means the picture of image_url.
 	Theme string `json:"theme"`
@@ -966,6 +1020,12 @@ type Event struct {
 	TitleBn          string `json:"title_bn"`
 	TitleEn          string `json:"title_en"`
 }
+
+// EventMood A calm day has no confetti, no sound and no cheering, and no doyel unless a front picture is uploaded. Always sent.
+type EventMood string
+
+// EventTextOnImage The colour of the texts on the picture. Always sent.
+type EventTextOnImage string
 
 // EventAttempt defines model for EventAttempt.
 type EventAttempt struct {

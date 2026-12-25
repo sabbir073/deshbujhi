@@ -4063,6 +4063,37 @@ components:
         accent:
           type: string
           description: The colour a custom event wears, such as #1f7a4d, or empty.
+        mood:
+          type: string
+          enum: [festive, calm]
+          x-enum-varnames: [MoodFestive, MoodCalm]
+          description: >
+            A calm day has no confetti, no sound and no cheering, and no doyel unless a front
+            picture is uploaded. Always sent.
+        focus_x:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: The point of the picture that must stay visible when it is cropped, from its left edge. Always sent.
+        focus_y:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: The same point, from the top edge of the picture. Always sent.
+        front_image_url:
+          type: string
+          nullable: true
+          description: A see-through picture that stands on the scene, bottom right, as a path on the API host.
+        shade_color:
+          type: string
+          description: The colour of the shade behind the texts on the picture, such as #0b3d2c. Empty means it is mixed from the accent. Always sent.
+        text_on_image:
+          type: string
+          enum: [light, dark]
+          x-enum-varnames: [TextLight, TextDark]
+          description: The colour of the texts on the picture. Always sent.
         title_bn:
           type: string
         title_en:

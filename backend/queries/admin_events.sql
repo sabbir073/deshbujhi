@@ -17,6 +17,12 @@ SELECT e.key,
        e.map_day,
        e.image_id,
        e.accent,
+       e.mood,
+       e.focus_x,
+       e.focus_y,
+       e.front_image_id,
+       e.shade_color,
+       e.text_on_image,
        (SELECT count(*) FROM questions q WHERE q.event_key = e.key AND q.status = 'published' AND NOT q.pulled)::int AS questions,
        (SELECT count(*) FROM event_scores s WHERE s.event_key = e.key)::int                           AS players
 FROM events e
@@ -55,25 +61,33 @@ VALUES (sqlc.arg(key), sqlc.arg(title_bn), sqlc.arg(title_en), sqlc.arg(descript
         (SELECT COALESCE(max(sort_order), 190) + 10 FROM badges WHERE is_limited));
 
 -- name: AdminInsertEvent :exec
-INSERT INTO events (key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent)
+INSERT INTO events (key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent,
+                    mood, focus_x, focus_y, front_image_id, shade_color, text_on_image)
 VALUES (sqlc.arg(key), sqlc.arg(theme), sqlc.arg(title_bn), sqlc.arg(title_en), sqlc.arg(intro_bn), sqlc.arg(intro_en),
-        sqlc.arg(greeting_bn), sqlc.arg(greeting_en), sqlc.arg(day), sqlc.arg(starts_on), sqlc.arg(badge_key), false, true, sqlc.narg(image_id), sqlc.arg(accent));
+        sqlc.arg(greeting_bn), sqlc.arg(greeting_en), sqlc.arg(day), sqlc.arg(starts_on), sqlc.arg(badge_key), false, true, sqlc.narg(image_id), sqlc.arg(accent),
+        sqlc.arg(mood), sqlc.arg(focus_x), sqlc.arg(focus_y), sqlc.narg(front_image_id), sqlc.arg(shade_color), sqlc.arg(text_on_image));
 
 -- name: AdminUpdateEvent :exec
 UPDATE events
-SET theme       = sqlc.arg(theme),
-    title_bn    = sqlc.arg(title_bn),
-    title_en    = sqlc.arg(title_en),
-    intro_bn    = sqlc.arg(intro_bn),
-    intro_en    = sqlc.arg(intro_en),
-    greeting_bn = sqlc.arg(greeting_bn),
-    greeting_en = sqlc.arg(greeting_en),
-    day         = sqlc.arg(day),
-    starts_on   = sqlc.arg(starts_on),
-    badge_key   = sqlc.arg(badge_key),
-    is_active   = sqlc.arg(is_active),
-    themed_home = sqlc.arg(themed_home),
-    map_day     = sqlc.arg(map_day),
-    image_id    = sqlc.narg(image_id),
-    accent      = sqlc.arg(accent)
+SET theme          = sqlc.arg(theme),
+    title_bn       = sqlc.arg(title_bn),
+    title_en       = sqlc.arg(title_en),
+    intro_bn       = sqlc.arg(intro_bn),
+    intro_en       = sqlc.arg(intro_en),
+    greeting_bn    = sqlc.arg(greeting_bn),
+    greeting_en    = sqlc.arg(greeting_en),
+    day            = sqlc.arg(day),
+    starts_on      = sqlc.arg(starts_on),
+    badge_key      = sqlc.arg(badge_key),
+    is_active      = sqlc.arg(is_active),
+    themed_home    = sqlc.arg(themed_home),
+    map_day        = sqlc.arg(map_day),
+    image_id       = sqlc.narg(image_id),
+    accent         = sqlc.arg(accent),
+    mood           = sqlc.arg(mood),
+    focus_x        = sqlc.arg(focus_x),
+    focus_y        = sqlc.arg(focus_y),
+    front_image_id = sqlc.narg(front_image_id),
+    shade_color    = sqlc.arg(shade_color),
+    text_on_image  = sqlc.arg(text_on_image)
 WHERE key = sqlc.arg(key);

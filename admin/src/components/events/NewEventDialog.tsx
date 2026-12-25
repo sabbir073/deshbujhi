@@ -12,6 +12,8 @@ import { useCreateEvent } from "@/lib/api/events";
 import type { AdminEvent, NewEvent } from "@/lib/api/events";
 import { formProblem, themeLook, themes } from "@/lib/events";
 import type { EventTheme } from "@/lib/events";
+import { moodAfter } from "@/lib/scene";
+import type { EventMood } from "@/lib/scene";
 import { errorMessage } from "@/lib/messages";
 
 const empty: NewEvent = {
@@ -28,6 +30,7 @@ const empty: NewEvent = {
   badge_title_en: "",
   image_id: null,
   accent: "",
+  mood: "festive",
 };
 
 /** Adds an event as a draft. It gets a limited badge of its own, named here. */
@@ -52,7 +55,14 @@ export function NewEventDialog({ onClose, onCreated }: { onClose: () => void; on
     <Dialog open wide changed={changed} onClose={onClose} title="New event" description="It is saved as a draft. Players see it once it is scheduled and has its questions.">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div className="grid grid-cols-3 gap-3">
-          <SelectField label="Kind of day" value={form.theme} onChange={(e) => change({ theme: e.target.value as EventTheme })}>
+          <SelectField
+            label="Kind of day"
+            value={form.theme}
+            onChange={(e) => {
+              const theme = e.target.value as EventTheme;
+              change({ theme, mood: moodAfter(form.mood ?? "festive", form.theme, theme) });
+            }}
+          >
             {themes.map((theme) => (
               <option key={theme.value} value={theme.value}>
                 {theme.name}
@@ -77,6 +87,15 @@ export function NewEventDialog({ onClose, onCreated }: { onClose: () => void; on
             hint="Buttons and the card wear it"
           />
         </div>
+        <SelectField
+          label="Mood"
+          value={form.mood}
+          onChange={(e) => change({ mood: e.target.value as EventMood })}
+          hint="Calm has no confetti, sound or cheering. How the texts stand on the picture is set after the event is added."
+        >
+          <option value="festive">Festive: a day to celebrate</option>
+          <option value="calm">Calm: a day of mourning or respect</option>
+        </SelectField>
         <div className="grid grid-cols-2 gap-3">
           <TextField label="Name (Bangla)" lang="bn" maxLength={60} value={form.title_bn} onChange={(e) => change({ title_bn: e.target.value })} />
           <TextField label="Name (English)" maxLength={60} value={form.title_en} onChange={(e) => change({ title_en: e.target.value })} />

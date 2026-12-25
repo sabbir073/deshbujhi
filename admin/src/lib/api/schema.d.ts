@@ -2646,6 +2646,16 @@ export interface components {
          */
         EventTheme: "victory_day" | "ekushe" | "independence_day" | "boishakh" | "custom";
         /**
+         * @description A calm day has no confetti, no sound and no cheering in the app.
+         * @enum {string}
+         */
+        EventMood: "festive" | "calm";
+        /**
+         * @description The colour of the texts that stand on the picture of a day.
+         * @enum {string}
+         */
+        TextOnImage: "light" | "dark";
+        /**
          * @description A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
          * @enum {string}
          */
@@ -2676,6 +2686,25 @@ export interface components {
             image_id?: string | null;
             /** @description The colour a custom event wears, such as */
             accent?: string;
+            mood?: components["schemas"]["EventMood"];
+            /**
+             * Format: double
+             * @description The point of the picture that must stay visible when it is cropped, from its left edge. When mood, focus, shade or text colour is left out, a new event gets the default and a saved one keeps what it has.
+             */
+            focus_x?: number;
+            /**
+             * Format: double
+             * @description The same point, from the top edge of the picture.
+             */
+            focus_y?: number;
+            /**
+             * Format: uuid
+             * @description An uploaded see-through picture that stands on the scene, bottom right. Left out or null means none, as with image_id.
+             */
+            front_image_id?: string | null;
+            /** @description The colour of the shade behind the texts on the picture. Empty means it is mixed from the accent. */
+            shade_color?: string;
+            text_on_image?: components["schemas"]["TextOnImage"];
         };
         NewEvent: components["schemas"]["EventTexts"] & {
             /** @description The name of the limited badge the event gives, such as বিজয় দিবস ২০২৭. */
@@ -2695,6 +2724,8 @@ export interface components {
             key: string;
             /** @description Where the uploaded picture is served, as a path on the API host. */
             image_url?: string | null;
+            /** @description Where the front picture is served, as a path on the API host. */
+            front_image_url?: string | null;
             badge_key: string;
             badge_title_bn: string;
             themed_home: boolean;

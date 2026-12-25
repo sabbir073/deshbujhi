@@ -4260,6 +4260,18 @@ components:
       enum: [victory_day, ekushe, independence_day, boishakh, custom]
       x-enum-varnames: [ThemeVictoryDay, ThemeEkushe, ThemeIndependenceDay, ThemeBoishakh, ThemeCustom]
 
+    EventMood:
+      type: string
+      description: A calm day has no confetti, no sound and no cheering in the app.
+      enum: [festive, calm]
+      x-enum-varnames: [MoodFestive, MoodCalm]
+
+    TextOnImage:
+      type: string
+      description: The colour of the texts that stand on the picture of a day.
+      enum: [light, dark]
+      x-enum-varnames: [TextLight, TextDark]
+
     EventStatus:
       type: string
       description: A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
@@ -4314,6 +4326,34 @@ components:
           type: string
           pattern: "^(#[0-9a-f]{6})?$"
           description: The colour a custom event wears, such as #1f7a4d. Empty for the colours of the app.
+        mood:
+          $ref: "#/components/schemas/EventMood"
+        focus_x:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: >
+            The point of the picture that must stay visible when it is cropped, from its left edge.
+            When mood, focus, shade or text colour is left out, a new event gets the default and
+            a saved one keeps what it has.
+        focus_y:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: The same point, from the top edge of the picture.
+        front_image_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: An uploaded see-through picture that stands on the scene, bottom right. Left out or null means none, as with image_id.
+        shade_color:
+          type: string
+          pattern: "^(#[0-9a-f]{6})?$"
+          description: The colour of the shade behind the texts on the picture. Empty means it is mixed from the accent.
+        text_on_image:
+          $ref: "#/components/schemas/TextOnImage"
 
     NewEvent:
       allOf:
@@ -4361,6 +4401,10 @@ components:
               type: string
               nullable: true
               description: Where the uploaded picture is served, as a path on the API host.
+            front_image_url:
+              type: string
+              nullable: true
+              description: Where the front picture is served, as a path on the API host.
             badge_key:
               type: string
             badge_title_bn:

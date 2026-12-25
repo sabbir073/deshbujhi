@@ -123,6 +123,36 @@ func TestEvent(t *testing.T) {
 
 	env.seedEventQuestions(t, 11)
 
+	t.Run("the scene of the day is always sent", func(t *testing.T) {
+		event := env.event(t, first)
+		if *event.Mood != MoodFestive || *event.FocusX != 0.5 || *event.FocusY != 0.5 || event.FrontImageUrl != nil ||
+			*event.ShadeColor != "" || *event.TextOnImage != TextLight {
+			t.Fatalf("untouched scene = %+v", event)
+		}
+
+		var front uuid.UUID
+		err := env.db.QueryRow(context.Background(),
+			`INSERT INTO media (content_type, bytes) VALUES ('image/webp', 'front') RETURNING id`).Scan(&front)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = env.db.Exec(context.Background(),
+			`UPDATE events
+			 SET mood = 'calm', focus_x = 0, focus_y = 0.25, front_image_id = $2, shade_color = '#0b3d2c', text_on_image = 'dark'
+			 WHERE key = $1`, testEventKey, front)
+		if err != nil {
+			t.Fatal(err)
+		}
+		event = env.event(t, first)
+		if *event.Mood != MoodCalm || *event.FocusX != 0 || *event.FocusY != 0.25 || *event.ShadeColor != "#0b3d2c" ||
+			*event.TextOnImage != TextDark || event.FrontImageUrl == nil || *event.FrontImageUrl != "/v1/media/"+front.String() {
+			t.Fatalf("scene = %+v", event)
+		}
+		if res := env.do(t, http.MethodGet, *event.FrontImageUrl, nil, nil); res.status != http.StatusOK || string(res.body) != "front" {
+			t.Errorf("front picture: status = %d, body = %s", res.status, res.body)
+		}
+	})
+
 	t.Run("the event is open until the end of the national day", func(t *testing.T) {
 		event := env.event(t, first)
 		if event.Key != testEventKey || event.Theme != "victory_day" || event.QuestionCount != 10 ||

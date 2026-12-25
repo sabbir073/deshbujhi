@@ -50,13 +50,24 @@ type Event struct {
 	// ImageID is the uploaded picture of a day the app has no drawing for.
 	ImageID *uuid.UUID
 	// Accent is the colour such a day wears, or empty.
-	Accent     string
-	TitleBn    string
-	TitleEn    string
-	IntroBn    string
-	IntroEn    string
-	GreetingBn string
-	GreetingEn string
+	Accent string
+	// Mood is festive or calm. A calm day goes without confetti, sound and cheering.
+	Mood string
+	// FocusX and FocusY are the point of the picture that stays visible, from 0 to 1.
+	FocusX float64
+	FocusY float64
+	// FrontImageID is a see-through picture that stands on the scene.
+	FrontImageID *uuid.UUID
+	// ShadeColor is the shade behind the texts on the picture. Empty means it is mixed from the accent.
+	ShadeColor string
+	// TextOnImage is light or dark.
+	TextOnImage string
+	TitleBn     string
+	TitleEn     string
+	IntroBn     string
+	IntroEn     string
+	GreetingBn  string
+	GreetingEn  string
 	// ThemedHome is true when the home screen wears the colours of the event.
 	ThemedHome bool
 	// Day is the national day, the last day of the event.
@@ -111,21 +122,27 @@ func (s *Service) CurrentEvent(ctx context.Context, userID uuid.UUID) (Event, er
 		return Event{}, err
 	}
 	event := Event{
-		Key:        row.Key,
-		Theme:      row.Theme,
-		ImageID:    row.ImageID,
-		Accent:     row.Accent,
-		TitleBn:    row.TitleBn,
-		TitleEn:    row.TitleEn,
-		IntroBn:    row.IntroBn,
-		IntroEn:    row.IntroEn,
-		GreetingBn: row.GreetingBn,
-		GreetingEn: row.GreetingEn,
-		ThemedHome: row.ThemedHome,
-		Day:        row.Day,
-		EndsAt:     eventEnd(row.Day),
-		Players:    int(players),
-		Badge:      badge,
+		Key:          row.Key,
+		Theme:        row.Theme,
+		ImageID:      row.ImageID,
+		Accent:       row.Accent,
+		Mood:         row.Mood,
+		FocusX:       row.FocusX,
+		FocusY:       row.FocusY,
+		FrontImageID: row.FrontImageID,
+		ShadeColor:   row.ShadeColor,
+		TextOnImage:  row.TextOnImage,
+		TitleBn:      row.TitleBn,
+		TitleEn:      row.TitleEn,
+		IntroBn:      row.IntroBn,
+		IntroEn:      row.IntroEn,
+		GreetingBn:   row.GreetingBn,
+		GreetingEn:   row.GreetingEn,
+		ThemedHome:   row.ThemedHome,
+		Day:          row.Day,
+		EndsAt:       eventEnd(row.Day),
+		Players:      int(players),
+		Badge:        badge,
 	}
 
 	leaders, err := q.ListEventLeaders(ctx, store.ListEventLeadersParams{EventKey: row.Key, MaxCount: eventLeaderCount})

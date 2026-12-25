@@ -74,6 +74,59 @@ func cleanEventTexts(in EventTexts) (EventTexts, error) {
 	return out, nil
 }
 
+// eventScene is how the scene of a day is drawn and how it feels.
+type eventScene struct {
+	mood        EventMood
+	focusX      float64
+	focusY      float64
+	shadeColor  string
+	textOnImage TextOnImage
+}
+
+// freshScene is the scene of a new event until the member changes it. Ekushe is a day of mourning.
+func freshScene(theme EventTheme) eventScene {
+	scene := eventScene{mood: MoodFestive, focusX: 0.5, focusY: 0.5, textOnImage: TextLight}
+	if theme == ThemeEkushe {
+		scene.mood = MoodCalm
+	}
+	return scene
+}
+
+// savedScene is the scene an event has now.
+func savedScene(event store.Event) eventScene {
+	return eventScene{
+		mood: EventMood(event.Mood), focusX: event.FocusX, focusY: event.FocusY,
+		shadeColor: event.ShadeColor, textOnImage: TextOnImage(event.TextOnImage),
+	}
+}
+
+// with puts what the form sent over the scene and checks it. What the form left out stays.
+func (scene eventScene) with(in EventTexts) (eventScene, error) {
+	if in.Mood != nil {
+		scene.mood = *in.Mood
+	}
+	if in.FocusX != nil {
+		scene.focusX = *in.FocusX
+	}
+	if in.FocusY != nil {
+		scene.focusY = *in.FocusY
+	}
+	if in.ShadeColor != nil {
+		scene.shadeColor = strings.ToLower(strings.TrimSpace(*in.ShadeColor))
+	}
+	if in.TextOnImage != nil {
+		scene.textOnImage = *in.TextOnImage
+	}
+	fits := (scene.mood == MoodFestive || scene.mood == MoodCalm) &&
+		scene.focusX >= 0 && scene.focusX <= 1 && scene.focusY >= 0 && scene.focusY <= 1 &&
+		(scene.shadeColor == "" || hexColour.MatchString(scene.shadeColor)) &&
+		(scene.textOnImage == TextLight || scene.textOnImage == TextDark)
+	if !fits {
+		return scene, errInvalidEvent
+	}
+	return scene, nil
+}
+
 // eventStatus says where an event stands on the given Dhaka day.
 func eventStatus(active bool, startsOn, day, today time.Time) EventStatus {
 	switch {
@@ -89,27 +142,35 @@ func eventStatus(active bool, startsOn, day, today time.Time) EventStatus {
 }
 
 func (s *Server) toAdminEvent(row store.AdminListEventsRow) AdminEvent {
+	mood, textOnImage := EventMood(row.Mood), TextOnImage(row.TextOnImage)
 	return AdminEvent{
-		Key:          row.Key,
-		Theme:        EventTheme(row.Theme),
-		TitleBn:      row.TitleBn,
-		TitleEn:      row.TitleEn,
-		IntroBn:      row.IntroBn,
-		IntroEn:      row.IntroEn,
-		GreetingBn:   row.GreetingBn,
-		GreetingEn:   row.GreetingEn,
-		StartsOn:     openapi_types.Date{Time: row.StartsOn},
-		Day:          openapi_types.Date{Time: row.Day},
-		BadgeKey:     row.BadgeKey,
-		BadgeTitleBn: row.BadgeTitleBn,
-		ThemedHome:   row.ThemedHome,
-		MapDay:       row.MapDay,
-		ImageId:      row.ImageID,
-		ImageUrl:     mediaURLOrNil(row.ImageID),
-		Accent:       &row.Accent,
-		Status:       eventStatus(row.IsActive, row.StartsOn, row.Day, game.DhakaDay(s.now())),
-		Questions:    int(row.Questions),
-		Players:      int(row.Players),
+		Key:           row.Key,
+		Theme:         EventTheme(row.Theme),
+		TitleBn:       row.TitleBn,
+		TitleEn:       row.TitleEn,
+		IntroBn:       row.IntroBn,
+		IntroEn:       row.IntroEn,
+		GreetingBn:    row.GreetingBn,
+		GreetingEn:    row.GreetingEn,
+		StartsOn:      openapi_types.Date{Time: row.StartsOn},
+		Day:           openapi_types.Date{Time: row.Day},
+		BadgeKey:      row.BadgeKey,
+		BadgeTitleBn:  row.BadgeTitleBn,
+		ThemedHome:    row.ThemedHome,
+		MapDay:        row.MapDay,
+		ImageId:       row.ImageID,
+		ImageUrl:      mediaURLOrNil(row.ImageID),
+		Accent:        &row.Accent,
+		Mood:          &mood,
+		FocusX:        &row.FocusX,
+		FocusY:        &row.FocusY,
+		FrontImageId:  row.FrontImageID,
+		FrontImageUrl: mediaURLOrNil(row.FrontImageID),
+		ShadeColor:    &row.ShadeColor,
+		TextOnImage:   &textOnImage,
+		Status:        eventStatus(row.IsActive, row.StartsOn, row.Day, game.DhakaDay(s.now())),
+		Questions:     int(row.Questions),
+		Players:       int(row.Players),
 	}
 }
 
@@ -207,12 +268,17 @@ func (s *Server) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
 	texts, err := cleanEventTexts(EventTexts{
 		Theme: req.Theme, TitleBn: req.TitleBn, TitleEn: req.TitleEn, IntroBn: req.IntroBn, IntroEn: req.IntroEn,
 		GreetingBn: req.GreetingBn, GreetingEn: req.GreetingEn, StartsOn: req.StartsOn, Day: req.Day,
-		ImageId: req.ImageId, Accent: req.Accent,
+		ImageId: req.ImageId, Accent: req.Accent, Mood: req.Mood, FocusX: req.FocusX, FocusY: req.FocusY,
+		FrontImageId: req.FrontImageId, ShadeColor: req.ShadeColor, TextOnImage: req.TextOnImage,
 	})
 	badgeBn, okBn := short(req.BadgeTitleBn, eventBadgeMax)
 	badgeEn, okEn := short(req.BadgeTitleEn, eventBadgeMax)
 	if err == nil && (!okBn || !okEn) {
 		err = errInvalidEvent
+	}
+	scene, sceneErr := freshScene(texts.Theme).with(texts)
+	if err == nil {
+		err = sceneErr
 	}
 	if s.refused(w, r, "read event", err) {
 		return
@@ -232,6 +298,9 @@ func (s *Server) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
 		if err := pictureIsKnown(r.Context(), q, texts.ImageId); err != nil {
 			return err
 		}
+		if err := pictureIsKnown(r.Context(), q, texts.FrontImageId); err != nil {
+			return err
+		}
 		err := q.AdminInsertEventBadge(r.Context(), store.AdminInsertEventBadgeParams{
 			Key:           key,
 			TitleBn:       badgeBn,
@@ -244,19 +313,25 @@ func (s *Server) AdminCreateEvent(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		err = q.AdminInsertEvent(r.Context(), store.AdminInsertEventParams{
-			Key:        key,
-			Theme:      string(texts.Theme),
-			TitleBn:    texts.TitleBn,
-			TitleEn:    texts.TitleEn,
-			IntroBn:    texts.IntroBn,
-			IntroEn:    texts.IntroEn,
-			GreetingBn: texts.GreetingBn,
-			GreetingEn: texts.GreetingEn,
-			Day:        texts.Day.Time,
-			StartsOn:   texts.StartsOn.Time,
-			BadgeKey:   key,
-			ImageID:    texts.ImageId,
-			Accent:     *texts.Accent,
+			Key:          key,
+			Theme:        string(texts.Theme),
+			TitleBn:      texts.TitleBn,
+			TitleEn:      texts.TitleEn,
+			IntroBn:      texts.IntroBn,
+			IntroEn:      texts.IntroEn,
+			GreetingBn:   texts.GreetingBn,
+			GreetingEn:   texts.GreetingEn,
+			Day:          texts.Day.Time,
+			StartsOn:     texts.StartsOn.Time,
+			BadgeKey:     key,
+			ImageID:      texts.ImageId,
+			Accent:       *texts.Accent,
+			Mood:         string(scene.mood),
+			FocusX:       scene.focusX,
+			FocusY:       scene.focusY,
+			FrontImageID: texts.FrontImageId,
+			ShadeColor:   scene.shadeColor,
+			TextOnImage:  string(scene.textOnImage),
 		})
 		if err != nil {
 			return err
@@ -283,7 +358,8 @@ func (s *Server) AdminUpdateEvent(w http.ResponseWriter, r *http.Request, eventK
 	texts, err := cleanEventTexts(EventTexts{
 		Theme: req.Theme, TitleBn: req.TitleBn, TitleEn: req.TitleEn, IntroBn: req.IntroBn, IntroEn: req.IntroEn,
 		GreetingBn: req.GreetingBn, GreetingEn: req.GreetingEn, StartsOn: req.StartsOn, Day: req.Day,
-		ImageId: req.ImageId, Accent: req.Accent,
+		ImageId: req.ImageId, Accent: req.Accent, Mood: req.Mood, FocusX: req.FocusX, FocusY: req.FocusY,
+		FrontImageId: req.FrontImageId, ShadeColor: req.ShadeColor, TextOnImage: req.TextOnImage,
 	})
 	if s.refused(w, r, "read event", err) {
 		return
@@ -294,6 +370,10 @@ func (s *Server) AdminUpdateEvent(w http.ResponseWriter, r *http.Request, eventK
 		if isNoRows(err) {
 			return errEventGone
 		}
+		if err != nil {
+			return err
+		}
+		scene, err := savedScene(before).with(texts)
 		if err != nil {
 			return err
 		}
@@ -308,23 +388,32 @@ func (s *Server) AdminUpdateEvent(w http.ResponseWriter, r *http.Request, eventK
 		if err := pictureIsKnown(r.Context(), q, texts.ImageId); err != nil {
 			return err
 		}
+		if err := pictureIsKnown(r.Context(), q, texts.FrontImageId); err != nil {
+			return err
+		}
 		err = q.AdminUpdateEvent(r.Context(), store.AdminUpdateEventParams{
-			Key:        eventKey,
-			Theme:      string(texts.Theme),
-			TitleBn:    texts.TitleBn,
-			TitleEn:    texts.TitleEn,
-			IntroBn:    texts.IntroBn,
-			IntroEn:    texts.IntroEn,
-			GreetingBn: texts.GreetingBn,
-			GreetingEn: texts.GreetingEn,
-			Day:        texts.Day.Time,
-			StartsOn:   texts.StartsOn.Time,
-			BadgeKey:   req.BadgeKey,
-			IsActive:   req.Published,
-			ThemedHome: req.ThemedHome,
-			MapDay:     req.MapDay,
-			ImageID:    texts.ImageId,
-			Accent:     *texts.Accent,
+			Key:          eventKey,
+			Theme:        string(texts.Theme),
+			TitleBn:      texts.TitleBn,
+			TitleEn:      texts.TitleEn,
+			IntroBn:      texts.IntroBn,
+			IntroEn:      texts.IntroEn,
+			GreetingBn:   texts.GreetingBn,
+			GreetingEn:   texts.GreetingEn,
+			Day:          texts.Day.Time,
+			StartsOn:     texts.StartsOn.Time,
+			BadgeKey:     req.BadgeKey,
+			IsActive:     req.Published,
+			ThemedHome:   req.ThemedHome,
+			MapDay:       req.MapDay,
+			ImageID:      texts.ImageId,
+			Accent:       *texts.Accent,
+			Mood:         string(scene.mood),
+			FocusX:       scene.focusX,
+			FocusY:       scene.focusY,
+			FrontImageID: texts.FrontImageId,
+			ShadeColor:   scene.shadeColor,
+			TextOnImage:  string(scene.textOnImage),
 		})
 		if err != nil {
 			return err

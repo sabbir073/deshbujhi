@@ -33,25 +33,33 @@ func (q *Queries) AdminEventOnDay(ctx context.Context, arg AdminEventOnDayParams
 }
 
 const adminInsertEvent = `-- name: AdminInsertEvent :exec
-INSERT INTO events (key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent)
+INSERT INTO events (key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent,
+                    mood, focus_x, focus_y, front_image_id, shade_color, text_on_image)
 VALUES ($1, $2, $3, $4, $5, $6,
-        $7, $8, $9, $10, $11, false, true, $12, $13)
+        $7, $8, $9, $10, $11, false, true, $12, $13,
+        $14, $15, $16, $17, $18, $19)
 `
 
 type AdminInsertEventParams struct {
-	Key        string
-	Theme      string
-	TitleBn    string
-	TitleEn    string
-	IntroBn    string
-	IntroEn    string
-	GreetingBn string
-	GreetingEn string
-	Day        time.Time
-	StartsOn   time.Time
-	BadgeKey   string
-	ImageID    *uuid.UUID
-	Accent     string
+	Key          string
+	Theme        string
+	TitleBn      string
+	TitleEn      string
+	IntroBn      string
+	IntroEn      string
+	GreetingBn   string
+	GreetingEn   string
+	Day          time.Time
+	StartsOn     time.Time
+	BadgeKey     string
+	ImageID      *uuid.UUID
+	Accent       string
+	Mood         string
+	FocusX       float64
+	FocusY       float64
+	FrontImageID *uuid.UUID
+	ShadeColor   string
+	TextOnImage  string
 }
 
 func (q *Queries) AdminInsertEvent(ctx context.Context, arg AdminInsertEventParams) error {
@@ -69,6 +77,12 @@ func (q *Queries) AdminInsertEvent(ctx context.Context, arg AdminInsertEventPara
 		arg.BadgeKey,
 		arg.ImageID,
 		arg.Accent,
+		arg.Mood,
+		arg.FocusX,
+		arg.FocusY,
+		arg.FrontImageID,
+		arg.ShadeColor,
+		arg.TextOnImage,
 	)
 	return err
 }
@@ -164,6 +178,12 @@ SELECT e.key,
        e.map_day,
        e.image_id,
        e.accent,
+       e.mood,
+       e.focus_x,
+       e.focus_y,
+       e.front_image_id,
+       e.shade_color,
+       e.text_on_image,
        (SELECT count(*) FROM questions q WHERE q.event_key = e.key AND q.status = 'published' AND NOT q.pulled)::int AS questions,
        (SELECT count(*) FROM event_scores s WHERE s.event_key = e.key)::int                           AS players
 FROM events e
@@ -191,6 +211,12 @@ type AdminListEventsRow struct {
 	MapDay       bool
 	ImageID      *uuid.UUID
 	Accent       string
+	Mood         string
+	FocusX       float64
+	FocusY       float64
+	FrontImageID *uuid.UUID
+	ShadeColor   string
+	TextOnImage  string
 	Questions    int32
 	Players      int32
 }
@@ -223,6 +249,12 @@ func (q *Queries) AdminListEvents(ctx context.Context, eventKey *string) ([]Admi
 			&i.MapDay,
 			&i.ImageID,
 			&i.Accent,
+			&i.Mood,
+			&i.FocusX,
+			&i.FocusY,
+			&i.FrontImageID,
+			&i.ShadeColor,
+			&i.TextOnImage,
 			&i.Questions,
 			&i.Players,
 		); err != nil {
@@ -237,7 +269,7 @@ func (q *Queries) AdminListEvents(ctx context.Context, eventKey *string) ([]Admi
 }
 
 const adminLockEvent = `-- name: AdminLockEvent :one
-SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent, map_day
+SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent, map_day, mood, focus_x, focus_y, front_image_id, shade_color, text_on_image
 FROM events
 WHERE key = $1 FOR UPDATE
 `
@@ -262,47 +294,65 @@ func (q *Queries) AdminLockEvent(ctx context.Context, key string) (Event, error)
 		&i.ImageID,
 		&i.Accent,
 		&i.MapDay,
+		&i.Mood,
+		&i.FocusX,
+		&i.FocusY,
+		&i.FrontImageID,
+		&i.ShadeColor,
+		&i.TextOnImage,
 	)
 	return i, err
 }
 
 const adminUpdateEvent = `-- name: AdminUpdateEvent :exec
 UPDATE events
-SET theme       = $1,
-    title_bn    = $2,
-    title_en    = $3,
-    intro_bn    = $4,
-    intro_en    = $5,
-    greeting_bn = $6,
-    greeting_en = $7,
-    day         = $8,
-    starts_on   = $9,
-    badge_key   = $10,
-    is_active   = $11,
-    themed_home = $12,
-    map_day     = $13,
-    image_id    = $14,
-    accent      = $15
-WHERE key = $16
+SET theme          = $1,
+    title_bn       = $2,
+    title_en       = $3,
+    intro_bn       = $4,
+    intro_en       = $5,
+    greeting_bn    = $6,
+    greeting_en    = $7,
+    day            = $8,
+    starts_on      = $9,
+    badge_key      = $10,
+    is_active      = $11,
+    themed_home    = $12,
+    map_day        = $13,
+    image_id       = $14,
+    accent         = $15,
+    mood           = $16,
+    focus_x        = $17,
+    focus_y        = $18,
+    front_image_id = $19,
+    shade_color    = $20,
+    text_on_image  = $21
+WHERE key = $22
 `
 
 type AdminUpdateEventParams struct {
-	Theme      string
-	TitleBn    string
-	TitleEn    string
-	IntroBn    string
-	IntroEn    string
-	GreetingBn string
-	GreetingEn string
-	Day        time.Time
-	StartsOn   time.Time
-	BadgeKey   string
-	IsActive   bool
-	ThemedHome bool
-	MapDay     bool
-	ImageID    *uuid.UUID
-	Accent     string
-	Key        string
+	Theme        string
+	TitleBn      string
+	TitleEn      string
+	IntroBn      string
+	IntroEn      string
+	GreetingBn   string
+	GreetingEn   string
+	Day          time.Time
+	StartsOn     time.Time
+	BadgeKey     string
+	IsActive     bool
+	ThemedHome   bool
+	MapDay       bool
+	ImageID      *uuid.UUID
+	Accent       string
+	Mood         string
+	FocusX       float64
+	FocusY       float64
+	FrontImageID *uuid.UUID
+	ShadeColor   string
+	TextOnImage  string
+	Key          string
 }
 
 func (q *Queries) AdminUpdateEvent(ctx context.Context, arg AdminUpdateEventParams) error {
@@ -322,6 +372,12 @@ func (q *Queries) AdminUpdateEvent(ctx context.Context, arg AdminUpdateEventPara
 		arg.MapDay,
 		arg.ImageID,
 		arg.Accent,
+		arg.Mood,
+		arg.FocusX,
+		arg.FocusY,
+		arg.FrontImageID,
+		arg.ShadeColor,
+		arg.TextOnImage,
 		arg.Key,
 	)
 	return err

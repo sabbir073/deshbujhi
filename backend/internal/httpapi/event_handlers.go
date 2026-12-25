@@ -25,10 +25,16 @@ func (s *Server) GetEvent(w http.ResponseWriter, r *http.Request) {
 			Score:       l.Score,
 		})
 	}
+	mood, textOnImage := EventMood(event.Mood), EventTextOnImage(event.TextOnImage)
 	out := Event{
 		Key:              event.Key,
 		Theme:            event.Theme,
 		Accent:           event.Accent,
+		Mood:             &mood,
+		FocusX:           &event.FocusX,
+		FocusY:           &event.FocusY,
+		ShadeColor:       &event.ShadeColor,
+		TextOnImage:      &textOnImage,
 		TitleBn:          event.TitleBn,
 		TitleEn:          event.TitleEn,
 		IntroBn:          event.IntroBn,
@@ -48,6 +54,10 @@ func (s *Server) GetEvent(w http.ResponseWriter, r *http.Request) {
 	if event.ImageID != nil {
 		url := mediaPath + event.ImageID.String()
 		out.ImageUrl = &url
+	}
+	if event.FrontImageID != nil {
+		url := mediaPath + event.FrontImageID.String()
+		out.FrontImageUrl = &url
 	}
 	if event.Me != nil {
 		out.Me = &EventStanding{Rank: event.Me.Rank, Score: event.Me.Score}

@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { useState } from "react";
 
 import { EventEditor } from "@/components/events/EventEditor";
+import type { EventPictures } from "@/components/events/EventEditor";
 import { HomePreview } from "@/components/events/HomePreview";
 import { NewEventDialog } from "@/components/events/NewEventDialog";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -24,7 +25,7 @@ export default function EventsPage() {
   const [picked, setPicked] = useState<string>();
   const [adding, setAdding] = useState(false);
   // What the editor holds right now, with the event it belongs to, so the preview follows the typing.
-  const [typed, setTyped] = useState<{ key: string; form: EventForm; picture?: string | null }>();
+  const [typed, setTyped] = useState<{ key: string; form: EventForm; pictures: EventPictures }>();
 
   const data = events.data;
   const items = data?.items ?? [];
@@ -105,7 +106,7 @@ export default function EventsPage() {
                 quizQuestions={data.quiz_questions}
                 quizMinutes={data.quiz_minutes}
                 canWrite={canWrite}
-                onChange={(form, picture) => setTyped({ key: open.key, form, picture })}
+                onChange={(form, pictures) => setTyped({ key: open.key, form, pictures })}
               />
             )}
           </div>
@@ -113,7 +114,9 @@ export default function EventsPage() {
           {shown && (
             <HomePreview
               look={themeLook(shown.theme, shown.accent)}
-              picture={typedHere ? typedHere.picture : open.image_url}
+              picture={typedHere ? typedHere.pictures.day : open.image_url}
+              front={typedHere ? typedHere.pictures.front : open.front_image_url}
+              scene={shown}
               title={shown.title_bn.trim()}
               greeting={shown.greeting_bn.trim()}
               themed={shown.themed_home}

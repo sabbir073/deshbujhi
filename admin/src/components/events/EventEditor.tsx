@@ -16,6 +16,13 @@ import { formChanged, formProblem, questionsNeeded, quizLine, shareCard, themeLo
 import type { EventForm, EventTheme } from "@/lib/events";
 import { useLeaveGuard } from "@/lib/leaveGuard";
 import { errorMessage } from "@/lib/messages";
+import { moodAfter } from "@/lib/scene";
+import type { EventMood } from "@/lib/scene";
+
+import { SceneFields } from "./SceneFields";
+
+/** Where the pictures in the form are served, if there are any. */
+export type EventPictures = { day?: string | null; front?: string | null };
 
 type Props = {
   event: AdminEvent;
@@ -24,8 +31,8 @@ type Props = {
   quizMinutes: number;
   /** False for a member who only reads: nothing can be changed. */
   canWrite: boolean;
-  /** Tells the page what the form holds and where its picture is, so the preview follows every keystroke. */
-  onChange: (form: EventForm, picture?: string | null) => void;
+  /** Tells the page what the form holds and where its pictures are, so the preview follows every keystroke. */
+  onChange: (form: EventForm, pictures: EventPictures) => void;
 };
 
 /** The dates, the look and the texts of one event, and the buttons that schedule it. */
@@ -37,18 +44,36 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
   const problem = formProblem(form);
   const complete = problem === undefined;
   const changed = formChanged(form, event);
-  // The picture just uploaded, with where the API serves it.
-  const [picked, setPicked] = useState<{ id: string; url: string }>();
+  // The pictures uploaded since the editor opened, with where the API serves them.
+  const [uploads, setUploads] = useState<Record<string, string>>({});
   const [unpublishing, setUnpublishing] = useState(false);
   const missing = questionsNeeded(event.questions, quizQuestions);
 
+  const pictures = picturesOf(form);
+
   useLeaveGuard(canWrite && changed);
 
-  function change(part: Partial<EventForm>, upload = picked) {
+  function picturesOf(shown: EventForm, known = uploads): EventPictures {
+    const urlOf = (id: string | null | undefined, savedId: string | null | undefined, savedUrl: string | null | undefined) =>
+      id ? (known[id] ?? (id === savedId ? savedUrl : null)) : null;
+    return {
+      day: urlOf(shown.image_id, event.image_id, event.image_url),
+      front: urlOf(shown.front_image_id, event.front_image_id, event.front_image_url),
+    };
+  }
+
+  function change(part: Partial<EventForm>, known = uploads) {
     const next = { ...form, ...part };
     setForm(next);
-    onChange(next, next.image_id === event.image_id ? event.image_url : next.image_id === upload?.id ? upload?.url : null);
+    onChange(next, picturesOf(next, known));
     save.reset();
+  }
+
+  function pick(field: "image_id" | "front_image_id", media: { id: string; url: string }) {
+    const known = { ...uploads, [media.id]: media.url };
+    setUploads(known);
+    // The focus of the picture before says nothing about the new one.
+    change(field === "image_id" ? { image_id: media.id, focus_x: 0.5, focus_y: 0.5 } : { front_image_id: media.id }, known);
   }
 
   function submit(publish: boolean) {
@@ -98,7 +123,15 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
             </option>
           ))}
         </SelectField>
-        <SelectField label="Look" disabled={!canWrite} value={form.theme} onChange={(e) => change({ theme: e.target.value as EventTheme })}>
+        <SelectField
+          label="Look"
+          disabled={!canWrite}
+          value={form.theme}
+          onChange={(e) => {
+            const theme = e.target.value as EventTheme;
+            change({ theme, mood: moodAfter(form.mood, form.theme, theme) });
+          }}
+        >
           {themes.map((theme) => (
             <option key={theme.value} value={theme.value}>
               {theme.pose}
@@ -114,12 +147,9 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
         <PictureField
           label={form.theme === "custom" ? "Picture of the day" : "Picture of the day (optional)"}
           hint="Shown at the top of the home screen and the quiz. Any size works."
-          url={form.image_id === event.image_id ? event.image_url : undefined}
+          url={pictures.day}
           disabled={!canWrite}
-          onPicked={(media) => {
-            setPicked(media);
-            change({ image_id: media.id }, media);
-          }}
+          onPicked={(media) => pick("image_id", media)}
           onCleared={() => change({ image_id: null })}
         />
         <TextField
@@ -130,6 +160,32 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
           onChange={(e) => change({ accent: e.target.value.toLowerCase() })}
           hint="Buttons and the card wear it"
         />
+      </div>
+
+      {pictures.day && (
+        <SceneFields key={pictures.day} scene={form} accent={look.accent} picture={pictures.day} disabled={!canWrite} onChange={change} />
+      )}
+
+      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-3">
+        <PictureField
+          whole
+          label="Front picture (optional)"
+          hint="A cut-out with a see-through background, such as a monument. It stands bottom right, in place of the doyel."
+          url={pictures.front}
+          disabled={!canWrite}
+          onPicked={(media) => pick("front_image_id", media)}
+          onCleared={() => change({ front_image_id: null })}
+        />
+        <SelectField
+          label="Mood"
+          disabled={!canWrite}
+          value={form.mood}
+          onChange={(e) => change({ mood: e.target.value as EventMood })}
+          hint={form.mood === "calm" ? "No confetti, no sound, no cheering and no doyel." : "Confetti, sounds and a cheering doyel."}
+        >
+          <option value="festive">Festive: a day to celebrate</option>
+          <option value="calm">Calm: a day of mourning or respect</option>
+        </SelectField>
       </div>
 
       <div className="flex items-center gap-2.5 text-sm leading-5 text-ink">

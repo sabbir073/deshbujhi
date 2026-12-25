@@ -22,7 +22,7 @@ export type ThemeLook = {
   pose: string;
   /** The main colour, as in EventArt.kt of the app, until the member picks another. */
   accent: string;
-  /** A day of remembrance goes without the waving mascot. */
+  /** A day of remembrance starts with the calm mood. */
   calm: boolean;
 };
 
@@ -125,7 +125,8 @@ export function questionsNeeded(have: number, need: number): string | undefined 
 }
 
 /** What the editor holds for one event. */
-export type EventForm = Omit<EventInput, "published">;
+export type EventForm = Omit<EventInput, SceneField | "published"> & Required<Pick<EventInput, SceneField>>;
+type SceneField = "mood" | "focus_x" | "focus_y" | "front_image_id" | "shade_color" | "text_on_image";
 
 export function toForm(event: AdminEvent): EventForm {
   return {
@@ -143,6 +144,12 @@ export function toForm(event: AdminEvent): EventForm {
     map_day: event.map_day,
     image_id: event.image_id ?? null,
     accent: event.accent ?? "",
+    mood: event.mood ?? "festive",
+    focus_x: event.focus_x ?? 0.5,
+    focus_y: event.focus_y ?? 0.5,
+    front_image_id: event.front_image_id ?? null,
+    shade_color: event.shade_color ?? "",
+    text_on_image: event.text_on_image ?? "light",
   };
 }
 

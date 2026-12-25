@@ -110,7 +110,7 @@ func (q *Queries) GetBadgeFor(ctx context.Context, arg GetBadgeForParams) (GetBa
 }
 
 const getCurrentEvent = `-- name: GetCurrentEvent :one
-SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent, map_day
+SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent, map_day, mood, focus_x, focus_y, front_image_id, shade_color, text_on_image
 FROM events
 WHERE is_active
   AND $1::date BETWEEN starts_on AND day
@@ -139,12 +139,18 @@ func (q *Queries) GetCurrentEvent(ctx context.Context, today time.Time) (Event, 
 		&i.ImageID,
 		&i.Accent,
 		&i.MapDay,
+		&i.Mood,
+		&i.FocusX,
+		&i.FocusY,
+		&i.FrontImageID,
+		&i.ShadeColor,
+		&i.TextOnImage,
 	)
 	return i, err
 }
 
 const getEvent = `-- name: GetEvent :one
-SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent, map_day
+SELECT key, theme, title_bn, title_en, intro_bn, intro_en, greeting_bn, greeting_en, day, starts_on, badge_key, is_active, themed_home, image_id, accent, map_day, mood, focus_x, focus_y, front_image_id, shade_color, text_on_image
 FROM events
 WHERE key = $1
 `
@@ -169,6 +175,12 @@ func (q *Queries) GetEvent(ctx context.Context, key string) (Event, error) {
 		&i.ImageID,
 		&i.Accent,
 		&i.MapDay,
+		&i.Mood,
+		&i.FocusX,
+		&i.FocusY,
+		&i.FrontImageID,
+		&i.ShadeColor,
+		&i.TextOnImage,
 	)
 	return i, err
 }

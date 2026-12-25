@@ -143,6 +143,24 @@ func (e BoardKind) Valid() bool {
 	}
 }
 
+// Defines values for EventMood.
+const (
+	MoodCalm    EventMood = "calm"
+	MoodFestive EventMood = "festive"
+)
+
+// Valid indicates whether the value is a known member of the EventMood enum.
+func (e EventMood) Valid() bool {
+	switch e {
+	case MoodCalm:
+		return true
+	case MoodFestive:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EventStatus.
 const (
 	EventIsDraft     EventStatus = "draft"
@@ -713,6 +731,24 @@ func (e SourceStatus) Valid() bool {
 	}
 }
 
+// Defines values for TextOnImage.
+const (
+	TextDark  TextOnImage = "dark"
+	TextLight TextOnImage = "light"
+)
+
+// Valid indicates whether the value is a known member of the TextOnImage enum.
+func (e TextOnImage) Valid() bool {
+	switch e {
+	case TextDark:
+		return true
+	case TextLight:
+		return true
+	default:
+		return false
+	}
+}
+
 // AdminAnnouncement defines model for AdminAnnouncement.
 type AdminAnnouncement struct {
 	// Audience Who gets a message. signed_in are players with an account, guests the ones without, teachers the ones with a class.
@@ -748,6 +784,18 @@ type AdminEvent struct {
 	// Day The last day of the event, usually the national day itself. It ends at midnight.
 	Day openapi_types.Date `json:"day"`
 
+	// FocusX The point of the picture that must stay visible when it is cropped, from its left edge. When mood, focus, shade or text colour is left out, a new event gets the default and a saved one keeps what it has.
+	FocusX *float64 `json:"focus_x,omitempty"`
+
+	// FocusY The same point, from the top edge of the picture.
+	FocusY *float64 `json:"focus_y,omitempty"`
+
+	// FrontImageId An uploaded see-through picture that stands on the scene, bottom right. Left out or null means none, as with image_id.
+	FrontImageId *openapi_types.UUID `json:"front_image_id"`
+
+	// FrontImageUrl Where the front picture is served, as a path on the API host.
+	FrontImageUrl *string `json:"front_image_url"`
+
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
@@ -762,17 +810,26 @@ type AdminEvent struct {
 	Key      string  `json:"key"`
 	MapDay   bool    `json:"map_day"`
 
+	// Mood A calm day has no confetti, no sound and no cheering in the app.
+	Mood *EventMood `json:"mood,omitempty"`
+
 	// Players How many players finished the quiz at least once.
 	Players int `json:"players"`
 
 	// Questions How many published questions the quiz of the event can draw from.
 	Questions int `json:"questions"`
 
+	// ShadeColor The colour of the shade behind the texts on the picture. Empty means it is mixed from the accent.
+	ShadeColor *string `json:"shade_color,omitempty"`
+
 	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
 	StartsOn openapi_types.Date `json:"starts_on"`
 
 	// Status A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
 	Status EventStatus `json:"status"`
+
+	// TextOnImage The colour of the texts that stand on the picture of a day.
+	TextOnImage *TextOnImage `json:"text_on_image,omitempty"`
 
 	// Theme The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
 	Theme      EventTheme `json:"theme"`
@@ -1110,6 +1167,15 @@ type EventInput struct {
 	// Day The last day of the event, usually the national day itself. It ends at midnight.
 	Day openapi_types.Date `json:"day"`
 
+	// FocusX The point of the picture that must stay visible when it is cropped, from its left edge. When mood, focus, shade or text colour is left out, a new event gets the default and a saved one keeps what it has.
+	FocusX *float64 `json:"focus_x,omitempty"`
+
+	// FocusY The same point, from the top edge of the picture.
+	FocusY *float64 `json:"focus_y,omitempty"`
+
+	// FrontImageId An uploaded see-through picture that stands on the scene, bottom right. Left out or null means none, as with image_id.
+	FrontImageId *openapi_types.UUID `json:"front_image_id"`
+
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
@@ -1122,11 +1188,20 @@ type EventInput struct {
 	// MapDay On the day itself the map of light marks the districts that gave light that day.
 	MapDay bool `json:"map_day"`
 
+	// Mood A calm day has no confetti, no sound and no cheering in the app.
+	Mood *EventMood `json:"mood,omitempty"`
+
 	// Published False keeps the event a draft that no player sees.
 	Published bool `json:"published"`
 
+	// ShadeColor The colour of the shade behind the texts on the picture. Empty means it is mixed from the accent.
+	ShadeColor *string `json:"shade_color,omitempty"`
+
 	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
 	StartsOn openapi_types.Date `json:"starts_on"`
+
+	// TextOnImage The colour of the texts that stand on the picture of a day.
+	TextOnImage *TextOnImage `json:"text_on_image,omitempty"`
 
 	// Theme The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
 	Theme EventTheme `json:"theme"`
@@ -1136,6 +1211,9 @@ type EventInput struct {
 	TitleBn    string `json:"title_bn"`
 	TitleEn    string `json:"title_en"`
 }
+
+// EventMood A calm day has no confetti, no sound and no cheering in the app.
+type EventMood string
 
 // EventStatus A draft is hidden from players. A scheduled event waits for its first day, a live one runs today.
 type EventStatus string
@@ -1148,6 +1226,15 @@ type EventTexts struct {
 	// Day The last day of the event, usually the national day itself. It ends at midnight.
 	Day openapi_types.Date `json:"day"`
 
+	// FocusX The point of the picture that must stay visible when it is cropped, from its left edge. When mood, focus, shade or text colour is left out, a new event gets the default and a saved one keeps what it has.
+	FocusX *float64 `json:"focus_x,omitempty"`
+
+	// FocusY The same point, from the top edge of the picture.
+	FocusY *float64 `json:"focus_y,omitempty"`
+
+	// FrontImageId An uploaded see-through picture that stands on the scene, bottom right. Left out or null means none, as with image_id.
+	FrontImageId *openapi_types.UUID `json:"front_image_id"`
+
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
@@ -1157,8 +1244,17 @@ type EventTexts struct {
 	IntroBn string              `json:"intro_bn"`
 	IntroEn string              `json:"intro_en"`
 
+	// Mood A calm day has no confetti, no sound and no cheering in the app.
+	Mood *EventMood `json:"mood,omitempty"`
+
+	// ShadeColor The colour of the shade behind the texts on the picture. Empty means it is mixed from the accent.
+	ShadeColor *string `json:"shade_color,omitempty"`
+
 	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
 	StartsOn openapi_types.Date `json:"starts_on"`
+
+	// TextOnImage The colour of the texts that stand on the picture of a day.
+	TextOnImage *TextOnImage `json:"text_on_image,omitempty"`
 
 	// Theme The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
 	Theme   EventTheme `json:"theme"`
@@ -1435,6 +1531,15 @@ type NewEvent struct {
 	// Day The last day of the event, usually the national day itself. It ends at midnight.
 	Day openapi_types.Date `json:"day"`
 
+	// FocusX The point of the picture that must stay visible when it is cropped, from its left edge. When mood, focus, shade or text colour is left out, a new event gets the default and a saved one keeps what it has.
+	FocusX *float64 `json:"focus_x,omitempty"`
+
+	// FocusY The same point, from the top edge of the picture.
+	FocusY *float64 `json:"focus_y,omitempty"`
+
+	// FrontImageId An uploaded see-through picture that stands on the scene, bottom right. Left out or null means none, as with image_id.
+	FrontImageId *openapi_types.UUID `json:"front_image_id"`
+
 	// GreetingBn The line the home screen greets the player with while the event runs.
 	GreetingBn string `json:"greeting_bn"`
 	GreetingEn string `json:"greeting_en"`
@@ -1444,8 +1549,17 @@ type NewEvent struct {
 	IntroBn string              `json:"intro_bn"`
 	IntroEn string              `json:"intro_en"`
 
+	// Mood A calm day has no confetti, no sound and no cheering in the app.
+	Mood *EventMood `json:"mood,omitempty"`
+
+	// ShadeColor The colour of the shade behind the texts on the picture. Empty means it is mixed from the accent.
+	ShadeColor *string `json:"shade_color,omitempty"`
+
 	// StartsOn The first day of the event on the Dhaka calendar. It starts at midnight.
 	StartsOn openapi_types.Date `json:"starts_on"`
+
+	// TextOnImage The colour of the texts that stand on the picture of a day.
+	TextOnImage *TextOnImage `json:"text_on_image,omitempty"`
 
 	// Theme The look of an event. Four are drawn into the app. Custom is any other day: the app shows the uploaded picture in the chosen colour.
 	Theme   EventTheme `json:"theme"`
@@ -2295,6 +2409,9 @@ type TeacherMessage struct {
 	BodyBn  string `json:"body_bn"`
 	TitleBn string `json:"title_bn"`
 }
+
+// TextOnImage The colour of the texts that stand on the picture of a day.
+type TextOnImage string
 
 // Trend defines model for Trend.
 type Trend struct {

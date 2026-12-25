@@ -1,16 +1,22 @@
 /* eslint-disable @next/next/no-img-element -- small pictures from the Figma file and an uploaded one, served as they are */
 
 import clsx from "clsx";
+import { useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { asset } from "@/lib/assets";
 import type { ThemeLook } from "@/lib/events";
 import { inkOn } from "@/lib/pictures";
+import { cropAt, shadeOf } from "@/lib/scene";
+import type { Scene } from "@/lib/scene";
 
 type Props = {
   look: ThemeLook;
   /** Where the picture of the day is served, if it has one. */
   picture?: string | null;
+  /** Where the see-through picture that stands on the scene is served, if there is one. */
+  front?: string | null;
+  scene: Scene;
   /** The name of the quiz on the event card. */
   title: string;
   /** The line the home screen greets the player with. */
@@ -34,11 +40,17 @@ const LONG_NAME = 14;
  * The home screen of the app while an event runs. The parts and sizes are those of
  * HomeScreen.kt and EventArt.kt, scaled to 62%.
  */
-export function HomePreview({ look, picture, title, greeting, themed }: Props) {
+export function HomePreview({ look, picture, front, scene, title, greeting, themed }: Props) {
+  // The shape of the picture, known once it has loaded.
+  const [shape, setShape] = useState(1);
+  const crop = cropAt(shape, scene.focus_x, scene.focus_y);
   const name = title || "ইভেন্টের নাম";
-  // The app darkens the top of the picture in the same way, so the text on it can be read.
-  const shade = `color-mix(in srgb, ${look.accent} 45%, black)`;
-  const veil = `linear-gradient(color-mix(in srgb, ${shade} 75%, transparent), transparent 60%)`;
+  // Without a picture the app draws its own dark sky, where the texts are always light.
+  const text = themed && picture ? scene.text_on_image : "light";
+  const shade = shadeOf(look.accent, picture ? scene.shade_color : "", text);
+  // The app shades the top of the picture in the same way, so the text on it can be read.
+  const veil = `linear-gradient(color-mix(in srgb, ${shade} ${text === "dark" ? 60 : 75}%, transparent), transparent 60%)`;
+  const ink = text === "dark" ? "text-[#14103a]" : "text-white";
   return (
     <div className="flex flex-col items-center gap-2.5">
       <p className="text-[13px] leading-[18px] text-ink-2">Home during the event</p>
@@ -47,25 +59,34 @@ export function HomePreview({ look, picture, title, greeting, themed }: Props) {
           className="absolute inset-x-0 top-0 h-[290px]"
           style={{ backgroundImage: themed ? `linear-gradient(${shade}, ${look.accent})` : "linear-gradient(#2a1b7a, #4326e8)" }}
         >
-          {themed && picture && <img src={picture} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+          {themed && picture && (
+            <img
+              src={picture}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{ objectPosition: `${crop.x * 100}% ${crop.y * 100}%` }}
+              onLoad={({ currentTarget }) => setShape(currentTarget.naturalWidth / currentTarget.naturalHeight || 1)}
+            />
+          )}
           {themed && <div className="absolute inset-0" style={{ background: veil }} />}
-          {themed && !look.calm && <img src={asset("/icons/mascot.svg")} alt="" className="absolute right-[17px] bottom-[48px] size-[72px]" />}
+          {themed && front && <img src={front} alt="" className="absolute right-[10px] bottom-[20px] h-[84px] max-w-[160px] object-contain object-right-bottom" />}
+          {themed && !front && scene.mood === "festive" && <img src={asset("/icons/mascot.svg")} alt="" className="absolute right-[17px] bottom-[48px] size-[72px]" />}
         </div>
 
-        <div className="relative flex h-[22px] shrink-0 items-center justify-between px-[15px] text-white">
+        <div className={clsx("relative flex h-[22px] shrink-0 items-center justify-between px-[15px]", ink)}>
           <span className="text-[8.7px] leading-3 font-semibold">৯:৪১</span>
-          <img src={asset("/preview/system-icons-white.svg")} alt="" />
+          <img src={asset("/preview/system-icons-white.svg")} alt="" className={clsx(text === "dark" && "brightness-0")} />
         </div>
-        <div className="relative flex shrink-0 items-center gap-2.5 px-[13px] pt-1">
+        <div className={clsx("relative flex shrink-0 items-center gap-2.5 px-[13px] pt-1", ink)}>
           <img src={asset("/preview/avatar-ayesha.svg")} alt="" />
           {stats.map((stat) => (
-            <span key={stat.icon} className="flex items-center gap-[3px] text-[10px] leading-3 font-semibold text-white">
+            <span key={stat.icon} className="flex items-center gap-[3px] text-[10px] leading-3 font-semibold">
               <Icon name={stat.icon} size={12} className="text-[#ffc21f]" />
               {stat.value}
             </span>
           ))}
         </div>
-        <div className="relative h-[214px] shrink-0 px-[15px] pt-[9px] font-display text-white">
+        <div className={clsx("relative h-[214px] shrink-0 px-[15px] pt-[9px] font-display", ink)}>
           <p className="truncate text-[11.8px] leading-4 font-bold">{themed ? greeting || "শুভ সকাল" : "লেভেল ৩ · আজ বাকি"}</p>
           <p className={clsx("font-extrabold break-words", themed && name.length > LONG_NAME ? "line-clamp-3 text-[22px] leading-[30px]" : "text-[32px] leading-[39px]")}>
             {themed ? name : "নাগরিক সেবা"}

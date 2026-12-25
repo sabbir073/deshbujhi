@@ -74,6 +74,16 @@ describe("the editor of an event", () => {
     expect(formChanged({ ...form, day: "2026-12-16" }, event)).toBe(true);
   });
 
+  it("fills in the scene and notices every change to it", () => {
+    const form = toForm(event);
+    expect(form).toMatchObject({ mood: "festive", focus_x: 0.5, focus_y: 0.5, front_image_id: null, shade_color: "", text_on_image: "light" });
+    const parts = [{ mood: "calm" }, { focus_x: 0 }, { focus_y: 1 }, { front_image_id: "a" }, { shade_color: "#0b3d2c" }, { text_on_image: "dark" }] as const;
+    for (const part of parts) expect(formChanged({ ...form, ...part }, event)).toBe(true);
+    const saved = { ...event, focus_x: 0, front_image_id: "a", mood: "calm" } as const;
+    expect(toForm(saved)).toMatchObject({ focus_x: 0, front_image_id: "a", mood: "calm" });
+    expect(formChanged(toForm(saved), saved)).toBe(false);
+  });
+
   it("needs every text and days in the right order", () => {
     const form = toForm(event);
     expect(formIsComplete(form)).toBe(true);
