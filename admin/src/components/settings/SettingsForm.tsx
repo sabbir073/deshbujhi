@@ -5,6 +5,7 @@ import { SelectField, TextField } from "@/components/ui/Field";
 import { Switch } from "@/components/ui/Switch";
 import type { AppSettings, Schemas } from "@/lib/api/client";
 import { bn, hourLabel } from "@/lib/format";
+import { numberText, wholeNumber } from "@/lib/settings";
 
 type Props = {
   value: AppSettings;
@@ -33,12 +34,6 @@ const skyRows: { key: "windy" | "storm_wind" | "heat" | "cold"; label: string; u
   { key: "cold", label: "Cold wave up to", unit: "°C" },
 ];
 
-/** A whole number from a number box. An empty or broken entry counts as zero, which the API then refuses. */
-function wholeNumber(text: string): number {
-  const value = Number.parseInt(text, 10);
-  return Number.isNaN(value) ? 0 : value;
-}
-
 /** Every setting of the app, grouped as on the design: versions, maintenance, game numbers, map, sky, features, links. */
 export function SettingsForm({ value, onChange, readOnly }: Props) {
   const { versions, maintenance, game, features, map, sky, links } = value;
@@ -54,11 +49,11 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
   const setLinks = (change: Partial<Schemas["LinkSettings"]>) => onChange({ ...value, links: { ...links, ...change } });
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-4">
+    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px] items-start gap-4">
       <div className="flex flex-col gap-4">
         <Card className="flex flex-col gap-3.5">
           <CardTitle>App versions</CardTitle>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 2xl:grid-cols-3">
             <div className="flex items-end gap-2">
               <TextField
                 label="Latest version"
@@ -70,11 +65,11 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
               />
               <TextField
                 label="Code"
-                className="w-[84px]"
+                className="w-[92px]"
                 type="number"
                 min={1}
                 disabled={readOnly}
-                value={versions.latest_code}
+                value={numberText(versions.latest_code)}
                 onChange={(event) => setVersions({ latest_code: wholeNumber(event.target.value) })}
               />
             </div>
@@ -84,7 +79,7 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
               type="number"
               min={1}
               disabled={readOnly}
-              value={versions.min_code}
+              value={numberText(versions.min_code)}
               onChange={(event) => setVersions({ min_code: wholeNumber(event.target.value) })}
             />
             <TextField
@@ -93,7 +88,7 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
               type="number"
               min={1}
               disabled={readOnly}
-              value={versions.suggest_code}
+              value={numberText(versions.suggest_code)}
               onChange={(event) => setVersions({ suggest_code: wholeNumber(event.target.value) })}
             />
           </div>
@@ -135,7 +130,7 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
 
         <Card className="flex flex-col gap-3.5">
           <CardTitle>Game numbers</CardTitle>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3 2xl:grid-cols-4">
             <SelectField
               label="Default reminder time"
               disabled={readOnly}
@@ -179,7 +174,7 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
               min={0}
               max={1000}
               disabled={readOnly}
-              value={game.report_reward_coins}
+              value={numberText(game.report_reward_coins)}
               onChange={(event) => setGame({ report_reward_coins: wholeNumber(event.target.value) })}
             />
           </div>
@@ -194,7 +189,7 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
               type="number"
               min={1}
               disabled={readOnly}
-              value={map.per_million}
+              value={numberText(map.per_million)}
               onChange={(event) => setMap({ per_million: wholeNumber(event.target.value) })}
             />
             <TextField
@@ -203,7 +198,7 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
               type="number"
               min={1}
               disabled={readOnly}
-              value={map.least}
+              value={numberText(map.least)}
               onChange={(event) => setMap({ least: wholeNumber(event.target.value) })}
             />
             <TextField
@@ -213,7 +208,7 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
               min={2}
               max={10}
               disabled={readOnly}
-              value={map.step}
+              value={numberText(map.step)}
               onChange={(event) => setMap({ step: wholeNumber(event.target.value) })}
             />
           </div>
@@ -227,7 +222,7 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
             <CardTitle>Live sky</CardTitle>
             <Switch label="Live sky" disabled={readOnly} checked={sky.enabled} onChange={(enabled) => setSky({ enabled })} />
           </div>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3 2xl:grid-cols-4">
             {skyRows.map((row) => (
               <TextField
                 key={row.key}
@@ -235,7 +230,7 @@ export function SettingsForm({ value, onChange, readOnly }: Props) {
                 suffix={row.unit}
                 type="number"
                 disabled={readOnly}
-                value={sky[row.key]}
+                value={numberText(sky[row.key])}
                 onChange={(event) => setSky({ [row.key]: wholeNumber(event.target.value) })}
               />
             ))}

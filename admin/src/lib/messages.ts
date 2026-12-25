@@ -63,11 +63,11 @@ const messages: Record<string, string> = {
   announcement_already_sent: "Players already have this announcement, so it cannot be changed. It can only be taken back.",
   invalid_announcement: "Write a title of up to 80 letters and a message of up to 2,000.",
   event_not_found: "This event is no longer there.",
-  event_exists: "This national day already has an event in that year. Open it from the list instead.",
+  event_exists: "This day already has an event in that year. Open it from the list instead.",
   event_day_taken: "Another event ends on the same day. The app shows one event at a time.",
   invalid_media: "This picture cannot be used.",
   invalid_splash: "Upload a picture and pick a colour before turning the opening screen on.",
-  invalid_event: "Fill in every text, pick a limited badge, and make sure the event does not end before it starts.",
+  invalid_event: "Fill in every text, pick a limited badge and a picture, and make sure the event does not end before it starts.",
   push_not_found: "This push is no longer there. Refresh the page.",
   push_already_sent: "This push already went out, so it can no longer be cancelled.",
   push_not_ready: "The server has no push service yet. A test can go out once Firebase is connected.",
@@ -95,15 +95,31 @@ const settingsFields: Record<string, string> = {
   "versions.suggest_code": "the suggested version",
   "maintenance.message_bn": "the maintenance message",
   "maintenance.message_en": "the English maintenance message",
+  "game.reminder_hour": "the default reminder time",
+  "game.streak_warning_hour": "the time of the streak warning",
+  "game.free_shields_per_week": "the free streak shields",
+  "game.report_reward_coins": "the report reward (0 to 1,000 coins)",
+  "map.per_million": "the first light per million people (at least 1)",
+  "map.least": "the least answers for the first light (at least 1)",
+  "map.step": "how much harder each next light is (2 to 10 times)",
+  "sky.storm_wind": "the wind of a storm (1 to 60 m/s)",
+  "sky.windy": "the wind of a windy sky (1 to 60 m/s)",
+  "sky.heat": "the heat wave (20 to 60 °C)",
+  "sky.cold": "the cold wave (−10 to 25 °C, and below the heat wave)",
   "links.privacy_url": "the privacy policy link",
   "links.delete_url": "the delete account link",
   "links.support_email": "the support e-mail",
 };
 
+/** "Check the minimum allowed version.", for a setting by the name the API gives it. */
+export function checkSetting(field: string): string {
+  return `Check ${settingsFields[field] ?? "the settings"}.`;
+}
+
 export function errorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return "Something went wrong. Try again.";
   if (error.code === "invalid_settings") {
-    return `Check ${settingsFields[error.detail] ?? "the settings"}.`;
+    return checkSetting(error.detail);
   }
   // For these the API says in a sentence what to fix.
   if ((error.code === "question_incomplete" || error.code === "invalid_question" || error.code === "invalid_import_file" || error.code === "invalid_media" || error.code === "draft_incomplete") && error.detail) {

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Notice";
 import { useReviewQuestion } from "@/lib/api/questions";
@@ -95,6 +96,7 @@ export function ReviewPanel({ question, canDecide, onDecided }: Props) {
   const [ticked, setTicked] = useState<boolean[]>(checklist.map(() => false));
   const [note, setNote] = useState("");
   const review = useReviewQuestion();
+  const [rejecting, setRejecting] = useState(false);
 
   const decide = (decision: ReviewDecision) =>
     review.mutate({ id: question.id, decision, note: note.trim() }, { onSuccess: onDecided });
@@ -166,7 +168,7 @@ export function ReviewPanel({ question, canDecide, onDecided }: Props) {
 
           {review.isError && <Notice tone="danger">{errorMessage(review.error)}</Notice>}
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <input
               lang="bn"
               aria-label="Note to the editor"
@@ -174,12 +176,12 @@ export function ReviewPanel({ question, canDecide, onDecided }: Props) {
               value={note}
               maxLength={500}
               onChange={(event) => setNote(event.target.value)}
-              className="h-10 min-w-0 flex-1 rounded-control border border-line-strong bg-surface px-[13px] text-sm outline-none placeholder:text-ink-3 focus:border-primary focus:ring-2 focus:ring-primary-soft"
+              className="h-10 min-w-[260px] flex-1 rounded-control border border-line-strong bg-surface px-[13px] text-sm outline-none placeholder:text-ink-3 focus:border-primary focus:ring-2 focus:ring-primary-soft"
             />
             <Button variant="secondary" icon="replay" disabled={review.isPending || !note.trim()} onClick={() => decide("send_back")}>
               Send back
             </Button>
-            <Button variant="danger" disabled={review.isPending} onClick={() => decide("reject")}>
+            <Button variant="danger" disabled={review.isPending} onClick={() => setRejecting(true)}>
               Reject
             </Button>
             <Button icon="check" disabled={review.isPending || !allTicked} onClick={() => decide("approve")}>
@@ -187,6 +189,17 @@ export function ReviewPanel({ question, canDecide, onDecided }: Props) {
             </Button>
           </div>
         </>
+      )}
+      {rejecting && (
+        <ConfirmDialog
+          title="Reject this question?"
+          confirm="Reject"
+          busy={review.isPending}
+          onClose={() => setRejecting(false)}
+          onConfirm={() => review.mutate({ id: question.id, decision: "reject", note: note.trim() }, { onSuccess: onDecided, onSettled: () => setRejecting(false) })}
+        >
+          It is retired and leaves the queue. To have it corrected, write a note and send it back instead.
+        </ConfirmDialog>
       )}
 
       <Link href={`/questions/${question.id}`} className="self-start text-[13px] font-semibold text-brand hover:underline">

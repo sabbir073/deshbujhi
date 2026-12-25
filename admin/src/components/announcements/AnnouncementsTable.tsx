@@ -26,7 +26,7 @@ function removeLabel(status: Announcement["status"]): string {
 /** Every message written so far: drafts first, then the newest. */
 export function AnnouncementsTable({ items, openId, canWrite, onEdit, onDelete }: Props) {
   return (
-    <Table>
+    <Table wide>
       <thead>
         <tr>
           <Th>Announcement</Th>

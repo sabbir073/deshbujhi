@@ -17,6 +17,7 @@ import type { Announcement } from "@/lib/api/announcements";
 import { useCan } from "@/lib/api/hooks";
 import { audiences, buttonChoice, buttonLabel, buttons, emptyDraft, isComplete, toDraft, toInput, waitsForItsTime } from "@/lib/announcements";
 import type { AnnouncementButton, Audience, Draft } from "@/lib/announcements";
+import { mayLeave, useLeaveGuard } from "@/lib/leaveGuard";
 import { errorMessage } from "@/lib/messages";
 
 /** One switch of the composer with what it turns on next to it. */
@@ -45,6 +46,11 @@ export default function AnnouncementsPage() {
 
   const complete = isComplete(draft);
   const waits = waitsForItsTime(draft);
+  // The form as it was opened or last saved, to know what would be lost.
+  const [before, setBefore] = useState<Draft>(emptyDraft);
+  const changed = JSON.stringify(draft) !== JSON.stringify(before);
+  useLeaveGuard(canWrite && changed);
+  const onSchedule = list.data?.items.some((item) => item.id === editing && item.status === "scheduled") ?? false;
 
   function change(part: Partial<Draft>) {
     setDraft((current) => ({ ...current, ...part }));
@@ -53,16 +59,21 @@ export default function AnnouncementsPage() {
 
   function startNew() {
     setDraft(emptyDraft);
+    setBefore(emptyDraft);
+    setSaved(undefined);
     setEditing(undefined);
     save.reset();
   }
 
   function edit(message: Announcement) {
+    if (!mayLeave()) return;
     setDraft(toDraft(message));
+    setBefore(toDraft(message));
     setEditing(message.id);
     setSaved(undefined);
     save.reset();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // The page scrolls inside its frame, not in the window.
+    document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function saveDraft() {
@@ -71,6 +82,7 @@ export default function AnnouncementsPage() {
       {
         onSuccess: (message) => {
           setEditing(message.id);
+          setBefore(draft);
           setSaved("Saved as a draft. No player sees it yet.");
         },
       },
@@ -105,12 +117,12 @@ export default function AnnouncementsPage() {
         {canWrite && (
           <>
             {editing && (
-              <Button variant="ghost" onClick={startNew}>
+              <Button variant="ghost" onClick={() => mayLeave() && startNew()}>
                 New announcement
               </Button>
             )}
             <Button variant="secondary" busy={save.isPending && !confirming} disabled={!complete} onClick={saveDraft}>
-              Save draft
+              {onSchedule ? "Back to draft" : "Save draft"}
             </Button>
             <Button
               icon="schedule"
@@ -127,7 +139,7 @@ export default function AnnouncementsPage() {
         )}
       </PageHeader>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_255px] items-start gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_255px] items-start gap-6">
         <Card className="flex flex-col gap-3.5 p-[21px]">
           <TextField
             label="Title (Bangla)"
@@ -184,6 +196,9 @@ export default function AnnouncementsPage() {
           <Choice label="Also send a push notification" checked={draft.push} disabled={!canWrite} onChange={(push) => change({ push })} />
           <Choice label="Pin to the top of the inbox" checked={draft.pinned} disabled={!canWrite} onChange={(pinned) => change({ pinned })} />
           <p className="text-xs leading-[17px] text-ink-3">Push follows the player&apos;s own settings and the two-a-day limit.</p>
+          {onSchedule && canWrite && (
+            <Notice tone="gold">This announcement is scheduled. Going back to a draft takes it off the schedule, so nobody gets it until it is scheduled again.</Notice>
+          )}
           {saved && <Notice tone="success">{saved}</Notice>}
           {save.isError && !confirming && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
         </Card>

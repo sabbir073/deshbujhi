@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/Switch";
 import { useCan } from "@/lib/api/hooks";
 import { useSaveSplash, useSplash } from "@/lib/api/media";
 import type { Splash } from "@/lib/api/media";
+import { useLeaveGuard } from "@/lib/leaveGuard";
 import { errorMessage } from "@/lib/messages";
 import { inkOn } from "@/lib/pictures";
 
@@ -42,6 +43,8 @@ function SplashForm({ saved }: { saved: Splash }) {
   const veil = `color-mix(in srgb, ${dark} 85%, transparent)`;
   const shade = `linear-gradient(${veil}, transparent 40%, transparent 84%, ${veil})`;
   const ready = !form.enabled || Boolean(form.image_id);
+  const changed = (Object.keys(form) as (keyof Splash)[]).some((name) => name !== "image_url" && form[name] !== saved[name]);
+  useLeaveGuard(canWrite && changed);
 
   function change(part: Partial<Splash>) {
     setForm((current) => ({ ...current, ...part }));
@@ -49,7 +52,7 @@ function SplashForm({ saved }: { saved: Splash }) {
   }
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_255px] items-start gap-6">
+    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_255px] items-start gap-6">
       <Card className="flex flex-col gap-4 p-[21px]">
         <div className="flex items-center gap-2.5 text-sm leading-5 text-ink">
           <Switch label="Show this opening screen" checked={form.enabled} disabled={!canWrite} onChange={(enabled) => change({ enabled })} />
@@ -99,9 +102,10 @@ function SplashForm({ saved }: { saved: Splash }) {
         </Notice>
         {save.isError && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
         {save.isSuccess && <Notice tone="success">Saved. Phones show it from their next start.</Notice>}
+        {canWrite && !ready && <p className="text-[13px] leading-[18px] text-ink-2">Upload a picture before turning the opening screen on.</p>}
         {canWrite && (
           <div>
-            <Button busy={save.isPending} disabled={!ready} onClick={() => save.mutate(form)}>
+            <Button busy={save.isPending} disabled={!ready || !changed} onClick={() => save.mutate(form)}>
               Save opening screen
             </Button>
           </div>
@@ -115,20 +119,18 @@ function SplashForm({ saved }: { saved: Splash }) {
           className="relative flex h-[567px] w-[255px] flex-col items-center justify-center gap-4 overflow-hidden rounded-[24px]"
           style={{ backgroundColor: form.background, color: ink }}
         >
-          {picture ? (
-            <img src={picture} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            <span className="text-xs opacity-70">No picture yet</span>
-          )}
+          {picture && <img src={picture} alt="" className="absolute inset-0 h-full w-full object-cover" />}
           <div className="absolute inset-0" style={{ background: shade }} />
-          <div className="absolute inset-x-4 top-9 text-center font-display font-bold">
-            <p className="text-[32px] leading-10 text-white">দেশ বুঝি</p>
-            {form.line_bn.trim() && <p className="text-[15px] leading-5 text-[#ffc21f]">{form.line_bn.trim()}</p>}
+          {!picture && <span className="relative text-xs">No picture yet</span>}
+          {/* The sizes are those of SplashScreen.kt, scaled to 62%. */}
+          <div className="absolute inset-x-[15px] top-[42px] text-center font-display">
+            <p className="text-[37px] leading-[41px] font-extrabold text-white">দেশ বুঝি</p>
+            {form.line_bn.trim() && <p className="text-[19px] leading-6 font-bold text-[#ffc21f]">{form.line_bn.trim()}</p>}
           </div>
-          <div className="absolute inset-x-4 bottom-2 flex flex-col items-center text-white">
-            <p className="text-[9px] leading-3 opacity-80">স্বাধীন শিক্ষামূলক অ্যাপ · সরকারি নয়</p>
-            <p className="mt-2 mb-1 text-[10px] leading-3">লোড হচ্ছে...</p>
-            <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/20">
+          <div className="absolute inset-x-[15px] bottom-[21px] flex flex-col items-center text-white">
+            <p className="text-center text-[9.3px] leading-3 font-semibold text-[#d3ccff]">স্বাধীন শিক্ষামূলক অ্যাপ · সরকারি নয়</p>
+            <p className="mt-[9px] mb-1 text-[10px] leading-[13px] font-semibold">লোড হচ্ছে...</p>
+            <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/22">
               <div className="h-full w-3/5 rounded-full bg-[#ffc21f]" />
             </div>
           </div>

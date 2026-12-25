@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { datesLine, formChanged, formIsComplete, questionsNeeded, quizLine, shareCard, themeLook, toForm } from "./events";
+import { datesLine, formChanged, formIsComplete, formProblem, questionsNeeded, quizLine, shareCard, themeLook, toForm } from "./events";
 
 const event = {
   key: "victory_day_2026",
@@ -38,6 +38,12 @@ describe("the look of an event", () => {
     expect(shareCard(look)).toBe("Themed (green + red)");
     expect(themeLook("ekushe").calm).toBe(true);
   });
+
+  it("wears the colour of the member on any day, as the app does", () => {
+    expect(themeLook("victory_day").accent).toBe("#006a4e");
+    expect(themeLook("victory_day", "#123456").accent).toBe("#123456");
+    expect(themeLook("custom", "").accent).toBe("#4326e8");
+  });
 });
 
 describe("the quiz of an event", () => {
@@ -53,6 +59,14 @@ describe("the quiz of an event", () => {
 });
 
 describe("the editor of an event", () => {
+  it("says what is still missing", () => {
+    const form = toForm(event);
+    expect(formProblem(form)).toBeUndefined();
+    expect(formProblem({ ...form, theme: "custom", image_id: null })).toContain("picture");
+    expect(formProblem({ ...form, title_en: " ", greeting_bn: "" })).toBe("Still empty: name in English, greeting in Bangla.");
+    expect(formProblem({ ...form, day: "2026-12-01" })).toContain("ends before it starts");
+  });
+
   it("knows when something changed", () => {
     const form = toForm(event);
     expect(formChanged(form, event)).toBe(false);

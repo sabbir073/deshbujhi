@@ -15,6 +15,7 @@ import { useEvents } from "@/lib/api/events";
 import { useCan } from "@/lib/api/hooks";
 import { datesLine, eventStatus, themeLook, toForm } from "@/lib/events";
 import type { EventForm } from "@/lib/events";
+import { mayLeave } from "@/lib/leaveGuard";
 
 export default function EventsPage() {
   const events = useEvents();
@@ -23,18 +24,25 @@ export default function EventsPage() {
   const [picked, setPicked] = useState<string>();
   const [adding, setAdding] = useState(false);
   // What the editor holds right now, with the event it belongs to, so the preview follows the typing.
-  const [typed, setTyped] = useState<{ key: string; form: EventForm }>();
+  const [typed, setTyped] = useState<{ key: string; form: EventForm; picture?: string | null }>();
 
   const data = events.data;
   const items = data?.items ?? [];
   const open = items.find((item) => item.key === picked) ?? items[0];
-  const shown = open && (typed?.key === open.key ? typed.form : toForm(open));
+  const typedHere = typed?.key === open?.key ? typed : undefined;
+  const shown = open && (typedHere?.form ?? toForm(open));
+
+  function pick(key: string) {
+    if (key === open?.key || !mayLeave()) return;
+    setPicked(key);
+    setTyped(undefined);
+  }
 
   return (
     <>
       <PageHeader title="Special days" subtitle="Any day of the year, with its own picture, colour and quiz">
         {canWrite && (
-          <Button icon="add" className="h-[38px]" onClick={() => setAdding(true)}>
+          <Button icon="add" className="h-[38px]" onClick={() => mayLeave() && setAdding(true)}>
             New event
           </Button>
         )}
@@ -43,7 +51,7 @@ export default function EventsPage() {
       {events.isPending && <PageLoading />}
       {events.isError && <PageError error={events.error} onRetry={() => events.refetch()} />}
       {data && (
-        <div className="grid grid-cols-[minmax(0,1fr)_255px] items-start gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_255px] items-start gap-6">
           <div className="flex min-w-0 flex-col gap-4">
             <Table>
               <thead>
@@ -63,11 +71,11 @@ export default function EventsPage() {
                     <tr
                       key={item.key}
                       aria-selected={isOpen}
-                      onClick={() => setPicked(item.key)}
+                      onClick={() => pick(item.key)}
                       className={clsx("cursor-pointer hover:bg-canvas", isOpen && "bg-canvas")}
                     >
                       <Td lang="bn" className="py-3.5">
-                        <button type="button" className="text-left font-semibold text-ink" onClick={() => setPicked(item.key)}>
+                        <button type="button" className="text-left font-semibold text-ink">
                           {item.title_bn}
                         </button>
                       </Td>
@@ -97,13 +105,19 @@ export default function EventsPage() {
                 quizQuestions={data.quiz_questions}
                 quizMinutes={data.quiz_minutes}
                 canWrite={canWrite}
-                onChange={(form) => setTyped({ key: open.key, form })}
+                onChange={(form, picture) => setTyped({ key: open.key, form, picture })}
               />
             )}
           </div>
 
           {shown && (
-            <HomePreview look={themeLook(shown.theme, shown.accent)} title={shown.title_bn.trim()} greeting={shown.greeting_bn.trim()} themed={shown.themed_home} />
+            <HomePreview
+              look={themeLook(shown.theme, shown.accent)}
+              picture={typedHere ? typedHere.picture : open.image_url}
+              title={shown.title_bn.trim()}
+              greeting={shown.greeting_bn.trim()}
+              themed={shown.themed_home}
+            />
           )}
         </div>
       )}

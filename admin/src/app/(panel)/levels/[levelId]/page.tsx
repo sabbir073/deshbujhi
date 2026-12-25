@@ -16,8 +16,10 @@ import { Notice } from "@/components/ui/Notice";
 import { Tabs } from "@/components/ui/Tabs";
 import { useLevel, usePublishLevel, useUpdateLevel } from "@/lib/api/content";
 import type { Level, LevelInput } from "@/lib/api/content";
+import { ApiError } from "@/lib/api/client";
 import { useCan } from "@/lib/api/hooks";
 import { ago } from "@/lib/format";
+import { useLeaveGuard } from "@/lib/leaveGuard";
 import { errorMessage } from "@/lib/messages";
 
 type TabKey = "details" | "questions" | "comments" | "illustration";
@@ -44,12 +46,13 @@ export default function LevelPage() {
   const [tab, setTab] = useState<TabKey>("details");
 
   if (!Number.isInteger(levelId) || levelId <= 0) {
-    return <PageError error={new Error("This level does not exist.")} onRetry={() => level.refetch()} />;
+    return <PageError error={new ApiError(404, "level_not_found", "")} onRetry={() => level.refetch()} />;
   }
   if (level.isPending) return <PageLoading />;
   if (level.isError) return <PageError error={level.error} onRetry={() => level.refetch()} />;
-  // The key starts the form again from what was saved, after every save.
-  return <LevelEditor key={level.data.updated_at} level={level.data} tab={tab} onTab={setTab} />;
+  // The key starts the form again from what was saved, after every save. A change of the comments
+  // is no reason to: what is typed in the form would be lost.
+  return <LevelEditor key={JSON.stringify(inputOf(level.data))} level={level.data} tab={tab} onTab={setTab} />;
 }
 
 function LevelEditor({ level, tab, onTab }: { level: Level; tab: TabKey; onTab: (tab: TabKey) => void }) {
@@ -63,6 +66,7 @@ function LevelEditor({ level, tab, onTab }: { level: Level; tab: TabKey; onTab: 
   const update = useUpdateLevel(level.id);
   const dirty = !sameInput(input, saved);
   const live = level.status === "live";
+  useLeaveGuard(canWrite && dirty);
 
   return (
     <>
@@ -100,7 +104,7 @@ function LevelEditor({ level, tab, onTab }: { level: Level; tab: TabKey; onTab: 
       {update.isError && <Notice tone="danger">{errorMessage(update.error)}</Notice>}
 
       {tab === "details" && (
-        <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start gap-5">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start gap-5">
           <DetailsCard level={level} value={input} onChange={setInput} readOnly={!canWrite} />
           <CommentsCard level={level} readOnly={!canWrite} />
         </div>
@@ -127,7 +131,7 @@ function PublishDialog({ level, onClose }: { level: Level; onClose: () => void }
       open
       onClose={onClose}
       title={`Publish level ${level.number}?`}
-      description="Players who passed the level before it can start it at once. A published level cannot be taken back."
+      description="Players who passed the level before it can start it at once, and they are told about it by a push. A published level cannot be taken back or hidden again."
     >
       {publish.isError && <Notice tone="danger">{errorMessage(publish.error)}</Notice>}
       <DialogActions>

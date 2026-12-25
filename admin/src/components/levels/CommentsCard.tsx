@@ -40,7 +40,6 @@ export function CommentsCard({ level, readOnly }: { level: Level; readOnly: bool
       <ul className="flex flex-col gap-2.5">
         {level.comments.map((comment) => (
           <li key={comment.id} className="flex items-center gap-2.5 rounded-control bg-canvas px-3 py-2.5">
-            <Icon name="drag_indicator" className="text-ink-3" />
             <div lang="bn" className="min-w-0 flex-1">
               <p className="text-[13px] leading-[18px] font-semibold text-ink">{comment.text_bn}</p>
               <p className="text-xs leading-[17px] text-ink-3">{comment.title_bn}</p>
@@ -48,7 +47,7 @@ export function CommentsCard({ level, readOnly }: { level: Level; readOnly: bool
             {!readOnly && (
               <button
                 type="button"
-                aria-label="Edit comment"
+                aria-label={`Edit comment: ${comment.title_bn}`}
                 onClick={() => setEditing(comment)}
                 className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-muted"
               >
@@ -81,6 +80,7 @@ function CommentDialog({ levelId, comment, onClose }: { levelId: number; comment
   const [text, setText] = useState(comment?.text_bn ?? "");
   const save = useSaveLevelComment(levelId);
   const remove = useRemoveLevelComment(levelId);
+  const [confirming, setConfirming] = useState(false);
   const failure = save.error ?? remove.error;
   const done = { onSuccess: onClose };
 
@@ -90,7 +90,7 @@ function CommentDialog({ levelId, comment, onClose }: { levelId: number; comment
   }
 
   return (
-    <Dialog open onClose={onClose} title={comment ? "Edit comment" : "Add comment"}>
+    <Dialog open changed={title !== (comment?.title_bn ?? "") || text !== (comment?.text_bn ?? "")} onClose={onClose} title={comment ? "Edit comment" : "Add comment"}>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <TextField
           label="Comment"
@@ -115,19 +115,19 @@ function CommentDialog({ levelId, comment, onClose }: { levelId: number; comment
         <DialogActions>
           {comment && (
             <Button
-              variant="secondary"
+              variant={confirming ? "danger" : "secondary"}
               icon="delete"
-              className="mr-auto text-danger-strong"
+              className={confirming ? "mr-auto" : "mr-auto text-danger-strong"}
               busy={remove.isPending}
-              onClick={() => remove.mutate(comment.id, done)}
+              onClick={() => (confirming ? remove.mutate(comment.id, done) : setConfirming(true))}
             >
-              Remove
+              {confirming ? "Yes, remove it" : "Remove"}
             </Button>
           )}
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" icon="check" busy={save.isPending}>
+          <Button type="submit" icon="check" busy={save.isPending} disabled={!title.trim() || !text.trim()}>
             Save
           </Button>
         </DialogActions>

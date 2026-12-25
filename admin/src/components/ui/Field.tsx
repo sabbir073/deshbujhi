@@ -35,14 +35,15 @@ type TextFieldProps = FieldProps &
   };
 
 export function TextField({ label, hint, className, prefix, suffix, ...input }: TextFieldProps) {
-  const id = useId();
+  const own = useId();
+  const id = input.id ?? own;
   return (
     <Labelled id={id} label={label} hint={hint} className={className}>
       <div className={clsx(box, "px-[13px]", input.disabled ? "bg-canvas text-ink-2" : "bg-surface text-ink")}>
         {prefix && <span className="mr-1.5 shrink-0 text-ink-2">{prefix}</span>}
         <input
-          id={id}
           {...input}
+          id={id}
           className="h-full w-full min-w-0 bg-transparent outline-none placeholder:text-ink-3 disabled:cursor-not-allowed"
         />
         {suffix && <span className="ml-1.5 shrink-0 text-ink-2">{suffix}</span>}

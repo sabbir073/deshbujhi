@@ -1,11 +1,16 @@
 import clsx from "clsx";
 import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from "react";
 
+type TableProps = HTMLAttributes<HTMLTableElement> & {
+  /** For a table of many columns: it keeps its width and scrolls sideways on a narrow screen. */
+  wide?: boolean;
+};
+
 /** A table inside a rounded border, with a tinted header row. */
-export function Table({ className, ...rest }: HTMLAttributes<HTMLTableElement>) {
+export function Table({ className, wide = false, ...rest }: TableProps) {
   return (
-    <div className={clsx("overflow-hidden rounded-card border border-line bg-surface", className)}>
-      <table {...rest} className="w-full border-collapse text-left" />
+    <div className={clsx("overflow-x-auto rounded-card border border-line bg-surface", className)}>
+      <table {...rest} className={clsx("w-full border-collapse text-left", wide && "min-w-[920px]")} />
     </div>
   );
 }

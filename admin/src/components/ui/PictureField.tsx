@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- an uploaded picture, served by the API as it is */
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { useUploadMedia } from "@/lib/api/media";
 import type { Media } from "@/lib/api/media";
@@ -28,6 +28,10 @@ export function PictureField({ label, hint, url, disabled, onPicked, onCleared }
   const [local, setLocal] = useState<string>();
   const shown = local ?? url ?? undefined;
 
+  useEffect(() => {
+    if (local) return () => URL.revokeObjectURL(local);
+  }, [local]);
+
   function pick(file: File | undefined) {
     if (!file) return;
     upload.mutate(file, {
@@ -51,6 +55,8 @@ export function PictureField({ label, hint, url, disabled, onPicked, onCleared }
           <input
             id={id}
             type="file"
+            aria-label={label}
+            tabIndex={-1}
             accept="image/png,image/jpeg,image/webp"
             className="sr-only"
             disabled={disabled || upload.isPending}
@@ -79,7 +85,7 @@ export function PictureField({ label, hint, url, disabled, onPicked, onCleared }
           <p className="text-xs text-ink-3">{hint ?? "PNG, JPEG or WebP of any size. It is made smaller for phones before it is sent."}</p>
         </div>
       </div>
-      {problem && <p className="text-xs text-danger">{problem}</p>}
+      {problem && <p role="alert" className="text-xs text-danger-strong">{problem}</p>}
     </div>
   );
 }

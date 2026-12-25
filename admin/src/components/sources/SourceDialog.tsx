@@ -47,6 +47,9 @@ function SourceForm({ source, readOnly, onClose }: Props) {
   const markChecked = useMarkSourceChecked();
   const markChanged = useMarkSourceChanged();
   const remove = useDeleteSource();
+  const [confirmingChange, setConfirmingChange] = useState(false);
+  const before = source ? { title_bn: source.title_bn, url: source.url, kind: source.kind, body_text: source.body_text } : emptyInput;
+  const changed = !readOnly && JSON.stringify(input) !== JSON.stringify(before);
   const busy = save.isPending || markChecked.isPending || markChanged.isPending || remove.isPending;
   const failure = save.error ?? markChecked.error ?? markChanged.error ?? remove.error;
   const done = { onSuccess: onClose };
@@ -59,6 +62,7 @@ function SourceForm({ source, readOnly, onClose }: Props) {
   return (
     <Dialog
       open
+      changed={changed}
       onClose={onClose}
       title={source ? "Source" : "Add source"}
       description={
@@ -119,7 +123,7 @@ function SourceForm({ source, readOnly, onClose }: Props) {
           <div className="flex flex-col gap-3 rounded-control border border-line p-3">
             <p className="text-[13px] font-semibold text-ink">Checking the source</p>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="secondary" icon="check" disabled={busy} onClick={() => markChecked.mutate(source.id, done)}>
+              <Button variant="secondary" icon="check" disabled={busy || changed} onClick={() => markChecked.mutate(source.id, done)}>
                 I checked it today, nothing changed
               </Button>
             </div>
@@ -134,14 +138,15 @@ function SourceForm({ source, readOnly, onClose }: Props) {
                 <span>Also pull its published questions from rounds until a reviewer approves them again</span>
               </label>
               <Button
-                variant="secondary"
-                className="self-start text-danger-strong"
-                disabled={busy}
-                onClick={() => markChanged.mutate({ sourceId: source.id, pullQuestions }, done)}
+                variant={confirmingChange ? "danger" : "secondary"}
+                className={confirmingChange ? "self-start" : "self-start text-danger-strong"}
+                disabled={busy || changed}
+                onClick={() => (confirmingChange ? markChanged.mutate({ sourceId: source.id, pullQuestions }, done) : setConfirmingChange(true))}
               >
-                The source has changed, flag its questions
+                {confirmingChange ? `Yes, flag ${bn(source.questions)} questions` : "The source has changed, flag its questions"}
               </Button>
             </div>
+            {changed && <p className="text-xs text-ink-2">Save what you typed first. These two close the window.</p>}
           </div>
         )}
 

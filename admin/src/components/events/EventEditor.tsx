@@ -5,14 +5,16 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/Dialog";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { PictureField } from "@/components/ui/PictureField";
 import { Switch } from "@/components/ui/Switch";
 import { useSaveEvent } from "@/lib/api/events";
 import type { AdminEvent, EventBadge } from "@/lib/api/events";
-import { defaultAccent, formChanged, formIsComplete, questionsNeeded, quizLine, shareCard, themeLook, themes, toForm } from "@/lib/events";
+import { formChanged, formProblem, questionsNeeded, quizLine, shareCard, themeLook, themes, toForm } from "@/lib/events";
 import type { EventForm, EventTheme } from "@/lib/events";
+import { useLeaveGuard } from "@/lib/leaveGuard";
 import { errorMessage } from "@/lib/messages";
 
 type Props = {
@@ -22,8 +24,8 @@ type Props = {
   quizMinutes: number;
   /** False for a member who only reads: nothing can be changed. */
   canWrite: boolean;
-  /** Tells the page what the form holds, so the preview follows every keystroke. */
-  onChange: (form: EventForm) => void;
+  /** Tells the page what the form holds and where its picture is, so the preview follows every keystroke. */
+  onChange: (form: EventForm, picture?: string | null) => void;
 };
 
 /** The dates, the look and the texts of one event, and the buttons that schedule it. */
@@ -32,19 +34,30 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
   const [form, setForm] = useState<EventForm>(() => toForm(event));
   const look = themeLook(form.theme, form.accent);
   const published = event.status !== "draft";
-  const complete = formIsComplete(form);
+  const problem = formProblem(form);
+  const complete = problem === undefined;
   const changed = formChanged(form, event);
+  // The picture just uploaded, with where the API serves it.
+  const [picked, setPicked] = useState<{ id: string; url: string }>();
+  const [unpublishing, setUnpublishing] = useState(false);
   const missing = questionsNeeded(event.questions, quizQuestions);
 
-  function change(part: Partial<EventForm>) {
+  useLeaveGuard(canWrite && changed);
+
+  function change(part: Partial<EventForm>, upload = picked) {
     const next = { ...form, ...part };
     setForm(next);
-    onChange(next);
+    onChange(next, next.image_id === event.image_id ? event.image_url : next.image_id === upload?.id ? upload?.url : null);
     save.reset();
   }
 
   function submit(publish: boolean) {
     save.mutate({ ...form, published: publish });
+  }
+
+  // Only the status goes back. What is typed but not saved stays in the form.
+  function backToDraft() {
+    save.mutate({ ...toForm(event), published: false }, { onSettled: () => setUnpublishing(false) });
   }
 
   return (
@@ -53,7 +66,7 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
         {form.title_bn || event.title_bn}
       </h2>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 2xl:grid-cols-3">
         <TextField
           label="Starts"
           type="date"
@@ -77,7 +90,7 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
         </SelectField>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 2xl:grid-cols-3">
         <SelectField label="Limited badge" lang="bn" disabled={!canWrite} value={form.badge_key} onChange={(e) => change({ badge_key: e.target.value })}>
           {badges.map((badge) => (
             <option key={badge.key} value={badge.key}>
@@ -103,14 +116,17 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
           hint="Shown at the top of the home screen and the quiz. Any size works."
           url={form.image_id === event.image_id ? event.image_url : undefined}
           disabled={!canWrite}
-          onPicked={(media) => change({ image_id: media.id })}
+          onPicked={(media) => {
+            setPicked(media);
+            change({ image_id: media.id }, media);
+          }}
           onCleared={() => change({ image_id: null })}
         />
         <TextField
           label="Colour of the day"
           type="color"
           disabled={!canWrite}
-          value={form.accent || defaultAccent}
+          value={look.accent}
           onChange={(e) => change({ accent: e.target.value.toLowerCase() })}
           hint="Buttons and the card wear it"
         />
@@ -184,14 +200,15 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
       </div>
       {save.isError && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
       {save.isSuccess && !changed && <Notice tone="success">Saved.</Notice>}
+      {canWrite && problem && <p className="text-[13px] leading-[18px] text-ink-2">{problem}</p>}
       {canWrite && (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {published ? (
             <>
               <Button busy={save.isPending} disabled={!complete || !changed} onClick={() => submit(true)}>
                 Save changes
               </Button>
-              <Button variant="ghost" disabled={save.isPending} onClick={() => submit(false)}>
+              <Button variant="ghost" disabled={save.isPending} onClick={() => setUnpublishing(true)}>
                 Back to draft
               </Button>
             </>
@@ -206,6 +223,19 @@ export function EventEditor({ event, badges, quizQuestions, quizMinutes, canWrit
             </>
           )}
         </div>
+      )}
+      {unpublishing && (
+        <ConfirmDialog
+          title="Take this event back to a draft?"
+          confirm="Back to draft"
+          busy={save.isPending}
+          onClose={() => setUnpublishing(false)}
+          onConfirm={backToDraft}
+        >
+          {event.status === "live"
+            ? "The event runs right now. It disappears from the app, and nobody can play its quiz until it is scheduled again."
+            : "Players will not see the event on its day unless it is scheduled again."}
+        </ConfirmDialog>
       )}
     </Card>
   );

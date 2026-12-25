@@ -33,7 +33,7 @@ export default function TeamPage() {
       {team.isPending && <PageLoading />}
       {team.isError && <PageError error={team.error} onRetry={() => team.refetch()} />}
       {team.isSuccess && (
-        <div className="grid grid-cols-[520px_minmax(0,1fr)] gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-[520px_minmax(0,1fr)] gap-4">
           <MembersTable members={team.data} onOpen={canManage ? setOpened : undefined} />
           <RoleMatrix />
         </div>

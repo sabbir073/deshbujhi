@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 
 import { ToggleChip } from "@/components/questions/FilterChip";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -25,8 +26,8 @@ function totalsLine(players: number, withGoogle: number): string {
   return `${bn(players)} players · ${bnPercent(share)} signed in with Google`;
 }
 
-export default function UsersPage() {
-  const [typed, setTyped] = useState("");
+function UsersList() {
+  const [typed, setTyped] = useState(useSearchParams().get("search") ?? "");
   const [filter, setFilter] = useState<PlayerFilter>("everyone");
   const [sort, setSort] = useState<PlayerSort>("last_active");
   const [page, setPage] = useState(0);
@@ -100,7 +101,7 @@ export default function UsersPage() {
       {players.isError && <PageError error={players.error} onRetry={() => players.refetch()} />}
       {data && (
         <>
-          <Table>
+          <Table wide>
             <thead>
               <tr>
                 <Th>Player</Th>
@@ -176,5 +177,18 @@ export default function UsersPage() {
         </>
       )}
     </>
+  );
+}
+
+/** Starts the list again when the search at the top leads here from the same page. */
+function FromAddress() {
+  return <UsersList key={useSearchParams().toString()} />;
+}
+
+export default function UsersPage() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <FromAddress />
+    </Suspense>
   );
 }

@@ -29,6 +29,8 @@ const words = {
   },
 };
 
+const locales = { bn: "bn_BD", en: "en_US" };
+
 const footerLinks = [
   ["privacy", "privacy"],
   ["terms", "terms"],
@@ -59,9 +61,20 @@ function head({ site, lang, title, description, path, scripts = [] }) {
 <link rel="canonical" href="${site.site_url}${path[lang]}">
 <link rel="alternate" hreflang="${lang}" href="${site.site_url}${path[lang]}">
 <link rel="alternate" hreflang="${other}" href="${site.site_url}${path[other]}">
+<link rel="alternate" hreflang="x-default" href="${site.site_url}${path.bn}">
+<meta property="og:site_name" content="${words[lang].name}">
+<meta property="og:url" content="${site.site_url}${path[lang]}">
+<meta property="og:locale" content="${locales[lang]}">
+<meta property="og:locale:alternate" content="${locales[other]}">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:type" content="website">
+<meta property="og:image" content="${site.site_url}/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${words[lang].name}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2a1b7a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/hind-siliguri-bengali-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -78,13 +91,13 @@ function topBar(lang, otherHref) {
     <img src="/mascot.svg" alt="" width="36" height="36">
     <span>${w.name}</span>
   </a>
-  ${otherHref ? `<a class="lang" href="${otherHref}" lang="${lang === "bn" ? "en" : "bn"}">${w.other}</a>` : ""}
+  ${otherHref ? `<a class="lang" href="${otherHref}" lang="${lang === "bn" ? "en" : "bn"}" hreflang="${lang === "bn" ? "en" : "bn"}">${w.other}</a>` : ""}
 </header>`;
 }
 
-function footer(site, lang) {
+function footer(site, lang, open) {
   const w = words[lang];
-  const links = footerLinks.map(([slug, key]) => `<a href="${href(slug, lang)}">${w[key]}</a>`).join("\n    ");
+  const links = footerLinks.map(([slug, key]) => `<a href="${href(slug, lang)}"${slug === open ? ' aria-current="page"' : ""}>${w[key]}</a>`).join("\n    ");
   return `<footer class="foot">
   <nav aria-label="${w.menu}">
     ${links}
@@ -106,7 +119,7 @@ ${topBar(lang, path[lang === "bn" ? "en" : "bn"])}
 <main id="main">
 ${entry.body(site, lang)}
 </main>
-${footer(site, lang)}
+${footer(site, lang, entry.slug)}
 </body>
 </html>
 `;

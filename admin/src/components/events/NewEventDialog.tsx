@@ -10,7 +10,7 @@ import { Notice } from "@/components/ui/Notice";
 import { PictureField } from "@/components/ui/PictureField";
 import { useCreateEvent } from "@/lib/api/events";
 import type { AdminEvent, NewEvent } from "@/lib/api/events";
-import { defaultAccent, formIsComplete, themes } from "@/lib/events";
+import { formProblem, themeLook, themes } from "@/lib/events";
 import type { EventTheme } from "@/lib/events";
 import { errorMessage } from "@/lib/messages";
 
@@ -34,7 +34,10 @@ const empty: NewEvent = {
 export function NewEventDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (event: AdminEvent) => void }) {
   const create = useCreateEvent();
   const [form, setForm] = useState<NewEvent>(empty);
-  const ready = formIsComplete(form) && form.badge_title_bn.trim() !== "" && form.badge_title_en.trim() !== "";
+  const badgeNamed = form.badge_title_bn.trim() !== "" && form.badge_title_en.trim() !== "";
+  const problem = formProblem(form) ?? (badgeNamed ? undefined : "Name the limited badge in both languages.");
+  const ready = problem === undefined;
+  const changed = JSON.stringify(form) !== JSON.stringify(empty);
 
   function change(part: Partial<NewEvent>) {
     setForm((current) => ({ ...current, ...part }));
@@ -46,7 +49,7 @@ export function NewEventDialog({ onClose, onCreated }: { onClose: () => void; on
   }
 
   return (
-    <Dialog open wide onClose={onClose} title="New event" description="It is saved as a draft. Players see it once it is scheduled and has its questions.">
+    <Dialog open wide changed={changed} onClose={onClose} title="New event" description="It is saved as a draft. Players see it once it is scheduled and has its questions.">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div className="grid grid-cols-3 gap-3">
           <SelectField label="Kind of day" value={form.theme} onChange={(e) => change({ theme: e.target.value as EventTheme })}>
@@ -69,7 +72,7 @@ export function NewEventDialog({ onClose, onCreated }: { onClose: () => void; on
           <TextField
             label="Colour of the day"
             type="color"
-            value={form.accent || defaultAccent}
+            value={themeLook(form.theme, form.accent).accent}
             onChange={(e) => change({ accent: e.target.value.toLowerCase() })}
             hint="Buttons and the card wear it"
           />
@@ -91,6 +94,7 @@ export function NewEventDialog({ onClose, onCreated }: { onClose: () => void; on
           />
           <TextField label="Limited badge (English)" maxLength={40} value={form.badge_title_en} onChange={(e) => change({ badge_title_en: e.target.value })} />
         </div>
+        {changed && problem && <p className="text-[13px] leading-[18px] text-ink-2">{problem}</p>}
         {create.isError && <Notice tone="danger">{errorMessage(create.error)}</Notice>}
         <DialogActions>
           <Button variant="secondary" disabled={create.isPending} onClick={onClose}>

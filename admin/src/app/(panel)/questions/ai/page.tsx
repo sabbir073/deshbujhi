@@ -93,7 +93,7 @@ export default function AiDraftPage() {
             </Notice>
           )}
 
-          <div className="grid grid-cols-[420px_minmax(0,1fr)] items-start gap-4">
+          <div className="grid grid-cols-1 xl:grid-cols-[420px_minmax(0,1fr)] items-start gap-4">
             <SetupCard
               sources={sources.data}
               levels={levels.data.items}

@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardTitle } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/Dialog";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { Tabs } from "@/components/ui/Tabs";
@@ -14,9 +15,10 @@ import { useCan } from "@/lib/api/hooks";
 import { useOffices } from "@/lib/api/offices";
 import { useLastStepRefusal, useQuestionStep, useSaveQuestion } from "@/lib/api/questions";
 import type { Question, QuestionInput } from "@/lib/api/questions";
+import { useLeaveGuard } from "@/lib/leaveGuard";
 import { errorMessage } from "@/lib/messages";
-import { emptyQuestion, placeLabel, questionTypeLabels, questionTypes, withType } from "@/lib/questions";
-import type { QuestionPlace } from "@/lib/questions";
+import { emptyQuestion, placeLabel, questionTypeLabels, questionTypes, switchType } from "@/lib/questions";
+import type { KeptAnswers, QuestionPlace } from "@/lib/questions";
 
 import { HistoryCard } from "./HistoryCard";
 import { OptionsEditor } from "./OptionsEditor";
@@ -67,6 +69,10 @@ export function QuestionEditor({ question, place = { level_number: 1 } }: Props)
   const saved = question ? inputOf(question) : null;
   const [input, setInput] = useState<QuestionInput>(saved ?? emptyQuestion(place));
 
+  // The answers typed for another type, so a look at its tab does not lose them.
+  const [kept, setKept] = useState<KeptAnswers>({});
+  const [retiring, setRetiring] = useState(false);
+
   const canWrite = useCan("write_questions");
   const offices = useOffices();
   const save = useSaveQuestion(question?.id ?? null);
@@ -75,6 +81,7 @@ export function QuestionEditor({ question, place = { level_number: 1 } }: Props)
   const status = question?.status ?? "draft";
   const disabled = !canWrite || status === "retired";
   const dirty = saved === null || JSON.stringify(input) !== JSON.stringify(saved);
+  useLeaveGuard(!disabled && JSON.stringify(input) !== JSON.stringify(saved ?? emptyQuestion(place)));
   const busy = save.isPending || step.isPending;
   const failure = useLastStepRefusal(question) ?? save.error ?? step.error;
 
@@ -114,7 +121,7 @@ export function QuestionEditor({ question, place = { level_number: 1 } }: Props)
             variant="ghost"
             className="text-danger-strong"
             disabled={busy}
-            onClick={() => step.mutate({ id: question.id, step: "retire" })}
+            onClick={() => setRetiring(true)}
           >
             Retire
           </Button>
@@ -144,7 +151,12 @@ export function QuestionEditor({ question, place = { level_number: 1 } }: Props)
       <Tabs
         label="Type of question"
         active={input.type}
-        onChange={(type) => !disabled && setInput(withType(input, type))}
+        onChange={(type) => {
+          if (disabled) return;
+          const next = switchType(input, type, kept);
+          setInput(next.input);
+          setKept(next.kept);
+        }}
         tabs={questionTypes.map((type) => ({ key: type, label: questionTypeLabels[type] }))}
       />
 
@@ -166,7 +178,7 @@ export function QuestionEditor({ question, place = { level_number: 1 } }: Props)
         </Notice>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1.95fr)_minmax(0,1fr)] items-start gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.95fr)_minmax(0,1fr)] items-start gap-5">
         <Card className="flex flex-col gap-4">
           {input.type === "order" && (
             <div className="flex items-center justify-between">
@@ -253,6 +265,19 @@ export function QuestionEditor({ question, place = { level_number: 1 } }: Props)
           {question && <HistoryCard question={question} />}
         </div>
       </div>
+
+      {question && retiring && (
+        <ConfirmDialog
+          title="Retire this question?"
+          confirm="Retire"
+          busy={step.isPending}
+          onClose={() => setRetiring(false)}
+          onConfirm={() => step.mutate({ id: question.id, step: "retire" }, { onSettled: () => setRetiring(false) })}
+        >
+          {status === "approved" ? "Players stop getting it at once. " : ""}It can be restored later as a draft, and then needs a review again.
+          {dirty && " The changes you typed are not saved and will be lost."}
+        </ConfirmDialog>
+      )}
     </>
   );
 }

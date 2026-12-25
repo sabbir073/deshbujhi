@@ -68,7 +68,7 @@ export default function OverviewPage() {
         </Link>
       </PageHeader>
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
           title="Daily active players"
           value={bn(data.daily_active.value)}
@@ -96,7 +96,7 @@ export default function OverviewPage() {
         />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_420px] gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_420px] gap-4">
         <PlayersChart days={data.players_per_day} />
         <FunnelCard funnel={data.funnel} />
         <LevelsTable levels={data.levels} />

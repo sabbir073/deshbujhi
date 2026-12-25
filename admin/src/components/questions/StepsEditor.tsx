@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { bn } from "@/lib/format";
-import { MAX_STEPS, moved } from "@/lib/questions";
+import { MAX_STEPS, MIN_STEPS, moved } from "@/lib/questions";
 
 type Props = {
   steps: string[];
@@ -63,7 +63,7 @@ export function StepsEditor({ steps, onChange, disabled }: Props) {
             onChange={(event) => onChange(steps.map((text, at) => (at === index ? event.target.value : text)))}
             className="h-full w-full min-w-0 bg-transparent text-sm font-semibold text-ink outline-none disabled:cursor-not-allowed"
           />
-          {!disabled && steps.length > 1 && (
+          {!disabled && steps.length > MIN_STEPS && (
             <button
               type="button"
               aria-label={`Remove step ${index + 1}`}

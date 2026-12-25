@@ -59,7 +59,7 @@ export default function ClassroomsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-4">
+          <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_400px] items-start gap-4">
             <Table>
               <thead>
                 <tr>

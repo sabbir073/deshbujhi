@@ -14,12 +14,12 @@ type Props = {
   onSave: (reason: string) => void;
   saving: boolean;
   error: unknown;
-  /** Maintenance mode is being switched on, which stops every player. It gets a warning of its own. */
-  startsMaintenance: boolean;
+  /** What the change does to players, such as stopping everyone for maintenance. */
+  warnings: string[];
 };
 
 /** Asks why the settings change before they are saved. */
-export function SaveDialog({ onClose, onSave, saving, error, startsMaintenance }: Props) {
+export function SaveDialog({ onClose, onSave, saving, error, warnings }: Props) {
   const [reason, setReason] = useState("");
 
   function submit(event: FormEvent) {
@@ -30,9 +30,11 @@ export function SaveDialog({ onClose, onSave, saving, error, startsMaintenance }
   return (
     <Dialog open onClose={onClose} title="Save app settings" description="The change reaches players within a few minutes.">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        {startsMaintenance && (
-          <Notice tone="danger">You are turning maintenance mode on. Nobody can play until it is turned off again.</Notice>
-        )}
+        {warnings.map((warning) => (
+          <Notice key={warning} tone="danger">
+            {warning}
+          </Notice>
+        ))}
         <ReasonField value={reason} onChange={setReason} />
         {error != null && <Notice tone="danger">{errorMessage(error)}</Notice>}
         <DialogActions>

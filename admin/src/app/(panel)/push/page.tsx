@@ -17,6 +17,7 @@ import { fromDhakaField, sendTime, waitsForItsTime } from "@/lib/announcements";
 import { useCan } from "@/lib/api/hooks";
 import { useCancelPush, usePushPage, usePushReach, useSchedulePush, useSendTestPush, useSetAutomaticPushes } from "@/lib/api/push";
 import type { Push, PushAudience } from "@/lib/api/push";
+import { mayLeave, useLeaveGuard } from "@/lib/leaveGuard";
 import { errorMessage } from "@/lib/messages";
 import {
   automaticPushes,
@@ -54,6 +55,7 @@ export default function PushPage() {
   const complete = form.title.trim() !== "";
   const waits = waitsForItsTime({ sendAt: form.sendAt });
   const at = fromDhakaField(form.sendAt);
+  useLeaveGuard(canWrite && JSON.stringify(form) !== JSON.stringify(emptyPush));
 
   function change(part: Partial<PushForm>) {
     setForm((current) => ({ ...current, ...part }));
@@ -63,6 +65,7 @@ export default function PushPage() {
   }
 
   function startNew() {
+    if (!mayLeave()) return;
     change(emptyPush);
     document.getElementById(titleFieldId)?.focus();
   }
@@ -98,7 +101,7 @@ export default function PushPage() {
               connected.
             </Notice>
           )}
-          <div className="grid grid-cols-[minmax(0,1fr)_255px] items-start gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_255px] items-start gap-6">
             <div className="flex min-w-0 flex-col gap-4">
               <Card className="flex flex-col gap-3.5 p-[21px]">
                 <div className="flex items-center justify-between gap-2">
@@ -169,7 +172,7 @@ export default function PushPage() {
                     hint="Dhaka time. Leave it empty to send right away."
                   />
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <p className="mr-auto text-[13px] leading-[18px] font-medium text-ink-2">{reach.data ? reachLine(reach.data.players) : " "}</p>
                   {canWrite && (
                     <>
@@ -206,7 +209,7 @@ export default function PushPage() {
           {data.items.length > 0 && (
             <>
               <h2 className="font-display text-lg leading-6 font-bold text-ink">One-off pushes so far</h2>
-              <Table>
+              <Table wide>
                 <thead>
                   <tr>
                     <Th>Title</Th>
@@ -214,7 +217,9 @@ export default function PushPage() {
                     <Th className="w-[150px]">Opens</Th>
                     <Th className="w-[190px]">Send at</Th>
                     <Th className="w-[130px]">Status</Th>
-                    <Th className="w-[100px]" />
+                    <Th className="w-[100px]">
+                      <span className="sr-only">Actions</span>
+                    </Th>
                   </tr>
                 </thead>
                 <tbody>

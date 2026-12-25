@@ -1,69 +1,91 @@
-/* eslint-disable @next/next/no-img-element -- small pictures from the Figma file, served as they are */
+/* eslint-disable @next/next/no-img-element -- small pictures from the Figma file and an uploaded one, served as they are */
 
+import clsx from "clsx";
+
+import { Icon } from "@/components/ui/Icon";
 import { asset } from "@/lib/assets";
-import type { CSSProperties } from "react";
-
 import type { ThemeLook } from "@/lib/events";
+import { inkOn } from "@/lib/pictures";
 
 type Props = {
   look: ThemeLook;
+  /** Where the picture of the day is served, if it has one. */
+  picture?: string | null;
   /** The name of the quiz on the event card. */
   title: string;
   /** The line the home screen greets the player with. */
   greeting: string;
-  /** False shows the home screen in its everyday colours, with only the event card on it. */
+  /** False shows the home screen in its everyday look, with only the event card on it. */
   themed: boolean;
 };
 
+/** The numbers of a made-up player, in the order of the app. */
+const stats = [
+  { icon: "local_fire_department_f", value: "১৩" },
+  { icon: "paid_f", value: "৩৪০" },
+  { icon: "bolt", value: "১,২৫০" },
+  { icon: "shield_f", value: "২" },
+];
+
+/** The app makes a long name smaller until it fits. */
+const LONG_NAME = 14;
+
 /**
- * The home screen of the app while an event runs, at the size of the Figma preview.
- * The sizes are the app's own, scaled to 62%.
+ * The home screen of the app while an event runs. The parts and sizes are those of
+ * HomeScreen.kt and EventArt.kt, scaled to 62%.
  */
-export function HomePreview({ look, title, greeting, themed }: Props) {
-  const top: CSSProperties = { backgroundImage: `linear-gradient(${look.calm ? 180 : 144}deg, ${look.from} 14%, ${look.to} 86%)` };
+export function HomePreview({ look, picture, title, greeting, themed }: Props) {
+  const name = title || "ইভেন্টের নাম";
+  // The app darkens the top of the picture in the same way, so the text on it can be read.
+  const shade = `color-mix(in srgb, ${look.accent} 45%, black)`;
+  const veil = `linear-gradient(color-mix(in srgb, ${shade} 75%, transparent), transparent 60%)`;
   return (
     <div className="flex flex-col items-center gap-2.5">
       <p className="text-[13px] leading-[18px] text-ink-2">Home during the event</p>
       <div lang="bn" className="relative flex h-[567px] w-[255px] flex-col overflow-hidden rounded-[24px] bg-canvas">
-        {themed && (
-          <>
-            <div className="absolute inset-x-0 top-0 h-[186px] rounded-b-[22px]" style={top} />
-            {look.disc && <div className="absolute top-[25px] left-[167px] size-[93px] rounded-full" style={{ backgroundColor: look.disc }} />}
-          </>
-        )}
-
-        <div className={`relative flex h-[22px] shrink-0 items-center justify-between px-[15px] ${themed ? "text-white" : "text-ink"}`}>
-          <span className="text-[8.7px] leading-3 font-semibold">৯:৪১</span>
-          <img src={asset("/preview/system-icons-white.svg")} alt="" className={themed ? undefined : "invert"} />
+        <div
+          className="absolute inset-x-0 top-0 h-[290px]"
+          style={{ backgroundImage: themed ? `linear-gradient(${shade}, ${look.accent})` : "linear-gradient(#2a1b7a, #4326e8)" }}
+        >
+          {themed && picture && <img src={picture} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+          {themed && <div className="absolute inset-0" style={{ background: veil }} />}
+          {themed && !look.calm && <img src={asset("/icons/mascot.svg")} alt="" className="absolute right-[17px] bottom-[48px] size-[72px]" />}
         </div>
 
-        <div className="relative flex flex-1 flex-col gap-2.5 px-[15px] pt-[5px]">
-          <div className="flex items-center gap-[7px]">
-            <img src={asset("/preview/avatar-ayesha.svg")} alt="" />
-            <div className="flex min-w-0 flex-col">
-              <span className={`truncate text-[8px] leading-3 ${themed ? "text-white/85" : "text-ink-2"}`}>{greeting || "শুভ সকাল"}</span>
-              <span className={`font-display text-[11px] leading-4 font-bold ${themed ? "text-white" : "text-ink"}`}>আয়েশা</span>
-            </div>
-          </div>
-          <img src={asset("/preview/home-pills.png")} alt="" width={146} height={22} />
+        <div className="relative flex h-[22px] shrink-0 items-center justify-between px-[15px] text-white">
+          <span className="text-[8.7px] leading-3 font-semibold">৯:৪১</span>
+          <img src={asset("/preview/system-icons-white.svg")} alt="" />
+        </div>
+        <div className="relative flex shrink-0 items-center gap-2.5 px-[13px] pt-1">
+          <img src={asset("/preview/avatar-ayesha.svg")} alt="" />
+          {stats.map((stat) => (
+            <span key={stat.icon} className="flex items-center gap-[3px] text-[10px] leading-3 font-semibold text-white">
+              <Icon name={stat.icon} size={12} className="text-[#ffc21f]" />
+              {stat.value}
+            </span>
+          ))}
+        </div>
+        <div className="relative h-[214px] shrink-0 px-[15px] pt-[9px] font-display text-white">
+          <p className="truncate text-[11.8px] leading-4 font-bold">{themed ? greeting || "শুভ সকাল" : "লেভেল ৩ · আজ বাকি"}</p>
+          <p className={clsx("font-extrabold break-words", themed && name.length > LONG_NAME ? "line-clamp-3 text-[22px] leading-[30px]" : "text-[32px] leading-[39px]")}>
+            {themed ? name : "নাগরিক সেবা"}
+          </p>
+        </div>
 
-          <div className="flex items-center gap-[5px] rounded-[17px] bg-surface p-[11px] shadow-[0_5px_15px_rgba(42,27,122,0.1)]">
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-              <span
-                className="rounded-full px-1.5 py-0.5 text-[7.4px] leading-[10px] font-semibold"
-                style={{ backgroundColor: look.chip, color: look.chipText }}
-              >
-                আজ শেষ দিন
-              </span>
-              <span className="max-w-full font-display text-[13.6px] leading-[19px] font-bold break-words text-ink">{title || "ইভেন্টের নাম"}</span>
-              <span className="text-[8px] leading-3 text-ink-2">সীমিত ব্যাজ জিতুন</span>
-              <span className="flex h-[27px] w-[74px] items-center justify-center rounded-[9px] bg-success text-[8.7px] leading-3 font-semibold text-white shadow-[0_2.5px_0_var(--color-success-strong)]">
-                খেলুন
-              </span>
-            </div>
-            <img src={asset(`/events/mascot_${look.value}.svg`)} alt="" className="size-[74px] shrink-0" />
+        <div className="relative flex flex-1 flex-col gap-2 rounded-t-[20px] bg-canvas px-[15px] pt-[14px]">
+          <div className="flex items-center gap-2 rounded-[15px] p-2.5" style={{ backgroundColor: look.accent, color: inkOn(look.accent) }}>
+            <span className="flex size-[35px] shrink-0 overflow-hidden rounded-[4px] bg-white p-[3px]">
+              {picture ? (
+                <img src={picture} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span className="h-full w-full" style={{ backgroundColor: look.accent }} />
+              )}
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="font-display text-[13px] leading-[17px] font-bold break-words">{name}</span>
+              <span className="text-[9.3px] leading-3">১০ প্রশ্ন, আজ শেষ দিন</span>
+            </span>
           </div>
-
           <img src={asset("/preview/home-continue.png")} alt="" width={226} height={52} />
         </div>
 

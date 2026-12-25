@@ -140,3 +140,19 @@ export function historyLine(step: QuestionEvent, origin: QuestionOrigin): string
   };
   return `v${step.version} ${what[step.action] ?? `${step.action} ${by}`}`;
 }
+
+/** The answers typed so far for each shape of answer. Two types share the options of a choice. */
+export type KeptAnswers = Partial<Record<"choice" | "true_false" | "order" | "match", Pick<QuestionInput, "options" | "steps" | "pairs">>>;
+
+function answerShape(type: QuestionType): keyof KeptAnswers {
+  return type === "mcq" || type === "scenario" ? "choice" : type;
+}
+
+/** Changes the type like withType, and brings back the answers that were typed for the new type before. */
+export function switchType(input: QuestionInput, type: QuestionType, kept: KeptAnswers): { input: QuestionInput; kept: KeptAnswers } {
+  const from = answerShape(input.type);
+  const to = answerShape(type);
+  const nowKept = { ...kept, [from]: { options: input.options, steps: input.steps, pairs: input.pairs } };
+  const next = withType(input, type);
+  return { input: from === to ? next : { ...next, ...kept[to] }, kept: nowKept };
+}

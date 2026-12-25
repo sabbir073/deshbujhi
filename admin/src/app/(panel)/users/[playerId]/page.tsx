@@ -101,9 +101,9 @@ export default function PlayerPage() {
       {data.suspended && <Notice tone="danger">This player is suspended and cannot sign in.</Notice>}
       {data.flag_signal && <Notice tone="gold">Flagged by the fair-play checks: {data.flag_signal}</Notice>}
 
-      <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] items-start gap-4">
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="grid grid-cols-4 items-start gap-4">
+          <div className="grid grid-cols-2 2xl:grid-cols-4 items-start gap-4">
             <StatCard title="Level" value={bn(data.level)} icon="style" fitContent />
             <StatCard title="Streak" value={streakDays(data.streak)} icon="local_fire_department_f" fitContent />
             <StatCard

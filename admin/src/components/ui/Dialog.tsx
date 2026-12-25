@@ -4,6 +4,9 @@ import * as RadixDialog from "@radix-ui/react-dialog";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
+import { mayDiscard } from "@/lib/leaveGuard";
+
+import { Button } from "./Button";
 import { Icon } from "./Icon";
 
 type Props = {
@@ -13,13 +16,15 @@ type Props = {
   description?: string;
   /** More room, for a form with long lines of text. */
   wide?: boolean;
+  /** True while the form in it holds something typed. A click beside the window then asks before it is lost. */
+  changed?: boolean;
   children: ReactNode;
 };
 
 /** A window over the page for one task, such as inviting a member. */
-export function Dialog({ open, onClose, title, description, wide = false, children }: Props) {
+export function Dialog({ open, onClose, title, description, wide = false, changed = false, children }: Props) {
   return (
-    <RadixDialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+    <RadixDialog.Root open={open} onOpenChange={(next) => !next && mayDiscard(changed) && onClose()}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
         <RadixDialog.Content
@@ -48,7 +53,34 @@ export function Dialog({ open, onClose, title, description, wide = false, childr
   );
 }
 
+type ConfirmProps = {
+  title: string;
+  /** What happens, in one or two sentences. */
+  children: ReactNode;
+  confirm: string;
+  busy?: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+};
+
+/** Asks once more before something that players notice or that loses work. */
+export function ConfirmDialog({ title, children, confirm, busy = false, onClose, onConfirm }: ConfirmProps) {
+  return (
+    <Dialog open onClose={onClose} title={title}>
+      <p className="text-sm leading-5 text-ink-2">{children}</p>
+      <DialogActions>
+        <Button variant="secondary" disabled={busy} onClick={onClose}>
+          Cancel
+        </Button>
+        <Button variant="danger" busy={busy} onClick={onConfirm}>
+          {confirm}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 /** The row of buttons at the bottom of a dialog. */
 export function DialogActions({ children }: { children: ReactNode }) {
-  return <div className="mt-6 flex justify-end gap-3">{children}</div>;
+  return <div className="mt-6 flex flex-wrap justify-end gap-3">{children}</div>;
 }

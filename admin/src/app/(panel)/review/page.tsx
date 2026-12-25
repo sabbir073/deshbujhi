@@ -59,8 +59,8 @@ export default function ReviewPage() {
       {selected === null ? (
         <Card className="text-sm text-ink-2">Every question has been checked. New ones show here when an editor sends them.</Card>
       ) : (
-        <div className="grid grid-cols-[380px_minmax(0,1fr)] items-start gap-5">
-          <ul className="flex max-h-[calc(100vh-190px)] flex-col gap-2.5 overflow-y-auto pr-1">
+        <div className="grid grid-cols-1 xl:grid-cols-[380px_minmax(0,1fr)] items-start gap-5">
+          <ul className="flex max-h-[250px] xl:max-h-[calc(100vh-190px)] flex-col gap-2.5 overflow-y-auto pr-1">
             {items.map((item) => (
               <li key={item.id}>
                 <button

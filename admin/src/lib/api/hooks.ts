@@ -3,10 +3,13 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, ApiError, unwrap } from "./client";
-import type { AppSettings, Permission, Role } from "./client";
+import { setSessionEnded } from "../sessionEnded";
+import type { AppSettings, Permission, Role, Session } from "./client";
+
+export const sessionKey = ["session"] as const;
 
 const keys = {
-  session: ["session"] as const,
+  session: sessionKey,
   twoStepSetup: ["two-step-setup"] as const,
   counts: ["counts"] as const,
   overview: ["overview"] as const,
@@ -19,13 +22,22 @@ const MINUTE = 60_000;
 
 /** The signed-in member. Null when nobody is signed in. */
 export function useSession() {
+  const client = useQueryClient();
   return useQuery({
     queryKey: keys.session,
     queryFn: async () => {
       try {
-        return await unwrap(api.GET("/admin/v1/auth/session"));
+        const session = await unwrap(api.GET("/admin/v1/auth/session"));
+        setSessionEnded(false);
+        return session;
       } catch (error) {
-        if (error instanceof ApiError && error.status === 401) return null;
+        if (error instanceof ApiError && error.status === 401) {
+          // A session that ends while the panel is open leaves the page, and what is typed on it, in place.
+          const before = client.getQueryData<Session | null>(keys.session);
+          if (before?.step !== "done") return null;
+          setSessionEnded(true);
+          return before;
+        }
         throw error;
       }
     },
@@ -81,6 +93,7 @@ export function useSignOut() {
   return useMutation({
     mutationFn: () => unwrap(api.POST("/admin/v1/auth/logout")),
     onSettled: () => {
+      setSessionEnded(false);
       client.clear();
       client.setQueryData(keys.session, null);
     },

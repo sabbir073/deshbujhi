@@ -49,7 +49,7 @@ export function ReportedQuestions() {
       {queue.isPending && <PageLoading />}
       {queue.isError && <PageError error={queue.error} onRetry={() => queue.refetch()} />}
       {data && (
-        <div className="grid grid-cols-[520px_minmax(0,1fr)] items-start gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-[520px_minmax(0,1fr)] items-start gap-4">
           <Table>
             <thead>
               <tr>

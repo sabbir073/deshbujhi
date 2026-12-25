@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { PageError, PageLoading } from "@/components/shell/PageState";
 import { Sidebar } from "@/components/shell/Sidebar";
+import { SessionEnded } from "@/components/shell/SessionEnded";
 import { TopBar } from "@/components/shell/TopBar";
 import { useSession } from "@/lib/api/hooks";
 
@@ -34,6 +35,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar member={session.data.member} />
+        <SessionEnded />
         <main className="flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-[1196px] flex-col gap-5 px-8 py-7">{children}</div>
         </main>

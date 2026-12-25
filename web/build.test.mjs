@@ -54,9 +54,24 @@ test("the delete page offers Google sign-in only when a client ID is set", async
   const entry = pages.find((candidate) => candidate.slug === "delete-account");
   const without = page(await loadSite({}), entry, "en");
   assert.doesNotMatch(without, /accounts\.google\.com/);
+  assert.match(without, /two ways/);
+  assert.doesNotMatch(without, /On this page|\b3\. By/);
+  assert.match(page(await loadSite({}), entry, "bn"), /দুটি উপায়[^]*২\. ইমেইল করে/);
   const withId = page(await loadSite({ GOOGLE_CLIENT_ID: "123.apps.googleusercontent.com" }), entry, "en");
+  assert.match(withId, /three ways[^]*2\. On this page[^]*3\. By e-mail/);
   assert.match(withId, /accounts\.google\.com\/gsi\/client/);
   assert.match(withId, /data-client-id="123\.apps\.googleusercontent\.com"/);
+});
+
+test("a shared page shows its own name, address and a picture that exists", async () => {
+  const site = await loadSite({ SITE_URL: "https://example.org/" });
+  const html = page(site, pages.find((entry) => entry.slug === "terms"), "en");
+  assert.match(html, /og:url" content="https:\/\/example\.org\/en\/terms\/"/);
+  assert.match(html, /og:locale" content="en_US"/);
+  assert.match(html, /hreflang="x-default" href="https:\/\/example\.org\/terms\/"/);
+  assert.match(html, /<a href="\/en\/terms\/" aria-current="page">/);
+  assert.match(html, /og:image" content="https:\/\/example\.org\/share\.jpg"/);
+  assert.ok(existsSync(new URL("./static/share.jpg", import.meta.url)));
 });
 
 // The website is also built where the source of the app is not, such as on the server.

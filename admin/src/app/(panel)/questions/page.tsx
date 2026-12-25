@@ -28,7 +28,7 @@ type Chosen = Omit<QuestionFilters, "search" | "page">;
 const statuses = Object.keys(questionStatusBadges) as QuestionStatus[];
 
 function QuestionsList() {
-  // A link from a level or a special day opens the list narrowed to it.
+  // A link from a level, a special day, an office or the search at the top opens the list narrowed to it.
   const params = useSearchParams();
   const fromLink = Number(params.get("level"));
   const [filters, setFilters] = useState<Chosen>({
@@ -36,10 +36,10 @@ function QuestionsList() {
     event: params.get("event"),
     type: null,
     status: null,
-    office: null,
+    office: params.get("office"),
     areaNote: false,
   });
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped] = useState(params.get("search") ?? "");
   const [page, setPage] = useState(0);
   const search = useDebounced(typed.trim());
 
@@ -158,7 +158,7 @@ function QuestionsList() {
       {questions.isError && <PageError error={questions.error} onRetry={() => questions.refetch()} />}
       {data && (
         <>
-          <Table>
+          <Table wide>
             <thead>
               <tr>
                 <Th>Question</Th>
@@ -235,11 +235,16 @@ function QuestionsList() {
   );
 }
 
+/** Starts the list again when a link leads here from the same page. */
+function QuestionsFromAddress() {
+  return <QuestionsList key={useSearchParams().toString()} />;
+}
+
 export default function QuestionsPage() {
   // The list reads the address, which Next asks to be done inside a Suspense boundary.
   return (
     <Suspense fallback={<PageLoading />}>
-      <QuestionsList />
+      <QuestionsFromAddress />
     </Suspense>
   );
 }

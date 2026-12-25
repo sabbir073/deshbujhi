@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import type { QuestionInput } from "@/lib/api/questions";
-import { MAX_PAIRS } from "@/lib/questions";
+import { MAX_PAIRS, MIN_PAIRS } from "@/lib/questions";
 
 type Pair = QuestionInput["pairs"][number];
 
@@ -43,7 +43,7 @@ export function PairsEditor({ pairs, onChange, disabled }: Props) {
             onChange={(event) => set(index, { right_bn: event.target.value })}
             className={box}
           />
-          {!disabled && pairs.length > 1 && (
+          {!disabled && pairs.length > MIN_PAIRS && (
             <button
               type="button"
               aria-label={`Remove pair ${index + 1}`}

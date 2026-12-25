@@ -5,19 +5,24 @@ import type { FormEvent } from "react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card, CardTitle } from "@/components/ui/Card";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { Switch } from "@/components/ui/Switch";
 import { useSaveOffice } from "@/lib/api/offices";
 import type { Office, OfficeInput } from "@/lib/api/offices";
+import { useLeaveGuard } from "@/lib/leaveGuard";
 import { errorMessage } from "@/lib/messages";
-import { areaLabels, emptyOffice, linesToText, officeLimits, rarityLabels, textToLines } from "@/lib/offices";
+import { numberText, wholeNumber } from "@/lib/settings";
+import { areaLabels, emptyOffice, linesToText, officeChanged, officeLimits, officeProblem, rarityLabels, textToLines } from "@/lib/offices";
 
 type Props = {
   /** The office to change, or null to add a new one. */
   office: Office | null;
   readOnly: boolean;
+  /** True right after a new office was added, when the form starts again under its key. */
+  justAdded?: boolean;
   /** Called with the key of the office once it is saved. */
   onSaved: (key: string) => void;
 };
@@ -28,10 +33,13 @@ type LinesField = {
 }[keyof OfficeInput];
 
 /** Everything an office card says, for one office. */
-export function OfficeForm({ office, readOnly, onSaved }: Props) {
+export function OfficeForm({ office, readOnly, justAdded = false, onSaved }: Props) {
   const [input, setInput] = useState<OfficeInput>(office ?? emptyOffice);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(justAdded);
   const save = useSaveOffice(office?.key ?? null);
+  const changed = officeChanged(input, office);
+  const problem = officeProblem(input);
+  useLeaveGuard(!readOnly && changed);
 
   function set<Name extends keyof OfficeInput>(name: Name, value: OfficeInput[Name]) {
     setInput((current) => ({ ...current, [name]: value }));
@@ -42,6 +50,7 @@ export function OfficeForm({ office, readOnly, onSaved }: Props) {
     event.preventDefault();
     save.mutate(input, {
       onSuccess: (stored) => {
+        setInput(stored);
         setSaved(true);
         onSaved(stored.key);
       },
@@ -65,7 +74,7 @@ export function OfficeForm({ office, readOnly, onSaved }: Props) {
   return (
     <Card className="min-w-0 flex-1">
       <form onSubmit={submit} className="flex flex-col gap-3.5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="truncate">
             <span lang="bn">{input.name_bn || "New office"}</span>
           </CardTitle>
@@ -205,8 +214,8 @@ export function OfficeForm({ office, readOnly, onSaved }: Props) {
             type="number"
             min={1}
             required
-            value={input.level_number}
-            onChange={(event) => set("level_number", Number(event.target.value))}
+            value={numberText(input.level_number)}
+            onChange={(event) => set("level_number", wholeNumber(event.target.value))}
             disabled={readOnly}
           />
           <SelectField
@@ -232,13 +241,19 @@ export function OfficeForm({ office, readOnly, onSaved }: Props) {
           </label>
         </div>
 
+        {changed && problem && <p className="text-[13px] leading-[18px] text-ink-2">{problem}</p>}
         {save.isError && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
         {saved && <Notice tone="success">Saved. Players see the change the next time the app loads its offices.</Notice>}
 
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-xs text-ink-3">Unlocks when a player passes level {input.level_number || 1}.</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="mr-auto text-xs text-ink-3">Unlocks when a player passes level {input.level_number || 1}.</p>
+          {office && (
+            <ButtonLink variant="ghost" href={`/questions?office=${encodeURIComponent(office.key)}`}>
+              Its questions
+            </ButtonLink>
+          )}
           {!readOnly && (
-            <Button type="submit" icon="check" busy={save.isPending}>
+            <Button type="submit" icon="check" busy={save.isPending} disabled={!changed || problem !== undefined}>
               Save
             </Button>
           )}

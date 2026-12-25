@@ -99,10 +99,11 @@ export default function DailyPlannerPage() {
       {plan.isPending && <PageLoading />}
       {plan.isError && <PageError error={plan.error} onRetry={() => plan.refetch()} />}
       {autoFill.isError && <Notice tone="danger">{errorMessage(autoFill.error)}</Notice>}
+      {autoFill.isSuccess && !save.isPending && <Notice tone="success">The empty places of the next 7 days are filled where enough approved questions were left.</Notice>}
       {save.isError && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
       {data && open && (
         <>
-          <div className="grid grid-cols-7 gap-3">
+          <div className="grid grid-cols-4 gap-3 xl:grid-cols-7">
             {days.map((day) => {
               const status = dayStatus(day, size);
               const isOpen = day.day === open.day;
@@ -130,7 +131,7 @@ export default function DailyPlannerPage() {
             })}
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_420px] items-start gap-4">
+          <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_420px] items-start gap-4">
             <Table>
               <thead>
                 <tr>
@@ -139,7 +140,9 @@ export default function DailyPlannerPage() {
                   </Th>
                   <Th className="w-[72px]">Level</Th>
                   <Th className="w-[112px]">Correct rate</Th>
-                  <Th className="w-[56px]" />
+                  <Th className="w-[56px]">
+                    <span className="sr-only">Actions</span>
+                  </Th>
                 </tr>
               </thead>
               <tbody>
@@ -162,7 +165,7 @@ export default function DailyPlannerPage() {
                               open.questions.filter((kept) => kept.id !== question.id).map((kept) => kept.id),
                             )
                           }
-                          className="flex size-[18px] items-center justify-center text-ink-2 hover:text-danger-strong disabled:opacity-60"
+                          className="-m-1.5 flex size-[30px] items-center justify-center text-ink-2 hover:text-danger-strong disabled:opacity-60"
                         >
                           <Icon name="close" />
                         </button>

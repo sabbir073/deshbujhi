@@ -462,9 +462,10 @@ function deleteAccount(site, lang) {
   <noscript><p>${bn ? "এই বোতামের জন্য জাভাস্ক্রিপ্ট দরকার। নিচের ইমেইলেও অনুরোধ করতে পারেন।" : "This button needs JavaScript. You can also ask by e-mail below."}</p></noscript>
 </div>`
     : "";
+  // Without Google sign-in this page cannot delete anything itself, so it does not say it can.
   if (bn) {
     return `<h1>অ্যাকাউন্ট মুছুন</h1>
-<p>আপনি যেকোনো সময় আপনার দেশ বুঝি অ্যাকাউন্ট ও তার সব তথ্য মুছতে পারেন। তিনটি উপায় আছে।</p>
+<p>আপনি যেকোনো সময় আপনার দেশ বুঝি অ্যাকাউন্ট ও তার সব তথ্য মুছতে পারেন। ${withGoogle ? "তিনটি" : "দুটি"} উপায় আছে।</p>
 
 <h2>১. অ্যাপ থেকে</h2>
 <ol>
@@ -473,12 +474,12 @@ function deleteAccount(site, lang) {
   <li><strong>অ্যাকাউন্ট মুছুন</strong> চাপুন এবং নিশ্চিত করুন।</li>
 </ol>
 
-<h2>২. এই পাতা থেকে</h2>
+${withGoogle ? `<h2>২. এই পাতা থেকে</h2>
 <p>অ্যাপটি আর না থাকলে এখান থেকেই মুছতে পারেন।</p>
 ${google}
-<p>অতিথি হিসেবে খেলে থাকলে আপনার অ্যাকাউন্ট শুধু সেই ফোনের অ্যাপের সাথে যুক্ত। অ্যাপ থেকে মুছুন, অথবা অ্যাপ আনইনস্টল করুন: ১৮০ দিন না খুললে অতিথি অ্যাকাউন্ট নিজে থেকেই মুছে যায়।</p>
+` : ""}<p>অতিথি হিসেবে খেলে থাকলে আপনার অ্যাকাউন্ট শুধু সেই ফোনের অ্যাপের সাথে যুক্ত। অ্যাপ থেকে মুছুন, অথবা অ্যাপ আনইনস্টল করুন: ১৮০ দিন না খুললে অতিথি অ্যাকাউন্ট নিজে থেকেই মুছে যায়।</p>
 
-<h2>৩. ইমেইল করে</h2>
+<h2>${withGoogle ? "৩" : "২"}. ইমেইল করে</h2>
 <p>${mail(site)} ঠিকানায় আপনার ইউজারনেম বা সাইন ইনের ইমেইল ঠিকানা লিখে পাঠান। আমরা ৭ দিনের মধ্যে মুছে দিয়ে আপনাকে জানাব।</p>
 
 <h2>কী মুছে যায়</h2>
@@ -494,7 +495,7 @@ ${google}
 <p>কোন প্রশ্নের কতগুলো উত্তর সঠিক হয়েছে, এমন মোট হিসাব থেকে যায়। এগুলো থেকে কাউকে চেনা যায় না।</p>`;
   }
   return `<h1>Delete account</h1>
-<p>You can delete your Desh Bujhi account and everything in it at any time. There are three ways.</p>
+<p>You can delete your Desh Bujhi account and everything in it at any time. There are ${withGoogle ? "three" : "two"} ways.</p>
 
 <h2>1. In the app</h2>
 <ol>
@@ -503,12 +504,12 @@ ${google}
   <li>Press <strong>Delete account</strong> and confirm.</li>
 </ol>
 
-<h2>2. On this page</h2>
+${withGoogle ? `<h2>2. On this page</h2>
 <p>If you no longer have the app, you can delete the account here.</p>
 ${google}
-<p>If you played as a guest, your account is tied only to the app on that phone. Delete it in the app, or uninstall the app: a guest account that is not opened for 180 days is deleted by itself.</p>
+` : ""}<p>If you played as a guest, your account is tied only to the app on that phone. Delete it in the app, or uninstall the app: a guest account that is not opened for 180 days is deleted by itself.</p>
 
-<h2>3. By e-mail</h2>
+<h2>${withGoogle ? 3 : 2}. By e-mail</h2>
 <p>Write to ${mail(site)} with your username or the e-mail address you sign in with. We delete the account within 7 days and tell you.</p>
 
 <h2>What is deleted</h2>
