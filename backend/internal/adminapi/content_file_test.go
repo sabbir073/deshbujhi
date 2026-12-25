@@ -159,3 +159,97 @@ func TestContentOffices(t *testing.T) {
 	}
 	t.Logf("%d offices saved, %d questions linked", len(list.Items), want)
 }
+
+// TestContentUpdate loads the levels as they were (CONTENT_OLD), runs a wording update
+// from content/updates (CONTENT_UPDATE) twice, and checks that every question then reads
+// as it does in content/levels, with the same answers.
+func TestContentUpdate(t *testing.T) {
+	oldDir, update, dir := os.Getenv("CONTENT_OLD"), os.Getenv("CONTENT_UPDATE"), os.Getenv("CONTENT_DIR")
+	if oldDir == "" || update == "" || dir == "" {
+		t.Skip("CONTENT_OLD, CONTENT_UPDATE or CONTENT_DIR is not set")
+	}
+	ctx := context.Background()
+	env := newTestEnv(t, Options{})
+	env.addMember(t, "editor", "editor")
+	editor := env.signIn(t, "editor")
+	levels, err := filepath.Glob(filepath.Join(oldDir, "[0-9][0-9]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range levels {
+		level := LevelInput{TitleBn: "লেভেল", TitleEn: "Level", Difficulty: 1, Topic: Mixed}
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/levels", level), http.StatusCreated, "")
+	}
+	for _, level := range levels {
+		sources, err := os.ReadFile(filepath.Join(level, "sources.sql"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		env.exec(t, string(sources))
+		questions, err := os.ReadFile(filepath.Join(level, "questions.csv"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var upload QuestionImport
+		res := editor.upload(t, "/admin/v1/question-imports", "questions.csv", questions)
+		expect(t, res, http.StatusCreated, "")
+		res.decode(t, &upload)
+		if len(upload.Problems) > 0 {
+			t.Fatalf("level %s: %+v", filepath.Base(level), upload.Problems[0])
+		}
+		expect(t, editor.do(t, http.MethodPost, "/admin/v1/question-imports/"+upload.Id.String()+"/commit", nil), http.StatusOK, "")
+	}
+	sql, err := os.ReadFile(update)
+	if err != nil {
+		t.Fatal(err)
+	}
+	env.exec(t, string(sql))
+	env.exec(t, string(sql))
+
+	checked := 0
+	for _, level := range levels {
+		raw, err := os.ReadFile(filepath.Join(dir, "levels", filepath.Base(level), "questions.csv"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows, err := csv.NewReader(strings.NewReader(string(raw))).ReadAll()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, row := range rows[1:] {
+			var explanation string
+			var items, correct int
+			err := env.db.QueryRow(ctx, `
+				SELECT q.explanation_bn,
+				       (SELECT count(*) FROM question_items i WHERE i.question_id = q.id),
+				       (SELECT count(*) FROM question_items i WHERE i.question_id = q.id AND i.is_correct)
+				FROM questions q JOIN levels l ON l.id = q.level_id
+				WHERE l.number = $1 AND q.prompt_bn = $2`, row[0], row[2]).Scan(&explanation, &items, &correct)
+			if err != nil {
+				t.Fatalf("level %s: %q not found: %v", row[0], row[2], err)
+			}
+			if explanation != row[10] {
+				t.Errorf("level %s: %q explains %q, want %q", row[0], row[2], explanation, row[10])
+			}
+			for _, option := range row[3:9] {
+				if option == "" || row[1] == "true_false" {
+					continue
+				}
+				left := option
+				if row[1] == "match" {
+					left, _, _ = strings.Cut(option, "=")
+				}
+				var found int
+				if err := env.db.QueryRow(ctx, `
+					SELECT count(*) FROM question_items i JOIN questions q ON q.id = i.question_id
+					JOIN levels l ON l.id = q.level_id
+					WHERE l.number = $1 AND q.prompt_bn = $2 AND i.text_bn = $3`,
+					row[0], row[2], strings.TrimSpace(left)).Scan(&found); err != nil || found == 0 {
+					t.Errorf("level %s: %q has no option %q", row[0], row[2], left)
+				}
+			}
+			checked++
+		}
+	}
+	t.Logf("%d questions read as they do in content/levels", checked)
+}
