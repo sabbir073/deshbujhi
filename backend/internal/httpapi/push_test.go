@@ -136,14 +136,9 @@ func TestPushDelivery(t *testing.T) {
 	ctx := context.Background()
 	sender := &fakeSender{}
 	delivery := env.delivery(sender)
-	// Start at nine in the morning in Dhaka, so that the evening streak warning
-	// does not join the pushes below on whatever hour the test happens to run.
-	now := env.clock.Now().UTC()
-	morning := time.Date(now.Year(), now.Month(), now.Day(), 3, 0, 0, 0, time.UTC)
-	if !morning.After(now) {
-		morning = morning.Add(24 * time.Hour)
-	}
-	env.clock.Advance(morning.Sub(now))
+	// A Tuesday noon in Dhaka. The streak warning of the evening and the league result of a
+	// Sunday morning are pushes too, so by the real clock the counts below were off at such hours.
+	env.clock.now = time.Date(2026, 3, 10, 6, 0, 0, 0, time.UTC)
 
 	env.phone(t, "phone-a")
 	env.phone(t, "phone-b")
