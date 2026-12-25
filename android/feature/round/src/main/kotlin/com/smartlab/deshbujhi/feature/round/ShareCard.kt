@@ -22,7 +22,7 @@ internal data class ShareCardContent(
 
 /** The postcard as it is shown and shared. The caller sets its size. */
 @Composable
-internal fun ShareCard(content: ShareCardContent, modifier: Modifier = Modifier) {
+internal fun ShareCard(content: ShareCardContent, modifier: Modifier = Modifier, landing: Boolean = false) {
     Postcard(
         text = PostcardText(
             title = content.title.ifBlank { stringResource(R.string.levelup_fallback_title) },
@@ -36,5 +36,6 @@ internal fun ShareCard(content: ShareCardContent, modifier: Modifier = Modifier)
         avatar = content.avatar,
         modifier = modifier,
         level = content.levelNumber.coerceAtLeast(1),
+        landing = landing,
     )
 }

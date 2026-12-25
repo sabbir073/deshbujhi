@@ -1,5 +1,7 @@
 package com.smartlab.deshbujhi.feature.round
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,6 +56,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.AnswerTile
 import com.smartlab.deshbujhi.core.designsystem.component.AnswerTileState
 import com.smartlab.deshbujhi.core.designsystem.component.answerTextColor
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.rememberTick
+import com.smartlab.deshbujhi.core.designsystem.settleWhen
 import com.smartlab.deshbujhi.core.model.AnswerItem
 import com.smartlab.deshbujhi.core.model.Question
 import com.smartlab.deshbujhi.core.model.QuestionType
@@ -62,6 +66,7 @@ private val TileGap = 10.dp
 private val OrderShape = RoundedCornerShape(22.dp)
 private val MatchShape = RoundedCornerShape(20.dp)
 private val TrueFalseCorner = 24.dp
+private const val FILL_MILLIS = 120
 
 // They stand on a white disc in both themes once picked, so they do not turn light in dark mode.
 private val TrueGreen = Color(0xFF08744A)
@@ -81,16 +86,30 @@ internal fun AnswerArea(
     onMoveStep: (Int, Int) -> Unit,
     onTapMatchItem: (String) -> Unit,
 ) {
-    when (question.type) {
-        QuestionType.MCQ, QuestionType.SCENARIO ->
-            ChoiceList(question.items, selected.firstOrNull(), enabled, onSelectOption)
+    val tick = rememberTick()
+    val select: (String) -> Unit = { id ->
+        tick()
+        onSelectOption(id)
+    }
+    // A new question starts fresh, so no tile fades over from the answer before it.
+    key(question.id) {
+        when (question.type) {
+            QuestionType.MCQ, QuestionType.SCENARIO ->
+                ChoiceList(question.items, selected.firstOrNull(), enabled, select)
 
-        QuestionType.TRUE_FALSE ->
-            TrueFalseRow(question.items, selected.firstOrNull(), enabled, onSelectOption)
+            QuestionType.TRUE_FALSE ->
+                TrueFalseRow(question.items, selected.firstOrNull(), enabled, select)
 
-        QuestionType.ORDER -> OrderList(question.items, selected, enabled, onMoveStep)
+            QuestionType.ORDER -> OrderList(question.items, selected, enabled) { from, to ->
+                tick()
+                onMoveStep(from, to)
+            }
 
-        QuestionType.MATCH -> MatchColumns(question, selected, pendingMatchItem, enabled, onTapMatchItem)
+            QuestionType.MATCH -> MatchColumns(question, selected, pendingMatchItem, enabled) { id ->
+                tick()
+                onTapMatchItem(id)
+            }
+        }
     }
 }
 
@@ -140,12 +159,18 @@ private fun TrueFalseRow(items: List<AnswerItem>, selectedId: String?, enabled: 
             val isSelected = item.id == selectedId
             // The server sends "true" first, so the first card carries the tick.
             val isTrue = index == 0
+            val fill by animateColorAsState(
+                if (isSelected) colors.primary else colors.surface,
+                tween(FILL_MILLIS),
+                label = "answer",
+            )
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
+                    .settleWhen(isSelected)
                     .clip(RoundedCornerShape(TrueFalseCorner))
-                    .background(if (isSelected) colors.primary else colors.surface)
+                    .background(fill)
                     .selectable(
                         selected = isSelected,
                         enabled = enabled,
@@ -243,7 +268,7 @@ private fun OrderList(items: List<AnswerItem>, selected: List<String>, enabled: 
                         contentDescription = null,
                         tint = if (dragging) colors.primary else colors.textTertiary,
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(48.dp)
                             .pointerInput(enabled) {
                                 if (!enabled) return@pointerInput
                                 detectDragGestures(
@@ -267,7 +292,7 @@ private fun OrderList(items: List<AnswerItem>, selected: List<String>, enabled: 
                                     }
                                 }
                             }
-                            .padding(8.dp),
+                            .padding(12.dp),
                     )
                 }
             }
@@ -305,6 +330,7 @@ private fun MatchColumns(
                     val pair = number?.let { pairColors[(it - 1) % pairColors.size] }
                     Row(
                         modifier = Modifier
+                            .settleWhen(waiting || number != null)
                             .fillMaxWidth()
                             .heightIn(min = 60.dp)
                             .clip(MatchShape)

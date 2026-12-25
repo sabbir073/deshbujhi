@@ -19,7 +19,10 @@
     <string name="round_submit_back">ফিরে দেখি</string>
 
     <string name="round_time_up_title">সময় শেষ!</string>
-    <string name="round_time_up_body">আপনার দেওয়া উত্তরগুলো জমা হয়ে গেছে।</string>
+    <string name="round_time_up_body">আপনার দেওয়া উত্তরগুলো জমা হচ্ছে।</string>
+    <string name="round_waiting_title">ইন্টারনেট নেই</string>
+    <string name="round_waiting_body">আপনার উত্তর ফোনে রাখা আছে। সংযোগ ফিরলেই নিজে থেকে জমা হবে। সময় শেষ হওয়ার আগে যেগুলো পৌঁছাবে, শুধু সেগুলোই গোনা হবে।</string>
+    <string name="round_waiting_retry">এখনই চেষ্টা করুন</string>
     <string name="round_see_result">ফলাফল দেখুন</string>
 
     <string name="round_leave_title">রাউন্ড ছেড়ে যাবেন?</string>
@@ -238,6 +241,7 @@
     <string name="mistakes_empty_body">যে প্রশ্নে ভুল করবেন, শেখার জন্য সেটি এখানে জমা থাকবে।</string>
     <string name="mistakes_empty_action">পরের রাউন্ড খেলুন</string>
     <string name="result_title">ফলাফল</string>
+    <string name="result_stars">৩টির মধ্যে %1$sটি তারা</string>
     <string name="round_loading_title">রাউন্ড %1$s</string>
     <string name="share_level_passed">লেভেল %1$s পাস</string>
     <string name="share_xp">%1$s এক্সপি</string>

@@ -19,7 +19,10 @@
     <string name="round_submit_back">Look again</string>
 
     <string name="round_time_up_title">Time is up!</string>
-    <string name="round_time_up_body">The answers you gave have been submitted.</string>
+    <string name="round_time_up_body">The answers you gave are being submitted.</string>
+    <string name="round_waiting_title">No internet</string>
+    <string name="round_waiting_body">Your answers are kept on this phone and go in by themselves once you are back online. Only answers that arrive before the time is up will count.</string>
+    <string name="round_waiting_retry">Try now</string>
     <string name="round_see_result">See the result</string>
 
     <string name="round_leave_title">Leave the round?</string>
@@ -238,6 +241,7 @@
     <string name="mistakes_empty_body">Any question you get wrong is kept here, so you can learn it.</string>
     <string name="mistakes_empty_action">Play the next round</string>
     <string name="result_title">Result</string>
+    <string name="result_stars">%1$s of 3 stars</string>
     <string name="round_loading_title">Round %1$s</string>
     <string name="share_level_passed">Level %1$s passed</string>
     <string name="share_xp">%1$s XP</string>

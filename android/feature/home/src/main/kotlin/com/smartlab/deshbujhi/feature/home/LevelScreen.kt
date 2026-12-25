@@ -54,6 +54,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.smartlab.deshbujhi.core.designsystem.CappedFontScale
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
@@ -117,24 +118,27 @@ fun LevelRoute(
 
     Box(modifier.fillMaxSize().background(DeshTheme.colors.canvas)) {
         when (val s = state) {
-            is LevelUiState.Ready -> LevelScene(
-                level = s.level,
-                runningRound = s.runningRound,
-                resetting = s.resetting,
-                onBack = onBack,
-                onReset = { confirmReset = true },
-                // A round that still runs goes on at once. A passed one offers a choice first:
-                // that round again, or the whole level.
-                onRoundClick = { round ->
-                    val minutesLeft = if (round.number == s.runningRound) viewModel.minutesLeft() else null
-                    when {
-                        minutesLeft != null -> onPlayRound(levelNumber, round.number, minutesLeft)
-                        round.status == RoundStatus.PASSED -> roundToReplay = round.number
-                        else -> roundToStart = round.number
-                    }
-                },
-                onNextLevelClick = { showNextLevel = true },
-            )
+            // Every word here stands on the painted scene.
+            is LevelUiState.Ready -> CappedFontScale {
+                LevelScene(
+                    level = s.level,
+                    runningRound = s.runningRound,
+                    resetting = s.resetting,
+                    onBack = onBack,
+                    onReset = { confirmReset = true },
+                    // A round that still runs goes on at once. A passed one offers a choice first:
+                    // that round again, or the whole level.
+                    onRoundClick = { round ->
+                        val minutesLeft = if (round.number == s.runningRound) viewModel.minutesLeft() else null
+                        when {
+                            minutesLeft != null -> onPlayRound(levelNumber, round.number, minutesLeft)
+                            round.status == RoundStatus.PASSED -> roundToReplay = round.number
+                            else -> roundToStart = round.number
+                        }
+                    },
+                    onNextLevelClick = { showNextLevel = true },
+                )
+            }
             else -> Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 DeshTopBar(
                     title = stringResource(R.string.home_level_number, localDigits(levelNumber)),

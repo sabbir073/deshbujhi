@@ -58,7 +58,7 @@ data class RunningRound(
 class RoundTimer @Inject internal constructor(
     @param:ApplicationContext private val app: Context,
     private val settings: AppSettingsRepository,
-) {
+) : OutsideClock {
     // On the main thread, so showing and hiding keep their order.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val notifications = NotificationManagerCompat.from(app)
@@ -69,13 +69,11 @@ class RoundTimer @Inject internal constructor(
     /** The round the player swiped the clock away in. It stays away until the next one. */
     private var dismissedIn: String? = null
 
-    /** A round started, or an answer in it changed. */
-    fun running(round: RunningRound) {
+    override fun running(round: RunningRound) {
         this.round = round
     }
 
-    /** The round was handed in. When the time ended it, the last notice still tells so. */
-    fun finished(timeUp: Boolean) {
+    override fun finished(timeUp: Boolean) {
         round = null
         if (!timeUp || onScreen) clear()
     }

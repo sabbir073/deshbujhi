@@ -12,6 +12,7 @@
     <string name="state_error_title">কিছু একটা ভুল হয়েছে</string>
     <string name="state_error_body">চিন্তা করবেন না, আপনার অগ্রগতি সেভ আছে। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="state_retry">আবার চেষ্টা করুন</string>
+    <string name="state_loading">লোড হচ্ছে</string>
     <string name="share_sheet_title">শেয়ার করুন</string>
     <string name="share_sheet_card">শেয়ারের ছবি</string>
     <string name="share_sheet_picture">ছবিসহ পাঠান</string>

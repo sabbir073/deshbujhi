@@ -426,7 +426,7 @@ private fun ColumnScope.PanelContent(state: MapUiState.Ready, onChoose: () -> Un
 @Composable
 private fun ChangeDistrict(onClick: () -> Unit) {
     Box(
-        Modifier.clip(Radius.full).clickable(role = Role.Button, onClick = onClick).heightIn(min = 40.dp).padding(horizontal = 6.dp),
+        Modifier.clip(Radius.full).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(stringResource(R.string.map_change_title), style = DeshTheme.typography.labelMedium, color = FullLight)

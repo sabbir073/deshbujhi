@@ -42,6 +42,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -57,8 +59,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.smartlab.deshbujhi.core.designsystem.CappedFontScale
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
@@ -79,6 +82,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.component.SkyDoyel
 import com.smartlab.deshbujhi.core.designsystem.component.pressScale
+import com.smartlab.deshbujhi.core.designsystem.hopAt
 import com.smartlab.deshbujhi.core.designsystem.lineOnBrand
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
@@ -435,8 +439,9 @@ private fun BoxScope.LevelScene(level: Level, allLevelsPassed: Boolean, onOpen: 
         // Where the sheet starts, in the units of the scene: the scene runs on 40dp under it.
         val sheet = (maxHeight - 40.dp) / unit
         val route = sheet - 60f
+        val opening = rememberHomeOpening()
         SceneCanvas(Modifier.fillMaxSize()) {
-            drawLiveLandscape(look, clock.longValue, sheet, landmark)
+            drawLiveLandscape(look, clock.longValue, sheet, landmark) { ring -> openingRing(ring, opening()) }
             drawRouteStep(coming, route, from = CURRENT_STOP)
             drawRouteStep(gold, route, to = CURRENT_STOP, drop = 30f)
             repeat(passed.coerceAtMost(STOPS_BEHIND.size)) {
@@ -445,7 +450,17 @@ private fun BoxScope.LevelScene(level: Level, allLevelsPassed: Boolean, onOpen: 
             repeat(ahead) { drawStop(StopState.Coming, Offset(STOPS_AHEAD[it], route), coming, palette.nearGround) }
             drawStop(StopState.Current, Offset(CURRENT_STOP, route), gold, palette.nearGround)
         }
-        val doyel = Modifier.offset(x = unit * (CURRENT_STOP - DOYEL / 2), y = unit * (route - DOYEL))
+        val doyel = Modifier
+            .offset(x = unit * (CURRENT_STOP - DOYEL / 2), y = unit * (route - DOYEL))
+            .graphicsLayer {
+                val back = 1f - openingWalk(opening())
+                val hop = hopAt(openingHop(opening()))
+                // The last stop lies lower, before the step of the route.
+                translationX = (unit * (STOPS_BEHIND[0] - CURRENT_STOP) * back).toPx()
+                translationY = (unit * (30f * back - hop.lift)).toPx()
+                scaleY = hop.stretch
+                transformOrigin = TransformOrigin(0.5f, 1f)
+            }
         if (allLevelsPassed) Mascot(MascotPose.Trophy, unit * DOYEL, doyel) else SkyDoyel(sky, unit * DOYEL, doyel)
     }
 }
@@ -635,14 +650,16 @@ private fun Shortcuts(shortcuts: List<Shortcut>) {
                         modifier = Modifier.size(25.dp),
                     )
                 }
-                Text(
-                    stringResource(shortcut.label),
-                    style = DeshTheme.typography.labelSmall,
-                    color = DeshTheme.colors.textPrimary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                CappedFontScale {
+                    Text(
+                        stringResource(shortcut.label),
+                        style = DeshTheme.typography.labelSmall,
+                        color = DeshTheme.colors.textPrimary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

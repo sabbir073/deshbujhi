@@ -24,11 +24,21 @@ class EventRepository @Inject internal constructor(
     private val api: PlayApi,
     private val clock: ServerClock,
 ) {
+    @Volatile
+    private var latest: Event? = null
+
+    /** The event the app last heard of, while it still runs. Asks nothing of the server. */
+    val running: Event? get() = latest?.takeIf { millisUntil(it.endsAtEpochMillis) > 0 }
+
     /** The event that runs today, or null on an ordinary day. */
-    suspend fun current(): Event? = try {
-        apiCall { api.event() }.toModel()
-    } catch (e: AppError.Server) {
-        if (e.code == ErrorCodes.NO_EVENT) null else throw e
+    suspend fun current(): Event? {
+        val event = try {
+            apiCall { api.event() }.toModel()
+        } catch (e: AppError.Server) {
+            if (e.code == ErrorCodes.NO_EVENT) null else throw e
+        }
+        latest = event
+        return event
     }
 
     /** Starts a try of the event quiz, or hands back the one whose timer is running. */

@@ -2,7 +2,10 @@ package com.smartlab.deshbujhi.feature.social
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.StartOffsetType
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -60,11 +63,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
+import com.smartlab.deshbujhi.core.designsystem.DeshMotion
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
@@ -80,6 +85,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.localGrouped
+import com.smartlab.deshbujhi.core.designsystem.motionOn
 import com.smartlab.deshbujhi.core.designsystem.onGold
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
@@ -270,7 +276,9 @@ private fun BoxScope.Kites(board: Leaderboard, onOpenPlayer: (String) -> Unit) {
             KitePlace(334f, first + 0.13f * step, 110f * size, Mint, Color.White),
         )
         top.forEachIndexed { index, leader ->
-            LeaderKite(leader, leader.displayName, leader.kiteValue(board.scope), places[index], unit, sky, onClick = { onOpenPlayer(leader.userId) })
+            key(leader.userId) {
+                LeaderKite(leader, leader.displayName, leader.kiteValue(board.scope), places[index], unit, sky, onClick = { onOpenPlayer(leader.userId) })
+            }
         }
         if (me != null && !low) {
             // The own kite climbs with the points, up to just under the third place.
@@ -294,24 +302,21 @@ private fun LeaderKite(
     onClick: (() -> Unit)?,
 ) {
     val label = stringResource(R.string.lb_rank_label, localDigits(leader.rank), "$name, $value")
-    // Each kite sways in its own time.
-    val sway by rememberInfiniteTransition(label = "kite").animateFloat(
-        initialValue = -SWAY,
-        targetValue = SWAY,
-        animationSpec = infiniteRepeatable(tween(SWAY_MILLIS + leader.rank * 300, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "sway",
-    )
+    val sway = rememberSway(leader.rank)
+    // A kite flies to its new place when the board changes.
+    val x by animateFloatAsState(place.x, tween(FLY_MILLIS, easing = DeshMotion.Ease), label = "x")
+    val y by animateFloatAsState(sky * place.y - place.width / 2 - 8f, tween(FLY_MILLIS, easing = DeshMotion.Ease), label = "height")
     val width = unit * place.width
     val slot = maxOf(width, unit * NAME_WIDTH)
     Column(
         modifier = Modifier
-            .offset(x = unit * place.x - slot / 2, y = unit * (sky * place.y - place.width / 2 - 8f))
+            .offset { IntOffset((unit * x - slot / 2).roundToPx(), (unit * y).roundToPx()) }
             .width(slot)
             .then(if (onClick != null) Modifier.clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick) else Modifier)
             .clearAndSetSemantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.graphicsLayer { rotationZ = sway }, contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.graphicsLayer { rotationZ = sway() }, contentAlignment = Alignment.TopCenter) {
             Kite(place.top, place.bottom, width)
             Avatar(AvatarArt.of(leader.avatar, leader.userId), width * KITE_FACE, Modifier.offset(y = width * (1 - KITE_FACE) / 2))
         }
@@ -332,6 +337,23 @@ private fun LeaderKite(
             Text(value, style = DeshTheme.typography.labelMedium, color = if (own) Ink else DeshTheme.colors.gold, maxLines = 1)
         }
     }
+}
+
+/** The tilt of a kite in the wind. Each one starts at another point of its way; without animations they hang straight. */
+@Composable
+private fun rememberSway(rank: Int): () -> Float {
+    if (!motionOn()) return { 0f }
+    val sway = rememberInfiniteTransition(label = "kite").animateFloat(
+        initialValue = -SWAY,
+        targetValue = SWAY,
+        animationSpec = infiniteRepeatable(
+            tween(SWAY_MILLIS, easing = FastOutSlowInEasing),
+            RepeatMode.Reverse,
+            StartOffset(rank * SWAY_PHASE_MILLIS % (2 * SWAY_MILLIS), StartOffsetType.FastForward),
+        ),
+        label = "sway",
+    )
+    return { sway.value }
 }
 
 @Composable
@@ -502,7 +524,9 @@ private const val NIGHT_CLOUD_ALPHA = 0.14f
 private const val KITE_FACE = 0.43f
 private const val NAME_WIDTH = 128f
 private const val SWAY = 3f
-private const val SWAY_MILLIS = 3400
+private const val SWAY_MILLIS = 4000
+private const val SWAY_PHASE_MILLIS = 1700
+private const val FLY_MILLIS = 600
 private val Coral = Color(0xFFF27660)
 private val Peach = Color(0xFFFF8A73)
 private val Mint = Color(0xFF5CDFB0)

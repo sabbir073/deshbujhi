@@ -2,6 +2,9 @@ package com.smartlab.deshbujhi.feature.round
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,14 +26,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
+import com.smartlab.deshbujhi.core.designsystem.DeshMotion
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.LocalGameSounds
@@ -57,6 +66,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.component.StarRow
 import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.motionOn
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
@@ -64,6 +74,7 @@ import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
 import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.LightGain
 import com.smartlab.deshbujhi.core.model.RoundResult
+import kotlinx.coroutines.launch
 
 @Composable
 fun ResultRoute(
@@ -199,12 +210,31 @@ private fun ResultContent(
         )
     }
 
-    // One sound for how the round went, when the score first shows.
-    val sounds = LocalGameSounds.current
-    LaunchedEffect(Unit) { if (verdict == Verdict.Passed) sounds?.right() else sounds?.wrong() }
-
     val dark = DeshTheme.colors.isDark
     val passed = verdict == Verdict.Passed
+
+    // The result is told once: a turned phone or the way back from the answers finds it as it ended.
+    var told by rememberSaveable(result.attemptId) { mutableStateOf(false) }
+    val telling = remember(result.attemptId) { !told } && motionOn()
+    val rise = remember { Animatable(if (telling && passed) 0f else 1f) }
+    val count = remember { Animatable(if (telling && passed) 0f else 1f) }
+    val tilt = remember { Animatable(0f) }
+    val sounds = LocalGameSounds.current
+    LaunchedEffect(result.attemptId) {
+        if (told) return@LaunchedEffect
+        told = true
+        if (!state.calm) {
+            if (passed) sounds?.right() else sounds?.wrong()
+        }
+        if (!telling) return@LaunchedEffect
+        if (passed) {
+            launch { rise.animateTo(1f, tween(RISE_MILLIS, easing = DeshMotion.Ease)) }
+            launch { count.animateTo(1f, tween(COUNT_MILLIS, easing = LinearEasing)) }
+        } else {
+            tilt.animateTo(TILT, tween(TILT_MILLIS, delayMillis = TILT_WAIT_MILLIS, easing = DeshMotion.Ease))
+            tilt.animateTo(0f, tween(TILT_MILLIS, easing = DeshMotion.Ease))
+        }
+    }
     // A pass is a new morning, whose light sky takes dark text. Anything else is still evening.
     val onSky = if (passed && !dark) Ink else Color.White
 
@@ -217,12 +247,18 @@ private fun ResultContent(
             ScoreScene(
                 palette = if (passed) ScenePalette.Dawn else ScenePalette.Dusk,
                 pose = when (verdict) {
-                    Verdict.Passed -> MascotPose.Cheer
+                    Verdict.Passed -> if (state.calm) MascotPose.Default else MascotPose.Cheer
                     Verdict.Close -> MascotPose.Think
                     Verdict.Failed -> MascotPose.Sad
                 },
                 level = result.levelNumber,
+                poseModifier = Modifier.graphicsLayer {
+                    rotationZ = tilt.value
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                },
+                sunBelow = { (1f - rise.value) * SUNRISE },
             )
+            if (telling && passed && !state.calm) ConfettiBurst(Modifier.fillMaxSize())
         },
         header = {
             ScoreHeader(
@@ -237,9 +273,11 @@ private fun ResultContent(
                     },
                 ),
                 score = score,
+                shownScore = { localDigits("${countedScore(result.correctCount, count.value)}/${result.total}") },
                 color = onSky,
                 onShare = { sharing = true },
                 stars = result.stars,
+                starsPop = telling && passed,
             )
         },
         footer = {
@@ -285,7 +323,13 @@ private fun ResultContent(
 
 /** The scene of a score: a sun as big as the score that stands on it, with the doyel in front. */
 @Composable
-internal fun BoxScope.ScoreScene(palette: ScenePalette, pose: MascotPose, level: Int? = null) {
+internal fun BoxScope.ScoreScene(
+    palette: ScenePalette,
+    pose: MascotPose,
+    level: Int? = null,
+    poseModifier: Modifier = Modifier,
+    sunBelow: () -> Float = { 0f },
+) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // The scene runs on 40dp under the sheet, and the sun stands in the middle of what is seen.
         val seen = (maxHeight - 40.dp) / (maxWidth / SCENE_WIDTH)
@@ -302,6 +346,8 @@ internal fun BoxScope.ScoreScene(palette: ScenePalette, pose: MascotPose, level:
                 palmX = 398f,
                 pose = pose,
                 poseSize = 124.dp,
+                poseModifier = poseModifier,
+                sunBelow = sunBelow,
             )
         }
     }
@@ -318,6 +364,9 @@ internal fun BoxScope.ScoreHeader(
     color: Color,
     stars: Int? = null,
     onShare: (() -> Unit)? = null,
+    /** What stands on the sun while the score counts up. Screen readers get [score] at once. */
+    shownScore: @Composable () -> String = { score },
+    starsPop: Boolean = false,
 ) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         DeshTopBar(title, onClose, closeLabel, close = true, contentColor = color) {
@@ -335,14 +384,27 @@ internal fun BoxScope.ScoreHeader(
                 textAlign = TextAlign.Center,
             )
         }
-        if (stars != null) StarRow(stars, starSize = 32.dp, earnedColor = color, emptyColor = color.copy(alpha = EMPTY_STAR_ALPHA))
+        if (stars != null) {
+            val description = stringResource(R.string.result_stars, localDigits(stars))
+            StarRow(
+                stars,
+                Modifier.semantics { contentDescription = description },
+                starSize = 32.dp,
+                earnedColor = color,
+                emptyColor = color.copy(alpha = EMPTY_STAR_ALPHA),
+                popping = starsPop,
+            )
+        }
     }
     // The score stands on the sun, whose middle is at the same share of the height.
     FittingText(
-        score,
+        shownScore(),
         DeshTheme.typography.score,
         Ink,
-        Modifier.align(BiasAlignment(0f, 2 * SCORE_SUN - 1)).padding(top = 12.dp, start = 60.dp, end = 60.dp).semantics { heading() },
+        Modifier.align(BiasAlignment(0f, 2 * SCORE_SUN - 1)).padding(top = 12.dp, start = 60.dp, end = 60.dp).clearAndSetSemantics {
+            contentDescription = score
+            heading()
+        },
         maxLines = 1,
         textAlign = TextAlign.Center,
     )
@@ -464,3 +526,9 @@ private const val RESULT_SCENE_SHARE = 0.68f
 private const val SCORE_SUN = 0.55f
 private const val SCORE_SUN_SIZE = 0.24f
 private const val EMPTY_STAR_ALPHA = 0.25f
+private const val SUNRISE = 90f
+private const val RISE_MILLIS = 700
+private const val COUNT_MILLIS = 500
+private const val TILT = -9f
+private const val TILT_MILLIS = 280
+private const val TILT_WAIT_MILLIS = 400

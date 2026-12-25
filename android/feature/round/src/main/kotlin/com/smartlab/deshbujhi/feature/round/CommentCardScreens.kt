@@ -25,9 +25,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -54,6 +57,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSegmentedTabs
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.motionOn
 import com.smartlab.deshbujhi.core.designsystem.share.LocalShareLinks
 import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.designsystem.share.canSaveToGallery
@@ -80,6 +84,10 @@ internal fun CommentRevealContent(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The card is stamped the first time it is seen, not on the way back from sharing it.
+    var stamped by rememberSaveable { mutableStateOf(false) }
+    val landing = remember { !stamped } && motionOn()
+    LaunchedEffect(Unit) { stamped = true }
     Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas).safeDrawingPadding()) {
         DeshTopBar(stringResource(R.string.comment_title), onClose, stringResource(R.string.comment_close), close = true)
         Column(
@@ -93,6 +101,7 @@ internal fun CommentRevealContent(
             ShareCard(
                 card,
                 Modifier.fillMaxWidth().height(560.dp),
+                landing = landing,
             )
             Text(
                 stringResource(R.string.comment_saved_hint),

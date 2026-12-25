@@ -12,6 +12,7 @@
     <string name="state_error_title">Something went wrong</string>
     <string name="state_error_body">Don\'t worry, your progress is saved. Please try again in a moment.</string>
     <string name="state_retry">Try again</string>
+    <string name="state_loading">Loading</string>
     <string name="share_sheet_title">Share</string>
     <string name="share_sheet_card">The picture to share</string>
     <string name="share_sheet_picture">Send with the picture</string>

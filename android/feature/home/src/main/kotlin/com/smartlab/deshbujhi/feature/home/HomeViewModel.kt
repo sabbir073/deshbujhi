@@ -2,13 +2,7 @@ package com.smartlab.deshbujhi.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.smartlab.deshbujhi.core.data.AnnouncementRepository
 import com.smartlab.deshbujhi.core.data.HomeData
-import com.smartlab.deshbujhi.core.data.HomeLoader
-import com.smartlab.deshbujhi.core.data.MapRepository
-import com.smartlab.deshbujhi.core.data.PlayRepository
-import com.smartlab.deshbujhi.core.data.ProfileRepository
-import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Daily
 import com.smartlab.deshbujhi.core.model.District
@@ -59,14 +53,10 @@ sealed interface HomeUiState {
 }
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(
-    private val session: SessionRepository,
-    private val play: PlayRepository,
-    private val home: HomeLoader,
-    private val announcements: AnnouncementRepository,
-    private val maps: MapRepository,
-    private val profile: ProfileRepository,
-) : ViewModel() {
+class HomeViewModel internal constructor(private val source: HomeSource) : ViewModel() {
+
+    @Inject
+    internal constructor(source: ServerHomeSource) : this(source as HomeSource)
 
     private val _state = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
@@ -77,20 +67,20 @@ class HomeViewModel @Inject constructor(
     private var fresh = false
 
     init {
-        home.takePrepared()?.let {
+        source.takePrepared()?.let {
             _state.value = stateOf(it, known = null)
             fresh = true
         }
         // The dot on the bell follows the inbox, wherever a message gets read.
         viewModelScope.launch {
-            announcements.inbox.collect { inbox ->
+            source.inbox.collect { inbox ->
                 _state.update { if (it is HomeUiState.Ready) it.copy(unreadMessages = (inbox?.unread ?: 0) > 0) else it }
             }
         }
     }
 
     /** The whole minutes left of the round the player left, or null once its time is over. */
-    fun minutesLeft(level: Int): Int? = play.runningMinutes(level)
+    fun minutesLeft(level: Int): Int? = source.runningMinutes(level)
 
     /** Loads the player and their level. Called every time the screen comes back into view. */
     fun load() {
@@ -110,7 +100,7 @@ class HomeViewModel @Inject constructor(
         if (_state.value !is HomeUiState.Ready) _state.value = HomeUiState.Loading
         val known = _state.value as? HomeUiState.Ready
         _state.value = try {
-            stateOf(home.load(), known)
+            stateOf(source.load(), known)
         } catch (e: AppError) {
             // Coming back to the app without a network is no reason to take the screen away.
             if (e is AppError.Offline && known != null) known else HomeUiState.Failed(offline = e is AppError.Offline)
@@ -123,21 +113,19 @@ class HomeViewModel @Inject constructor(
             player = data.player,
             level = level,
             allLevelsPassed = data.allLevelsPassed,
-            googleClientId = session.googleWebClientId,
+            googleClientId = source.googleClientId,
             daily = data.daily,
             event = data.event,
-            unreadMessages = (announcements.inbox.value?.unread ?: 0) > 0,
+            unreadMessages = (source.inbox.value?.unread ?: 0) > 0,
             light = known?.light,
-            runningRound = play.runningRound(level.number)?.roundNumber,
+            runningRound = source.runningRound(level.number),
         )
     }
 
     // Without its light the map card still opens the map.
     private suspend fun loadLight() {
         val light = try {
-            maps.map().mine?.let { mine ->
-                profile.districts().firstOrNull { it.id == mine.districtId }?.let { HomeLight(it, mine.state) }
-            }
+            source.light()
         } catch (_: AppError) {
             null
         }
@@ -147,7 +135,7 @@ class HomeViewModel @Inject constructor(
     // The bell works without its dot, so a failure here is silent.
     private suspend fun loadInbox() {
         try {
-            announcements.refresh()
+            source.refreshInbox()
         } catch (_: AppError) {
         }
     }

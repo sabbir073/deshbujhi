@@ -24,12 +24,20 @@ data class HomeData(
 
 /** Loads the home screen. The opening screen does it ahead, so home stands ready when it opens. */
 @Singleton
-class HomeLoader @Inject internal constructor(
-    private val session: SessionRepository,
-    private val play: PlayRepository,
-    private val dailyChallenge: DailyRepository,
-    private val events: EventRepository,
+class HomeLoader internal constructor(
+    private val signIn: suspend () -> Player,
+    private val level: suspend (Int) -> Level,
+    private val event: suspend () -> Event?,
+    private val daily: suspend () -> Daily?,
 ) {
+    @Inject
+    internal constructor(
+        session: SessionRepository,
+        play: PlayRepository,
+        dailyChallenge: DailyRepository,
+        events: EventRepository,
+    ) : this(session::ensureSignedIn, play::level, events::current, dailyChallenge::today)
+
     @Volatile
     private var prepared: HomeData? = null
 
@@ -46,26 +54,26 @@ class HomeLoader @Inject internal constructor(
     fun takePrepared(): HomeData? = prepared.also { prepared = null }
 
     suspend fun load(onProgress: (Float) -> Unit = {}): HomeData {
-        val player = session.ensureSignedIn()
+        val player = signIn()
         onProgress(SIGNED_IN)
         val (level, allPassed) = levelOf(player)
         onProgress(LEVEL_LOADED)
         // The cards come together with the level, so nothing moves under the finger of the player.
         return coroutineScope {
-            val event = async { orNull { events.current() } }
-            val daily = async { orNull { dailyChallenge.today() } }
+            val event = async { orNull { event() } }
+            val daily = async { orNull { daily() } }
             HomeData(player, level, allPassed, event.await(), daily.await())
         }.also { onProgress(1f) }
     }
 
     private suspend fun levelOf(player: Player): Pair<Level?, Boolean> =
         try {
-            play.level(player.currentLevel) to false
+            level(player.currentLevel) to false
         } catch (e: AppError.Server) {
             when {
                 e.code != ErrorCodes.LEVEL_COMING_SOON -> throw e
                 player.currentLevel <= 1 -> null to false
-                else -> play.level(player.currentLevel - 1) to true
+                else -> level(player.currentLevel - 1) to true
             }
         }
 

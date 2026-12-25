@@ -1,5 +1,6 @@
 package com.smartlab.deshbujhi
 
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -16,6 +18,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.component.CloudCurtain
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.AnnouncementAction
@@ -205,7 +208,7 @@ fun DeshBujhiNavigation(
     onLinkOpened: () -> Unit,
     track: (name: String, props: Map<String, String>) -> Unit,
     onChangeLanguage: (language: String) -> Unit,
-    onHomeReached: () -> Unit,
+    onHomeAfterRound: () -> Unit,
 ) {
     val backStack = rememberNavBackStack(Splash)
 
@@ -227,8 +230,11 @@ fun DeshBujhiNavigation(
 
     // A link waits until the player is past the start screens, then opens over the home screen.
     val atHome = backStack.any { it is Home }
-    LaunchedEffect(atHome) {
-        if (atHome) onHomeReached()
+    var played by rememberSaveable { mutableStateOf(false) }
+    val current = backStack.lastOrNull()
+    LaunchedEffect(current) {
+        if (current is Result) played = true
+        if (current is Home && played) onHomeAfterRound()
     }
     LaunchedEffect(link, atHome) {
         if (link == null || !atHome) return@LaunchedEffect
@@ -272,8 +278,12 @@ fun DeshBujhiNavigation(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
+        modifier = Modifier.background(DeshTheme.colors.canvas),
+        transitionSpec = { screenChange(forward = true) },
+        popTransitionSpec = { screenChange(forward = false) },
+        predictivePopTransitionSpec = { screenChange(forward = false) },
         entryProvider = entryProvider {
-            entry<Splash> {
+            entry<Splash>(metadata = mapOf(STAYS_STILL to true)) {
                 SplashRoute(onDone = { onboarded -> backStack.replaceTop(if (onboarded) Home else Onboarding) })
             }
             entry<Onboarding> {

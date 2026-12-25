@@ -1,7 +1,12 @@
 package com.smartlab.deshbujhi.feature.round
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,19 +28,25 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -45,17 +56,25 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.smartlab.deshbujhi.core.designsystem.CappedFontScale
+import com.smartlab.deshbujhi.core.designsystem.DeshMotion
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.HOP_MILLIS
 import com.smartlab.deshbujhi.core.designsystem.Ink
+import com.smartlab.deshbujhi.core.designsystem.LANDING_MILLIS
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.LightStatusBarIcons
 import com.smartlab.deshbujhi.core.designsystem.component.Mascot
 import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
+import com.smartlab.deshbujhi.core.designsystem.hopAt
 import com.smartlab.deshbujhi.core.designsystem.lineOnBrand
 import com.smartlab.deshbujhi.core.designsystem.localDigits
+import com.smartlab.deshbujhi.core.designsystem.motionOn
+import com.smartlab.deshbujhi.core.designsystem.rememberTick
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
@@ -64,6 +83,7 @@ import com.smartlab.deshbujhi.core.designsystem.scene.drawLandscape
 import com.smartlab.deshbujhi.core.designsystem.scene.drawRouteStep
 import com.smartlab.deshbujhi.core.designsystem.scene.drawStop
 import com.smartlab.deshbujhi.core.designsystem.scene.rememberLandmark
+import kotlinx.coroutines.launch
 
 /** The clock of a quiz: how much is left, and from when on the sky turns red. */
 @Immutable
@@ -99,7 +119,9 @@ internal fun QuizPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val canvas = DeshTheme.colors.canvas
-    val scroll = rememberScrollState()
+    // Every question starts at its top.
+    val scroll = rememberSaveable(route.index, saver = ScrollState.Saver) { ScrollState(0) }
+    val arrival = rememberArrival(route.index)
     LightStatusBarIcons()
     BoxWithConstraints(modifier.fillMaxSize().background(canvas)) {
         val statusBar = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
@@ -110,8 +132,10 @@ internal fun QuizPage(
             QuizScene(level, route, clock, unit, sheetTop = header)
         }
         Column(Modifier.fillMaxWidth().height(header).padding(top = statusBar)) {
-            DeshTopBar(title, onClose, closeLabel, Modifier.height(48.dp), close = true, contentColor = Color.White)
-            if (clock != null) ClockText(clock, alarmNote, compact = below < HEADER_FULL)
+            CappedFontScale {
+                DeshTopBar(title, onClose, closeLabel, Modifier.height(48.dp), close = true, contentColor = Color.White)
+                if (clock != null) ClockText(clock, alarmNote, compact = below < HEADER_FULL)
+            }
         }
         if (onGoTo != null) StopButtons(route, onGoTo, Modifier.offset(y = header - STOPS_ABOVE_SHEET))
 
@@ -123,7 +147,11 @@ internal fun QuizPage(
                     .clip(Radius.sheet)
                     .background(canvas)
                     .verticalScroll(scroll)
-                    .padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 16.dp),
+                    .padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 16.dp)
+                    .graphicsLayer {
+                        alpha = arrival.progress.value
+                        translationX = arrival.side * SLIDE.toPx() * (1f - arrival.progress.value)
+                    },
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 content = content,
             )
@@ -145,17 +173,53 @@ internal fun QuizPage(
     }
 }
 
+/** How far a new question has come in, and from which side. */
+private class Arrival(val side: Int, val progress: Animatable<Float, AnimationVector1D>)
+
+/** A question slides in from the side the player walks to. The first one is simply there. */
+@Composable
+private fun rememberArrival(index: Int): Arrival {
+    val motion = motionOn()
+    val last = remember { intArrayOf(index) }
+    val arrival = remember(index) {
+        val moved = index != last[0]
+        Arrival(if (index < last[0]) -1 else 1, Animatable(if (moved && motion) 0f else 1f)).also { last[0] = index }
+    }
+    LaunchedEffect(arrival) { arrival.progress.animateTo(1f, tween(SLIDE_MILLIS, easing = DeshMotion.Ease)) }
+    return arrival
+}
+
 @Composable
 private fun ClockText(clock: QuizClock, alarmNote: String?, compact: Boolean) {
     val time = localDigits("%d:%02d".format(clock.secondsLeft / SECONDS_PER_MINUTE, clock.secondsLeft % SECONDS_PER_MINUTE))
     val description = stringResource(R.string.round_time_left, time)
+    val pulse = remember { Animatable(1f) }
+    val pulsing = clockPulses(clock)
+    LaunchedEffect(pulsing) {
+        if (!pulsing) return@LaunchedEffect
+        pulse.animateTo(PULSE, tween(PULSE_MILLIS, easing = DeshMotion.Ease))
+        pulse.animateTo(1f, tween(PULSE_MILLIS, easing = DeshMotion.Ease))
+    }
+    // One tick when the last stretch begins, not one every second.
+    val tick = rememberTick()
+    var warned by rememberSaveable { mutableStateOf(clock.alarm) }
+    LaunchedEffect(clock.alarm) {
+        if (clock.alarm && !warned) tick()
+        warned = clock.alarm
+    }
     Column(Modifier.padding(start = 24.dp)) {
         Text(
             time,
             style = DeshTheme.typography.timer.let { if (compact) it.copy(fontSize = 42.sp, lineHeight = 48.sp) else it },
             color = Color.White,
             maxLines = 1,
-            modifier = Modifier.semantics { contentDescription = description },
+            modifier = Modifier
+                .graphicsLayer {
+                    scaleX = pulse.value
+                    scaleY = pulse.value
+                    transformOrigin = TransformOrigin(0f, 0.5f)
+                }
+                .semantics { contentDescription = description },
         )
         if (clock.alarm && alarmNote != null) {
             Text(
@@ -175,19 +239,40 @@ private fun BoxScope.QuizScene(level: Int, route: QuizRoute, clock: QuizClock?, 
     val coming = DeshTheme.colors.lineOnBrand
     val left = clock?.fraction ?: UNTIMED_SUN
     val alarm = clock?.alarm == true
-    val palette = if (alarm) ScenePalette.Late else skyAt(left)
-    // The doyel hops from stop to stop.
-    val at by animateFloatAsState(route.index.toFloat(), tween(HOP_MILLIS), label = "stop")
+    val daylight = remember(left) { skyAt(left) }
+    val redness = animateFloatAsState(if (alarm) 1f else 0f, tween(REDDEN_MILLIS, easing = DeshMotion.Ease), label = "sky")
+    val sunLeft = animateFloatAsState(
+        left,
+        if (sunGlides(clock?.limitSeconds ?: 0)) tween(SECOND_MILLIS, easing = LinearEasing) else snap(),
+        label = "sun",
+    )
+    // The gold line runs ahead, the doyel hops after it. All of it is read while drawing only.
+    val walk = remember { Animatable(route.index.toFloat()) }
+    val gilded = remember { Animatable(route.index.toFloat()) }
+    val hop = remember { Animatable(0f) }
+    LaunchedEffect(route.index) {
+        val stop = route.index.toFloat()
+        if (walk.value == stop) return@LaunchedEffect
+        launch { gilded.animateTo(stop, tween(LINE_MILLIS, easing = DeshMotion.Ease)) }
+        launch { walk.animateTo(stop, tween(HOP_MILLIS, easing = LinearEasing)) }
+        launch {
+            val whole = HOP_MILLIS + LANDING_MILLIS
+            hop.snapTo(0f)
+            hop.animateTo(whole.toFloat(), tween(whole, easing = LinearEasing))
+        }
+    }
     val count = route.answered.size.coerceAtLeast(1)
     val sheet = sheetTop / unit
     val line = sheet - LINE_ABOVE_SHEET
     fun stopX(index: Float) = ROUTE_INSET + (SCENE_WIDTH - 2 * ROUTE_INSET) * (index + 0.5f) / count
 
     SceneCanvas(Modifier.fillMaxSize()) {
+        val palette = ScenePalette.blend(daylight, ScenePalette.Late, redness.value)
+        val height = sunLeft.value
         drawLandscape(
             palette = palette,
-            sun = Offset(262f + 49f * left, sheet - 45f - 159f * left * (sheet / DESIGN_HEADER)),
-            sunRadius = 52.7f - 8.7f * left,
+            sun = Offset(262f + 49f * height, sheet - 45f - 159f * height * (sheet / DESIGN_HEADER)),
+            sunRadius = 52.7f - 8.7f * height,
             horizon = sheet - 44f,
             landmark = landmark,
             landmarkX = 80f,
@@ -196,28 +281,42 @@ private fun BoxScope.QuizScene(level: Int, route: QuizRoute, clock: QuizClock?, 
             palmScale = 0.65f,
         )
         drawRouteStep(if (alarm) gold else coming, line, from = stopX(0f), to = stopX(count - 1f), width = LINE_WIDTH)
-        drawRouteStep(gold, line, from = stopX(0f), to = stopX(at), width = LINE_WIDTH)
+        drawRouteStep(gold, line, from = stopX(0f), to = stopX(gilded.value), width = LINE_WIDTH)
         route.answered.forEachIndexed { index, answered ->
             val state = if (answered || index < route.index) StopState.Done else StopState.Coming
             val color = if (answered) gold else coming
             if (index != route.index) drawStop(state, Offset(stopX(index.toFloat()), line), color, palette.nearGround, STOP_SCALE)
         }
-        drawStop(StopState.Current, Offset(stopX(at), line), gold, palette.nearGround, CURRENT_SCALE)
+        drawStop(StopState.Current, Offset(stopX(walk.value), line), gold, palette.nearGround, CURRENT_SCALE)
     }
-    val here = stopX(at)
     Mascot(
         if (alarm) MascotPose.Shocked else MascotPose.Think,
         unit * DOYEL,
-        Modifier.offset(x = unit * (here - DOYEL / 2).coerceIn(0f, SCENE_WIDTH - DOYEL), y = unit * (line - DOYEL - 8f)),
+        Modifier
+            .offset {
+                val x = (stopX(walk.value) - DOYEL / 2).coerceIn(0f, SCENE_WIDTH - DOYEL)
+                IntOffset((unit * x).roundToPx(), (unit * (line - DOYEL - 8f)).roundToPx())
+            }
+            .graphicsLayer {
+                val jump = hopAt(hop.value)
+                translationY = -(unit * jump.lift).toPx()
+                scaleY = jump.stretch
+                transformOrigin = TransformOrigin(0.5f, 1f)
+            },
     )
     // The number of the question stands in its stop.
     Box(
         Modifier
-            .offset(x = unit * (here - CURRENT_SIZE / 2), y = unit * (line - CURRENT_SIZE / 2))
+            .offset {
+                IntOffset(
+                    (unit * (stopX(walk.value) - CURRENT_SIZE / 2)).roundToPx(),
+                    (unit * (line - CURRENT_SIZE / 2)).roundToPx(),
+                )
+            }
             .size(unit * CURRENT_SIZE),
         contentAlignment = Alignment.Center,
     ) {
-        Text(localDigits(route.index + 1), style = DeshTheme.typography.labelSmall, color = Ink, maxLines = 1)
+        CappedFontScale { Text(localDigits(route.index + 1), style = DeshTheme.typography.labelSmall, color = Ink, maxLines = 1) }
     }
 }
 
@@ -272,7 +371,13 @@ private const val STOP_SCALE = 0.64f
 private const val CURRENT_SCALE = 0.96f
 private const val CURRENT_SIZE = 36f
 private const val DOYEL = 58f
-private const val HOP_MILLIS = 320
+private const val LINE_MILLIS = 260
+private const val SLIDE_MILLIS = 200
+private val SLIDE = 24.dp
+private const val REDDEN_MILLIS = 600
+private const val SECOND_MILLIS = 1000
+private const val PULSE = 1.04f
+private const val PULSE_MILLIS = 160
 private const val UNTIMED_SUN = 0.8f
 private const val SUNSET_FROM = 0.5f
 private const val SUNSET_LENGTH = 0.4f

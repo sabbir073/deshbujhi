@@ -2,8 +2,10 @@ package com.smartlab.deshbujhi.feature.round
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.EventRepository
 import com.smartlab.deshbujhi.core.data.PlayRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
+import com.smartlab.deshbujhi.core.designsystem.component.EventArt
 import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.Badge
 import com.smartlab.deshbujhi.core.model.LightGain
@@ -45,6 +47,8 @@ sealed interface ResultUiState {
         val passMark: Int? = null,
         /** The light the round gave to the player's district. */
         val light: LightGain? = null,
+        /** On a day of remembrance the result comes without confetti, cheering and sound. */
+        val calm: Boolean = false,
     ) : ResultUiState
 }
 
@@ -53,6 +57,7 @@ class ResultViewModel @AssistedInject constructor(
     @Assisted private val attemptId: String,
     private val play: PlayRepository,
     private val session: SessionRepository,
+    private val events: EventRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -82,6 +87,7 @@ class ResultViewModel @AssistedInject constructor(
                 streak = outcome.streak,
                 shieldsUsed = outcome.shieldsUsed,
                 light = outcome.light,
+                calm = calmDay(),
             )
             loadPassMark(outcome.result.levelNumber)
             if (outcome.levelPassed) loadNextLevel(outcome.result.levelNumber + 1)
@@ -90,13 +96,15 @@ class ResultViewModel @AssistedInject constructor(
         _state.value = ResultUiState.Loading
         viewModelScope.launch {
             _state.value = try {
-                ResultUiState.Ready(play.review(attemptId).result)
+                ResultUiState.Ready(play.review(attemptId).result, calm = calmDay())
             } catch (e: AppError) {
                 ResultUiState.Failed(offline = e is AppError.Offline)
             }
             (_state.value as? ResultUiState.Ready)?.let { loadPassMark(it.result.levelNumber) }
         }
     }
+
+    private fun calmDay(): Boolean = events.running?.let { EventArt.of(it.theme).calm } == true
 
     /** The way to the next level is offered only when that level is there to play. */
     private fun loadNextLevel(number: Int) {

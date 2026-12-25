@@ -131,19 +131,21 @@ class MainActivity : ComponentActivity() {
                     LocalShareLinks provides shareLinks,
                     LocalLiveSky provides sky,
                 ) {
-                    AppGate {
-                        DeshBujhiNavigation(
-                            link = pendingLink,
-                            onLinkOpened = { pendingLink = null },
-                            track = usage::track,
-                            onChangeLanguage = { language ->
-                                usage.track("language_changed", mapOf("language" to language))
-                                AppLanguage.set(this, language)
-                                // Every screen is drawn again with the texts of the new language.
-                                recreate()
-                            },
-                            onHomeReached = ::askForNotificationsOnce,
-                        )
+                    AppFrame {
+                        AppGate {
+                            DeshBujhiNavigation(
+                                link = pendingLink,
+                                onLinkOpened = { pendingLink = null },
+                                track = usage::track,
+                                onChangeLanguage = { language ->
+                                    usage.track("language_changed", mapOf("language" to language))
+                                    AppLanguage.set(this, language)
+                                    // Every screen is drawn again with the texts of the new language.
+                                    recreate()
+                                },
+                                onHomeAfterRound = ::askForNotificationsOnce,
+                            )
+                        }
                     }
                 }
             }
@@ -152,7 +154,8 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Duel invites and news arrive as notifications, which newer Android versions show only
-     * with the player's leave. Asked once, on the home screen, and never again by the app.
+     * with the player's leave. Asked once, back home after a round, when the player knows what
+     * the app is about, and never again by the app.
      */
     private fun askForNotificationsOnce() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return

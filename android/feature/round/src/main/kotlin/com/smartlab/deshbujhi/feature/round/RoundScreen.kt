@@ -119,6 +119,7 @@ fun RoundRoute(
             modifier = modifier,
             lockScreenTimer = lockScreenTimer,
             onLockScreenTimer = viewModel::setLockScreenTimer,
+            onLeaveWaiting = onLeave,
         )
     }
 }
@@ -171,6 +172,8 @@ internal fun RoundContent(
     /** Null where the time is not shown outside the app. */
     lockScreenTimer: Boolean? = null,
     onLockScreenTimer: (Boolean) -> Unit = {},
+    /** Leaves a round that is handed in and only waits for a network. */
+    onLeaveWaiting: () -> Unit = onLeave,
 ) {
     var confirmSubmit by rememberSaveable { mutableStateOf(false) }
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
@@ -179,7 +182,7 @@ internal fun RoundContent(
     // Leaving mid-round always asks first: the timer keeps running on the server.
     // A practice has nothing to lose, so it closes at once.
     val close = { if (state.timed) confirmLeave = true else onLeave() }
-    BackHandler(enabled = !confirmLeave, onBack = close)
+    BackHandler(enabled = !confirmLeave && !state.waitingForNetwork, onBack = close)
 
     val submitFailedMessage = stringResource(R.string.round_submit_failed)
     LaunchedEffect(state.submitFailed) {
@@ -242,14 +245,16 @@ internal fun RoundContent(
             question = state.question,
             selected = state.answers[state.question.id].orEmpty(),
             pendingMatchItem = state.pendingMatchItem,
-            enabled = !state.submitting && !state.timeUp,
+            enabled = !state.submitting && !state.waitingForNetwork && !state.timeUp,
             onSelectOption = onSelectOption,
             onMoveStep = onMoveStep,
             onTapMatchItem = onTapMatchItem,
         )
     }
 
-    if (state.timeUp) {
+    if (state.waitingForNetwork) {
+        WaitingDialog(busy = state.submitting, onRetry = onSubmit, onLeave = onLeaveWaiting)
+    } else if (state.timeUp) {
         TimeUpDialog(busy = state.submitting, onSeeResult = onSubmit)
     } else if (confirmSubmit) {
         SubmitSheet(
@@ -363,6 +368,22 @@ private fun TimeUpDialog(busy: Boolean, onSeeResult: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy,
         )
+    }
+}
+
+/** The round is handed in, but there is no network. The answers are safe, so the player may also go. */
+@Composable
+private fun WaitingDialog(busy: Boolean, onRetry: () -> Unit, onLeave: () -> Unit) {
+    DeshDialog(onDismiss = {}, dismissible = false) {
+        Mascot(MascotPose.Sleep, 120.dp)
+        DialogText(R.string.round_waiting_title, R.string.round_waiting_body)
+        DeshButton(
+            text = stringResource(R.string.round_waiting_retry),
+            onClick = onRetry,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy,
+        )
+        DeshButton(stringResource(R.string.round_leave_confirm), onLeave, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
     }
 }
 

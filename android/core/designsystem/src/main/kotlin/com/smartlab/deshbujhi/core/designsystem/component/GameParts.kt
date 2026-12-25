@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.onBrandMuted
+import com.smartlab.deshbujhi.core.designsystem.settleWhen
 
 private val TileShape = RoundedCornerShape(22.dp)
 private val TileCorner = 22.dp
@@ -74,6 +75,7 @@ fun AnswerTile(
 
     Row(
         modifier = modifier
+            .settleWhen(state == AnswerTileState.Selected)
             .fillMaxWidth()
             .heightIn(min = 68.dp)
             .clip(TileShape)

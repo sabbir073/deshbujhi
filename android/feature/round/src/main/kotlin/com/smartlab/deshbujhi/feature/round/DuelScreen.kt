@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -81,6 +82,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.SurfaceCard
 import com.smartlab.deshbujhi.core.designsystem.component.answerTextColor
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.onStatus
+import com.smartlab.deshbujhi.core.designsystem.rememberTick
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
 import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
@@ -396,6 +398,7 @@ private fun DuelPlaying(
     }
 
     val duel = state.duel
+    val tick = rememberTick()
     QuizPage(
         title = stringResource(R.string.duel_with, duel.opponent.displayName),
         closeLabel = stringResource(R.string.duel_close),
@@ -412,24 +415,29 @@ private fun DuelPlaying(
             state.question.items.forEachIndexed { index, item ->
                 val locked = item.id == state.lockedItemId
                 val tile = if (locked) AnswerTileState.Selected else AnswerTileState.Default
-                AnswerTile(
-                    state = tile,
-                    badge = letters.getOrNull(index)?.toString().orEmpty(),
-                    modifier = Modifier.selectable(
-                        selected = locked,
-                        enabled = state.lockedItemId == null,
-                        role = Role.RadioButton,
-                        interactionSource = null,
-                        indication = null,
-                        onClick = { onAnswer(item.id) },
-                    ),
-                ) {
-                    Text(
-                        item.text,
-                        style = DeshTheme.typography.titleSmall,
-                        color = answerTextColor(tile),
-                        modifier = Modifier.weight(1f),
-                    )
+                key(item.id) {
+                    AnswerTile(
+                        state = tile,
+                        badge = letters.getOrNull(index)?.toString().orEmpty(),
+                        modifier = Modifier.selectable(
+                            selected = locked,
+                            enabled = state.lockedItemId == null,
+                            role = Role.RadioButton,
+                            interactionSource = null,
+                            indication = null,
+                            onClick = {
+                                tick()
+                                onAnswer(item.id)
+                            },
+                        ),
+                    ) {
+                        Text(
+                            item.text,
+                            style = DeshTheme.typography.titleSmall,
+                            color = answerTextColor(tile),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }

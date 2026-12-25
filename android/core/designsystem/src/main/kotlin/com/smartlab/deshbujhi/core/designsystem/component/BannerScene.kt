@@ -28,6 +28,8 @@ fun BannerScene(
     level: Int? = null,
     pose: MascotPose? = null,
     poseSize: Dp = 110.dp,
+    /** The size of the sun with its rings, for a scene that breathes. Read while drawing. */
+    sunScale: () -> Float = { 1f },
 ) {
     val landmark = rememberLandmark(level ?: 1)
     Box(modifier) {
@@ -36,7 +38,7 @@ fun BannerScene(
             drawLandscape(
                 palette = palette,
                 sun = Offset(SCENE_WIDTH / 2, height * SUN_HEIGHT),
-                sunRadius = (height * SUN_SIZE).coerceAtMost(SUN_MAX),
+                sunRadius = (height * SUN_SIZE).coerceAtMost(SUN_MAX) * sunScale(),
                 horizon = height - HILL_HEIGHT,
                 landmark = landmark.takeIf { level != null },
                 landmarkX = if (pose == null) SCENE_WIDTH / 2 else LANDMARK_X,

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.data.PlayRepository
+import com.smartlab.deshbujhi.core.data.RoundCalls
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AnswerSheet
 import com.smartlab.deshbujhi.core.model.AppError
@@ -13,6 +14,7 @@ import com.smartlab.deshbujhi.core.model.Question
 import com.smartlab.deshbujhi.core.model.RoundAttempt
 import com.smartlab.deshbujhi.core.model.RoundOpening
 import com.smartlab.deshbujhi.core.model.answeredCount
+import com.smartlab.deshbujhi.core.notifications.OutsideClock
 import com.smartlab.deshbujhi.core.notifications.RoundTimer
 import com.smartlab.deshbujhi.core.notifications.RunningRound
 import dagger.assisted.Assisted
@@ -21,6 +23,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +49,8 @@ sealed interface RoundUiState {
         val pendingMatchItem: String? = null,
         val submitting: Boolean = false,
         val submitFailed: Boolean = false,
+        /** Handed in without a network: the answers are locked and go out as soon as it is back. */
+        val waitingForNetwork: Boolean = false,
         val timeUp: Boolean = false,
         /** False for a practice, which has no timer and nothing to lose by leaving. */
         val timed: Boolean = true,
@@ -68,15 +73,32 @@ sealed interface RoundUiState {
 }
 
 @HiltViewModel(assistedFactory = RoundViewModel.Factory::class)
-class RoundViewModel @AssistedInject constructor(
-    @Assisted("level") private val levelNumber: Int,
-    @Assisted("round") private val roundNumber: Int,
-    @Assisted private val launchId: String,
-    private val play: PlayRepository,
-    private val session: SessionRepository,
-    private val settings: AppSettingsRepository,
-    private val outsideClock: RoundTimer,
+class RoundViewModel internal constructor(
+    private val levelNumber: Int,
+    private val roundNumber: Int,
+    private val launchId: String,
+    private val play: RoundCalls,
+    private val outsideClock: OutsideClock,
+    timerSetting: Flow<Boolean>,
+    private val saveTimerSetting: suspend (Boolean) -> Unit,
+    private val refreshPlayer: suspend () -> Unit,
 ) : ViewModel() {
+
+    @AssistedInject
+    constructor(
+        @Assisted("level") levelNumber: Int,
+        @Assisted("round") roundNumber: Int,
+        @Assisted launchId: String,
+        play: PlayRepository,
+        session: SessionRepository,
+        settings: AppSettingsRepository,
+        outsideClock: RoundTimer,
+    ) : this(
+        levelNumber, roundNumber, launchId, play, outsideClock,
+        timerSetting = settings.lockScreenTimer,
+        saveTimerSetting = { settings.setLockScreenTimer(it) },
+        refreshPlayer = { session.refreshPlayer() },
+    )
 
     @AssistedFactory
     interface Factory {
@@ -91,16 +113,17 @@ class RoundViewModel @AssistedInject constructor(
     val state: StateFlow<RoundUiState> = _state.asStateFlow()
 
     /** Whether the time is shown outside the app while the round runs. */
-    val lockScreenTimer: StateFlow<Boolean> = settings.lockScreenTimer.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    val lockScreenTimer: StateFlow<Boolean> = timerSetting.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setLockScreenTimer(on: Boolean) {
-        viewModelScope.launch { settings.setLockScreenTimer(on) }
+        viewModelScope.launch { saveTimerSetting(on) }
     }
 
     // Rises with every change, so the server never lets an older sheet replace a newer one.
     private var answersSeq = 0
     private var saveJob: Job? = null
     private var timerJob: Job? = null
+    private var retryJob: Job? = null
 
     init {
         open()
@@ -129,6 +152,7 @@ class RoundViewModel @AssistedInject constructor(
 
     private fun begin(attempt: RoundAttempt) {
         answersSeq = attempt.answersSeq
+        lastSaved = attempt.answers
         _state.value = RoundUiState.Playing(
             attempt = attempt,
             index = 0,
@@ -174,6 +198,8 @@ class RoundViewModel @AssistedInject constructor(
     fun tapMatchItem(itemId: String) = answer { it.withMatchTap(itemId) }
 
     private fun answer(change: (RoundUiState.Playing) -> RoundUiState.Playing) {
+        val before = playing() ?: return
+        if (before.submitting || before.waitingForNetwork || before.timeUp) return
         updatePlaying(change)
         tellOutsideClock()
         scheduleSave()
@@ -193,11 +219,14 @@ class RoundViewModel @AssistedInject constructor(
     }
 
     // Every change is sent after a short pause, so a burst of taps is one request.
-    // A failed save is not shown: the next change or the submit carries the whole sheet again.
+    // A failed save is not shown: the sheet waits on the phone, and the next change or the submit
+    // carries the whole of it again.
     private fun scheduleSave() {
         val state = playing() ?: return
-        if (state.answers == lastSaved || state.submitting || state.timeUp) return
+        if (state.answers == lastSaved || state.submitting || state.waitingForNetwork || state.timeUp) return
         val seq = ++answersSeq
+        // On the phone at once; the server hears of it a moment later.
+        play.keepAnswers(state.attempt.id, seq, state.answers)
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
             delay(SAVE_DELAY_MILLIS)
@@ -212,12 +241,20 @@ class RoundViewModel @AssistedInject constructor(
         }
     }
 
-    private var lastSaved: AnswerSheet? = null
+    /** The answers the server has. */
+    private var lastSaved: AnswerSheet = emptyMap()
+
+    override fun onCleared() {
+        val state = playing() ?: return
+        // A round handed in already sees to itself.
+        if (state.answers != lastSaved && !state.submitting && !state.waitingForNetwork) play.sendKeptLater()
+    }
 
     fun submit() {
         val state = (playing() ?: return).withOrderKept()
         if (state.submitting) return
         saveJob?.cancel()
+        retryJob?.cancel()
         _state.value = state.copy(submitting = true, submitFailed = false)
         viewModelScope.launch {
             try {
@@ -225,11 +262,24 @@ class RoundViewModel @AssistedInject constructor(
                 timerJob?.cancel()
                 outsideClock.finished(timeUp = state.timeUp)
                 // XP, coins and streak changed; a failure here only delays the refresh.
-                runCatching { session.refreshPlayer() }
+                try {
+                    refreshPlayer()
+                } catch (_: AppError) {
+                }
                 _state.value = RoundUiState.Finished(state.attempt.id)
             } catch (e: AppError) {
-                updatePlaying { it.copy(submitting = false, submitFailed = true) }
+                if (e is AppError.Offline) waitForNetwork() else updatePlaying { it.copy(submitting = false, submitFailed = true) }
             }
+        }
+    }
+
+    /** Tries again every few seconds while the screen is open. After that the phone does it in the background. */
+    private fun waitForNetwork() {
+        outsideClock.finished(timeUp = false)
+        updatePlaying { it.copy(submitting = false, waitingForNetwork = true) }
+        retryJob = viewModelScope.launch {
+            delay(RETRY_MILLIS)
+            submit()
         }
     }
 
@@ -245,5 +295,6 @@ class RoundViewModel @AssistedInject constructor(
         const val TICK_MILLIS = 250L
         const val MILLIS_PER_SECOND = 1000L
         const val SAVE_DELAY_MILLIS = 600L
+        const val RETRY_MILLIS = 5000L
     }
 }

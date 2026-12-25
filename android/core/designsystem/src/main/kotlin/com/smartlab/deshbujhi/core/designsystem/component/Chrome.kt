@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import com.smartlab.deshbujhi.core.designsystem.CappedFontScale
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
@@ -166,7 +167,9 @@ fun DeshNavigationBar(
                     tint = color,
                     modifier = Modifier.size(28.dp),
                 )
-                Text(tab.label, style = DeshTheme.typography.labelSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                CappedFontScale {
+                    Text(tab.label, style = DeshTheme.typography.labelSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

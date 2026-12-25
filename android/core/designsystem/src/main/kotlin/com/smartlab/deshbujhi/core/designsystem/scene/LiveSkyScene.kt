@@ -122,10 +122,11 @@ fun DrawScope.drawHeavens(
     horizon: Float,
     center: Offset = Offset(look.body.x, look.body.y * horizon / HORIZON),
     radius: Float = look.radius * (horizon / HORIZON).coerceAtMost(1f),
+    ringScale: (ring: Int) -> Float = { 1f },
 ) {
     val sky = look.palette.sky
     drawRect(sky[0], size = Size(SCENE_WIDTH, sceneHeight))
-    RING_RADII.forEachIndexed { index, factor -> drawCircle(sky[index + 1], radius * factor, center) }
+    RING_RADII.forEachIndexed { index, factor -> drawCircle(sky[index + 1], radius * factor * ringScale(index), center) }
 
     val clear = look.weather.sun
     if (look.night > 0f && clear > 0.3f) {
@@ -381,13 +382,20 @@ private fun DrawScope.drawFlyingKite(kite: FlyingKite) {
 
 /**
  * The whole landscape of the home screen. [sheet] is where the sheet starts; the land keeps its
- * distance to it, and the sky takes the rest.
+ * distance to it, and the sky takes the rest. [ringScale] lets the rings around the sun grow, the widest is 0.
  */
-fun DrawScope.drawLiveLandscape(look: SkyLook, clock: Long, sheet: Float, landmark: Landmark?, landmarkX: Float = 118f) {
+fun DrawScope.drawLiveLandscape(
+    look: SkyLook,
+    clock: Long,
+    sheet: Float,
+    landmark: Landmark?,
+    landmarkX: Float = 118f,
+    ringScale: (ring: Int) -> Float = { 1f },
+) {
     val dy = sheet - DESIGN_SHEET
     val horizon = HORIZON + dy
     val palette = look.palette
-    drawHeavens(look, clock, horizon)
+    drawHeavens(look, clock, horizon, ringScale = ringScale)
     drawTrees(palette.farGround, horizon, phase = 2)
     // Trees that belong to a season stand where the palm stands in the others.
     if (look.season == null || look.season == Season.MONSOON || look.season == Season.AUTUMN || look.season == Season.LATE_AUTUMN) {

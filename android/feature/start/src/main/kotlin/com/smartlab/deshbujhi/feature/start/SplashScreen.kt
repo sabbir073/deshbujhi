@@ -98,23 +98,27 @@ data class SplashUiState(
 )
 
 @HiltViewModel
-class SplashViewModel @Inject constructor(
-    settings: AppSettingsRepository,
-    appStatus: AppStatusRepository,
-    home: HomeLoader,
+class SplashViewModel internal constructor(
+    onboarded: suspend () -> Boolean,
+    savedSplash: suspend () -> Pair<SplashLook, Bitmap>?,
+    prepareHome: suspend (onProgress: (Float) -> Unit) -> Unit,
 ) : ViewModel() {
+
+    @Inject
+    constructor(settings: AppSettingsRepository, appStatus: AppStatusRepository, home: HomeLoader) :
+        this(settings::onboarded, appStatus::savedSplash, home::prepare)
 
     private val _state = MutableStateFlow(SplashUiState())
     val state: StateFlow<SplashUiState> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
-            _state.value = SplashUiState(ready = true, custom = appStatus.savedSplash())
+            _state.value = SplashUiState(ready = true, custom = savedSplash())
             val shortest = launch { delay(SPLASH_MILLIS - LINE_MILLIS) }
             progressTo(STARTED)
-            val seen = settings.onboarded()
+            val seen = onboarded()
             // A new player sees the introduction first, and nothing is asked of the server before it.
-            if (seen) withTimeoutOrNull(LONGEST_SPLASH_MILLIS) { home.prepare { progressTo(STARTED + (ALMOST - STARTED) * it) } }
+            if (seen) withTimeoutOrNull(LONGEST_SPLASH_MILLIS) { prepareHome { progressTo(STARTED + (ALMOST - STARTED) * it) } }
             shortest.join()
             progressTo(1f)
             delay(LINE_MILLIS.toLong())

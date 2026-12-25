@@ -1,5 +1,7 @@
 package com.smartlab.deshbujhi.core.designsystem.component
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +33,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -36,11 +41,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.smartlab.deshbujhi.core.designsystem.DeshMotion
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.rememberTick
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import kotlinx.coroutines.delay
 
 /** What is written on a postcard. */
 @Immutable
@@ -69,8 +77,21 @@ fun Postcard(
     modifier: Modifier = Modifier,
     level: Int = 1,
     event: EventArt? = null,
+    /** The stamp drops onto the card and the postmark follows, for the moment the card is won. */
+    landing: Boolean = false,
 ) {
     val type = DeshTheme.typography
+    val drop = remember { Animatable(if (landing) 0f else 1f) }
+    val mark = remember { Animatable(if (landing) 0f else 1f) }
+    val tick = rememberTick()
+    LaunchedEffect(Unit) {
+        if (!landing) return@LaunchedEffect
+        delay(STAMP_WAIT_MILLIS)
+        drop.animateTo(1f, tween(STAMP_MILLIS, easing = DeshMotion.Ease))
+        tick()
+        delay(POSTMARK_WAIT_MILLIS)
+        mark.animateTo(1f, tween(POSTMARK_MILLIS))
+    }
     Column(modifier.clip(Radius.xl).background(Color.White).semantics(mergeDescendants = true) {}) {
         Box(Modifier.fillMaxWidth().weight(1f)) {
             if (event != null) {
@@ -104,7 +125,14 @@ fun Postcard(
                 }
             }
             Box(Modifier.padding(bottom = if (text.postmark != null) 26.dp else 0.dp)) {
-                Stamp(Modifier.align(Alignment.TopEnd)) {
+                Stamp(
+                    Modifier.align(Alignment.TopEnd).graphicsLayer {
+                        val size = STAMP_FROM + (1f - STAMP_FROM) * drop.value
+                        scaleX = size
+                        scaleY = size
+                        alpha = (drop.value * 3f).coerceAtMost(1f)
+                    },
+                ) {
                     Column(
                         Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -114,7 +142,7 @@ fun Postcard(
                     }
                 }
                 if (text.postmark != null) {
-                    Postmark(text.postmark, Modifier.align(Alignment.BottomStart).offset(x = (-40).dp, y = 26.dp))
+                    Postmark(text.postmark, Modifier.align(Alignment.BottomStart).offset(x = (-40).dp, y = 26.dp).graphicsLayer { alpha = mark.value })
                 }
             }
         }
@@ -150,6 +178,11 @@ internal fun tilePalette(level: Int): ScenePalette = when (level.mod(3)) {
 
 private const val TILE_RATIO = 1.16f
 private const val LONG_MESSAGE = 60
+private const val STAMP_FROM = 1.6f
+private const val STAMP_WAIT_MILLIS = 350L
+private const val STAMP_MILLIS = 220
+private const val POSTMARK_WAIT_MILLIS = 80L
+private const val POSTMARK_MILLIS = 120
 private val PostcardBrand = Color(0xFF4326E8)
 
 @Composable

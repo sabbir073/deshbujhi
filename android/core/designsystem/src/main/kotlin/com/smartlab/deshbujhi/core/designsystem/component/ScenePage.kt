@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.smartlab.deshbujhi.core.designsystem.CappedFontScale
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
@@ -86,10 +87,13 @@ fun ScenePage(
             val scroll = rememberScrollState()
             Box(Modifier.fillMaxSize().verticalScroll(scroll)) {
                 Box(Modifier.fillMaxWidth().height(top + SHEET_OVERLAP), content = scene)
-                Box(
-                    Modifier.fillMaxWidth().height(top).windowInsetsPadding(WindowInsets.statusBars),
-                    content = header,
-                )
+                // The scene has a fixed height, so its words grow only as far as they fit.
+                CappedFontScale {
+                    Box(
+                        Modifier.fillMaxWidth().height(top).windowInsetsPadding(WindowInsets.statusBars),
+                        content = header,
+                    )
+                }
                 Column {
                     Spacer(Modifier.height(top))
                     Column(
@@ -151,13 +155,16 @@ fun BoxScope.LandscapeScene(
     pose: MascotPose? = null,
     poseSize: Dp = 116.dp,
     poseAlignment: Alignment = Alignment.BottomEnd,
+    poseModifier: Modifier = Modifier,
+    /** How far the sun still is under its place, for a sunrise. Read while drawing. */
+    sunBelow: () -> Float = { 0f },
 ) {
     val landmark = rememberLandmark(level ?: 1)
     SceneCanvas(Modifier.fillMaxSize()) {
         val sheetTop = sceneHeight - SHEET_OVERLAP.toPx() * 412f / size.width
         drawLandscape(
             palette = palette,
-            sun = Offset(sunX, sheetTop - sunAbove),
+            sun = Offset(sunX, sheetTop - sunAbove + sunBelow()),
             sunRadius = sunRadius,
             horizon = sheetTop - ground,
             landmark = landmark.takeIf { level != null },
@@ -170,7 +177,7 @@ fun BoxScope.LandscapeScene(
         Mascot(
             pose,
             poseSize,
-            Modifier.align(poseAlignment).padding(horizontal = 36.dp).offset(y = -(SHEET_OVERLAP + (ground - 22f).dp)),
+            Modifier.align(poseAlignment).padding(horizontal = 36.dp).offset(y = -(SHEET_OVERLAP + (ground - 22f).dp)).then(poseModifier),
         )
     }
 }

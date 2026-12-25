@@ -23,21 +23,26 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.R
 import com.smartlab.deshbujhi.core.designsystem.Radius
+import com.smartlab.deshbujhi.core.designsystem.motionOn
 import com.smartlab.deshbujhi.core.designsystem.scene.SCENE_WIDTH
 import com.smartlab.deshbujhi.core.designsystem.scene.SceneCanvas
 import com.smartlab.deshbujhi.core.designsystem.scene.ScenePalette
@@ -46,13 +51,45 @@ import com.smartlab.deshbujhi.core.designsystem.scene.liveSkyLook
 import com.smartlab.deshbujhi.core.designsystem.scene.rememberSkyClock
 import com.smartlab.deshbujhi.core.designsystem.scene.sceneHeight
 import com.smartlab.deshbujhi.core.designsystem.scene.scenePalette
+import kotlinx.coroutines.delay
 
+/**
+ * What stands in for content that is on its way: the scene of the state screens with a sun that breathes.
+ * It waits a moment, so a quick answer brings no flash of it.
+ */
 @Composable
 fun LoadingScreen(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = DeshTheme.colors.primary)
+    val label = stringResource(R.string.state_loading)
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(LOADING_WAIT_MILLIS)
+        visible = true
+    }
+    Box(
+        modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp).semantics { contentDescription = label },
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        if (visible) {
+            val breath = rememberBreath(from = 1f, to = 0.94f, millis = 900)
+            BannerScene(Modifier.fillMaxWidth().height(230.dp).clip(Radius.xl), sunScale = breath)
+        }
     }
 }
+
+/** A value that goes to and fro for as long as it is on screen, or rests at [from] without animations. */
+@Composable
+private fun rememberBreath(from: Float, to: Float, millis: Int): () -> Float {
+    if (!motionOn()) return { from }
+    val value = rememberInfiniteTransition(label = "breath").animateFloat(
+        initialValue = from,
+        targetValue = to,
+        animationSpec = infiniteRepeatable(tween(millis), RepeatMode.Reverse),
+        label = "breath",
+    )
+    return { value.value }
+}
+
+private const val LOADING_WAIT_MILLIS = 300L
 
 /** The small pill under the text of a state screen, such as "অফলাইন". */
 data class StatePill(@DrawableRes val iconRes: Int, val text: String)
@@ -218,16 +255,10 @@ fun FailedScreen(
 /** A grey block that stands in for content while it loads, breathing softly. */
 @Composable
 fun SkeletonBlock(modifier: Modifier = Modifier, corner: Int = 24, round: Boolean = false) {
-    val pulse = rememberInfiniteTransition(label = "skeleton")
-    val alpha by pulse.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.45f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 800), RepeatMode.Reverse),
-        label = "alpha",
-    )
+    val breath = rememberBreath(from = 1f, to = 0.45f, millis = 800)
     Box(
         modifier
-            .alpha(alpha)
+            .graphicsLayer { alpha = breath() }
             .background(DeshTheme.colors.border, if (round) CircleShape else RoundedCornerShape(corner.dp)),
     )
 }
