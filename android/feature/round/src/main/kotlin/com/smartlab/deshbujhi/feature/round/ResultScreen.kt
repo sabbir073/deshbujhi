@@ -296,8 +296,9 @@ internal fun BoxScope.ScoreScene(palette: ScenePalette, pose: MascotPose, level:
                 sunX = SCENE_WIDTH / 2,
                 sunAbove = seen * (1 - SCORE_SUN),
                 sunRadius = (seen * SCORE_SUN_SIZE).coerceAtMost(148f),
-                landmarkX = 84f,
-                landmarkScale = 0.9f,
+                // Low and to the side, so no roof stands in the score.
+                landmarkX = 66f,
+                landmarkScale = 0.55f,
                 palmX = 398f,
                 pose = pose,
                 poseSize = 124.dp,

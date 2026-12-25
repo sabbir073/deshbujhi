@@ -7,6 +7,7 @@ import com.smartlab.deshbujhi.core.data.PlayRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AnswerSheet
 import com.smartlab.deshbujhi.core.model.AppError
+import com.smartlab.deshbujhi.core.model.AppLink
 import com.smartlab.deshbujhi.core.model.ErrorCodes
 import com.smartlab.deshbujhi.core.model.Question
 import com.smartlab.deshbujhi.core.model.RoundAttempt
@@ -183,7 +184,7 @@ class RoundViewModel @AssistedInject constructor(
         outsideClock.running(
             RunningRound(
                 attemptId = state.attempt.id,
-                roundNumber = roundNumber,
+                link = AppLink.Round(levelNumber, roundNumber, launchId),
                 answered = state.answeredCount,
                 questions = state.attempt.questions.size,
                 endsAtMillis = System.currentTimeMillis() + play.millisUntil(state.attempt.deadlineEpochMillis),

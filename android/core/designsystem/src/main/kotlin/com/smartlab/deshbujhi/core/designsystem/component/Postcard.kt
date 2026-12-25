@@ -131,7 +131,8 @@ fun PostcardTile(level: Int, title: String, modifier: Modifier = Modifier, onCli
                 title,
                 style = DeshTheme.typography.labelMedium,
                 color = DeshTheme.colors.textPrimary,
-                maxLines = 1,
+                minLines = 2,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             )

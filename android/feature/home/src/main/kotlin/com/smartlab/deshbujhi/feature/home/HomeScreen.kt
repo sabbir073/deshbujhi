@@ -128,14 +128,14 @@ fun HomeRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var roundToStart by rememberSaveable { mutableStateOf<Int?>(null) }
 
-    // Runs again when the player comes back from a round, so XP and rounds are fresh.
-    LaunchedEffect(Unit) { viewModel.load() }
+    // Runs again when the player comes back from a round or to the app, so XP and rounds are fresh.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.load() } }
 
     var skyOpen by rememberSaveable { mutableStateOf(false) }
     val sky = LocalLiveSky.current
     val ready = state as? HomeUiState.Ready
     // The weather is asked for only while the home screen is in front and somebody is signed in.
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(ready != null, ready?.player?.districtId) {
         if (ready != null) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { skyViewModel.keepFresh() }
     }
@@ -164,7 +164,14 @@ fun HomeRoute(
                     state = s,
                     onOpenLevel = openLevel,
                     // The rounds are asked for by name; with none left the level shows them all.
-                    onPlay = { s.level.nextRound?.let { roundToStart = it.number } ?: openLevel() },
+                    // A round that still runs goes on at once.
+                    onPlay = {
+                        val minutesLeft = s.runningRound?.let { viewModel.minutesLeft(s.level.number) }
+                        when {
+                            s.runningRound != null && minutesLeft != null -> onPlayRound(s.level.number, s.runningRound, minutesLeft)
+                            else -> s.level.nextRound?.let { roundToStart = it.number } ?: openLevel()
+                        }
+                    },
                     onOpenDaily = onOpenDaily,
                     onOpenMap = onOpenMap,
                     onOpenEvent = onOpenEvent,
@@ -262,6 +269,7 @@ private fun HomeContent(
         if (event != null && art != null) EventCard(event, art, onOpenEvent)
         DeshButton(
             text = when {
+                state.runningRound != null -> stringResource(R.string.home_continue_round, localDigits(state.runningRound))
                 state.allLevelsPassed -> stringResource(R.string.home_replay_levels)
                 next == null -> stringResource(R.string.home_continue_replay)
                 else -> stringResource(R.string.home_play_round, localDigits(next))
@@ -559,7 +567,9 @@ private fun MapCard(state: HomeUiState.Ready, onOpen: () -> Unit, modifier: Modi
             light != null -> {
                 val name = local(light.district.nameBn, light.district.nameEn)
                 val share = localPercent(light.state.progress)
-                if (light.state.lights == 0) {
+                if (light.state.lights == 0 && light.state.progress < 0.01f) {
+                    stringResource(R.string.home_map_begins, name)
+                } else if (light.state.lights == 0) {
                     stringResource(R.string.home_map_light, name, share)
                 } else {
                     stringResource(R.string.home_map_next_light, name, localDigits(light.state.lights + 1), share)

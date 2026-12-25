@@ -11,20 +11,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +38,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,8 +53,11 @@ import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
+import com.smartlab.deshbujhi.core.designsystem.component.LandscapeScene
+import com.smartlab.deshbujhi.core.designsystem.component.MascotPose
 import com.smartlab.deshbujhi.core.designsystem.component.PlayerAvatar
 import com.smartlab.deshbujhi.core.designsystem.component.QrCode
+import com.smartlab.deshbujhi.core.designsystem.component.ScenePage
 import com.smartlab.deshbujhi.core.designsystem.component.scanQrCode
 import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.designsystem.share.ShareSheet
@@ -70,11 +66,11 @@ import com.smartlab.deshbujhi.core.model.Friend
 import com.smartlab.deshbujhi.core.model.FriendCode
 import com.smartlab.deshbujhi.core.model.Relation
 
-private val AddCardShape = RoundedCornerShape(20.dp)
+private val AddCardShape = Radius.xl
 
-// A QR code is read by cameras, so it keeps its dark-on-light colours in every theme.
-private val QrInk = Color(0xFF2A1B7A)
-private val QrPaper = Color(0xFFEFEBFF)
+// A QR code is read by cameras, so its card keeps dark ink on white in every theme.
+private val QrInk = Color(0xFF17113A)
+private val QrPaper = Color.White
 
 /** Add a friend: search by username, scan a friend's code, or send one's own code as a link. */
 @Composable
@@ -87,7 +83,6 @@ fun AddFriendRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val shareTitle = stringResource(R.string.add_friend_share_link)
     var sharing by rememberSaveable { mutableStateOf(false) }
     state.code?.takeIf { sharing }?.let { code ->
         ShareSheet(
@@ -126,41 +121,44 @@ fun AddFriendRoute(
         }
     }
 
-    Column(modifier.fillMaxSize().background(DeshTheme.colors.canvas).statusBarsPadding().navigationBarsPadding()) {
-        DeshTopBar(
-            title = stringResource(R.string.add_friend_title),
-            onNavigate = onBack,
-            navigateLabel = stringResource(R.string.social_back),
-        )
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            SearchField(state.query, viewModel::onQueryChange)
-            SearchResults(state, onOpenPlayer, viewModel::add)
-            MyCodeCard(
-                code = state.code,
-                onCopy = { code -> context.copyText(codeLabel, FriendCode.display(code)) },
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DeshButton(
-                    text = stringResource(R.string.add_friend_scan),
-                    onClick = { context.scanQrCode(viewModel::addScanned, viewModel::scanFailed) },
-                    modifier = Modifier.weight(1f),
-                    style = DeshButtonStyle.Neutral,
+    ScenePage(
+        sheetTop = 372.dp,
+        modifier = modifier.imePadding(),
+        scene = {
+            LandscapeScene(level = null, sunX = 206f, sunAbove = 150f, sunRadius = 150f, palmX = 34f, pose = MascotPose.Default, poseSize = 92.dp)
+        },
+        header = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                DeshTopBar(
+                    title = stringResource(R.string.add_friend_title),
+                    onNavigate = onBack,
+                    navigateLabel = stringResource(R.string.social_back),
+                    contentColor = Color.White,
                 )
-                DeshButton(
-                    text = shareTitle,
-                    onClick = { sharing = true },
-                    modifier = Modifier.weight(1f),
-                    enabled = state.code != null,
+                MyCodeCard(
+                    code = state.code,
+                    onCopy = { code -> context.copyText(codeLabel, FriendCode.display(code)) },
                 )
             }
+        },
+        spacing = 14.dp,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            DeshButton(
+                text = stringResource(R.string.add_friend_scan),
+                onClick = { context.scanQrCode(viewModel::addScanned, viewModel::scanFailed) },
+                modifier = Modifier.weight(1f),
+                style = DeshButtonStyle.Neutral,
+            )
+            DeshButton(
+                text = stringResource(R.string.add_friend_share_link),
+                onClick = { sharing = true },
+                modifier = Modifier.weight(1f),
+                enabled = state.code != null,
+            )
         }
+        SearchField(state.query, viewModel::onQueryChange)
+        SearchResults(state, onOpenPlayer, viewModel::add)
     }
 
     state.notice?.let { NoticeDialog(it, viewModel::dismissNotice) }
@@ -296,49 +294,31 @@ private fun RelationNote(text: String) {
     Text(text, style = DeshTheme.typography.labelMedium, color = DeshTheme.colors.successStrong, maxLines = 1)
 }
 
+/** The own code on a white card that stands in the scene. A tap on the letters copies them. */
 @Composable
 private fun MyCodeCard(code: String?, onCopy: (String) -> Unit) {
-    val colors = DeshTheme.colors
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(AddCardShape)
-            .background(colors.surface)
-            .padding(20.dp),
+        modifier = Modifier.clip(Radius.xl).background(QrPaper).padding(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(
-            stringResource(R.string.add_friend_my_code),
-            style = DeshTheme.typography.titleSmall,
-            color = colors.textPrimary,
-            modifier = Modifier.semantics { heading() },
-        )
-        Box(Modifier.background(QrPaper, AddCardShape).padding(12.dp)) {
-            if (code != null) {
-                QrCode(FriendCode.link(code), stringResource(R.string.add_friend_qr), QrInk, Modifier.size(150.dp))
-            } else {
-                Spacer(Modifier.size(150.dp))
-            }
+        Text(stringResource(R.string.add_friend_my_code), style = DeshTheme.typography.labelMedium, color = QrInk)
+        if (code == null) {
+            Spacer(Modifier.size(150.dp))
+            return@Column
         }
-        if (code != null) {
-            val copyLabel = stringResource(R.string.add_friend_copy)
-            Row(
-                modifier = Modifier
-                    .clip(Radius.full)
-                    .background(colors.surfaceMuted)
-                    .clickable(role = Role.Button, onClickLabel = copyLabel) { onCopy(code) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    FriendCode.display(code),
-                    style = DeshTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = colors.textPrimary,
-                )
-                Icon(painterResource(DeshIcons.ContentCopy), copyLabel, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
-            }
+        QrCode(FriendCode.link(code), stringResource(R.string.add_friend_qr), QrInk, Modifier.size(150.dp))
+        val copyLabel = stringResource(R.string.add_friend_copy)
+        Row(
+            modifier = Modifier
+                .clip(Radius.full)
+                .clickable(role = Role.Button, onClickLabel = copyLabel) { onCopy(code) }
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(FriendCode.display(code), style = DeshTheme.typography.titleSmall, color = QrInk)
+            Icon(painterResource(DeshIcons.ContentCopy), copyLabel, tint = QrInk, modifier = Modifier.size(18.dp))
         }
     }
 }

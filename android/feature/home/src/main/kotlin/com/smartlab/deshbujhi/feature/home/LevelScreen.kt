@@ -50,7 +50,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
 import com.smartlab.deshbujhi.core.designsystem.Ink
@@ -94,7 +97,8 @@ fun LevelRoute(
     ) { it.create(levelNumber) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.load() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.load() } }
 
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     var roundToStart by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -115,12 +119,19 @@ fun LevelRoute(
         when (val s = state) {
             is LevelUiState.Ready -> LevelScene(
                 level = s.level,
+                runningRound = s.runningRound,
                 resetting = s.resetting,
                 onBack = onBack,
                 onReset = { confirmReset = true },
-                // A passed round offers a choice first: that round again, or the whole level.
+                // A round that still runs goes on at once. A passed one offers a choice first:
+                // that round again, or the whole level.
                 onRoundClick = { round ->
-                    if (round.status == RoundStatus.PASSED) roundToReplay = round.number else roundToStart = round.number
+                    val minutesLeft = if (round.number == s.runningRound) viewModel.minutesLeft() else null
+                    when {
+                        minutesLeft != null -> onPlayRound(levelNumber, round.number, minutesLeft)
+                        round.status == RoundStatus.PASSED -> roundToReplay = round.number
+                        else -> roundToStart = round.number
+                    }
                 },
                 onNextLevelClick = { showNextLevel = true },
             )
@@ -181,6 +192,7 @@ fun LevelRoute(
 @Composable
 private fun LevelScene(
     level: Level,
+    runningRound: Int?,
     resetting: Boolean,
     onBack: () -> Unit,
     onReset: () -> Unit,
@@ -245,11 +257,11 @@ private fun LevelScene(
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 FittingText(
-                    level.titleBn,
+                    local(level.titleBn, level.titleEn),
                     DeshTheme.typography.display,
                     Color.White,
                     Modifier.semantics { heading() },
-                    maxLines = 1,
+                    maxLines = 2,
                     minSize = 24.sp,
                     textAlign = TextAlign.Center,
                 )
@@ -266,12 +278,13 @@ private fun LevelScene(
             }
         }
 
-        val next = level.rounds.getOrNull(current)
+        val running = level.rounds.firstOrNull { it.number == runningRound }
+        val next = running ?: level.rounds.getOrNull(current)
         DeshButton(
-            text = if (next != null) {
-                stringResource(R.string.home_round_start, localDigits(next.number))
-            } else {
-                stringResource(R.string.home_next_level)
+            text = when {
+                running != null -> stringResource(R.string.home_continue_round, localDigits(running.number))
+                next != null -> stringResource(R.string.home_round_start, localDigits(next.number))
+                else -> stringResource(R.string.home_next_level)
             },
             onClick = { if (next != null) onRoundClick(next) else onNextLevelClick() },
             modifier = Modifier

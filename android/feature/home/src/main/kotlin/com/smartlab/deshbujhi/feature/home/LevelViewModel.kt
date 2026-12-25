@@ -23,6 +23,8 @@ sealed interface LevelUiState {
         val level: Level,
         val resetting: Boolean = false,
         val resetFailed: Boolean = false,
+        /** The number of a round the player left while its time runs. */
+        val runningRound: Int? = null,
     ) : LevelUiState
 
     data class Failed(val offline: Boolean) : LevelUiState
@@ -50,12 +52,15 @@ class LevelViewModel @AssistedInject constructor(
         loadJob = viewModelScope.launch {
             if (_state.value !is LevelUiState.Ready) _state.value = LevelUiState.Loading
             _state.value = try {
-                LevelUiState.Ready(play.level(levelNumber))
+                LevelUiState.Ready(play.level(levelNumber), runningRound = play.runningRound(levelNumber)?.roundNumber)
             } catch (e: AppError) {
                 LevelUiState.Failed(offline = e is AppError.Offline)
             }
         }
     }
+
+    /** The whole minutes left of the round the player left, or null once its time is over. */
+    fun minutesLeft(): Int? = play.runningMinutes(levelNumber)
 
     fun reset() {
         val ready = _state.value as? LevelUiState.Ready ?: return

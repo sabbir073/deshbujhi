@@ -34,6 +34,14 @@ class AppLinkTest {
     }
 
     @Test
+    fun `the notice of a round opens that visit of the round`() {
+        val round = AppLink.Round(level = 2, round = 1, launchId = "0f8b6a52-3c1d-4e7f-9a2b-5d6c7e8f9a0b")
+        assertEquals(round, AppLink.ofPush(round.asPush()))
+        assertNull(AppLink.ofPush("round/2/1/"))
+        assertNull(AppLink.ofPush("round/two/1/0f8b6a52-3c1d-4e7f-9a2b-5d6c7e8f9a0b"))
+    }
+
+    @Test
     fun `a push for the home screen or an unknown one opens nothing more`() {
         assertNull(AppLink.ofPush("home"))
         assertNull(AppLink.ofPush("next_round"))

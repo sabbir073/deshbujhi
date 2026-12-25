@@ -47,6 +47,8 @@ sealed interface HomeUiState {
         val unreadMessages: Boolean = false,
         /** Null while the player has no district, or while it is unknown. */
         val light: HomeLight? = null,
+        /** The number of a round of this level the player left while its time runs. */
+        val runningRound: Int? = null,
     ) : HomeUiState {
         val canSignIn: Boolean get() = player.isGuest && googleClientId.isNotBlank()
     }
@@ -82,6 +84,9 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** The whole minutes left of the round the player left, or null once its time is over. */
+    fun minutesLeft(level: Int): Int? = play.runningMinutes(level)
+
     /** Loads the player and their level. Called every time the screen comes back into view. */
     fun load() {
         if (loadJob?.isActive == true) return
@@ -96,6 +101,7 @@ class HomeViewModel @Inject constructor(
                         daily = known?.daily,
                         event = known?.event,
                         light = known?.light,
+                        runningRound = play.runningRound(loaded.level.number)?.roundNumber,
                         unreadMessages = (announcements.inbox.value?.unread ?: 0) > 0,
                     )
                     else -> loaded

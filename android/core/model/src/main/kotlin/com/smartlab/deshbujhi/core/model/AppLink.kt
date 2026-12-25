@@ -17,6 +17,15 @@ sealed interface AppLink {
     /** The national event, from a push. */
     data object Event : AppLink
 
+    /**
+     * A round the player left, from its own notice. [launchId] is the visit that opened it: with it
+     * the round screen goes on while the time runs and shows the result after that.
+     */
+    data class Round(val level: Int, val round: Int, val launchId: String) : AppLink {
+        /** The name [ofPush] reads. */
+        fun asPush() = "round/$level/$round/$launchId"
+    }
+
     companion object {
         /**
          * The address our links live at: the website, which opens the app or points to Play.
@@ -34,8 +43,12 @@ sealed interface AppLink {
         fun ofPush(opens: String?): AppLink? = when (opens) {
             "daily" -> Daily
             "event" -> Event
-            else -> null
+            else -> opens?.let(RoundPush::matchEntire)?.destructured?.let { (level, round, launchId) ->
+                Round(level.toInt(), round.toInt(), launchId)
+            }
         }
+
+        private val RoundPush = Regex("^round/(\\d{1,4})/(\\d{1,4})/([0-9a-f-]{36})$")
 
         private val DuelCode = Regex("^[A-Z0-9]{6}$")
 

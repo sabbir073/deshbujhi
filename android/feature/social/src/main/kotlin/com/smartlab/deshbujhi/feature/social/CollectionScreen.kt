@@ -212,7 +212,7 @@ private fun BadgeCell(badge: Badge, onClick: () -> Unit) {
 private fun PostcardGrid(comments: List<WonComment>, onOpen: (WonComment) -> Unit) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(POSTCARD_COLUMNS),
-        contentPadding = PaddingValues(bottom = 16.dp),
+        contentPadding = PaddingValues(top = 10.dp, bottom = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

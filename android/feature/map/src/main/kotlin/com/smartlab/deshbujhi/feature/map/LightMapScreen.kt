@@ -362,6 +362,8 @@ private fun Panel(content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
+private const val ONE_PERCENT = 0.01f
+
 @Composable
 private fun ColumnScope.PanelContent(state: MapUiState.Ready, onChoose: () -> Unit) {
     val mine = state.mine
@@ -371,9 +373,16 @@ private fun ColumnScope.PanelContent(state: MapUiState.Ready, onChoose: () -> Un
         MapPane.Choose -> ChoosePanel(state, other)
 
         MapPane.Arrive -> if (mine != null && light != null) {
-            PanelTitle(stringResource(R.string.map_arrived_now, mine.name(), light.standing()))
-            LightBar(light)
-            PanelLine(stringResource(R.string.map_arrived_rest, localPercent(1f - light.progress)), Color.White)
+            if (light.lights == 0 && light.progress < ONE_PERCENT) {
+                // "0 %" would say that the answers changed nothing.
+                PanelTitle(stringResource(R.string.map_first_days_title, mine.nameOf()))
+                PanelLine(stringResource(R.string.map_first_days_body), Color.White)
+                PanelLine(stringResource(R.string.map_my_light, localGrouped(state.map.myTotal)))
+            } else {
+                PanelTitle(stringResource(R.string.map_arrived_now, mine.name(), light.standing()))
+                LightBar(light)
+                PanelLine(stringResource(R.string.map_arrived_rest, localPercent(1f - light.progress)), Color.White)
+            }
             light.total?.let { PanelLine(stringResource(R.string.map_total_light, localGrouped(it))) }
         }
 

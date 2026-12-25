@@ -232,6 +232,12 @@ fun DeshBujhiNavigation(
     }
     LaunchedEffect(link, atHome) {
         if (link == null || !atHome) return@LaunchedEffect
+        // The round is still open, or it ended by itself and shows its result.
+        val top = backStack.last()
+        if (link is AppLink.Round && (top is Result || (top as? Round)?.launchId == link.launchId)) {
+            onLinkOpened()
+            return@LaunchedEffect
+        }
         backStack.backToHome()
         backStack.add(
             when (link) {
@@ -240,6 +246,7 @@ fun DeshBujhiNavigation(
                 is AppLink.Friend -> AddFriend(link.code)
                 AppLink.Daily -> DailyChallenge
                 AppLink.Event -> NationalEvent
+                is AppLink.Round -> Round(link.level, link.round, link.launchId)
             },
         )
         track("link_opened", mapOf("kind" to link.kind()))
@@ -601,6 +608,7 @@ private fun AppLink.kind(): String = when (this) {
     is AppLink.Friend -> "friend"
     AppLink.Daily -> "push_daily"
     AppLink.Event -> "push_event"
+    is AppLink.Round -> "round_notice"
 }
 
 /**

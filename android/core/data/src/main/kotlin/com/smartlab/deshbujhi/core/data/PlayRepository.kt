@@ -30,6 +30,19 @@ class PlayRepository @Inject internal constructor(
     @Volatile
     private var lastOutcome: RoundOutcome? = null
 
+    // The round the player may have left on the way. Only known while the app stays open.
+    @Volatile
+    private var opened: RoundAttempt? = null
+
+    /** The round of [level] whose time still runs. */
+    fun runningRound(level: Int): RoundAttempt? =
+        opened?.takeIf { it.levelNumber == level && millisUntil(it.deadlineEpochMillis) > 0 }
+
+    /** The whole minutes left of that round, or null once its time is over. */
+    fun runningMinutes(level: Int): Int? = runningRound(level)?.let {
+        (millisUntil(it.deadlineEpochMillis) / MILLIS_PER_MINUTE).toInt().coerceAtLeast(1)
+    }
+
     suspend fun level(number: Int): Level = apiCall { api.level(number) }.toModel()
 
     suspend fun resetLevel(number: Int): Level = apiCall { api.resetLevel(number) }.toModel()
@@ -44,10 +57,12 @@ class PlayRepository @Inject internal constructor(
         val earlier = launches.get()?.takeIf { it.launchId == launchId }
         if (earlier != null) {
             val running = activeRound()?.takeIf { it.id == earlier.attemptId }
+            opened = running
             return running?.let(RoundOpening::Running) ?: RoundOpening.Finished(earlier.attemptId)
         }
         val attempt = apiCall { api.startAttempt(level, round) }.toModel()
         launches.save(RoundLaunch(launchId, attempt.id))
+        opened = attempt
         return RoundOpening.Running(attempt)
     }
 
@@ -65,6 +80,7 @@ class PlayRepository @Inject internal constructor(
     suspend fun submit(attemptId: String, seq: Int, answers: AnswerSheet): RoundOutcome =
         apiCall { api.submit(attemptId, AnswerSheetDto(seq, answers)) }.toModel().also {
             lastOutcome = it
+            opened = null
             rewards.add(it.newOffices)
         }
 
@@ -74,4 +90,8 @@ class PlayRepository @Inject internal constructor(
 
     /** Milliseconds left until [deadlineEpochMillis] by the server's clock. */
     fun millisUntil(deadlineEpochMillis: Long): Long = deadlineEpochMillis - clock.nowMillis()
+
+    private companion object {
+        const val MILLIS_PER_MINUTE = 60_000L
+    }
 }

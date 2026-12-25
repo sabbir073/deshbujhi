@@ -134,4 +134,6 @@
     <string name="home_sky_keep">Keep %1$s</string>
     <string name="home_sky_pick_one">Pick a district</string>
     <string name="home_sky_not_found">The place of the phone could not be found. Pick the district yourself.</string>
+    <string name="home_continue_round">Continue round %1$s</string>
+    <string name="home_map_begins">%1$s starts to glow</string>
 </resources>

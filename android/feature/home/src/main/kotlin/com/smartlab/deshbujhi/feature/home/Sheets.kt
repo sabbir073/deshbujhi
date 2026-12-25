@@ -50,7 +50,7 @@ internal fun StartRoundSheet(level: Level, round: Int, onStart: () -> Unit, onDi
                 color = colors.textPrimary,
             )
             Text(
-                stringResource(R.string.home_start_level, level.titleBn, localDigits(level.number)),
+                stringResource(R.string.home_start_level, local(level.titleBn, level.titleEn), localDigits(level.number)),
                 style = DeshTheme.typography.bodyLarge,
                 color = colors.textSecondary,
             )

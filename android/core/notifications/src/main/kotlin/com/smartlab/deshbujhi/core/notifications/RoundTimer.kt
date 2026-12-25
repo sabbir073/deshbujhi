@@ -23,6 +23,7 @@ import com.smartlab.deshbujhi.core.data.AppLanguage
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.R as DesignR
+import com.smartlab.deshbujhi.core.model.AppLink
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -40,7 +41,8 @@ import kotlinx.coroutines.launch
 /** The round whose time is running. [endsAtMillis] is on the clock of the phone. */
 data class RunningRound(
     val attemptId: String,
-    val roundNumber: Int,
+    /** What a tap on the notice opens. */
+    val link: AppLink.Round,
     val answered: Int,
     val questions: Int,
     val endsAtMillis: Long,
@@ -112,11 +114,11 @@ class RoundTimer @Inject internal constructor(
 
         val texts = AppLanguage.wrap(app)
         createChannel(texts)
-        val open = openApp(app)
+        val open = openApp(app, round.link.asPush())
         val unanswered = texts.digits(round.questions - round.answered)
         val builder = NotificationCompat.Builder(app, CHANNEL_ID)
             .setSmallIcon(DeshIcons.TimerFilled)
-            .setContentTitle(texts.getString(R.string.timer_running, texts.digits(round.roundNumber)))
+            .setContentTitle(texts.getString(R.string.timer_running, texts.digits(round.link.round)))
             .setContentText(
                 if (round.answered == 0) {
                     texts.getString(R.string.timer_left, unanswered)
@@ -131,7 +133,7 @@ class RoundTimer @Inject internal constructor(
             .setTimeoutAfter(left)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setSilent(true)
+            .setColor(app.getColor(R.color.push_accent))
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(open)
@@ -143,8 +145,6 @@ class RoundTimer @Inject internal constructor(
             )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
             builder.setStyle(questionBar(round)).setRequestPromotedOngoing(true)
-        } else {
-            builder.setColor(app.getColor(R.color.push_accent))
         }
         notifications.notify(CLOCK_ID, builder.build())
     }
@@ -178,11 +178,11 @@ class RoundTimer @Inject internal constructor(
     private fun alarms() = app.getSystemService(AlarmManager::class.java)
 
     private fun endIntent(round: RunningRound?): PendingIntent = RoundTimerReceiver.intent(app, RoundTimerReceiver.TIME_UP) {
-        if (round != null) putExtra(RoundTimerReceiver.ROUND_NUMBER, round.roundNumber)
+        if (round != null) putExtra(AppLink.PUSH_OPENS, round.link.asPush())
     }
 
     internal companion object {
-        const val CHANNEL_ID = "round_timer"
+        const val CHANNEL_ID = "round_clock"
         const val CLOCK_ID = 1002
         const val END_ID = 1003
         private const val TRACKER_DP = 24
@@ -192,8 +192,10 @@ class RoundTimer @Inject internal constructor(
 
         fun createChannel(texts: Context) {
             NotificationManagerCompat.from(texts).createNotificationChannel(
-                // Low: it is seen, and makes no sound.
-                NotificationChannel(CHANNEL_ID, texts.getString(R.string.timer_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+                // Many phones keep a channel of low importance off the lock screen, so this is an ordinary one without a sound.
+                NotificationChannel(CHANNEL_ID, texts.getString(R.string.timer_channel_name), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    setSound(null, null)
+                    enableVibration(false)
                     description = texts.getString(R.string.timer_channel_description)
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 },
@@ -213,7 +215,7 @@ internal class RoundTimerReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            TIME_UP -> tellTimeUp(context, intent.getIntExtra(ROUND_NUMBER, 1))
+            TIME_UP -> (AppLink.ofPush(intent.getStringExtra(AppLink.PUSH_OPENS)) as? AppLink.Round)?.let { tellTimeUp(context, it) }
             DISMISSED -> EntryPointAccessors.fromApplication(context.applicationContext, Dependencies::class.java)
                 .roundTimer()
                 .dismissed(intent.getStringExtra(ATTEMPT_ID).orEmpty())
@@ -221,11 +223,11 @@ internal class RoundTimerReceiver : BroadcastReceiver() {
     }
 
     @Suppress("MissingPermission") // Checked first.
-    private fun tellTimeUp(context: Context, roundNumber: Int) {
+    private fun tellTimeUp(context: Context, link: AppLink.Round) {
         if (!mayNotify(context)) return
         val texts = AppLanguage.wrap(context)
         RoundTimer.createChannel(texts)
-        val open = openApp(context)
+        val open = openApp(context, link.asPush())
         val notifications = NotificationManagerCompat.from(context)
         notifications.cancel(RoundTimer.CLOCK_ID)
         notifications.notify(
@@ -234,9 +236,8 @@ internal class RoundTimerReceiver : BroadcastReceiver() {
                 .setSmallIcon(DeshIcons.TimerFilled)
                 .setColor(context.getColor(R.color.push_accent))
                 .setContentTitle(texts.getString(R.string.timer_up_title))
-                .setContentText(texts.getString(R.string.timer_up_text, texts.digits(roundNumber)))
+                .setContentText(texts.getString(R.string.timer_up_text, texts.digits(link.round)))
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setSilent(true)
                 .setContentIntent(open)
                 .addAction(0, texts.getString(R.string.timer_up_open), open)
                 .setAutoCancel(true)
@@ -247,7 +248,6 @@ internal class RoundTimerReceiver : BroadcastReceiver() {
     companion object {
         const val TIME_UP = "com.smartlab.deshbujhi.ROUND_TIME_UP"
         const val DISMISSED = "com.smartlab.deshbujhi.ROUND_CLOCK_DISMISSED"
-        const val ROUND_NUMBER = "round_number"
         const val ATTEMPT_ID = "attempt_id"
 
         inline fun intent(context: Context, action: String, extras: Intent.() -> Unit): PendingIntent = PendingIntent.getBroadcast(
@@ -259,10 +259,12 @@ internal class RoundTimerReceiver : BroadcastReceiver() {
     }
 }
 
-/** Brings the app back as the player left it. */
-internal fun openApp(context: Context): PendingIntent? =
+/** Brings the app back as the player left it, or on the place that [opens] names. */
+internal fun openApp(context: Context, opens: String? = null): PendingIntent? =
     context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-        PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        it.putExtra(AppLink.PUSH_OPENS, opens)
+        // Intents that differ in their extras only need a number of their own.
+        PendingIntent.getActivity(context, opens.hashCode(), it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
 internal fun mayNotify(context: Context): Boolean {
