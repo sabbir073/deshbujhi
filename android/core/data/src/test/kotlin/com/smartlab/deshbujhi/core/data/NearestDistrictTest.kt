@@ -7,8 +7,8 @@ import org.junit.Test
 
 class NearestDistrictTest {
     private val districts = listOf(
-        District(14, "ঢাকা", "Dhaka", 23.8103, 90.4125),
-        District(64, "সিলেট", "Sylhet", 24.8898, 91.8698),
+        District(14, "ঢাকা", "Dhaka", latitude = 23.8103, longitude = 90.4125),
+        District(64, "সিলেট", "Sylhet", latitude = 24.8898, longitude = 91.8698),
     )
 
     @Test
