@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,32 +43,50 @@ fun Mascot(pose: MascotPose, size: Dp, modifier: Modifier = Modifier) {
     Image(painterResource(pose.drawable), contentDescription = null, modifier = modifier.size(size))
 }
 
-/** The built-in profile pictures. The server stores the [key]. */
-enum class AvatarArt(val key: String, @DrawableRes internal val drawable: Int) {
-    Rafi("rafi", R.drawable.avatar_rafi),
-    Nusrat("nusrat", R.drawable.avatar_nusrat),
-    Ayesha("ayesha", R.drawable.avatar_ayesha),
-    Tanvir("tanvir", R.drawable.avatar_tanvir),
-    Mitu("mitu", R.drawable.avatar_mitu),
-    Karim("karim", R.drawable.avatar_karim),
-    Sadia("sadia", R.drawable.avatar_sadia),
-    Jahid("jahid", R.drawable.avatar_jahid),
-    ;
-
+/**
+ * The profile picture of a player: one of the pictures drawn into the app, or a [photo] the
+ * player uploaded. The drawn picture stands behind the photo until that has arrived.
+ * The server stores the [key].
+ */
+@Immutable
+data class AvatarArt(val key: String, @DrawableRes internal val drawable: Int, val photo: String? = null) {
     companion object {
+        /** The drawn pictures, in the order the profile form shows them. */
+        val drawn = listOf(
+            AvatarArt("rafi", R.drawable.avatar_rafi),
+            AvatarArt("nusrat", R.drawable.avatar_nusrat),
+            AvatarArt("ayesha", R.drawable.avatar_ayesha),
+            AvatarArt("tanvir", R.drawable.avatar_tanvir),
+            AvatarArt("mitu", R.drawable.avatar_mitu),
+            AvatarArt("karim", R.drawable.avatar_karim),
+            AvatarArt("sadia", R.drawable.avatar_sadia),
+            AvatarArt("jahid", R.drawable.avatar_jahid),
+        )
+
         /** An unknown or missing key falls back to a picture chosen from [seed], so it stays the same for a player. */
-        fun of(key: String?, seed: String = ""): AvatarArt =
-            entries.firstOrNull { it.key == key } ?: entries[(seed.hashCode() and Int.MAX_VALUE) % entries.size]
+        fun of(key: String?, seed: String = ""): AvatarArt {
+            val art = drawn.firstOrNull { it.key == key } ?: drawn[(seed.hashCode() and Int.MAX_VALUE) % drawn.size]
+            if (key == null || !key.startsWith(PHOTO)) return art
+            return art.copy(key = key, photo = PHOTO_PATH + key.removePrefix(PHOTO))
+        }
+
+        private const val PHOTO = "photo/"
+        private const val PHOTO_PATH = "/v1/photos/"
     }
 }
 
+/** A profile picture of [size]. */
 @Composable
 fun Avatar(art: AvatarArt, size: Dp = 48.dp, modifier: Modifier = Modifier) {
-    Image(
-        painterResource(art.drawable),
-        contentDescription = null,
-        modifier = modifier.size(size).clip(Radius.full),
-    )
+    AvatarPicture(art, modifier.size(size))
+}
+
+@Composable
+private fun AvatarPicture(art: AvatarArt, modifier: Modifier) {
+    Box(modifier.clip(Radius.full)) {
+        Image(painterResource(art.drawable), contentDescription = null, modifier = Modifier.fillMaxSize())
+        if (art.photo != null) RemotePicture(art.photo, Modifier.fillMaxSize())
+    }
 }
 
 /** The picture of a level, 1 to 20. Later levels reuse the pictures in order. */
@@ -159,11 +178,7 @@ fun FramedAvatar(art: AvatarArt, size: Dp, ring: Color, modifier: Modifier = Mod
         modifier = modifier.size(size).then(if (frame == null) Modifier.background(ring, Radius.full) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Image(
-            painterResource(art.drawable),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize().padding(size * fraction).clip(Radius.full),
-        )
+        AvatarPicture(art, Modifier.fillMaxSize().padding(size * fraction))
         if (frame != null) FrameRing(frame, size)
     }
 }

@@ -42,9 +42,11 @@ import com.smartlab.deshbujhi.core.network.dto.QuestionReportRequest
 import com.smartlab.deshbujhi.core.network.dto.ShopDto
 import com.smartlab.deshbujhi.core.network.dto.StreakCalendarDto
 import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
+import com.smartlab.deshbujhi.core.network.dto.UploadedPhotoDto
 import com.smartlab.deshbujhi.core.network.dto.UsernameAvailabilityDto
 import com.smartlab.deshbujhi.core.network.dto.WearFrameRequest
 import com.smartlab.deshbujhi.core.network.dto.WonCommentDto
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -63,6 +65,9 @@ interface PlayApi {
 
     @PATCH("v1/me")
     suspend fun updateMe(@Body body: UpdateProfileRequest): MeDto
+
+    @POST("v1/me/photo")
+    suspend fun uploadPhoto(@Body jpeg: RequestBody): UploadedPhotoDto
 
     @GET("v1/usernames/{username}")
     suspend fun checkUsername(@Path("username") username: String): UsernameAvailabilityDto

@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.smartlab.deshbujhi.core.designsystem.localDigits
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
@@ -44,6 +43,7 @@ import com.smartlab.deshbujhi.core.designsystem.component.MessageScreen
 import com.smartlab.deshbujhi.core.designsystem.component.Postcard
 import com.smartlab.deshbujhi.core.designsystem.component.PostcardText
 import com.smartlab.deshbujhi.core.designsystem.component.SectionHeader
+import com.smartlab.deshbujhi.core.designsystem.localDigits
 import com.smartlab.deshbujhi.core.model.PlayerCard
 import com.smartlab.deshbujhi.core.model.PlayerReportReason
 import com.smartlab.deshbujhi.core.model.Relation
@@ -243,6 +243,7 @@ private fun ReportSheet(onPick: (PlayerReportReason) -> Unit, onDismiss: () -> U
         PlayerReportReason.entries.forEach { reason ->
             val (icon, label) = when (reason) {
                 PlayerReportReason.NAME -> DeshIcons.Person to R.string.player_report_name
+                PlayerReportReason.PHOTO -> DeshIcons.PhotoCamera to R.string.player_report_photo
                 PlayerReportReason.CHEATING -> DeshIcons.Gavel to R.string.player_report_cheating
                 PlayerReportReason.HARASSMENT -> DeshIcons.Campaign to R.string.player_report_harassment
                 PlayerReportReason.OTHER -> DeshIcons.Help to R.string.player_report_other

@@ -16,43 +16,51 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * The pictures of special days and of the opening screen. A picture never changes under
- * its address, so it is fetched once and then read from the phone, also without internet.
+ * The pictures of special days and of the opening screen, and the photos of players. A picture
+ * never changes under its address, so it is fetched once and then read from the phone, also
+ * without internet. Photos have a shelf of their own, so a long ranking cannot push out the rest.
  */
 @Singleton
 class PictureRepository @Inject internal constructor(
     @ApplicationContext private val context: Context,
     private val downloader: PictureDownloader,
 ) {
-    private val memory = LruCache<String, Bitmap>(MEMORY_PICTURES)
-    private val lock = Mutex()
-    private val folder get() = File(context.filesDir, "pictures")
+    /** Where one kind of picture is kept, and how many of it. */
+    private class Shelf(val folder: File, val keptFiles: Int, inMemory: Int) {
+        val memory = LruCache<String, Bitmap>(inMemory)
+        val lock = Mutex()
+    }
+
+    private val pictures by lazy { Shelf(File(context.filesDir, "pictures"), keptFiles = 12, inMemory = 4) }
+    private val photos by lazy { Shelf(File(context.cacheDir, "photos"), keptFiles = 200, inMemory = 40) }
+
+    private fun shelfOf(path: String) = if (path.startsWith(PHOTOS)) photos else pictures
 
     /** The picture when it is already in memory, for a first frame without a flash. */
-    fun inMemory(path: String): Bitmap? = memory.get(path)
+    fun inMemory(path: String): Bitmap? = shelfOf(path).memory.get(path)
 
     /** The picture as far as this phone has it. Never waits for the internet. */
     suspend fun onPhone(path: String): Bitmap? = withContext(Dispatchers.IO) {
-        inMemory(path) ?: decode(fileOf(path))?.also { memory.put(path, it) }
+        inMemory(path) ?: decode(fileOf(path))?.also { shelfOf(path).memory.put(path, it) }
     }
 
     /** The picture from the phone, or else from the server. Null when neither has it. */
-    suspend fun load(path: String): Bitmap? = onPhone(path) ?: lock.withLock {
+    suspend fun load(path: String): Bitmap? = onPhone(path) ?: shelfOf(path).lock.withLock {
         onPhone(path) ?: withContext(Dispatchers.IO) {
             val bytes = downloader.download(path) ?: return@withContext null
-            save(fileOf(path), bytes)
+            save(shelfOf(path), fileOf(path), bytes)
             onPhone(path)
         }
     }
 
-    private fun fileOf(path: String) = File(folder, path.filter(Char::isLetterOrDigit))
+    private fun fileOf(path: String) = File(shelfOf(path).folder, path.filter(Char::isLetterOrDigit))
 
     /** Written under another name first, so a cut connection never leaves half a picture behind. */
-    private fun save(file: File, bytes: ByteArray) {
+    private fun save(shelf: Shelf, file: File, bytes: ByteArray) {
         try {
-            folder.mkdirs()
-            folder.listFiles()?.sortedByDescending(File::lastModified)?.drop(KEPT_FILES)?.forEach(File::delete)
-            val part = File(folder, file.name + ".part")
+            shelf.folder.mkdirs()
+            shelf.folder.listFiles()?.sortedByDescending(File::lastModified)?.drop(shelf.keptFiles)?.forEach(File::delete)
+            val part = File(shelf.folder, file.name + ".part")
             part.writeBytes(bytes)
             part.renameTo(file)
         } catch (_: IOException) {
@@ -75,8 +83,7 @@ class PictureRepository @Inject internal constructor(
     }
 
     private companion object {
-        const val MEMORY_PICTURES = 4
-        const val KEPT_FILES = 12
+        const val PHOTOS = "/v1/photos/"
         const val LONGEST_SIDE = 1600
     }
 }

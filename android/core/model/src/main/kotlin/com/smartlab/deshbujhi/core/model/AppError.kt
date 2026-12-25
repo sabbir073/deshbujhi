@@ -19,6 +19,8 @@ object ErrorCodes {
     const val ATTEMPT_IN_PROGRESS = "attempt_in_progress"
     const val ATTEMPT_SUBMITTED = "attempt_submitted"
     const val DEADLINE_PASSED = "deadline_passed"
+    const val PHOTO_BLOCKED = "photo_blocked"
+    const val TOO_MANY_PHOTOS = "too_many_photos"
     const val USERNAME_TAKEN = "username_taken"
     const val NO_MISTAKES = "no_mistakes"
     const val NOT_ENOUGH_COINS = "not_enough_coins"

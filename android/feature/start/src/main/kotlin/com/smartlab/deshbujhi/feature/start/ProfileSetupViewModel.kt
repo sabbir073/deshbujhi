@@ -32,7 +32,17 @@ enum class UsernameCheck {
     UNKNOWN,
 }
 
-enum class ProfileProblem { OFFLINE, FAILED }
+enum class ProfileProblem {
+    OFFLINE,
+    FAILED,
+
+    /** The file could not be opened as a picture, or the server refused it. */
+    PHOTO_UNUSABLE,
+
+    /** The team removed a photo of this player not long ago. */
+    PHOTO_BLOCKED,
+    TOO_MANY_PHOTOS,
+}
 
 data class ProfileUiState(
     val loading: Boolean = true,
@@ -48,6 +58,7 @@ data class ProfileUiState(
     val districts: List<District> = emptyList(),
     val districtId: Int? = null,
     val areaType: AreaType? = null,
+    val uploadingPhoto: Boolean = false,
     val saving: Boolean = false,
     val problem: ProfileProblem? = null,
     val saved: Boolean = false,
@@ -55,7 +66,7 @@ data class ProfileUiState(
     val askReminder: Boolean = false,
 ) {
     val canSave: Boolean
-        get() = !loading && !saving && name.isNotBlank() &&
+        get() = !loading && !saving && !uploadingPhoto && name.isNotBlank() &&
             (usernameCheck == UsernameCheck.FREE || usernameCheck == UsernameCheck.UNKNOWN)
 
     companion object {
@@ -113,6 +124,29 @@ class ProfileSetupViewModel @Inject constructor(
     }
 
     fun pickAvatar(key: String) = _state.update { it.copy(avatar = key) }
+
+    fun photoUnusable() = _state.update { it.copy(problem = ProfileProblem.PHOTO_UNUSABLE) }
+
+    /** Uploads the cropped photo and picks it. Others see it once the profile is saved. */
+    fun usePhoto(jpeg: ByteArray) {
+        if (_state.value.uploadingPhoto) return
+        _state.update { it.copy(uploadingPhoto = true) }
+        viewModelScope.launch {
+            try {
+                val avatar = profiles.uploadPhoto(jpeg)
+                _state.update { it.copy(uploadingPhoto = false, avatar = avatar) }
+            } catch (e: AppError) {
+                _state.update { it.copy(uploadingPhoto = false, problem = photoProblem(e)) }
+            }
+        }
+    }
+
+    private fun photoProblem(error: AppError): ProfileProblem = when {
+        error is AppError.Offline -> ProfileProblem.OFFLINE
+        error is AppError.Server && error.code == ErrorCodes.PHOTO_BLOCKED -> ProfileProblem.PHOTO_BLOCKED
+        error is AppError.Server && error.code == ErrorCodes.TOO_MANY_PHOTOS -> ProfileProblem.TOO_MANY_PHOTOS
+        else -> ProfileProblem.PHOTO_UNUSABLE
+    }
 
     fun changeName(name: String) = _state.update { it.copy(name = name.take(ProfileUiState.MAX_NAME_LENGTH)) }
 

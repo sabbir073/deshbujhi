@@ -43,7 +43,7 @@ data class FriendList(
     val friends: List<Friend>,
 )
 
-enum class PlayerReportReason { NAME, CHEATING, HARASSMENT, OTHER }
+enum class PlayerReportReason { NAME, PHOTO, CHEATING, HARASSMENT, OTHER }
 
 /** The friend code and the link that carries it, as they are shown, shared and scanned. */
 object FriendCode {

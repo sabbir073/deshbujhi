@@ -7,6 +7,7 @@ import com.smartlab.deshbujhi.core.model.ProfileEdit
 import com.smartlab.deshbujhi.core.network.PlayApi
 import com.smartlab.deshbujhi.core.network.apiCall
 import com.smartlab.deshbujhi.core.network.dto.UpdateProfileRequest
+import com.smartlab.deshbujhi.core.network.uploadPhoto
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,6 +33,9 @@ class ProfileRepository @Inject internal constructor(
         )
         return apiCall { api.updateMe(request) }.toModel().also(session::playerChanged)
     }
+
+    /** Uploads a photo and returns the avatar to save the profile with. The profile itself does not change yet. */
+    suspend fun uploadPhoto(jpeg: ByteArray): String = apiCall { api.uploadPhoto(jpeg) }
 
     /** True when no other player has [username]. The player's own name counts as free. */
     suspend fun isUsernameFree(username: String): Boolean =

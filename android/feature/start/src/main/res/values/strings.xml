@@ -63,4 +63,14 @@
     <string name="start_profile_save_edit">সেভ করুন</string>
     <string name="start_profile_google_saved">Google দিয়ে সেভ করা আছে</string>
     <string name="start_reminder_bar">রিমাইন্ডার</string>
+    <string name="start_photo_pick">নিজের ছবি দিন</string>
+    <string name="start_photo_change">ছবি বদলান</string>
+    <string name="start_photo_crop_title">ছবি ঠিক করুন</string>
+    <string name="start_photo_crop_hint">আঙুল দিয়ে ছবি সরান, দুই আঙুলে বড় করুন</string>
+    <string name="start_photo_seen_by">অন্য খেলোয়াড়েরা এই ছবি দেখবে।</string>
+    <string name="start_photo_use">এই ছবি নিন</string>
+    <string name="start_photo_cancel">থাক</string>
+    <string name="start_photo_unusable">ছবিটি নেওয়া যায়নি। অন্য একটি ছবি বেছে নিন।</string>
+    <string name="start_photo_blocked">আপনার আগের ছবিটি সরানো হয়েছে, তাই এখন নতুন ছবি দেওয়া যাবে না। একটি অবতার বেছে নিন।</string>
+    <string name="start_photo_too_many">আজ অনেকবার ছবি দেওয়া হয়েছে। কাল আবার চেষ্টা করুন।</string>
 </resources>

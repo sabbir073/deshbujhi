@@ -15,6 +15,9 @@ data class UpdateProfileRequest(
 )
 
 @Serializable
+data class UploadedPhotoDto(val avatar: String)
+
+@Serializable
 data class UsernameAvailabilityDto(
     val username: String,
     val available: Boolean,

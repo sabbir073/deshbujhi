@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -62,6 +63,8 @@ import com.smartlab.deshbujhi.core.designsystem.component.Avatar
 import com.smartlab.deshbujhi.core.designsystem.component.AvatarArt
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
+import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshChip
 import com.smartlab.deshbujhi.core.designsystem.component.DeshSelectField
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTextField
@@ -90,6 +93,8 @@ fun ProfileSetupRoute(
         state = state,
         onBack = onBack,
         onAvatar = viewModel::pickAvatar,
+        onPhoto = viewModel::usePhoto,
+        onPhotoUnusable = viewModel::photoUnusable,
         onName = viewModel::changeName,
         onUsername = viewModel::changeUsername,
         onOpenDistricts = viewModel::loadDistricts,
@@ -105,6 +110,8 @@ private fun ProfileSetupScreen(
     state: ProfileUiState,
     onBack: () -> Unit,
     onAvatar: (String) -> Unit,
+    onPhoto: (ByteArray) -> Unit,
+    onPhotoUnusable: () -> Unit,
     onName: (String) -> Unit,
     onUsername: (String) -> Unit,
     onOpenDistricts: () -> Unit,
@@ -115,10 +122,19 @@ private fun ProfileSetupScreen(
 ) {
     val colors = DeshTheme.colors
     val snackbar = remember { SnackbarHostState() }
+    val photoPicker = rememberPhotoPicker(onPhoto, onPhotoUnusable)
     var pickingDistrict by rememberSaveable { mutableStateOf(false) }
 
     val problemText = state.problem?.let {
-        stringResource(if (it == ProfileProblem.OFFLINE) R.string.start_offline else R.string.start_profile_failed)
+        stringResource(
+            when (it) {
+                ProfileProblem.OFFLINE -> R.string.start_offline
+                ProfileProblem.FAILED -> R.string.start_profile_failed
+                ProfileProblem.PHOTO_UNUSABLE -> R.string.start_photo_unusable
+                ProfileProblem.PHOTO_BLOCKED -> R.string.start_photo_blocked
+                ProfileProblem.TOO_MANY_PHOTOS -> R.string.start_photo_too_many
+            },
+        )
     }
     LaunchedEffect(problemText) {
         if (problemText != null) {
@@ -141,7 +157,7 @@ private fun ProfileSetupScreen(
                     .padding(horizontal = 24.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                AvatarCard(state.avatar, state.frame, onAvatar)
+                AvatarCard(state.avatar, state.frame, state.uploadingPhoto, onAvatar, photoPicker)
                 DeshTextField(
                     value = state.name,
                     onValueChange = onName,
@@ -199,9 +215,9 @@ private fun ProfileSetupScreen(
     }
 }
 
-/** The picture as others see it, with the frame the player wears, and the others to change to. */
+/** The picture as others see it, with the frame the player wears, the drawn ones to change to, and the way to an own photo. */
 @Composable
-private fun AvatarCard(selected: String, frame: String?, onPick: (String) -> Unit) {
+private fun AvatarCard(selected: String, frame: String?, uploading: Boolean, onPick: (String) -> Unit, onOwnPhoto: () -> Unit) {
     val sky = scenePalette().sky
     val current = AvatarArt.of(selected, selected)
     Row(
@@ -219,6 +235,7 @@ private fun AvatarCard(selected: String, frame: String?, onPick: (String) -> Uni
     ) {
         Box(Modifier.width(AVATAR_CENTRE * 2), contentAlignment = Alignment.Center) {
             FramedAvatar(current, 100.dp, DeshTheme.colors.gold, frame = FrameArt.of(frame))
+            if (uploading) CircularProgressIndicator(Modifier.size(100.dp), color = Color.White, strokeWidth = 5.dp)
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -227,12 +244,21 @@ private fun AvatarCard(selected: String, frame: String?, onPick: (String) -> Uni
                 color = Color.White,
             )
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(end = 14.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                AvatarArt.entries.withIndex().chunked(2).forEach { pair ->
+                AvatarArt.drawn.withIndex().chunked(2).forEach { pair ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         pair.forEach { (index, art) -> AvatarChoice(art, index + 1, art == current, onPick) }
                     }
                 }
             }
+            DeshButton(
+                text = stringResource(if (current.photo == null) R.string.start_photo_pick else R.string.start_photo_change),
+                onClick = onOwnPhoto,
+                modifier = Modifier.padding(end = 14.dp, top = 4.dp),
+                style = DeshButtonStyle.Gold,
+                size = DeshButtonSize.Medium,
+                enabled = !uploading,
+                iconRes = DeshIcons.PhotoCamera,
+            )
         }
     }
 }
