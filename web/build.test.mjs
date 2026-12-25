@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 
+import { appResources } from "./app-legal.mjs";
 import { assetLinks, loadSite } from "./build.mjs";
 import { escapeHtml, href, page } from "./src/layout.mjs";
 import { pages } from "./src/pages.mjs";
@@ -57,8 +59,11 @@ test("the delete page offers Google sign-in only when a client ID is set", async
   assert.match(withId, /data-client-id="123\.apps\.googleusercontent\.com"/);
 });
 
-test("the app carries the same privacy policy and terms as the website", async () => {
-  const { appLegal, appResources, forApp } = await import("./app-legal.mjs");
+// The website is also built where the source of the app is not, such as on the server.
+const withoutApp = existsSync(appResources) ? false : "the source of the app is not here";
+
+test("the app carries the same privacy policy and terms as the website", { skip: withoutApp }, async () => {
+  const { appLegal, forApp } = await import("./app-legal.mjs");
   const { readFile } = await import("node:fs/promises");
   const { join } = await import("node:path");
   for (const [path, text] of appLegal(await loadSite({}))) {
