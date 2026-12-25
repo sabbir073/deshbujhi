@@ -75,7 +75,7 @@
     <string name="sources_sites_body">মন্ত্রণালয়, অধিদপ্তর ও সেবার পোর্টাল</string>
     <string name="sources_constitution">সংবিধান</string>
     <string name="sources_constitution_body">গণপ্রজাতন্ত্রী বাংলাদেশের সংবিধান</string>
-    <string name="sources_open">সরকারি ওয়েবসাইট খুলুন</string>
+    <string name="sources_open">ওয়েবসাইট খুলুন</string>
     <string name="sources_disclaimer">দায়মুক্তি</string>
     <string name="sources_disclaimer_game">এটি শেখার খেলা, আইনি পরামর্শ নয়।</string>
     <string name="sources_disclaimer_change">আইন বা নিয়ম বদলাতে পারে; সর্বশেষ তথ্য সংশ্লিষ্ট অফিসে যাচাই করুন।</string>
@@ -116,4 +116,11 @@
     <string name="settings_saved">Google দিয়ে সেভ করা আছে</string>
     <string name="settings_guest_hint">অগ্রগতি সেভ করতে সাইন ইন করুন</string>
     <string name="settings_district">জেলা বদলাই</string>
+    <string name="sources_credits">মানচিত্র ও আবহাওয়া</string>
+    <string name="sources_borders">জেলার সীমানা</string>
+    <string name="sources_borders_body">geoBoundaries, CC BY 4.0, ছোট পর্দার জন্য সরল করা</string>
+    <string name="sources_census">জেলার জনসংখ্যা</string>
+    <string name="sources_census_body">জনশুমারি ও গৃহগণনা ২০২২, বাংলাদেশ পরিসংখ্যান ব্যুরো</string>
+    <string name="sources_weather">আবহাওয়া</string>
+    <string name="sources_weather_body">MET Norway-এর তথ্য, CC BY 4.0। আকাশের ছবি আমাদের আঁকা।</string>
 </resources>

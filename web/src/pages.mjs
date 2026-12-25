@@ -88,7 +88,13 @@ function privacy(site, lang) {
   <li><strong>Google দিয়ে সাইন ইন করলে:</strong> Google আমাদের আপনার Google অ্যাকাউন্টের পরিচয় নম্বর, ইমেইল ঠিকানা ও নাম দেয়। পাসওয়ার্ড আমরা কখনো পাই না।</li>
 </ul>
 <h3>প্রোফাইল</h3>
-<p>আপনি যে নাম, ইউজারনেম ও অবতার বেছে নেন, আর চাইলে আপনার জেলা ও এলাকার ধরন (সিটি কর্পোরেশন, পৌরসভা বা ইউনিয়ন)। জেলা দিলে জেলার লিডারবোর্ডে আপনাকে দেখানো হয় এবং এলাকা অনুযায়ী সঠিক উত্তর মেলানো যায়।</p>
+<p>আপনি যে নাম, ইউজারনেম ও অবতার বেছে নেন, চাইলে আপনার নিজের একটি ছবি, আর চাইলে আপনার জেলা ও এলাকার ধরন (সিটি কর্পোরেশন, পৌরসভা বা ইউনিয়ন)। জেলা দিলে জেলার লিডারবোর্ডে আপনাকে দেখানো হয় এবং এলাকা অনুযায়ী সঠিক উত্তর মেলানো যায়।</p>
+<h3>ছবি</h3>
+<p>অবতারের বদলে নিজের ছবি দিলে শুধু আপনার বেছে নেওয়া ছবিটিই অ্যাপ পায়, গ্যালারির বাকি ছবি নয়। ছবিটি ছোট করে আবার আঁকা হয়, তাই ছবির ভেতরে লেখা জায়গা বা সময় আমাদের কাছে থাকে না। ছবি বদলালে বা সরালে আগেরটি মুছে যায়।</p>
+<h3>শেয়ার করা লিংক</h3>
+<p>আপনি ফল, ব্যাজ বা প্রোফাইল শেয়ার করলে একটি লিংক তৈরি হয়। কী শেয়ার করলেন আর তার ফল আমরা রাখি, যাতে লিংকটি খোলে।</p>
+<h3>আনুমানিক অবস্থান</h3>
+<p>আকাশ আপনার এলাকার সাথে মেলাতে চাইলে অ্যাপ ফোনের আনুমানিক অবস্থান দেখার অনুমতি চায়। ফোন তা থেকে কাছের জেলা খুঁজে নেয়, আর অবস্থানটি ফোনেই থাকে। আবহাওয়া জানতে সার্ভারে শুধু জেলার নাম যায়, এবং তা আপনার অ্যাকাউন্টে লেখা হয় না। অনুমতি না দিয়ে জেলা নিজেও বেছে নিতে পারেন।</p>
 <h3>খেলার তথ্য</h3>
 <p>আপনার উত্তর, স্কোর, এক্সপি, কয়েন, ধারা, ব্যাজ, লিডারবোর্ডের অবস্থান, ডুয়েল, বন্ধু তালিকা, ক্লাসের সদস্যপদ, আর কোনো প্রশ্ন বা খেলোয়াড় নিয়ে আপনার পাঠানো রিপোর্ট।</p>
 <h3>ডিভাইস</h3>
@@ -97,7 +103,7 @@ function privacy(site, lang) {
 <p>কোন পর্দা খোলা হলো বা কোন রাউন্ড শেষ হলো, এমন সাধারণ ঘটনা এবং অ্যাপ বন্ধ হয়ে গেলে তার কারিগরি বিবরণ। এগুলো আমাদের নিজেদের সার্ভারে যায়, কোনো বিজ্ঞাপন বা বিশ্লেষণ কোম্পানির কাছে নয়।</p>
 
 <h2>আমরা যা নিই না</h2>
-<p>আপনার সঠিক অবস্থান, কনট্যাক্ট, ছবি, ফাইল, মাইক্রোফোন, ক্যামেরা বা বিজ্ঞাপন আইডি আমরা নিই না। অ্যাপে কোনো বিজ্ঞাপন নেই। আমরা আপনার তথ্য বিক্রি করি না।</p>
+<p>আপনার সঠিক অবস্থান, কনট্যাক্ট, গ্যালারি, ফাইল, মাইক্রোফোন, ক্যামেরা বা বিজ্ঞাপন আইডি আমরা নিই না। অ্যাপে কোনো বিজ্ঞাপন নেই। আমরা আপনার তথ্য বিক্রি করি না।</p>
 
 <h2>তথ্য কী কাজে লাগে</h2>
 <ul>
@@ -108,7 +114,9 @@ function privacy(site, lang) {
 </ul>
 
 <h2>অন্যরা যা দেখতে পায়</h2>
-<p>অন্য খেলোয়াড়রা আপনার নাম, ইউজারনেম, অবতার, জেলা, লেভেল, এক্সপি, ব্যাজ ও লিডারবোর্ডের অবস্থান দেখতে পায়। আপনি কোনো ক্লাসে যোগ দিলে সেই ক্লাসের শিক্ষক আপনার অগ্রগতি দেখেন। আপনার ইমেইল ঠিকানা কাউকে দেখানো হয় না।</p>
+<p>অন্য খেলোয়াড়রা আপনার নাম, ইউজারনেম, অবতার বা ছবি, জেলা, লেভেল, এক্সপি, ব্যাজ ও লিডারবোর্ডের অবস্থান দেখতে পায়। আপনি কোনো ক্লাসে যোগ দিলে সেই ক্লাসের শিক্ষক আপনার অগ্রগতি দেখেন। আপনার ইমেইল ঠিকানা কাউকে দেখানো হয় না।</p>
+<p>আপনি কোনো লিংক শেয়ার করলে যার কাছে লিংকটি আছে সে অ্যাপ ছাড়াও আপনার নাম, অবতার বা ছবি আর শেয়ার করা ফল দেখতে পায়। অ্যাকাউন্ট মুছলে লিংকটিও বন্ধ হয়ে যায়, তবে যে অ্যাপে পাঠিয়েছেন সেটি প্রিভিউয়ের ছবি নিজের কাছে রেখে দিতে পারে।</p>
+<p>জেলার মানচিত্রে শুধু জেলার মোট আলো দেখা যায়, কোনো খেলোয়াড়ের নাম নয়।</p>
 
 <h2>কার সাথে ভাগ করা হয়</h2>
 <ul>
@@ -116,7 +124,7 @@ function privacy(site, lang) {
   <li><strong>সার্ভার ভাড়া দেওয়া প্রতিষ্ঠান:</strong> আমাদের সার্ভার যেখানে চলে। তারা আমাদের নির্দেশ ছাড়া তথ্য ব্যবহার করতে পারে না।</li>
   <li><strong>আইনের প্রয়োজনে:</strong> আদালত বা আইন বাধ্য করলে।</li>
 </ul>
-<p>এর বাইরে কারো সাথে আপনার তথ্য ভাগ করা হয় না।</p>
+<p>এর বাইরে কারো সাথে আপনার তথ্য ভাগ করা হয় না। আবহাওয়ার খবর আমাদের সার্ভার নরওয়ের আবহাওয়া দপ্তর (MET Norway) থেকে জেলা ধরে আনে; আপনার কোনো তথ্য সেখানে যায় না।</p>
 
 <h2>নিরাপত্তা</h2>
 <p>অ্যাপ ও সার্ভারের মধ্যে সব তথ্য এনক্রিপ্ট করা সংযোগে (HTTPS) যায়। সার্ভারে শুধু প্রয়োজনীয় ব্যক্তিরা ঢুকতে পারেন, এবং তাঁদের প্রতিটি কাজের রেকর্ড থাকে।</p>
@@ -131,7 +139,8 @@ function privacy(site, lang) {
 
 <h2>আপনার হাতে যা আছে</h2>
 <ul>
-  <li>অ্যাপের প্রোফাইল থেকে নাম, ইউজারনেম, অবতার ও জেলা বদলাতে পারেন।</li>
+  <li>অ্যাপের প্রোফাইল থেকে নাম, ইউজারনেম, অবতার, ছবি ও জেলা বদলাতে পারেন, ছবি সরিয়েও ফেলতে পারেন।</li>
+  <li>ফোনের সেটিংস থেকে অবস্থানের অনুমতি যেকোনো সময় ফিরিয়ে নিতে পারেন।</li>
   <li>সেটিংস থেকে নোটিফিকেশন বন্ধ করতে পারেন।</li>
   <li>অ্যাপের সেটিংস থেকে, অথবা <a href="${href("delete-account", lang)}">অ্যাকাউন্ট মুছুন</a> পাতা থেকে অ্যাকাউন্ট ও তার সব তথ্য মুছতে পারেন।</li>
   <li>আপনার সম্পর্কে কী তথ্য আছে জানতে বা ঠিক করাতে লিখুন: ${mail(site)}।</li>
@@ -157,7 +166,13 @@ function privacy(site, lang) {
   <li><strong>When you sign in with Google:</strong> Google gives us the identifier of your Google account, your e-mail address and your name. We never receive your password.</li>
 </ul>
 <h3>Profile</h3>
-<p>The name, username and avatar you choose and, if you wish, your district and the kind of area you live in (city corporation, pourashava or union). With a district you appear on its leaderboard, and answers that differ by area can be marked correctly.</p>
+<p>The name, username and avatar you choose, if you wish a photo of your own and, if you wish, your district and the kind of area you live in (city corporation, pourashava or union). With a district you appear on its leaderboard, and answers that differ by area can be marked correctly.</p>
+<h3>Photo</h3>
+<p>If you use a photo of your own in place of an avatar, the app receives only the picture you pick, not the rest of your gallery. The picture is made smaller and drawn again, so a place or time written inside the file is not kept. When you change or remove the photo, the old one is deleted.</p>
+<h3>Shared links</h3>
+<p>When you share a result, a badge or your profile, a link is made. We keep what you shared and its result, so that the link opens.</p>
+<h3>Approximate location</h3>
+<p>If you want the sky to match your area, the app asks to see the approximate location of the phone. The phone finds the nearest district from it, and the location stays on the phone. To learn the weather only the district is sent to the server, and it is not written to your account. You can also pick a district yourself without giving the permission.</p>
 <h3>Play</h3>
 <p>Your answers, scores, XP, coins, streak, badges, place on the leaderboards, duels, friends, class memberships, and the reports you send about a question or a player.</p>
 <h3>Device</h3>
@@ -166,7 +181,7 @@ function privacy(site, lang) {
 <p>Plain events such as a screen being opened or a round being finished, and the technical details of a crash. These go to our own server, not to any advertising or analytics company.</p>
 
 <h2>What we do not take</h2>
-<p>We do not take your precise location, contacts, photos, files, microphone, camera or advertising ID. The app has no advertising. We do not sell your information.</p>
+<p>We do not take your precise location, contacts, gallery, files, microphone, camera or advertising ID. The app has no advertising. We do not sell your information.</p>
 
 <h2>What the information is for</h2>
 <ul>
@@ -177,7 +192,9 @@ function privacy(site, lang) {
 </ul>
 
 <h2>What others can see</h2>
-<p>Other players can see your name, username, avatar, district, level, XP, badges and place on the leaderboards. If you join a class, its teacher sees your progress. Your e-mail address is shown to nobody.</p>
+<p>Other players can see your name, username, avatar or photo, district, level, XP, badges and place on the leaderboards. If you join a class, its teacher sees your progress. Your e-mail address is shown to nobody.</p>
+<p>When you share a link, anyone who has it can see your name, your avatar or photo and the result you shared, also without the app. Deleting the account closes the link, but the app you sent it with may keep its own copy of the preview picture.</p>
+<p>The map of districts shows only the total light of a district, never the name of a player.</p>
 
 <h2>Who we share with</h2>
 <ul>
@@ -185,7 +202,7 @@ function privacy(site, lang) {
   <li><strong>Our hosting provider:</strong> where our server runs. It may not use the information except on our instruction.</li>
   <li><strong>When the law requires it:</strong> if a court or the law obliges us.</li>
 </ul>
-<p>Your information is shared with nobody else.</p>
+<p>Your information is shared with nobody else. Our server fetches the weather of each district from the Norwegian Meteorological Institute (MET Norway); nothing about you goes there.</p>
 
 <h2>Security</h2>
 <p>Everything between the app and the server travels over an encrypted connection (HTTPS). Only the people who need to can reach the server, and what they do there is recorded.</p>
@@ -200,7 +217,8 @@ function privacy(site, lang) {
 
 <h2>What you can do</h2>
 <ul>
-  <li>Change your name, username, avatar and district in the profile of the app.</li>
+  <li>Change your name, username, avatar, photo and district in the profile of the app, or remove the photo.</li>
+  <li>Take back the location permission at any time in the settings of the phone.</li>
   <li>Switch notifications off in the settings.</li>
   <li>Delete your account and everything in it from the settings of the app, or on the <a href="${href("delete-account", lang)}">Delete account</a> page.</li>
   <li>To learn what we hold about you, or to have it corrected, write to ${mail(site)}.</li>
@@ -238,7 +256,7 @@ function terms(site, lang) {
 </ul>
 
 <h2>ন্যায্য খেলা</h2>
-<p>স্বয়ংক্রিয় প্রোগ্রাম দিয়ে খেলা, উত্তর ফাঁস করা, স্কোর জাল করা বা অন্য খেলোয়াড়কে হয়রানি করা নিষেধ। এমন হলে আমরা আপনাকে লিডারবোর্ড থেকে সরাতে, অর্জন বাতিল করতে বা অ্যাকাউন্ট স্থগিত করতে পারি।</p>
+<p>স্বয়ংক্রিয় প্রোগ্রাম দিয়ে খেলা, উত্তর ফাঁস করা, স্কোর জাল করা বা অন্য খেলোয়াড়কে হয়রানি করা নিষেধ। প্রোফাইলে শুধু এমন ছবি দিন যা দেওয়ার অধিকার আপনার আছে; অশালীন, সহিংস বা অন্যের পরিচয় নেওয়া ছবি নিষেধ, এবং আমরা তা সরিয়ে দিই। এমন হলে আমরা আপনাকে লিডারবোর্ড থেকে সরাতে, অর্জন বাতিল করতে বা অ্যাকাউন্ট স্থগিত করতে পারি।</p>
 
 <h2>কয়েন ও পুরস্কার</h2>
 <p>কয়েন, এক্সপি, ব্যাজ ও অন্যান্য পুরস্কার শুধু খেলার ভেতরের জিনিস। এগুলোর কোনো আর্থিক মূল্য নেই, কেনা বা টাকায় বদলানো যায় না।</p>
@@ -281,7 +299,7 @@ function terms(site, lang) {
 </ul>
 
 <h2>Fair play</h2>
-<p>Playing with automated programs, leaking answers, faking scores and harassing other players are not allowed. If that happens we may take you off the leaderboards, cancel what was won or suspend the account.</p>
+<p>Playing with automated programs, leaking answers, faking scores and harassing other players are not allowed. Use only a profile photo you have the right to use; indecent or violent photos and photos that pretend to be someone else are not allowed, and we remove them. If that happens we may take you off the leaderboards, cancel what was won or suspend the account.</p>
 
 <h2>Coins and rewards</h2>
 <p>Coins, XP, badges and other rewards exist only inside the game. They have no money value and cannot be bought or exchanged for money.</p>
@@ -334,6 +352,13 @@ function sources(site, lang) {
 </ul>
 <p>অ্যাপে প্রতিটি প্রশ্নের উত্তরের পাশে তার সূত্র ও লিংক দেখানো হয়, যাতে আপনি নিজে মিলিয়ে নিতে পারেন। সেটিংসের “সূত্র ও দায়মুক্তি” পর্দায় ব্যবহৃত সব সূত্রের তালিকা আছে।</p>
 
+<h2>মানচিত্র ও আবহাওয়া</h2>
+<ul>
+  <li>জেলার সীমানা: <a href="https://www.geoboundaries.org" rel="noopener">geoBoundaries</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>। ছোট পর্দার জন্য সরল করা হয়েছে।</li>
+  <li>জেলার জনসংখ্যা: জনশুমারি ও গৃহগণনা ২০২২, বাংলাদেশ পরিসংখ্যান ব্যুরো।</li>
+  <li>আবহাওয়া: <a href="https://www.met.no/en" rel="noopener">MET Norway</a>-এর তথ্য, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>। আকাশের ছবি আমরা এঁকেছি; এটি তাদের সেবা নয়।</li>
+</ul>
+
 <h2>কীভাবে যাচাই হয়</h2>
 <p>প্রতিটি প্রশ্ন একজন লেখেন এবং অন্য একজন সূত্রের সাথে মিলিয়ে অনুমোদন করেন। আইন ও অধিকার নিয়ে প্রশ্নে দুজনের অনুমোদন লাগে।</p>
 
@@ -360,6 +385,13 @@ function sources(site, lang) {
   <li>The <span lang="en">.gov.bd</span> websites of the ministries, departments and agencies concerned</li>
 </ul>
 <p>In the app every answer shows its source with a link, so you can check it yourself. The "Sources and disclaimer" screen in the settings lists every source in use.</p>
+
+<h2>Map and weather</h2>
+<ul>
+  <li>District borders: <a href="https://www.geoboundaries.org" rel="noopener">geoBoundaries</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Simplified for small screens.</li>
+  <li>District population: Population and Housing Census 2022, Bangladesh Bureau of Statistics.</li>
+  <li>Weather: data from <a href="https://www.met.no/en" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. We draw the pictures of the sky; this is not a service of theirs.</li>
+</ul>
 
 <h2>How it is checked</h2>
 <p>Every question is written by one person and approved by another who compares it with its source. Questions about laws and rights need two approvals.</p>
@@ -451,7 +483,8 @@ ${google}
 
 <h2>কী মুছে যায়</h2>
 <ul>
-  <li>আপনার নাম, ইউজারনেম, অবতার, জেলা, ইমেইল ঠিকানা ও Google পরিচয়।</li>
+  <li>আপনার নাম, ইউজারনেম, অবতার, ছবি, জেলা, ইমেইল ঠিকানা ও Google পরিচয়।</li>
+  <li>আপনার শেয়ার করা লিংক।</li>
   <li>আপনার অগ্রগতি, স্কোর, কয়েন, ব্যাজ, ধারা, বন্ধু, ডুয়েল ও ক্লাসের সদস্যপদ।</li>
   <li>আপনার ফোনের তথ্য ও নোটিফিকেশন টোকেন।</li>
 </ul>
@@ -480,7 +513,8 @@ ${google}
 
 <h2>What is deleted</h2>
 <ul>
-  <li>Your name, username, avatar, district, e-mail address and Google identity.</li>
+  <li>Your name, username, avatar, photo, district, e-mail address and Google identity.</li>
+  <li>The links you shared.</li>
   <li>Your progress, scores, coins, badges, streak, friends, duels and class memberships.</li>
   <li>The details of your phone and the notification token.</li>
 </ul>

@@ -90,17 +90,28 @@ fun SourcesRoute(onBack: () -> Unit) {
                     }
                 }
             }
+            Text(stringResource(R.string.sources_credits), style = DeshTheme.typography.titleMedium, color = c.textPrimary)
+            for (source in Credits) {
+                SourceRow(source, onOpen = { context.openOfficialSite(source.address) })
+            }
         }
     }
 }
 
-/** An official place the questions are written from. Its address is shown, so nobody has to take our word for it. */
+/** A place something in the app comes from. Its address is shown, so nobody has to take our word for it. */
 private class OfficialSource(@DrawableRes val icon: Int, @StringRes val title: Int, @StringRes val body: Int, val address: String)
 
 private val OfficialSources = listOf(
     OfficialSource(DeshIcons.Gavel, R.string.sources_laws, R.string.sources_laws_body, "bdlaws.minlaw.gov.bd"),
     OfficialSource(DeshIcons.AccountBalanceFilled, R.string.sources_sites, R.string.sources_sites_body, "bangladesh.gov.bd"),
     OfficialSource(DeshIcons.MenuBook, R.string.sources_constitution, R.string.sources_constitution_body, "bdlaws.minlaw.gov.bd/act-367.html"),
+)
+
+/** What others made and let us use, with the terms they ask us to name. */
+private val Credits = listOf(
+    OfficialSource(DeshIcons.LocationOn, R.string.sources_borders, R.string.sources_borders_body, "www.geoboundaries.org"),
+    OfficialSource(DeshIcons.Group, R.string.sources_census, R.string.sources_census_body, "bbs.gov.bd"),
+    OfficialSource(DeshIcons.Visibility, R.string.sources_weather, R.string.sources_weather_body, "www.met.no/en"),
 )
 
 @Composable

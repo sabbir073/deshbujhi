@@ -73,7 +73,7 @@
     <string name="sources_sites_body">Ministries, departments and service portals</string>
     <string name="sources_constitution">The Constitution</string>
     <string name="sources_constitution_body">The Constitution of the People\'s Republic of Bangladesh</string>
-    <string name="sources_open">Open the official website</string>
+    <string name="sources_open">Open the website</string>
     <string name="sources_disclaimer">Disclaimer</string>
     <string name="sources_disclaimer_game">This is a learning game, not legal advice.</string>
     <string name="sources_disclaimer_change">Laws and rules can change; check the latest with the office concerned.</string>
@@ -114,4 +114,11 @@
     <string name="settings_saved">Saved with Google</string>
     <string name="settings_guest_hint">Sign in to save your progress</string>
     <string name="settings_district">Change district</string>
+    <string name="sources_credits">Map and weather</string>
+    <string name="sources_borders">District borders</string>
+    <string name="sources_borders_body">geoBoundaries, CC BY 4.0, simplified for small screens</string>
+    <string name="sources_census">District population</string>
+    <string name="sources_census_body">Population and Housing Census 2022, Bangladesh Bureau of Statistics</string>
+    <string name="sources_weather">Weather</string>
+    <string name="sources_weather_body">Data from MET Norway, CC BY 4.0. We draw the sky ourselves.</string>
 </resources>

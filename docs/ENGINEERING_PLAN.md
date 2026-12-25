@@ -74,7 +74,7 @@ Next.js 16 (App Router) + React + TypeScript, TanStack Query and TanStack Table 
 
 ### 2.3 Public website (decided)
 
-Plain static HTML and CSS (no framework) in Bangla and English: home, privacy, terms, disclaimer and sources, contact, account deletion, `/d/{code}` duel landing, `/u/{username}` share landing. The deletion page uses a small script that calls the API (sign in with Google, or a one-time code shown in the app). Served by Caddy.
+Plain static HTML and CSS (no framework) in Bangla and English: home, privacy, terms, disclaimer and sources, contact, account deletion, `/d/{code}` duel landing, `/s/{code}` share landing (drawn by the API). The deletion page uses a small script that calls the API (sign in with Google, or a one-time code shown in the app). Served by Caddy.
 
 ### 2.4 Android (decided, details in section 7)
 

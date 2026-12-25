@@ -205,6 +205,11 @@ WHERE p.user_id = sqlc.arg(user_id);
 SELECT jsonb_build_object(
                'sign_in', COALESCE((SELECT jsonb_agg(jsonb_build_object('provider', i.provider, 'email', i.email, 'linked_at', i.linked_at))
                                     FROM user_identities i WHERE i.user_id = sqlc.arg(user_id)), '[]'::jsonb),
+               'photos', COALESCE((SELECT jsonb_agg(jsonb_build_object('uploaded_at', ph.created_at, 'jpeg_base64', encode(ph.bytes, 'base64')) ORDER BY ph.created_at)
+                                   FROM player_photos ph WHERE ph.user_id = sqlc.arg(user_id)), '[]'::jsonb),
+               'shared_links', COALESCE((SELECT jsonb_agg(jsonb_build_object('code', s.code, 'kind', s.kind, 'content', s.content, 'at', s.created_at) ORDER BY s.created_at)
+                                         FROM shares s WHERE s.user_id = sqlc.arg(user_id)), '[]'::jsonb),
+               'light', COALESCE((SELECT p.light_total FROM profiles p WHERE p.user_id = sqlc.arg(user_id)), 0),
                'devices', COALESCE((SELECT jsonb_agg(jsonb_build_object('model', d.model, 'os_version', d.os_version, 'app_version', d.app_version,
                                                                         'first_seen_at', d.created_at, 'last_seen_at', d.last_seen_at))
                                     FROM devices d WHERE d.user_id = sqlc.arg(user_id)), '[]'::jsonb),
