@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"time"
 )
 
@@ -68,8 +69,8 @@ type period struct {
 // Forecast loads the coming hours at a place. lastModified is what the previous answer said, or "".
 func (m *METNorway) Forecast(ctx context.Context, latitude, longitude float64, lastModified string) (Forecast, error) {
 	// More than four decimals are refused.
-	url := fmt.Sprintf("%s?lat=%.4f&lon=%.4f", m.url, latitude, longitude)
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	address := fmt.Sprintf("%s?lat=%.4f&lon=%.4f", m.url, latitude, longitude)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 	if err != nil {
 		return Forecast{}, err
 	}
@@ -79,6 +80,11 @@ func (m *METNorway) Forecast(ctx context.Context, latitude, longitude float64, l
 	}
 	res, err := m.client.Do(req)
 	if err != nil {
+		// The error of the client names the address with the position, which must not reach the logs.
+		var failed *url.Error
+		if errors.As(err, &failed) {
+			err = failed.Err
+		}
 		return Forecast{}, fmt.Errorf("ask for weather: %w", err)
 	}
 	defer res.Body.Close()

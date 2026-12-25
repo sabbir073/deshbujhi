@@ -94,7 +94,12 @@ function privacy(site, lang) {
 <h3>শেয়ার করা লিংক</h3>
 <p>আপনি ফল, ব্যাজ বা প্রোফাইল শেয়ার করলে একটি লিংক তৈরি হয়। কী শেয়ার করলেন আর তার ফল আমরা রাখি, যাতে লিংকটি খোলে।</p>
 <h3>আনুমানিক অবস্থান</h3>
-<p>আকাশ আপনার এলাকার সাথে মেলাতে চাইলে অ্যাপ ফোনের আনুমানিক অবস্থান দেখার অনুমতি চায়। ফোন তা থেকে কাছের জেলা খুঁজে নেয়, আর অবস্থানটি ফোনেই থাকে। আবহাওয়া জানতে সার্ভারে শুধু জেলার নাম যায়, এবং তা আপনার অ্যাকাউন্টে লেখা হয় না। অনুমতি না দিয়ে জেলা নিজেও বেছে নিতে পারেন।</p>
+<p>আকাশ আপনার এলাকার সাথে মেলাতে চাইলে অ্যাপ ফোনের আনুমানিক অবস্থান দেখার অনুমতি চায়।</p>
+<ul>
+  <li><strong>বাংলাদেশের ভেতরে বা সীমান্তের কাছে:</strong> ফোন নিজেই কাছের জেলা খুঁজে নেয়। আবহাওয়া জানতে আমাদের সার্ভারে শুধু জেলাটি যায়, অবস্থান যায় না।</li>
+  <li><strong>বাংলাদেশের বাইরে, সীমান্ত থেকে দূরে:</strong> অবস্থানটি প্রায় ৫০ কিলোমিটারের একটি এলাকায় বদলে নিয়ে আমাদের সার্ভারে পাঠানো হয়। সার্ভার ওই এলাকার আবহাওয়া নরওয়ের আবহাওয়া দপ্তর (MET Norway) থেকে জেনে নেয়, আপনার সম্পর্কে কিছু না জানিয়ে।</li>
+</ul>
+<p>এই জেলা বা এলাকা আপনার অ্যাকাউন্টে লেখা হয় না। অনুমতি না দিলেও খেলা যায়, তখন জেলা নিজে বেছে নিতে পারেন। দেওয়া অনুমতি ফোনের সেটিংস থেকে যেকোনো সময় ফিরিয়ে নেওয়া যায়।</p>
 <h3>খেলার তথ্য</h3>
 <p>আপনার উত্তর, স্কোর, এক্সপি, কয়েন, ধারা, ব্যাজ, লিডারবোর্ডের অবস্থান, ডুয়েল, বন্ধু তালিকা, ক্লাসের সদস্যপদ, আর কোনো প্রশ্ন বা খেলোয়াড় নিয়ে আপনার পাঠানো রিপোর্ট।</p>
 <h3>ডিভাইস</h3>
@@ -124,7 +129,7 @@ function privacy(site, lang) {
   <li><strong>সার্ভার ভাড়া দেওয়া প্রতিষ্ঠান:</strong> আমাদের সার্ভার যেখানে চলে। তারা আমাদের নির্দেশ ছাড়া তথ্য ব্যবহার করতে পারে না।</li>
   <li><strong>আইনের প্রয়োজনে:</strong> আদালত বা আইন বাধ্য করলে।</li>
 </ul>
-<p>এর বাইরে কারো সাথে আপনার তথ্য ভাগ করা হয় না। আবহাওয়ার খবর আমাদের সার্ভার নরওয়ের আবহাওয়া দপ্তর (MET Norway) থেকে জেলা ধরে আনে; আপনার কোনো তথ্য সেখানে যায় না।</p>
+<p>এর বাইরে কারো সাথে আপনার তথ্য ভাগ করা হয় না। আবহাওয়ার খবর আমাদের সার্ভার নরওয়ের আবহাওয়া দপ্তর (MET Norway) থেকে আনে। সার্ভার সেখানে শুধু কোনো জেলা বা প্রায় ৫০ কিলোমিটারের এলাকার কথা জানায়, কে জানতে চেয়েছে তা জানায় না।</p>
 
 <h2>নিরাপত্তা</h2>
 <p>অ্যাপ ও সার্ভারের মধ্যে সব তথ্য এনক্রিপ্ট করা সংযোগে (HTTPS) যায়। সার্ভারে শুধু প্রয়োজনীয় ব্যক্তিরা ঢুকতে পারেন, এবং তাঁদের প্রতিটি কাজের রেকর্ড থাকে।</p>
@@ -172,7 +177,12 @@ function privacy(site, lang) {
 <h3>Shared links</h3>
 <p>When you share a result, a badge or your profile, a link is made. We keep what you shared and its result, so that the link opens.</p>
 <h3>Approximate location</h3>
-<p>If you want the sky to match your area, the app asks to see the approximate location of the phone. The phone finds the nearest district from it, and the location stays on the phone. To learn the weather only the district is sent to the server, and it is not written to your account. You can also pick a district yourself without giving the permission.</p>
+<p>If you want the sky to match your area, the app asks to see the approximate location of the phone.</p>
+<ul>
+  <li><strong>Inside Bangladesh or near its border:</strong> the phone finds the nearest district by itself. To learn the weather only the district is sent to our server, not the location.</li>
+  <li><strong>Farther outside Bangladesh:</strong> the location is rounded to about 50 km and sent to our server. The server asks the Norwegian Meteorological Institute (MET Norway) for the weather of that area, without telling it anything about you.</li>
+</ul>
+<p>The district or area is not written to your account. You can play without giving the permission and pick a district yourself, and you can take the permission back at any time in the settings of the phone.</p>
 <h3>Play</h3>
 <p>Your answers, scores, XP, coins, streak, badges, place on the leaderboards, duels, friends, class memberships, and the reports you send about a question or a player.</p>
 <h3>Device</h3>
@@ -202,7 +212,7 @@ function privacy(site, lang) {
   <li><strong>Our hosting provider:</strong> where our server runs. It may not use the information except on our instruction.</li>
   <li><strong>When the law requires it:</strong> if a court or the law obliges us.</li>
 </ul>
-<p>Your information is shared with nobody else. Our server fetches the weather of each district from the Norwegian Meteorological Institute (MET Norway); nothing about you goes there.</p>
+<p>Your information is shared with nobody else. Our server fetches the weather from the Norwegian Meteorological Institute (MET Norway). It names only a district or an area of about 50 km there, never who asked.</p>
 
 <h2>Security</h2>
 <p>Everything between the app and the server travels over an encrypted connection (HTTPS). Only the people who need to can reach the server, and what they do there is recorded.</p>

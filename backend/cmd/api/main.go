@@ -38,6 +38,9 @@ const pushInterval = 30 * time.Second
 // One district is asked about at a time, so all 64 take about 20 minutes.
 const weatherInterval = 20 * time.Second
 
+// Players abroad wait for the weather of a new area, so those are asked about faster.
+const weatherAreaInterval = time.Second
+
 // How often admin sessions that ended are cleared away.
 const adminSweepInterval = time.Hour
 
@@ -151,7 +154,9 @@ func run(logger *slog.Logger, cfg config.Config) error {
 	}
 	if cfg.WeatherUserAgent != "" {
 		source := weather.NewMETNorway(cfg.WeatherUserAgent)
-		go weather.NewUpdater(db, source, logger, time.Now).Run(ctx, weatherInterval)
+		updater := weather.NewUpdater(db, source, logger, time.Now)
+		go updater.Run(ctx, weatherInterval)
+		go updater.RunAreas(ctx, weatherAreaInterval)
 	} else {
 		logger.Warn("WEATHER_USER_AGENT is not set, the living sky has no weather")
 	}

@@ -7,6 +7,15 @@
 # server (infra/compose.shared.yaml), which then holds the certificate.
 {
 	email {$ACME_EMAIL}
+	# A failed request is logged with its address. The area of a player abroad stays out of it.
+	log {
+		format filter {
+			request>uri query {
+				delete lat
+				delete lon
+			}
+		}
+	}
 	servers {
 		trusted_proxies static private_ranges
 	}

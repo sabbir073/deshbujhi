@@ -25,7 +25,7 @@ advertising or analytics company.
 | Personal info → Name | Yes | Optional | App functionality, Account management | The name from Google and the name and username the player picks |
 | Personal info → Email address | Yes | Optional (only with Google sign-in) | Account management | Never shown to other players |
 | Personal info → User IDs | Yes | Required | App functionality, Account management | The account number, the Google account identifier, the friend code |
-| Location → Approximate location | Yes | Optional | App functionality | The district and kind of area the player chooses in the profile. For the living sky the phone turns its approximate location into a district by itself; the location is never sent, only the district |
+| Location → Approximate location | Yes | Optional | App functionality | The district and kind of area the player chooses in the profile. For the living sky the phone finds the nearest district by itself and sends only that. Farther than about 120 km from Bangladesh it sends its location rounded to about 50 km. Our server asks MET Norway for the weather of that area without saying who asked, and does not write the area to the account |
 | Photos and videos → Photos | Yes | Optional | App functionality | One picture the player picks for the profile, with the photo picker. Drawn again as a small JPEG, without the details in the file |
 | App activity → App interactions | Yes | Required | App functionality, Analytics | Answers, scores, rounds played, screens opened. Kept on our own server |
 | App activity → Other user-generated content | Yes | Optional | App functionality | Class names, reports about a question or a player, and the results the player shares by link |

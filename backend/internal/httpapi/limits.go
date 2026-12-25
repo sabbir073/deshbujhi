@@ -23,6 +23,9 @@ const (
 	startsPerPlayer = 30
 	// socialPerPlayer covers what reaches other players or their reviewers.
 	socialPerPlayer = 30
+	// skyPerPlayer is far above the app, which asks once in a while and four times a minute at
+	// most. It keeps one player from filling the list of weather areas.
+	skyPerPlayer = 20
 	// signInsPerAddress is high because a mobile network or a school puts many phones behind
 	// one address.
 	signInsPerAddress = 120
@@ -41,6 +44,7 @@ var playerLimits = map[string]limitRule{
 	"POST /v1/levels/{number}/reset":                   {"start", startsPerPlayer},
 	"POST /v1/practice/mistakes":                       {"start", startsPerPlayer},
 	"POST /v1/event/attempt":                           {"start", startsPerPlayer},
+	"GET /v1/sky":                                      {"sky", skyPerPlayer},
 	"POST /v1/duels":                                   {"social", socialPerPlayer},
 	"POST /v1/friends":                                 {"social", socialPerPlayer},
 	"POST /v1/players/{userId}/reports":                {"social", socialPerPlayer},

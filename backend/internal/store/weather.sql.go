@@ -10,6 +10,42 @@ import (
 	"time"
 )
 
+const addWeatherArea = `-- name: AddWeatherArea :exec
+INSERT INTO weather_areas (lat_half, lon_half, next_fetch_at, last_asked_at)
+SELECT $1::smallint, $2::smallint, $3::timestamptz, $3::timestamptz
+WHERE (SELECT count(*) FROM weather_areas) < $4::int
+ON CONFLICT (lat_half, lon_half) DO NOTHING
+`
+
+type AddWeatherAreaParams struct {
+	LatHalf  int16
+	LonHalf  int16
+	Now      time.Time
+	MaxAreas int32
+}
+
+// A new area waits for the updater. Nothing is added once there are max_areas.
+func (q *Queries) AddWeatherArea(ctx context.Context, arg AddWeatherAreaParams) error {
+	_, err := q.db.Exec(ctx, addWeatherArea,
+		arg.LatHalf,
+		arg.LonHalf,
+		arg.Now,
+		arg.MaxAreas,
+	)
+	return err
+}
+
+const deleteForgottenWeatherAreas = `-- name: DeleteForgottenWeatherAreas :exec
+DELETE
+FROM weather_areas
+WHERE last_asked_at < $1::timestamptz
+`
+
+func (q *Queries) DeleteForgottenWeatherAreas(ctx context.Context, askedBefore time.Time) error {
+	_, err := q.db.Exec(ctx, deleteForgottenWeatherAreas, askedBefore)
+	return err
+}
+
 const getDistrictWeather = `-- name: GetDistrictWeather :one
 SELECT COALESCE(w.hours, '[]')::jsonb AS hours, w.fetched_at
 FROM districts d
@@ -26,6 +62,31 @@ func (q *Queries) GetDistrictWeather(ctx context.Context, id int16) (GetDistrict
 	row := q.db.QueryRow(ctx, getDistrictWeather, id)
 	var i GetDistrictWeatherRow
 	err := row.Scan(&i.Hours, &i.FetchedAt)
+	return i, err
+}
+
+const getWeatherArea = `-- name: GetWeatherArea :one
+SELECT hours, fetched_at, last_asked_at
+FROM weather_areas
+WHERE lat_half = $1
+  AND lon_half = $2
+`
+
+type GetWeatherAreaParams struct {
+	LatHalf int16
+	LonHalf int16
+}
+
+type GetWeatherAreaRow struct {
+	Hours       []byte
+	FetchedAt   *time.Time
+	LastAskedAt time.Time
+}
+
+func (q *Queries) GetWeatherArea(ctx context.Context, arg GetWeatherAreaParams) (GetWeatherAreaRow, error) {
+	row := q.db.QueryRow(ctx, getWeatherArea, arg.LatHalf, arg.LonHalf)
+	var i GetWeatherAreaRow
+	err := row.Scan(&i.Hours, &i.FetchedAt, &i.LastAskedAt)
 	return i, err
 }
 
@@ -46,6 +107,59 @@ type KeepWeatherParams struct {
 func (q *Queries) KeepWeather(ctx context.Context, arg KeepWeatherParams) error {
 	_, err := q.db.Exec(ctx, keepWeather, arg.DistrictID, arg.FetchedAt, arg.NextFetchAt)
 	return err
+}
+
+const keepWeatherArea = `-- name: KeepWeatherArea :exec
+UPDATE weather_areas
+SET fetched_at    = $3,
+    next_fetch_at = $4
+WHERE lat_half = $1
+  AND lon_half = $2
+`
+
+type KeepWeatherAreaParams struct {
+	LatHalf     int16
+	LonHalf     int16
+	FetchedAt   *time.Time
+	NextFetchAt time.Time
+}
+
+func (q *Queries) KeepWeatherArea(ctx context.Context, arg KeepWeatherAreaParams) error {
+	_, err := q.db.Exec(ctx, keepWeatherArea,
+		arg.LatHalf,
+		arg.LonHalf,
+		arg.FetchedAt,
+		arg.NextFetchAt,
+	)
+	return err
+}
+
+const nextWeatherArea = `-- name: NextWeatherArea :one
+SELECT lat_half, lon_half, last_modified
+FROM weather_areas
+WHERE next_fetch_at <= $1::timestamptz
+  AND last_asked_at > $2::timestamptz
+ORDER BY fetched_at IS NOT NULL, next_fetch_at
+LIMIT 1
+`
+
+type NextWeatherAreaParams struct {
+	Now        time.Time
+	AskedAfter time.Time
+}
+
+type NextWeatherAreaRow struct {
+	LatHalf      int16
+	LonHalf      int16
+	LastModified string
+}
+
+// Areas without a forecast come first, because a player is waiting; then the one due the longest.
+func (q *Queries) NextWeatherArea(ctx context.Context, arg NextWeatherAreaParams) (NextWeatherAreaRow, error) {
+	row := q.db.QueryRow(ctx, nextWeatherArea, arg.Now, arg.AskedAfter)
+	var i NextWeatherAreaRow
+	err := row.Scan(&i.LatHalf, &i.LonHalf, &i.LastModified)
+	return i, err
 }
 
 const nextWeatherDistrict = `-- name: NextWeatherDistrict :one
@@ -94,6 +208,24 @@ func (q *Queries) PostponeWeather(ctx context.Context, arg PostponeWeatherParams
 	return err
 }
 
+const postponeWeatherArea = `-- name: PostponeWeatherArea :exec
+UPDATE weather_areas
+SET next_fetch_at = $3
+WHERE lat_half = $1
+  AND lon_half = $2
+`
+
+type PostponeWeatherAreaParams struct {
+	LatHalf     int16
+	LonHalf     int16
+	NextFetchAt time.Time
+}
+
+func (q *Queries) PostponeWeatherArea(ctx context.Context, arg PostponeWeatherAreaParams) error {
+	_, err := q.db.Exec(ctx, postponeWeatherArea, arg.LatHalf, arg.LonHalf, arg.NextFetchAt)
+	return err
+}
+
 const saveWeather = `-- name: SaveWeather :exec
 INSERT INTO district_weather (district_id, hours, last_modified, fetched_at, next_fetch_at)
 VALUES ($1, $2, $3, $4, $5)
@@ -118,6 +250,63 @@ func (q *Queries) SaveWeather(ctx context.Context, arg SaveWeatherParams) error 
 		arg.LastModified,
 		arg.FetchedAt,
 		arg.NextFetchAt,
+	)
+	return err
+}
+
+const saveWeatherArea = `-- name: SaveWeatherArea :exec
+UPDATE weather_areas
+SET hours         = $3,
+    last_modified = $4,
+    fetched_at    = $5,
+    next_fetch_at = $6
+WHERE lat_half = $1
+  AND lon_half = $2
+`
+
+type SaveWeatherAreaParams struct {
+	LatHalf      int16
+	LonHalf      int16
+	Hours        []byte
+	LastModified string
+	FetchedAt    *time.Time
+	NextFetchAt  time.Time
+}
+
+func (q *Queries) SaveWeatherArea(ctx context.Context, arg SaveWeatherAreaParams) error {
+	_, err := q.db.Exec(ctx, saveWeatherArea,
+		arg.LatHalf,
+		arg.LonHalf,
+		arg.Hours,
+		arg.LastModified,
+		arg.FetchedAt,
+		arg.NextFetchAt,
+	)
+	return err
+}
+
+const touchWeatherArea = `-- name: TouchWeatherArea :exec
+UPDATE weather_areas
+SET last_asked_at = $1::timestamptz
+WHERE lat_half = $2
+  AND lon_half = $3
+  AND last_asked_at <= $4::timestamptz
+`
+
+type TouchWeatherAreaParams struct {
+	Now         time.Time
+	LatHalf     int16
+	LonHalf     int16
+	AskedBefore time.Time
+}
+
+// Many players may ask at once: only the first of them writes.
+func (q *Queries) TouchWeatherArea(ctx context.Context, arg TouchWeatherAreaParams) error {
+	_, err := q.db.Exec(ctx, touchWeatherArea,
+		arg.Now,
+		arg.LatHalf,
+		arg.LonHalf,
+		arg.AskedBefore,
 	)
 	return err
 }

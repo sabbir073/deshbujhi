@@ -4,6 +4,15 @@
 # the web server in front then holds the certificates and this one answers plain HTTP.
 {
 	email {$ACME_EMAIL}
+	# A failed request is logged with its address. The area of a player abroad stays out of it.
+	log {
+		format filter {
+			request>uri query {
+				delete lat
+				delete lon
+			}
+		}
+	}
 	# On a shared server the visitor's address arrives from the web server in front, inside Docker.
 	servers {
 		trusted_proxies static private_ranges

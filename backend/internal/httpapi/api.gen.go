@@ -418,6 +418,7 @@ const (
 	HeavyRain    WeatherKind = "heavy_rain"
 	PartlyCloudy WeatherKind = "partly_cloudy"
 	Rain         WeatherKind = "rain"
+	Snow         WeatherKind = "snow"
 	StormWind    WeatherKind = "storm_wind"
 	Thunderstorm WeatherKind = "thunderstorm"
 	Windy        WeatherKind = "windy"
@@ -443,6 +444,8 @@ func (e WeatherKind) Valid() bool {
 	case PartlyCloudy:
 		return true
 	case Rain:
+		return true
+	case Snow:
 		return true
 	case StormWind:
 		return true
@@ -1816,7 +1819,14 @@ type SearchPlayersParams struct {
 
 // GetSkyParams defines parameters for GetSky.
 type GetSkyParams struct {
-	DistrictId int `form:"district_id" json:"district_id"`
+	// DistrictId A district of Bangladesh. Send either this or lat and lon.
+	DistrictId *int `form:"district_id,omitempty" json:"district_id,omitempty"`
+
+	// Lat From -90 to 90, rounded to half a degree.
+	Lat *float64 `form:"lat,omitempty" json:"lat,omitempty"`
+
+	// Lon From -180 to 180, rounded to half a degree.
+	Lon *float64 `form:"lon,omitempty" json:"lon,omitempty"`
 }
 
 // GetStreakParams defines parameters for GetStreak.
@@ -2127,7 +2137,7 @@ type ServerInterface interface {
 	// BuyShopItem Buy an item with coins
 	// (POST /v1/shop/items/{itemKey}/buy)
 	BuyShopItem(w http.ResponseWriter, r *http.Request, itemKey ShopItemKey)
-	// GetSky The weather of a district, for the living sky
+	// GetSky The weather of a district or of an area abroad, for the living sky
 	// (GET /v1/sky)
 	GetSky(w http.ResponseWriter, r *http.Request, params GetSkyParams)
 	// GetStreak The player's streak with the marked days of a month
@@ -2591,7 +2601,7 @@ func (_ Unimplemented) BuyShopItem(w http.ResponseWriter, r *http.Request, itemK
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// GetSky The weather of a district, for the living sky
+// GetSky The weather of a district or of an area abroad, for the living sky
 // (GET /v1/sky)
 func (_ Unimplemented) GetSky(w http.ResponseWriter, r *http.Request, params GetSkyParams) {
 	w.WriteHeader(http.StatusNotImplemented)
@@ -4135,15 +4145,41 @@ func (siw *ServerInterfaceWrapper) GetSky(w http.ResponseWriter, r *http.Request
 	// Parameter object where we will unmarshal all parameters from the context
 	var params GetSkyParams
 
-	// ------------- Required query parameter "district_id" -------------
+	// ------------- Optional query parameter "district_id" -------------
 
-	err = runtime.BindQueryParameterWithOptions("form", true, true, "district_id", r.URL.Query(), &params.DistrictId, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "district_id", r.URL.Query(), &params.DistrictId, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
 	if err != nil {
 		var requiredError *runtime.RequiredParameterError
 		if errors.As(err, &requiredError) {
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "district_id"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "district_id", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "lat" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "lat", r.URL.Query(), &params.Lat, runtime.BindQueryParameterOptions{Type: "number", Format: "double"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lat"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lat", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "lon" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "lon", r.URL.Query(), &params.Lon, runtime.BindQueryParameterOptions{Type: "number", Format: "double"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "lon"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "lon", Err: err})
 		}
 		return
 	}

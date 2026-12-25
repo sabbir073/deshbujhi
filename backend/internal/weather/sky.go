@@ -1,4 +1,5 @@
-// Package weather keeps the weather of the 64 districts for the living sky of the app.
+// Package weather keeps the weather for the living sky of the app: of the 64 districts, and
+// of the rough areas abroad that players ask for.
 //
 // The forecasts come from the Norwegian Meteorological Institute (MET Norway), which wants
 // apps to ask through one server that caches: https://api.met.no/doc/TermsOfService
@@ -25,6 +26,7 @@ const (
 	Windy        Sky = "windy"
 	Heat         Sky = "heat"
 	ColdWave     Sky = "cold_wave"
+	Snow         Sky = "snow"
 )
 
 // Hour is the forecast of one hour.
@@ -54,6 +56,9 @@ func (l Limits) picture(h Hour) Sky {
 			return StormWind
 		}
 		return h.Sky
+	case Snow:
+		// Snow is cold and often windy anyway, so it is what the player should see.
+		return Snow
 	}
 	switch {
 	case h.Wind >= l.Windy:
@@ -73,8 +78,7 @@ func fromSymbol(code string) Sky {
 	case strings.Contains(base, "thunder"):
 		return Thunderstorm
 	case strings.Contains(base, "snow"), strings.Contains(base, "sleet"):
-		// Bangladesh has neither, and the app draws neither.
-		return Cloudy
+		return Snow
 	case strings.HasPrefix(base, "heavyrain"):
 		return HeavyRain
 	case strings.HasPrefix(base, "lightrain"):

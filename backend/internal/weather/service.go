@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -22,8 +23,10 @@ const (
 	minAge = 3 * time.Hour
 	// Added at random, so the 64 questions spread out over time.
 	maxJitter = 20 * time.Minute
-	// A district that gave an error waits this long.
+	// A place that gave an error waits this long.
 	retryAfter = 30 * time.Minute
+	// After an error the next place waits this long.
+	waitAfterError = 30 * time.Second
 	// When the service tells us to slow down or stop, nothing is asked for this long.
 	pauseAfterRefusal = 3 * time.Hour
 	// A forecast is shown this long after it was last confirmed.
@@ -69,19 +72,25 @@ func (s *Service) Now(ctx context.Context, districtID int16) (report *Report, en
 	if !limits.Enabled {
 		return nil, false, nil
 	}
-	now := s.now()
-	if row.FetchedAt == nil || now.Sub(*row.FetchedAt) > maxAge {
-		return nil, true, nil
+	report, err = reportAt(row.Hours, row.FetchedAt, limits, s.now())
+	return report, true, err
+}
+
+// reportAt reads the weather now from a saved forecast. It gives nil when the forecast is
+// missing or too old.
+func reportAt(saved []byte, fetchedAt *time.Time, limits Limits, now time.Time) (*Report, error) {
+	if fetchedAt == nil || now.Sub(*fetchedAt) > maxAge {
+		return nil, nil
 	}
 	var hours []Hour
-	if err := json.Unmarshal(row.Hours, &hours); err != nil {
-		return nil, true, fmt.Errorf("read saved weather: %w", err)
+	if err := json.Unmarshal(saved, &hours); err != nil {
+		return nil, fmt.Errorf("read saved weather: %w", err)
 	}
 	hour := hourAt(hours, now)
 	if hour == nil {
-		return nil, true, nil
+		return nil, nil
 	}
-	return &Report{Sky: limits.picture(*hour), Temperature: hour.Temperature, FetchedAt: *row.FetchedAt}, true, nil
+	return &Report{Sky: limits.picture(*hour), Temperature: hour.Temperature, FetchedAt: *fetchedAt}, nil
 }
 
 // hourAt finds the forecast nearest to now. More than ninety minutes away is no forecast for now.
@@ -112,46 +121,54 @@ func loadLimits(ctx context.Context, q *store.Queries) (Limits, error) {
 	return limits, nil
 }
 
-// Updater keeps the forecasts fresh, one district at a time.
+// Updater keeps the forecasts fresh, one place at a time. Run looks after the districts and
+// RunAreas after the places abroad; both may run at the same time.
 type Updater struct {
 	db     *pgxpool.Pool
 	source *METNorway
 	logger *slog.Logger
 	now    func() time.Time
 
+	// asking is held during a request, so that after a refusal the other loop cannot slip in
+	// one more. It also guards pausedUntil.
+	asking      sync.Mutex
 	pausedUntil time.Time
+	// forgotAt belongs to RunAreas alone.
+	forgotAt time.Time
 }
 
 func NewUpdater(db *pgxpool.Pool, source *METNorway, logger *slog.Logger, now func() time.Time) *Updater {
 	return &Updater{db: db, source: source, logger: logger, now: now}
 }
 
-// Run asks for at most one district every interval until ctx ends.
+// Run keeps the districts fresh until ctx ends, with at least interval between two requests.
 func (u *Updater) Run(ctx context.Context, interval time.Duration) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
+	u.repeat(ctx, interval, u.updateNextDistrict)
+}
+
+// repeat runs step until ctx ends. It waits after each step, and longer after an error, so a
+// service that is down is not asked every second.
+func (u *Updater) repeat(ctx context.Context, interval time.Duration, step func(context.Context) error) {
 	for {
-		if err := u.updateNext(ctx); err != nil && ctx.Err() == nil {
+		wait := interval
+		if err := step(ctx); err != nil && ctx.Err() == nil {
 			u.logger.Error("update weather", "err", err)
+			wait = max(interval, waitAfterError)
 		}
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticker.C:
+		case <-time.After(wait):
 		}
 	}
 }
 
-func (u *Updater) updateNext(ctx context.Context) error {
+func (u *Updater) updateNextDistrict(ctx context.Context) error {
 	now := u.now()
-	if now.Before(u.pausedUntil) {
+	if u.paused(now) {
 		return nil
 	}
 	q := store.New(u.db)
-	limits, err := loadLimits(ctx, q)
-	if err != nil || !limits.Enabled {
-		return err
-	}
 	district, err := q.NextWeatherDistrict(ctx, now)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil
@@ -159,14 +176,44 @@ func (u *Updater) updateNext(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("find due district: %w", err)
 	}
+	return u.update(ctx, q, duePlace{
+		latitude: district.Latitude, longitude: district.Longitude, lastModified: district.LastModified,
+		save: func(hours []byte, lastModified string, next time.Time) error {
+			return q.SaveWeather(ctx, store.SaveWeatherParams{
+				DistrictID: district.ID, Hours: hours, LastModified: lastModified, FetchedAt: &now, NextFetchAt: next,
+			})
+		},
+		keep: func(next time.Time) error {
+			return q.KeepWeather(ctx, store.KeepWeatherParams{DistrictID: district.ID, FetchedAt: &now, NextFetchAt: next})
+		},
+		postpone: func(next time.Time) error {
+			return q.PostponeWeather(ctx, store.PostponeWeatherParams{DistrictID: district.ID, NextFetchAt: next})
+		},
+	})
+}
 
-	forecast, err := u.source.Forecast(ctx, district.Latitude, district.Longitude, district.LastModified)
+// duePlace is a district or an area whose forecast is due, with how its row is written.
+type duePlace struct {
+	latitude, longitude float64
+	lastModified        string
+
+	save func(hours []byte, lastModified string, next time.Time) error
+	// keep is for a forecast that still holds, postpone for an error.
+	keep, postpone func(next time.Time) error
+}
+
+func (u *Updater) update(ctx context.Context, q *store.Queries, place duePlace) error {
+	limits, err := loadLimits(ctx, q)
+	if err != nil || !limits.Enabled {
+		return err
+	}
+	now := u.now()
+	forecast, err := u.ask(ctx, place, now)
+	if errors.Is(err, errPaused) {
+		return nil
+	}
 	if err != nil {
-		if errors.Is(err, errRefused) {
-			u.pausedUntil = now.Add(pauseAfterRefusal)
-		}
-		postponed := q.PostponeWeather(ctx, store.PostponeWeatherParams{DistrictID: district.ID, NextFetchAt: now.Add(retryAfter)})
-		return errors.Join(err, postponed)
+		return errors.Join(err, place.postpone(now.Add(retryAfter)))
 	}
 
 	next := now.Add(minAge)
@@ -175,17 +222,34 @@ func (u *Updater) updateNext(ctx context.Context) error {
 	}
 	next = next.Add(rand.N(maxJitter))
 	if forecast.Unchanged {
-		return q.KeepWeather(ctx, store.KeepWeatherParams{DistrictID: district.ID, FetchedAt: &now, NextFetchAt: next})
+		return place.keep(next)
 	}
 	hours, err := json.Marshal(forecast.Hours[:min(len(forecast.Hours), keptHours)])
 	if err != nil {
 		return fmt.Errorf("write weather: %w", err)
 	}
-	return q.SaveWeather(ctx, store.SaveWeatherParams{
-		DistrictID:   district.ID,
-		Hours:        hours,
-		LastModified: forecast.LastModified,
-		FetchedAt:    &now,
-		NextFetchAt:  next,
-	})
+	return place.save(hours, forecast.LastModified, next)
+}
+
+// errPaused means the service refused us a short while ago, so it was not asked.
+var errPaused = errors.New("the weather service is left alone")
+
+// ask loads one forecast. The loops take turns here, and a refusal stops them both.
+func (u *Updater) ask(ctx context.Context, place duePlace, now time.Time) (Forecast, error) {
+	u.asking.Lock()
+	defer u.asking.Unlock()
+	if now.Before(u.pausedUntil) {
+		return Forecast{}, errPaused
+	}
+	forecast, err := u.source.Forecast(ctx, place.latitude, place.longitude, place.lastModified)
+	if errors.Is(err, errRefused) {
+		u.pausedUntil = now.Add(pauseAfterRefusal)
+	}
+	return forecast, err
+}
+
+func (u *Updater) paused(now time.Time) bool {
+	u.asking.Lock()
+	defer u.asking.Unlock()
+	return now.Before(u.pausedUntil)
 }

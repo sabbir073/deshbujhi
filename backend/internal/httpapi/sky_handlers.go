@@ -9,11 +9,27 @@ import (
 )
 
 func (s *Server) GetSky(w http.ResponseWriter, r *http.Request, params GetSkyParams) {
-	if params.DistrictId < 1 || params.DistrictId > math.MaxInt16 {
-		writeProblem(w, http.StatusNotFound, "district_not_found", "")
+	var report *weather.Report
+	var enabled bool
+	var err error
+	switch hasPosition := params.Lat != nil && params.Lon != nil; {
+	case params.DistrictId != nil && params.Lat == nil && params.Lon == nil:
+		if *params.DistrictId < 1 || *params.DistrictId > math.MaxInt16 {
+			writeProblem(w, http.StatusNotFound, "district_not_found", "")
+			return
+		}
+		report, enabled, err = s.weather.Now(r.Context(), int16(*params.DistrictId))
+	case params.DistrictId == nil && hasPosition:
+		area, ok := weather.AreaAt(*params.Lat, *params.Lon)
+		if !ok {
+			writeProblem(w, http.StatusUnprocessableEntity, "invalid_place", "")
+			return
+		}
+		report, enabled, err = s.weather.NowAt(r.Context(), area)
+	default:
+		writeProblem(w, http.StatusUnprocessableEntity, "invalid_place", "")
 		return
 	}
-	report, enabled, err := s.weather.Now(r.Context(), int16(params.DistrictId))
 	if errors.Is(err, weather.ErrDistrictNotFound) {
 		writeProblem(w, http.StatusNotFound, "district_not_found", "")
 		return

@@ -1501,6 +1501,16 @@ type UserSeenQuestion struct {
 	LastCorrect *bool
 }
 
+type WeatherArea struct {
+	LatHalf      int16
+	LonHalf      int16
+	Hours        []byte
+	LastModified string
+	FetchedAt    *time.Time
+	NextFetchAt  time.Time
+	LastAskedAt  time.Time
+}
+
 type WeeklyXp struct {
 	WeekStart time.Time
 	UserID    uuid.UUID

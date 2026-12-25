@@ -280,19 +280,38 @@ paths:
     get:
       operationId: getSky
       tags: [sky]
-      summary: The weather of a district, for the living sky
+      summary: The weather of a district or of an area abroad, for the living sky
       description: >
         The time of day, the season and the moon are worked out on the phone. The app asks at
-        most every 30 minutes, and sends the district only, never a position.
+        most every 30 minutes. Inside Bangladesh it sends the district only, never a position.
+        Only outside Bangladesh it sends lat and lon, already rounded to half a degree, about
+        50 km. The server rounds them the same way again, keeps the area without saying who
+        asked, and never writes positions to its logs.
+        The weather of an area nobody asked for lately is left out at first; the app asks again
+        after about 15 seconds.
         404 district_not_found: there is no such district.
+        422 invalid_place: neither or both of district_id and a position, only one of lat and
+        lon, or a position that does not exist.
       security:
         - bearerAuth: []
       parameters:
         - name: district_id
           in: query
-          required: true
+          description: A district of Bangladesh. Send either this or lat and lon.
           schema:
             type: integer
+        - name: lat
+          in: query
+          description: From -90 to 90, rounded to half a degree.
+          schema:
+            type: number
+            format: double
+        - name: lon
+          in: query
+          description: From -180 to 180, rounded to half a degree.
+          schema:
+            type: number
+            format: double
       responses:
         "200":
           description: The weather now, if it is known.
@@ -303,6 +322,10 @@ paths:
         "401":
           $ref: "#/components/responses/Problem"
         "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
           $ref: "#/components/responses/Problem"
 
   /v1/events:
@@ -2238,7 +2261,7 @@ components:
 
     WeatherKind:
       type: string
-      enum: [clear, partly_cloudy, cloudy, fog, drizzle, rain, heavy_rain, thunderstorm, storm_wind, windy, heat, cold_wave]
+      enum: [clear, partly_cloudy, cloudy, fog, drizzle, rain, heavy_rain, thunderstorm, storm_wind, windy, heat, cold_wave, snow]
 
     District:
       type: object

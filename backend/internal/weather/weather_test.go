@@ -22,7 +22,8 @@ func TestFromSymbol(t *testing.T) {
 		"heavyrainshowers_day":             HeavyRain,
 		"heavyrainandthunder":              Thunderstorm,
 		"lightssnowshowersandthunder_day":  Thunderstorm,
-		"lightsnow":                        Cloudy,
+		"lightsnow":                        Snow,
+		"heavysleetshowers_night":          Snow,
 		"something they add in the future": Cloudy,
 	} {
 		if got := fromSymbol(code); got != want {
@@ -42,6 +43,7 @@ func TestPicture(t *testing.T) {
 		"dry wind":         {Hour{Sky: Clear, Temperature: 30, Wind: 10}, Windy},
 		"heat":             {Hour{Sky: Clear, Temperature: 36, Wind: 2}, Heat},
 		"hot rain":         {Hour{Sky: Drizzle, Temperature: 37, Wind: 2}, Drizzle},
+		"snow in a storm":  {Hour{Sky: Snow, Temperature: -9, Wind: 15}, Snow},
 		"cold fog":         {Hour{Sky: Fog, Temperature: 9.8, Wind: 1}, ColdWave},
 	} {
 		if got := defaultLimits.picture(tc.hour); got != tc.want {
