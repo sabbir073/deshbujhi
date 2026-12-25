@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"slices"
 	"time"
 
@@ -450,7 +451,7 @@ func (s *Service) Review(ctx context.Context, userID, attemptID uuid.UUID) (Revi
 		if !ok {
 			continue
 		}
-		review.Questions = append(review.Questions, reviewQuestion(i+1, question, items[id], answers[id]))
+		review.Questions = append(review.Questions, reviewQuestion(attempt.ID, i+1, question, items[id], answers[id]))
 	}
 	sortWrongFirst(review.Questions)
 	return review, nil
@@ -476,13 +477,16 @@ func (s *Service) RunAutoSubmit(ctx context.Context, interval time.Duration) {
 }
 
 // AutoSubmitDue submits every round past its deadline and returns how many it closed.
+// A round that cannot be marked is reported and left for later, so it never holds up the others.
 func (s *Service) AutoSubmitDue(ctx context.Context) (int, error) {
 	due, err := store.New(s.db).ListDueAttempts(ctx, s.now().Add(-deadlineGrace))
 	if err != nil {
 		return 0, fmt.Errorf("list due attempts: %w", err)
 	}
 	closed := 0
+	var failed []error
 	for _, row := range due {
+		marked := false
 		err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 			q := store.New(tx)
 			profile, err := lockProfile(ctx, q, row.UserID)
@@ -497,16 +501,17 @@ func (s *Service) AutoSubmitDue(ctx context.Context) (int, error) {
 				return nil // The player or another instance got there first.
 			}
 			_, err = s.finish(ctx, q, row.UserID, profile, attempt, true)
-			if err == nil {
-				closed++
-			}
+			marked = err == nil
 			return err
 		})
+		if err == nil && marked {
+			closed++
+		}
 		if err != nil {
-			return closed, fmt.Errorf("auto-submit %s: %w", row.ID, err)
+			failed = append(failed, fmt.Errorf("auto-submit %s: %w", row.ID, err))
 		}
 	}
-	return closed, nil
+	return closed, errors.Join(failed...)
 }
 
 // finish marks an attempt and applies everything that follows from the score.
@@ -884,7 +889,7 @@ func drawRoundQuestions(
 }
 
 func saveAnswers(ctx context.Context, q *store.Queries, attempt store.RoundAttempt, seq int, answers Answers) error {
-	if seq < 1 {
+	if seq < 1 || seq > math.MaxInt32 {
 		return ErrInvalidAnswers
 	}
 	if len(answers) > len(attempt.QuestionIds) {
@@ -898,7 +903,11 @@ func saveAnswers(ctx context.Context, q *store.Queries, attempt store.RoundAttem
 	if seq <= int(attempt.AnswersSeq) {
 		return nil // A newer sheet is already saved.
 	}
-	raw, err := json.Marshal(answers)
+	items, err := itemsOfAnswers(ctx, q, answers)
+	if err != nil {
+		return err
+	}
+	raw, err := json.Marshal(storedAnswers(attempt.ID, items, answers))
 	if err != nil {
 		return fmt.Errorf("encode answers: %w", err)
 	}
@@ -992,7 +1001,7 @@ func attemptView(ctx context.Context, q *store.Queries, attempt store.RoundAttem
 		StartedAt:        attempt.StartedAt,
 		DeadlineAt:       attempt.DeadlineAt,
 		TimeLimitSeconds: int(level.TimeLimitSeconds),
-		Answers:          answers,
+		Answers:          shownAnswers(attempt.ID, items, answers),
 		AnswersSeq:       int(attempt.AnswersSeq),
 	}
 	for _, id := range attempt.QuestionIds {
@@ -1012,11 +1021,12 @@ func attemptView(ctx context.Context, q *store.Queries, attempt store.RoundAttem
 }
 
 // shuffledItems orders a question's items for display. The order is random per
-// attempt but stable, so resuming a round shows the same layout.
-func shuffledItems(attemptID uuid.UUID, kind store.QuestionType, rows []store.QuestionItem) []Item {
+// attempt but stable, so resuming a round shows the same layout. The seed is the attempt,
+// and the items carry the ids made for it.
+func shuffledItems(seed uuid.UUID, kind store.QuestionType, rows []store.QuestionItem) []Item {
 	rows = slices.Clone(rows)
 	shuffleKey := func(id uuid.UUID) []byte {
-		sum := sha256.Sum256(append(attemptID[:], id[:]...))
+		sum := sha256.Sum256(append(seed[:], id[:]...))
 		return sum[:]
 	}
 	byShuffle := func(a, b store.QuestionItem) int {
@@ -1056,7 +1066,7 @@ func shuffledItems(attemptID uuid.UUID, kind store.QuestionType, rows []store.Qu
 	}
 	items := make([]Item, 0, len(rows))
 	for _, row := range rows {
-		items = append(items, Item{ID: row.ID, TextBn: row.TextBn, Side: row.PairSide})
+		items = append(items, Item{ID: shownItemID(seed, row.ID), TextBn: row.TextBn, Side: row.PairSide})
 	}
 	return items
 }

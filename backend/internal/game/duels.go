@@ -128,6 +128,9 @@ func (s *Service) CreateDuel(ctx context.Context, userID, opponentID uuid.UUID, 
 	if userID == opponentID {
 		return Duel{}, ErrDuelSelf
 	}
+	if err := s.closeRunOutDuel(ctx, userID, opponentID); err != nil {
+		return Duel{}, err
+	}
 	var code string
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := store.New(tx)
@@ -205,6 +208,19 @@ func (s *Service) CreateDuel(ctx context.Context, userID, opponentID uuid.UUID, 
 		return Duel{}, err
 	}
 	return s.Duel(ctx, userID, code)
+}
+
+// closeRunOutDuel settles the open duel of a pair when its day is over. Nobody may have looked
+// at it since, and a new challenge would hand back a duel that can no longer be played.
+func (s *Service) closeRunOutDuel(ctx context.Context, userID, opponentID uuid.UUID) error {
+	code, err := store.New(s.db).GetOpenDuelOfPair(ctx, store.GetOpenDuelOfPairParams{One: userID, Other: opponentID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("find open duel: %w", err)
+	}
+	return s.withDuel(ctx, userID, code, func(*duelTurn) error { return nil })
 }
 
 // inviteByPush leaves a push for the challenged player with the delivery worker.
@@ -333,6 +349,7 @@ func (s *Service) AnswerDuel(ctx context.Context, userID uuid.UUID, code string,
 		if err != nil {
 			return err
 		}
+		itemIDs := storedAnswers(d.duel.ID, items, Answers{questionID: itemIDs})[questionID]
 		question, ok := questions[questionID]
 		right := ok && isCorrect(question.Type, items[questionID], itemIDs)
 

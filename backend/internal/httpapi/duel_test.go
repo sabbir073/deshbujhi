@@ -213,4 +213,18 @@ func TestDuels(t *testing.T) {
 			t.Fatalf("challenge: status = %d, body = %s", res.status, res.body)
 		}
 	})
+
+	t.Run("a duel that ran out unseen does not stand in the way of a new one", func(t *testing.T) {
+		mitu, rafi := env.signInGuest(t), env.signInGuest(t)
+		old := env.challenge(t, mitu.Tokens.AccessToken, rafi, nil)
+		env.clock.Advance(25 * time.Hour)
+		mituToken := env.signInAgain(t, mitu)
+		fresh := env.challenge(t, mituToken, rafi, nil)
+		if fresh.Code == old.Code || fresh.State != "open" {
+			t.Fatalf("new challenge = %+v", fresh)
+		}
+		if over := env.duel(t, mituToken, old.Code); over.State != "expired" {
+			t.Fatalf("old duel = %+v", over)
+		}
+	})
 }

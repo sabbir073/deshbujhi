@@ -107,7 +107,8 @@ func (s *Service) Mistakes(ctx context.Context, userID uuid.UUID) (Mistakes, err
 }
 
 // StartPractice draws up to ten of the player's mistakes, from one level or from all.
-// Nothing is stored: practice has no timer, no score and no rewards.
+// Nothing is stored: practice has no timer, no score and no rewards. So the answers come back
+// without the practice they belong to, and the ids of the items are made for the player instead.
 func (s *Service) StartPractice(ctx context.Context, userID uuid.UUID, levelNumber *int) (Practice, error) {
 	q := store.New(s.db)
 	params := store.PickMistakesParams{UserID: userID, MaxCount: practiceSize}
@@ -138,7 +139,7 @@ func (s *Service) StartPractice(ctx context.Context, userID uuid.UUID, levelNumb
 			Type:     question.Type,
 			PromptBn: question.PromptBn,
 			PromptEn: question.PromptEn,
-			Items:    shuffledItems(practice.ID, question.Type, items[id]),
+			Items:    shuffledItems(userID, question.Type, items[id]),
 		})
 	}
 	return practice, nil
@@ -174,13 +175,14 @@ func (s *Service) CheckPractice(ctx context.Context, userID uuid.UUID, answers A
 			return err
 		}
 
+		answers := storedAnswers(userID, items, answers)
 		var right, wrong []uuid.UUID
 		for i, id := range ids {
 			question, ok := questions[id]
 			if !ok {
 				continue
 			}
-			rq := reviewQuestion(i+1, question, items[id], answers[id])
+			rq := reviewQuestion(userID, i+1, question, items[id], answers[id])
 			// As in a round, a question left empty is explained but not counted against the player.
 			switch {
 			case rq.Correct:
@@ -297,7 +299,9 @@ func (s *Service) ReportQuestion(
 }
 
 // reviewQuestion marks one answer and attaches the answer key and the explanation.
+// The items carry the same ids as when the question was asked with this seed.
 func reviewQuestion(
+	seed uuid.UUID,
 	number int,
 	question store.ListQuestionsByIDsRow,
 	items []store.QuestionItem,
@@ -312,15 +316,15 @@ func reviewQuestion(
 		ExplanationBn: question.ExplanationBn,
 		Source:        QuestionSource{TitleBn: question.SourceTitleBn, Ref: question.SourceRef, URL: question.SourceUrl},
 		Correct:       isCorrect(question.Type, items, selected),
-		Selected:      selected,
+		Selected:      make([]uuid.UUID, 0, len(selected)),
 		Items:         make([]ReviewItem, 0, len(items)),
 	}
-	if rq.Selected == nil {
-		rq.Selected = []uuid.UUID{}
+	for _, id := range selected {
+		rq.Selected = append(rq.Selected, shownItemID(seed, id))
 	}
 	for _, item := range items {
 		rq.Items = append(rq.Items, ReviewItem{
-			ID:              item.ID,
+			ID:              shownItemID(seed, item.ID),
 			TextBn:          item.TextBn,
 			Side:            item.PairSide,
 			IsCorrect:       item.IsCorrect,

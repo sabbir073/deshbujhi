@@ -82,6 +82,17 @@ INSERT INTO class_members (class_id, user_id, joined_at)
 VALUES ($1, $2, $3)
 ON CONFLICT DO NOTHING;
 
+-- name: LeaveHiddenClass :exec
+-- Takes the player out of a class whose teacher is suspended or has left. Nobody can open such
+-- a class any more, so the player could not leave it to join another.
+DELETE
+FROM class_members m
+    USING classes c, users u
+WHERE m.user_id = $1
+  AND c.id = m.class_id
+  AND u.id = c.teacher_id
+  AND u.status <> 'active';
+
 -- name: DeleteClassMember :execrows
 DELETE
 FROM class_members

@@ -30,6 +30,7 @@ type Server struct {
 	game    *game.Service
 	weather *weather.Service
 	cards   cardCache
+	limits  limiter
 }
 
 var _ ServerInterface = (*Server)(nil)
@@ -41,7 +42,6 @@ func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service,
 
 	r := chi.NewRouter()
 	r.Use(requestID)
-	r.Use(middleware.RealIP)
 	r.Use(serverTime)
 	r.Use(securityHeaders)
 	r.Use(accessLog(logger))
@@ -61,8 +61,9 @@ func NewRouter(logger *slog.Logger, db *pgxpool.Pool, authService *auth.Service,
 	}
 
 	return HandlerWithOptions(srv, ChiServerOptions{
-		BaseRouter:  r,
-		Middlewares: []MiddlewareFunc{srv.authenticate},
+		BaseRouter: r,
+		// The last one runs first: who asks is known before their requests are counted.
+		Middlewares: []MiddlewareFunc{srv.limit, srv.authenticate},
 		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
 			writeProblem(w, http.StatusBadRequest, "invalid_parameter", err.Error())
 		},

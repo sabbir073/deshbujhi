@@ -314,6 +314,7 @@ func finishEventAttempt(
 	if err != nil {
 		return EventResult{}, err
 	}
+	answers = storedAnswers(attempt.ID, items, answers)
 	result := EventResult{Total: len(attempt.QuestionIds)}
 	correctIDs := []uuid.UUID{}
 	for i, id := range attempt.QuestionIds {
@@ -321,7 +322,7 @@ func finishEventAttempt(
 		if !ok {
 			continue
 		}
-		review := reviewQuestion(i+1, question, items[id], answers[id])
+		review := reviewQuestion(attempt.ID, i+1, question, items[id], answers[id])
 		if review.Correct {
 			correctIDs = append(correctIDs, id)
 		}

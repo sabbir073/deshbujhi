@@ -89,8 +89,31 @@ func (e *testEnv) seedLevel(t *testing.T, number int, published bool) {
 	}
 }
 
-// answerFor reads the answer key from the database and builds a right or a wrong answer.
+// answerFor builds a right or a wrong answer with the ids the question was sent with.
 func (e *testEnv) answerFor(t *testing.T, q Question, right bool) []uuid.UUID {
+	t.Helper()
+	stored := e.storedAnswerFor(t, q, right)
+	shown := make([]uuid.UUID, 0, len(stored))
+	for _, id := range stored {
+		var text string
+		if err := e.db.QueryRow(t.Context(), `SELECT text_bn FROM question_items WHERE id = $1`, id).Scan(&text); err != nil {
+			t.Fatal(err)
+		}
+		// No two items of a seeded question share a text.
+		for _, item := range q.Items {
+			if item.TextBn == text {
+				shown = append(shown, item.Id)
+			}
+		}
+	}
+	if len(shown) != len(stored) {
+		t.Fatalf("found %d of %d items on question %s", len(shown), len(stored), q.Id)
+	}
+	return shown
+}
+
+// storedAnswerFor reads the answer key from the database, with the ids of the database.
+func (e *testEnv) storedAnswerFor(t *testing.T, q Question, right bool) []uuid.UUID {
 	t.Helper()
 	rows, err := e.db.Query(context.Background(),
 		`SELECT id, is_correct, COALESCE(correct_position, 0), COALESCE(pair_key, 0), COALESCE(pair_side::text, '')

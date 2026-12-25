@@ -263,6 +263,27 @@ func TestClasses(t *testing.T) {
 		}
 	})
 
+	t.Run("a student is not tied to the class of a suspended teacher", func(t *testing.T) {
+		var second GoogleSignInSession
+		env.googleSignIn(t, env.google.idToken(t, env.clock.Now(), "teacher-2", nil), nil).decode(t, &second)
+		var closed, open ClassCard
+		env.do(t, http.MethodPost, "/v1/classes", NewClass{Name: "অষ্টম শ্রেণি"}, bearer(second.Tokens.AccessToken)).decode(t, &closed)
+		env.do(t, http.MethodPost, "/v1/classes", NewClass{Name: "সপ্তম শ্রেণি"}, bearer(teacherToken)).decode(t, &open)
+		student := env.signInGuest(t).Tokens.AccessToken
+		if res := env.joinClass(t, student, *closed.Code); res.status != http.StatusOK {
+			t.Fatalf("join: status = %d, body = %s", res.status, res.body)
+		}
+		if _, err := env.db.Exec(t.Context(), `UPDATE users SET status = 'banned' WHERE id = $1`, second.Me.Id); err != nil {
+			t.Fatal(err)
+		}
+		if res := env.joinClass(t, student, *open.Code); res.status != http.StatusOK {
+			t.Fatalf("join another: status = %d, body = %s", res.status, res.body)
+		}
+		if mine := env.myClasses(t, student); mine.Joined == nil || mine.Joined.Id != open.Id {
+			t.Fatalf("classes = %+v", mine)
+		}
+	})
+
 	t.Run("students leave, are removed, and the class closes", func(t *testing.T) {
 		base := "/v1/classes/" + class.Id.String()
 		res := env.do(t, http.MethodDelete, base+"/members/me", nil, bearer(babulToken))

@@ -317,6 +317,9 @@ func (s *Server) AdminAssignQuestion(w http.ResponseWriter, r *http.Request, que
 }
 
 func (s *Server) AdminReviewQuestion(w http.ResponseWriter, r *http.Request, questionId QuestionId) {
+	if _, ok := allow(w, r, ApproveQuestions); !ok {
+		return
+	}
 	var req ReviewDecision
 	if !httpx.DecodeJSON(w, r, &req) {
 		return

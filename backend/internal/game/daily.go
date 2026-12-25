@@ -261,6 +261,7 @@ func (d *dailyTurn) finish(ctx context.Context, answers Answers, at time.Time) e
 	if err != nil {
 		return err
 	}
+	answers = storedAnswers(d.attempt.ID, items, answers)
 	correctIDs := []uuid.UUID{}
 	for _, id := range d.challenge.QuestionIds {
 		if question, ok := questions[id]; ok && isCorrect(question.Type, items[id], answers[id]) {
@@ -342,7 +343,7 @@ func (d dailyTurn) result(ctx context.Context) (DailyResult, error) {
 		if !ok {
 			continue
 		}
-		rq := reviewQuestion(i+1, question, items[id], answers[id])
+		rq := reviewQuestion(d.attempt.ID, i+1, question, items[id], answers[id])
 		// The stored mark stands even if the question was edited afterwards.
 		rq.Correct = slices.Contains(d.attempt.CorrectIds, id)
 		percent := 0

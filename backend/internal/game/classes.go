@@ -323,6 +323,9 @@ func (s *Service) JoinClass(ctx context.Context, userID uuid.UUID, code string) 
 		if class.Students >= MaxClassSize {
 			return ErrClassFull
 		}
+		if err := q.LeaveHiddenClass(ctx, userID); err != nil {
+			return fmt.Errorf("leave hidden class: %w", err)
+		}
 		inserted, err := q.InsertClassMember(ctx, store.InsertClassMemberParams{ClassID: class.ID, UserID: userID, JoinedAt: s.now()})
 		if err != nil {
 			return fmt.Errorf("join class: %w", err)

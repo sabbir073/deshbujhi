@@ -156,7 +156,7 @@ func TestDailyChallenge(t *testing.T) {
 	})
 
 	t.Run("the result compares the player with the others", func(t *testing.T) {
-		env.submitDaily(t, second, env.dailyAnswers(t, attempt, 3))
+		env.submitDaily(t, second, env.dailyAnswers(t, env.startDaily(t, second), 3))
 		perfect := env.submitDaily(t, third, env.dailyAnswers(t, env.startDaily(t, third), 0))
 		if perfect.CorrectCount != 5 || perfect.Players != 3 {
 			t.Fatalf("perfect = %+v", perfect)

@@ -2005,7 +2005,9 @@ components:
 
   responses:
     Problem:
-      description: Error (RFC 9457 problem details).
+      description: |
+        Error (RFC 9457 problem details). Any operation can answer 429 with the code
+        too_many_requests and a Retry-After header when a player or an address asks far too often.
       content:
         application/problem+json:
           schema:

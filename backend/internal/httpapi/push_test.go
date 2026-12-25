@@ -133,6 +133,9 @@ func TestSetPushToken(t *testing.T) {
 
 func TestPushDelivery(t *testing.T) {
 	env := newTestEnv(t)
+	// A Tuesday noon in Dhaka. The streak warning of the evening and the league result of a
+	// Sunday morning are pushes too, so by the real clock the counts below were off at such hours.
+	env.clock.now = time.Date(2026, 3, 10, 6, 0, 0, 0, time.UTC)
 	ctx := context.Background()
 	sender := &fakeSender{}
 	delivery := env.delivery(sender)

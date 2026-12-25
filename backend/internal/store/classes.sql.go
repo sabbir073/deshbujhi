@@ -377,6 +377,23 @@ func (q *Queries) IsClassMember(ctx context.Context, arg IsClassMemberParams) (b
 	return exists, err
 }
 
+const leaveHiddenClass = `-- name: LeaveHiddenClass :exec
+DELETE
+FROM class_members m
+    USING classes c, users u
+WHERE m.user_id = $1
+  AND c.id = m.class_id
+  AND u.id = c.teacher_id
+  AND u.status <> 'active'
+`
+
+// Takes the player out of a class whose teacher is suspended or has left. Nobody can open such
+// a class any more, so the player could not leave it to join another.
+func (q *Queries) LeaveHiddenClass(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, leaveHiddenClass, userID)
+	return err
+}
+
 const listClassBoard = `-- name: ListClassBoard :many
 SELECT p.user_id,
        p.display_name,
