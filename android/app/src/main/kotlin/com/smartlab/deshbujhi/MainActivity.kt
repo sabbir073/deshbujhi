@@ -23,6 +23,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.AppLanguage
 import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.data.PictureRepository
 import com.smartlab.deshbujhi.core.data.ShareRepository
@@ -41,6 +42,7 @@ import com.smartlab.deshbujhi.core.designsystem.share.Shareable
 import com.smartlab.deshbujhi.core.model.AppLink
 import com.smartlab.deshbujhi.core.model.FeelSettings
 import com.smartlab.deshbujhi.core.model.ThemeChoice
+import com.smartlab.deshbujhi.core.notifications.RoundTimer
 import com.smartlab.deshbujhi.feature.settings.AppGate
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -67,6 +69,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var shares: ShareRepository
 
     @Inject lateinit var skies: SkyRepository
+
+    @Inject lateinit var roundTimer: RoundTimer
 
     private val shareLinks by lazy {
         object : ShareLinks {
@@ -159,8 +163,15 @@ class MainActivity : ComponentActivity() {
         askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
+    override fun onStart() {
+        super.onStart()
+        roundTimer.appShown()
+    }
+
     override fun onStop() {
         super.onStop()
+        // Turning the phone or changing the language is no leaving.
+        if (!isChangingConfigurations) roundTimer.appHidden()
         // The app left the screen: what was noted goes to the server now.
         usage.flush()
     }

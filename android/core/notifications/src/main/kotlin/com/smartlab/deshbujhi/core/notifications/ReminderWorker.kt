@@ -1,16 +1,13 @@
 package com.smartlab.deshbujhi.core.notifications
 
-import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.smartlab.deshbujhi.core.data.AppLanguage
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.model.AppError
@@ -32,7 +29,7 @@ internal class ReminderWorker(
     }
 
     override suspend fun doWork(): Result {
-        if (!mayNotify()) return Result.success()
+        if (!mayNotify(applicationContext)) return Result.success()
 
         val session = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java).session()
         val player = try {
@@ -47,33 +44,25 @@ internal class ReminderWorker(
         return Result.success()
     }
 
-    private fun mayNotify(): Boolean {
-        val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            applicationContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        return granted && NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()
-    }
-
     @Suppress("MissingPermission") // Checked in mayNotify before this is reached.
     private fun remind() {
         val context = applicationContext
+        val texts = AppLanguage.wrap(context)
         val manager = NotificationManagerCompat.from(context)
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                context.getString(R.string.reminder_channel_name),
+                texts.getString(R.string.reminder_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply { description = context.getString(R.string.reminder_channel_description) },
+            ).apply { description = texts.getString(R.string.reminder_channel_description) },
         )
 
-        val openApp = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { intent ->
-            PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(DeshIcons.LocalFireDepartmentFilled)
             .setColor(BRAND_COLOR)
-            .setContentTitle(context.getString(R.string.reminder_title))
-            .setContentText(context.getString(R.string.reminder_text))
-            .setContentIntent(openApp)
+            .setContentTitle(texts.getString(R.string.reminder_title))
+            .setContentText(texts.getString(R.string.reminder_text))
+            .setContentIntent(openApp(context))
             .setAutoCancel(true)
             .build()
         manager.notify(NOTIFICATION_ID, notification)

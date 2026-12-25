@@ -23,9 +23,9 @@
     <string name="round_see_result">ফলাফল দেখুন</string>
 
     <string name="round_leave_title">রাউন্ড ছেড়ে যাবেন?</string>
-    <string name="round_leave_body">টাইমার থামবে না। সময় শেষ হওয়ার আগে ফিরে এলে আবার চালিয়ে যেতে পারবেন।</string>
-    <string name="round_leave_stay">খেলা চালিয়ে যান</string>
-    <string name="round_leave_confirm">ছেড়ে যান</string>
+    <string name="round_leave_body">টাইমার চলতে থাকবে। সময় থাকতে ফিরে এলে এখান থেকেই খেলতে পারবেন।</string>
+    <string name="round_leave_stay">খেলা চালিয়ে যাই</string>
+    <string name="round_leave_confirm">ছেড়ে যাই</string>
 
     <string name="round_submit_failed">জমা দেওয়া যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
     <string name="round_error_busy_title">অন্য একটি রাউন্ড চলছে</string>
@@ -266,4 +266,6 @@
     <string name="duel_invite_text">দেশ বুঝি-তে আপনাকে ডুয়েলে ডাকছি! ২৪ ঘণ্টার মধ্যে খেলুন।</string>
     <string name="result_light">আপনার জেলা +%1$s আলো পেল</string>
     <string name="result_light_waiting">আপনার %1$s আলো একটি জেলার অপেক্ষায়</string>
+    <string name="round_clock">লক স্ক্রিনে সময় দেখাও</string>
+    <string name="round_clock_body">বাইরে থাকলেও সময় চোখে থাকবে</string>
 </resources>

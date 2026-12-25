@@ -2,6 +2,7 @@ package com.smartlab.deshbujhi.feature.round
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smartlab.deshbujhi.core.data.AppSettingsRepository
 import com.smartlab.deshbujhi.core.data.PlayRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AnswerSheet
@@ -11,6 +12,8 @@ import com.smartlab.deshbujhi.core.model.Question
 import com.smartlab.deshbujhi.core.model.RoundAttempt
 import com.smartlab.deshbujhi.core.model.RoundOpening
 import com.smartlab.deshbujhi.core.model.answeredCount
+import com.smartlab.deshbujhi.core.notifications.RoundTimer
+import com.smartlab.deshbujhi.core.notifications.RunningRound
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -18,8 +21,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -68,6 +73,8 @@ class RoundViewModel @AssistedInject constructor(
     @Assisted private val launchId: String,
     private val play: PlayRepository,
     private val session: SessionRepository,
+    private val settings: AppSettingsRepository,
+    private val outsideClock: RoundTimer,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -81,6 +88,13 @@ class RoundViewModel @AssistedInject constructor(
 
     private val _state = MutableStateFlow<RoundUiState>(RoundUiState.Loading)
     val state: StateFlow<RoundUiState> = _state.asStateFlow()
+
+    /** Whether the time is shown outside the app while the round runs. */
+    val lockScreenTimer: StateFlow<Boolean> = settings.lockScreenTimer.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setLockScreenTimer(on: Boolean) {
+        viewModelScope.launch { settings.setLockScreenTimer(on) }
+    }
 
     // Rises with every change, so the server never lets an older sheet replace a newer one.
     private var answersSeq = 0
@@ -120,6 +134,7 @@ class RoundViewModel @AssistedInject constructor(
             answers = attempt.answers,
             secondsLeft = secondsLeft(attempt),
         )
+        tellOutsideClock()
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             while (isActive) {
@@ -159,7 +174,21 @@ class RoundViewModel @AssistedInject constructor(
 
     private fun answer(change: (RoundUiState.Playing) -> RoundUiState.Playing) {
         updatePlaying(change)
+        tellOutsideClock()
         scheduleSave()
+    }
+
+    private fun tellOutsideClock() {
+        val state = playing() ?: return
+        outsideClock.running(
+            RunningRound(
+                attemptId = state.attempt.id,
+                roundNumber = roundNumber,
+                answered = state.answeredCount,
+                questions = state.attempt.questions.size,
+                endsAtMillis = System.currentTimeMillis() + play.millisUntil(state.attempt.deadlineEpochMillis),
+            ),
+        )
     }
 
     // Every change is sent after a short pause, so a burst of taps is one request.
@@ -193,6 +222,7 @@ class RoundViewModel @AssistedInject constructor(
             try {
                 play.submit(state.attempt.id, ++answersSeq, state.answers)
                 timerJob?.cancel()
+                outsideClock.finished(timeUp = state.timeUp)
                 // XP, coins and streak changed; a failure here only delays the refresh.
                 runCatching { session.refreshPlayer() }
                 _state.value = RoundUiState.Finished(state.attempt.id)

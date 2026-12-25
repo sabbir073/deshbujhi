@@ -1,4 +1,4 @@
-package com.smartlab.deshbujhi
+package com.smartlab.deshbujhi.core.data
 
 import android.content.Context
 import android.content.res.Configuration

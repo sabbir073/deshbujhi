@@ -6,4 +6,13 @@
     <string name="reminder_text">একটি রাউন্ড খেলে ধারা ধরে রাখুন।</string>
     <string name="push_channel_name">খবর ও আমন্ত্রণ</string>
     <string name="push_channel_description">ডুয়েলের আমন্ত্রণ, নতুন লেভেল এবং দরকারি খবর</string>
+    <string name="timer_channel_name">রাউন্ডের সময়</string>
+    <string name="timer_channel_description">রাউন্ড চলার সময় অ্যাপের বাইরে থাকলে বাকি সময় দেখায়</string>
+    <string name="timer_running">রাউন্ড %1$s চলছে</string>
+    <string name="timer_left">আর %1$sটি প্রশ্ন বাকি</string>
+    <string name="timer_answered_and_left">%1$sটি উত্তর দিয়েছেন, আর %2$sটি বাকি</string>
+    <string name="timer_back">খেলায় ফিরি</string>
+    <string name="timer_up_title">সূর্য ডুবে গেছে</string>
+    <string name="timer_up_text">রাউন্ড %1$s শেষ। দেওয়া উত্তরগুলো জমা হয়েছে।</string>
+    <string name="timer_up_open">ফল দেখি</string>
 </resources>

@@ -5,7 +5,14 @@
     <!-- The daily reminder and pushes. Asked for only when the player turns the reminder on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Lets the clock of a running round stand in the status bar from Android 16. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
     <application>
+        <receiver
+            android:name=".RoundTimerReceiver"
+            android:exported="false" />
+
         <service
             android:name=".PushService"
             android:exported="false">

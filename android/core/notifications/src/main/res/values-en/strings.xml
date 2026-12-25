@@ -6,4 +6,13 @@
     <string name="reminder_text">Play one round to keep your streak.</string>
     <string name="push_channel_name">News and invites</string>
     <string name="push_channel_description">Duel invites, new levels and news that matters</string>
+    <string name="timer_channel_name">Round timer</string>
+    <string name="timer_channel_description">Shows the time left while a round runs and you are outside the app</string>
+    <string name="timer_running">Round %1$s is running</string>
+    <string name="timer_left">%1$s questions left</string>
+    <string name="timer_answered_and_left">%1$s answered, %2$s left</string>
+    <string name="timer_back">Back to the round</string>
+    <string name="timer_up_title">The sun has set</string>
+    <string name="timer_up_text">Round %1$s is over. The answers you gave are handed in.</string>
+    <string name="timer_up_open">See the result</string>
 </resources>

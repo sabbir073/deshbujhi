@@ -35,6 +35,11 @@ class AppSettingsRepository @Inject internal constructor(
         )
     }
 
+    /** Whether the clock of a running round is shown outside the app. On until changed. */
+    val lockScreenTimer: Flow<Boolean> = store.lockScreenTimer
+
+    suspend fun setLockScreenTimer(on: Boolean) = store.setLockScreenTimer(on)
+
     suspend fun setSound(on: Boolean) = store.setSound(on)
 
     suspend fun setHaptics(on: Boolean) = store.setHaptics(on)

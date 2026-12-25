@@ -1,6 +1,11 @@
 package com.smartlab.deshbujhi.feature.round
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
@@ -28,6 +32,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -37,11 +43,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartlab.deshbujhi.core.designsystem.DeshIcons
 import com.smartlab.deshbujhi.core.designsystem.DeshTheme
+import com.smartlab.deshbujhi.core.designsystem.Radius
 import com.smartlab.deshbujhi.core.designsystem.component.DeshBottomSheet
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButton
-import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonSize
 import com.smartlab.deshbujhi.core.designsystem.component.DeshButtonStyle
 import com.smartlab.deshbujhi.core.designsystem.component.DeshDialog
+import com.smartlab.deshbujhi.core.designsystem.component.DeshListRow
+import com.smartlab.deshbujhi.core.designsystem.component.DeshSwitch
 import com.smartlab.deshbujhi.core.designsystem.component.DeshTopBar
 import com.smartlab.deshbujhi.core.designsystem.component.FailedScreen
 import com.smartlab.deshbujhi.core.designsystem.component.LoadingScreen
@@ -68,6 +76,15 @@ fun RoundRoute(
         creationCallback = { factory -> factory.create(levelNumber, roundNumber, launchId) },
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val lockScreenTimer by viewModel.lockScreenTimer.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // The answer needs no handling: without the permission the round works as before.
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onLeave() }
+    val leave = {
+        val mustAsk = lockScreenTimer && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (mustAsk) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) else onLeave()
+    }
 
     when (val s = state) {
         RoundUiState.Loading -> PlainPage(modifier) {
@@ -98,8 +115,10 @@ fun RoundRoute(
             onTapMatchItem = viewModel::tapMatchItem,
             onSubmit = viewModel::submit,
             onSubmitFailureShown = viewModel::submitFailureShown,
-            onLeave = onLeave,
+            onLeave = leave,
             modifier = modifier,
+            lockScreenTimer = lockScreenTimer,
+            onLockScreenTimer = viewModel::setLockScreenTimer,
         )
     }
 }
@@ -149,6 +168,9 @@ internal fun RoundContent(
     onSubmitFailureShown: () -> Unit,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Null where the time is not shown outside the app. */
+    lockScreenTimer: Boolean? = null,
+    onLockScreenTimer: (Boolean) -> Unit = {},
 ) {
     var confirmSubmit by rememberSaveable { mutableStateOf(false) }
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
@@ -239,7 +261,7 @@ internal fun RoundContent(
             onDismiss = { confirmSubmit = false },
         )
     } else if (confirmLeave) {
-        LeaveDialog(onStay = { confirmLeave = false }, onLeave = onLeave)
+        LeaveSheet(lockScreenTimer, onLockScreenTimer, onStay = { confirmLeave = false }, onLeave = onLeave)
     }
 }
 
@@ -345,18 +367,37 @@ private fun TimeUpDialog(busy: Boolean, onSeeResult: () -> Unit) {
 }
 
 @Composable
-private fun LeaveDialog(onStay: () -> Unit, onLeave: () -> Unit) {
-    DeshDialog(onDismiss = onStay) {
-        Mascot(MascotPose.Shocked, 110.dp)
-        DialogText(R.string.round_leave_title, R.string.round_leave_body)
-        DeshButton(stringResource(R.string.round_leave_stay), onStay, Modifier.fillMaxWidth())
-        DeshButton(
-            text = stringResource(R.string.round_leave_confirm),
-            onClick = onLeave,
-            modifier = Modifier.width(160.dp),
-            style = DeshButtonStyle.Ghost,
-            size = DeshButtonSize.Medium,
-        )
+private fun LeaveSheet(
+    lockScreenTimer: Boolean?,
+    onLockScreenTimer: (Boolean) -> Unit,
+    onStay: () -> Unit,
+    onLeave: () -> Unit,
+) {
+    val colors = DeshTheme.colors
+    DeshBottomSheet(onStay, horizontalAlignment = Alignment.Start) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.round_leave_title),
+                style = DeshTheme.typography.headline,
+                color = colors.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            Mascot(MascotPose.Shocked, 84.dp)
+        }
+        Text(stringResource(R.string.round_leave_body), style = DeshTheme.typography.bodyLarge, color = colors.textSecondary)
+        if (lockScreenTimer != null) {
+            DeshListRow(
+                iconRes = DeshIcons.Schedule,
+                title = stringResource(R.string.round_clock),
+                subtitle = stringResource(R.string.round_clock_body),
+                modifier = Modifier.clip(Radius.xl).background(colors.surface),
+                onClick = { onLockScreenTimer(!lockScreenTimer) },
+            ) { DeshSwitch(lockScreenTimer, onCheckedChange = null) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            DeshButton(stringResource(R.string.round_leave_stay), onStay, Modifier.fillMaxWidth())
+            DeshButton(stringResource(R.string.round_leave_confirm), onLeave, Modifier.fillMaxWidth(), style = DeshButtonStyle.Neutral)
+        }
     }
 }
 

@@ -23,7 +23,7 @@
     <string name="round_see_result">See the result</string>
 
     <string name="round_leave_title">Leave the round?</string>
-    <string name="round_leave_body">The timer does not stop. Come back before time runs out and you can carry on.</string>
+    <string name="round_leave_body">The timer keeps running. Come back in time and you can go on from here.</string>
     <string name="round_leave_stay">Keep playing</string>
     <string name="round_leave_confirm">Leave</string>
 
@@ -266,4 +266,6 @@
     <string name="duel_invite_text">I challenge you to a duel on Desh Bujhi! Play within 24 hours.</string>
     <string name="result_light">Your district got +%1$s light</string>
     <string name="result_light_waiting">Your %1$s light is waiting for a district</string>
+    <string name="round_clock">Show the time on the lock screen</string>
+    <string name="round_clock_body">You see the time outside the app too</string>
 </resources>

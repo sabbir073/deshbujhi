@@ -91,6 +91,13 @@ class AppPrefsStore @Inject constructor(
         context.appPrefsDataStore.edit { it[CELEBRATED_LIGHTS] = it[CELEBRATED_LIGHTS].orEmpty() + light }
     }
 
+    /** Whether the clock of a running round is shown outside the app. */
+    val lockScreenTimer: Flow<Boolean> = context.appPrefsDataStore.data.map { it[LOCK_SCREEN_TIMER] ?: true }.distinctUntilChanged()
+
+    suspend fun setLockScreenTimer(on: Boolean) {
+        context.appPrefsDataStore.edit { it[LOCK_SCREEN_TIMER] = on }
+    }
+
     val sky: Flow<SkyPrefs> = context.appPrefsDataStore.data
         .map { prefs ->
             SkyPrefs(
@@ -162,6 +169,7 @@ class AppPrefsStore @Inject constructor(
         val SPLASH_LINE_BN = stringPreferencesKey("splash_line_bn")
         val SPLASH_LINE_EN = stringPreferencesKey("splash_line_en")
         val CELEBRATED_LIGHTS = stringSetPreferencesKey("celebrated_lights")
+        val LOCK_SCREEN_TIMER = booleanPreferencesKey("lock_screen_timer")
         val SKY_ON = booleanPreferencesKey("sky_on")
         val SKY_ASKED = booleanPreferencesKey("sky_asked")
         val SKY_FROM_PHONE = booleanPreferencesKey("sky_from_phone")

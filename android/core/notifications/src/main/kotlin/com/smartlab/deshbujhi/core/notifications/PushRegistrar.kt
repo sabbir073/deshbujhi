@@ -7,6 +7,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.messaging.FirebaseMessaging
+import com.smartlab.deshbujhi.core.data.AppLanguage
 import com.smartlab.deshbujhi.core.data.PushTokenRepository
 import com.smartlab.deshbujhi.core.data.SessionRepository
 import com.smartlab.deshbujhi.core.model.AppError
@@ -71,12 +72,13 @@ class PushRegistrar @Inject internal constructor(
 
     /** The channel pushes arrive in. The server names the same one. */
     private fun createChannel() {
+        val texts = AppLanguage.wrap(context)
         NotificationManagerCompat.from(context).createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                context.getString(R.string.push_channel_name),
+                texts.getString(R.string.push_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply { description = context.getString(R.string.push_channel_description) },
+            ).apply { description = texts.getString(R.string.push_channel_description) },
         )
     }
 

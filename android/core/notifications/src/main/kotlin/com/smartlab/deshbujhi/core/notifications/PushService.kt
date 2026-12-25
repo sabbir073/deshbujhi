@@ -1,9 +1,6 @@
 package com.smartlab.deshbujhi.core.notifications
 
-import android.Manifest
 import android.app.PendingIntent
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -34,7 +31,7 @@ internal class PushService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val title = message.notification?.title ?: return
-        if (!mayNotify()) return
+        if (!mayNotify(this)) return
 
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let { intent ->
             intent.putExtra(AppLink.PUSH_OPENS, message.data[AppLink.PUSH_OPENS])
@@ -52,11 +49,5 @@ internal class PushService : FirebaseMessagingService() {
             .build()
         @Suppress("MissingPermission") // Checked in mayNotify.
         NotificationManagerCompat.from(this).notify(message.messageId.hashCode(), notification)
-    }
-
-    private fun mayNotify(): Boolean {
-        val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        return granted && NotificationManagerCompat.from(this).areNotificationsEnabled()
     }
 }
