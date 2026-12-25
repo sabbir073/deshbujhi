@@ -25,6 +25,17 @@ class SkyAskTest {
     }
 
     @Test
+    fun `a new area abroad is asked for again at once, but only a few times`() {
+        for (answers in 1..4) {
+            assertTrue(askAgainAfter(weatherKnown = false, enabled = true, unknownAnswers = answers) < Duration.ofSeconds(15))
+        }
+        assertEquals(Duration.ofSeconds(290), askAgainAfter(weatherKnown = false, enabled = true, unknownAnswers = 5))
+        assertFalse(soonKnown(0))
+        assertTrue(soonKnown(4))
+        assertFalse(soonKnown(5))
+    }
+
+    @Test
     fun `the sky follows the phone where that is allowed`() {
         assertTrue(followsPhone(saved(), allowed = true))
         assertTrue(followsPhone(saved(place = "{}", fromPhone = true), allowed = true))

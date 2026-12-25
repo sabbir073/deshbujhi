@@ -28,6 +28,8 @@ internal class WeatherLook(
     val bolt: Boolean = false,
     val puddles: Boolean = false,
     val shimmer: Boolean = false,
+    /** How many flakes fall on a home screen. The ground is white under them. */
+    val flakes: Int = 0,
 )
 
 private val Weathers: Map<WeatherKind, WeatherLook> = mapOf(
@@ -42,6 +44,7 @@ private val Weathers: Map<WeatherKind, WeatherLook> = mapOf(
     WeatherKind.FOG to WeatherLook(veil = 0.32f, sun = 0.5f, fogBands = 5),
     WeatherKind.COLD_WAVE to WeatherLook(veil = 0.42f, sun = 0.4f, fogBands = 3),
     WeatherKind.HEAT to WeatherLook(shimmer = true),
+    WeatherKind.SNOW to WeatherLook(veil = 0.45f, sun = 0.25f, backClouds = 4, frontClouds = 2, flakes = 44),
     WeatherKind.WINDY to WeatherLook(veil = 0.1f, backClouds = 2, frontClouds = 1, wind = 0.5f),
 )
 
@@ -106,6 +109,7 @@ class SkyLook(internal val moment: SkyMoment, internal val kind: WeatherKind) {
     }
     internal val mist: Color = mixed { Hours.getValue(it).mist }
     internal val rainColor: Color = mixed { if (it == DayTime.NIGHT) Color(0xFF9FA8F2) else Color(0xFFD6E0FF) }
+    internal val snow: Color = mixed { if (it == DayTime.NIGHT) Color(0xFFAAB0EA) else Color(0xFFF4F7FF) }
     internal val puddle: Color = mixed { blend(Hours.getValue(it).ground[2], Hours.getValue(it).sky[2], 0.45f) }
 
     /** Where the sun or moon stands on the home screen of the design. */
@@ -128,7 +132,7 @@ class SkyLook(internal val moment: SkyMoment, internal val kind: WeatherKind) {
     /** True when something in this sky moves. */
     internal val moves: Boolean
         get() = weather.rain != null || weather.backClouds > 0 || weather.fogBands > 0 || weather.wind > 0f ||
-            season == Season.SPRING
+            weather.flakes > 0 || season == Season.SPRING || season == Season.WORLD_SPRING
 
     /** A colour of a season, duller at night. */
     internal fun seasonal(day: Color): Color = blend(day, NightTint, 0.55f * night)

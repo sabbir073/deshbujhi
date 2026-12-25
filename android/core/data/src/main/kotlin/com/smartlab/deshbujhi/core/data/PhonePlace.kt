@@ -17,7 +17,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The rough position of the phone, to within a few kilometres. It never leaves the phone: the
- * caller turns it into a district at once and forgets it.
+ * caller turns it into a district or an area of about 50 km at once and forgets it.
  */
 internal class PhonePlace @Inject constructor(@param:ApplicationContext private val context: Context) {
     private val manager = context.getSystemService(LocationManager::class.java)

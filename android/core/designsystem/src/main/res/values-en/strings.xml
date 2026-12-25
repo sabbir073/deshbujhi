@@ -36,6 +36,7 @@
     <string name="sky_windy">Windy</string>
     <string name="sky_heat">Hot sun</string>
     <string name="sky_cold_wave">Very cold</string>
+    <string name="sky_snow">Snow</string>
     <string name="sky_morning">Morning</string>
     <string name="sky_noon">Midday</string>
     <string name="sky_evening">Evening</string>

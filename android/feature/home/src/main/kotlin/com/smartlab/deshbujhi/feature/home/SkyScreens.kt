@@ -94,6 +94,7 @@ import com.smartlab.deshbujhi.core.model.LiveSky
 import com.smartlab.deshbujhi.core.model.Season
 import com.smartlab.deshbujhi.core.model.SkyMoment
 import com.smartlab.deshbujhi.core.model.SkyPlaceSource
+import com.smartlab.deshbujhi.core.model.SunDay
 import com.smartlab.deshbujhi.core.model.WeatherKind
 import java.text.Collator
 import java.time.Instant
@@ -235,8 +236,15 @@ internal fun SkySheet(onOpenPlace: () -> Unit, onSetOn: (Boolean) -> Unit, onDis
 private fun SunCard(sky: LiveSky) {
     val sun = sky.sun ?: return
     Row(Modifier.fillMaxWidth().background(DeshTheme.colors.surface, Radius.xl).padding(vertical = 10.dp, horizontal = 8.dp)) {
-        SunFact(clock(sun.sunrise), stringResource(R.string.home_sky_sunrise))
-        SunFact(clock(sun.sunset), stringResource(R.string.home_sky_sunset))
+        // Near the poles there are days without a sunrise and a sunset.
+        when (sun.day) {
+            SunDay.RISES_AND_SETS -> {
+                SunFact(clock(sun.sunrise), stringResource(R.string.home_sky_sunrise))
+                SunFact(clock(sun.sunset), stringResource(R.string.home_sky_sunset))
+            }
+            SunDay.STAYS_UP -> SunFact(stringResource(R.string.home_sky_sun_stays_up), stringResource(R.string.home_sky_sun))
+            SunDay.STAYS_DOWN -> SunFact(stringResource(R.string.home_sky_sun_stays_down), stringResource(R.string.home_sky_sun))
+        }
         sky.moment.season?.let { SunFact(it.words(), stringResource(R.string.home_sky_season)) }
     }
 }

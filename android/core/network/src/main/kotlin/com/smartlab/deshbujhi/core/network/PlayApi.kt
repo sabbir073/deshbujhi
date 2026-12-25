@@ -89,8 +89,9 @@ interface PlayApi {
     @GET("v1/map/move")
     suspend fun lightMove(@Query("district_id") districtId: Int): LightMoveDto
 
+    /** Either the district, or outside Bangladesh the area rounded to half a degree. */
     @GET("v1/sky")
-    suspend fun sky(@Query("district_id") districtId: Int): SkyDto
+    suspend fun sky(@Query("district_id") districtId: Int?, @Query("lat") latitude: Double?, @Query("lon") longitude: Double?): SkyDto
 
     /** Sent as the current player, so a guest's account is the one that gets linked. */
     @POST("v1/auth/google")

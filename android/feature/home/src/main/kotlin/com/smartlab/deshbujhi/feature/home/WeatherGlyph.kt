@@ -38,6 +38,12 @@ internal fun WeatherGlyph(kind: WeatherKind, night: Boolean, color: Color, modif
                 WeatherKind.DRIZZLE -> rain(color, 12f)
                 WeatherKind.RAIN -> rain(color, 9f, 15f)
                 WeatherKind.HEAVY_RAIN -> rain(color, 7f, 12f, 17f)
+                WeatherKind.SNOW -> {
+                    cloud(color, down = -3f)
+                    drawCircle(color, FLAKE, Offset(7f, 18.4f))
+                    drawCircle(color, FLAKE, Offset(12f, 21.2f))
+                    drawCircle(color, FLAKE, Offset(17f, 18.4f))
+                }
                 WeatherKind.THUNDERSTORM -> {
                     cloud(color, down = -3f)
                     drawPath(Bolt, color)
@@ -101,3 +107,4 @@ private val Bolt = Path().apply {
 private const val GRID = 24f
 private const val STROKE = 2f
 private const val RAYS = 8
+private const val FLAKE = 1.5f

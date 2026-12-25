@@ -372,11 +372,11 @@ private fun ProfileScene(card: PlayerCard) {
         SceneCanvas(Modifier.fillMaxSize()) {
             val feet = ground / unit
             drawHeavens(look, clock.longValue, horizon = feet - 28f, center = Offset(SCENE_WIDTH / 2, sunY / unit), radius = sun / unit)
-            drawTrees(palette.farGround, feet - 28f)
+            drawTrees(look, palette.farGround, feet - 28f)
             landmarks.forEachIndexed { index, landmark ->
                 drawLandmark(landmark, palette, LANDMARK_X[index], feet, LANDMARK_SCALE)
             }
-            drawHill(palette.nearGround, feet)
+            drawHill(look, palette.nearGround, feet)
             drawWeather(look, clock.longValue, top = 0f, bottom = feet + 30f)
         }
         FramedAvatar(

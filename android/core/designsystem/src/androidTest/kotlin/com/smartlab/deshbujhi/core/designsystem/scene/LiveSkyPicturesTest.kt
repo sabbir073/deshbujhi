@@ -47,6 +47,13 @@ class LiveSkyPicturesTest {
     }
 
     @Test
+    fun snowInEverySeasonAbroad() {
+        for (season in listOf(Season.WORLD_WINTER, Season.WORLD_SPRING, Season.WORLD_AUTUMN)) for (time in DayTime.entries) {
+            draw("snow_${season}_$time", SkyMoment(time, time, 1f, 0.5f, season, kites = false), WeatherKind.SNOW)
+        }
+    }
+
+    @Test
     fun theMoonThroughItsPhases() {
         for (phase in listOf(0.02f, 0.12f, 0.25f, 0.4f, 0.5f, 0.6f, 0.75f, 0.88f)) {
             draw("moon_$phase", SkyMoment(DayTime.NIGHT, DayTime.NIGHT, 1f, phase, Season.WINTER, kites = false), WeatherKind.CLEAR)

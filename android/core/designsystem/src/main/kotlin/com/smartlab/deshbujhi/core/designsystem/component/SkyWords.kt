@@ -31,6 +31,7 @@ private fun name(kind: WeatherKind): Int = when (kind) {
     WeatherKind.WINDY -> R.string.sky_windy
     WeatherKind.HEAT -> R.string.sky_heat
     WeatherKind.COLD_WAVE -> R.string.sky_cold_wave
+    WeatherKind.SNOW -> R.string.sky_snow
 }
 
 @Composable
@@ -48,12 +49,12 @@ fun DayTime.words(): String = stringResource(
 @ReadOnlyComposable
 fun Season.words(): String = stringResource(
     when (this) {
-        Season.SUMMER -> R.string.sky_summer
+        Season.SUMMER, Season.WORLD_SUMMER -> R.string.sky_summer
         Season.MONSOON -> R.string.sky_monsoon
-        Season.AUTUMN -> R.string.sky_autumn
+        Season.AUTUMN, Season.WORLD_AUTUMN -> R.string.sky_autumn
         Season.LATE_AUTUMN -> R.string.sky_late_autumn
-        Season.WINTER -> R.string.sky_winter
-        Season.SPRING -> R.string.sky_spring
+        Season.WINTER, Season.WORLD_WINTER -> R.string.sky_winter
+        Season.SPRING, Season.WORLD_SPRING -> R.string.sky_spring
     },
 )
 

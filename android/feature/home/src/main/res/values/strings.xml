@@ -111,6 +111,9 @@
     <string name="home_sky_close">বন্ধ করুন</string>
     <string name="home_sky_sunrise">সূর্যোদয়</string>
     <string name="home_sky_sunset">সূর্যাস্ত</string>
+    <string name="home_sky_sun">আজকের সূর্য</string>
+    <string name="home_sky_sun_stays_up">অস্ত যাবে না</string>
+    <string name="home_sky_sun_stays_down">উঠবে না</string>
     <string name="home_sky_season">ঋতু</string>
     <string name="home_sky_place">আমার জায়গা</string>
     <string name="home_sky_place_phone">ফোনের আনুমানিক অবস্থান</string>
@@ -123,7 +126,7 @@
     <string name="home_sky_offline">ইন্টারনেট নেই, তাই আবহাওয়া দেখানো যাচ্ছে না</string>
     <string name="home_sky_ok">ঠিক আছে</string>
     <string name="home_sky_ask_title">আপনার আকাশ, অ্যাপেও</string>
-    <string name="home_sky_ask_body">বাইরে বৃষ্টি হলে এখানেও বৃষ্টি। শুধু আনুমানিক জায়গা লাগে, আমরা তা জমা রাখি না।</string>
+    <string name="home_sky_ask_body">বাইরে বৃষ্টি হলে এখানেও বৃষ্টি। শুধু আনুমানিক জায়গা লাগে, তা আপনার অ্যাকাউন্টে রাখা হয় না।</string>
     <string name="home_sky_allow">জায়গা জানাই</string>
     <string name="home_sky_searching">জায়গা খোঁজা হচ্ছে</string>
     <string name="home_sky_choose">জেলা বেছে নিই</string>

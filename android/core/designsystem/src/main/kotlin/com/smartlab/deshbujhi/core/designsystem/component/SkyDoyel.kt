@@ -32,7 +32,7 @@ fun SkyDoyel(sky: LiveSky, size: Dp, modifier: Modifier = Modifier) {
             sky.kind == WeatherKind.THUNDERSTORM -> null
             sky.kind.isWet -> { { drawTaroLeaf() } }
             sky.kind == WeatherKind.HEAT && sky.moment.time != DayTime.NIGHT -> { { drawSunglasses() } }
-            temperature != null && temperature <= SCARF_UP_TO -> { { drawScarf() } }
+            sky.kind == WeatherKind.SNOW || temperature != null && temperature <= SCARF_UP_TO -> { { drawScarf() } }
             else -> null
         }
         if (draw != null) {

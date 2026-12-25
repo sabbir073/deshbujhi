@@ -317,13 +317,13 @@ private fun LevelLandscape(level: Int, road: LevelRoad, current: Int, passed: Bo
         val foot = road.end.y
         fun ground(share: Float) = foot + (sceneHeight - foot) * share
         drawHeavens(look, clock.longValue, horizon = foot - 22f, center = Offset(212f, foot - 58f), radius = 72f)
-        drawTrees(palette.farGround, foot - 22f)
+        drawTrees(look, palette.farGround, foot - 22f)
         // Hill behind hill, darker the nearer it is.
-        drawHill(lerp(palette.farGround, palette.midGround, 0.45f), foot + 26f)
-        drawTrees(lerp(palette.farGround, palette.midGround, 0.75f), ground(0.17f), phase = 2)
-        drawHill(palette.midGround, ground(0.26f))
-        drawHill(lerp(palette.midGround, palette.nearGround, 0.5f), ground(0.44f))
-        drawHill(palette.nearGround, ground(0.7f))
+        drawHill(look, lerp(palette.farGround, palette.midGround, 0.45f), foot + 26f)
+        drawTrees(look, lerp(palette.farGround, palette.midGround, 0.75f), ground(0.17f), phase = 2)
+        drawHill(look, palette.midGround, ground(0.26f))
+        drawHill(look, lerp(palette.midGround, palette.nearGround, 0.5f), ground(0.44f))
+        drawHill(look, palette.nearGround, ground(0.7f))
         drawLandmark(landmark, palette, road.end.x, foot, LANDMARK_SCALE)
         drawPalm(palette.nearGround, 372f, ground(0.44f), 1f, mirrored = true)
         drawPalm(palette.nearGround, 30f, ground(0.68f), 1.35f)

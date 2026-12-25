@@ -5,19 +5,42 @@ import java.time.LocalDate
 import java.time.MonthDay
 import java.time.ZoneId
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.cos
+import kotlin.math.roundToLong
 import kotlin.math.sin
 
-/** Where the player's sky is: the middle of a district. */
+/** Where the player's sky is: the middle of a district, or a rough area outside Bangladesh. */
 data class SkyPlace(
     val districtId: Int,
     val nameBn: String,
     val nameEn: String,
     val latitude: Double,
     val longitude: Double,
-)
+) {
+    /** Outside Bangladesh there are no districts, only areas. */
+    val abroad: Boolean get() = districtId == ABROAD
+
+    /** Areas share one number, so there the position counts. */
+    fun isSameAs(other: SkyPlace): Boolean = districtId == other.districtId &&
+        (!abroad || latitude == other.latitude && longitude == other.longitude)
+
+    companion object {
+        private const val ABROAD = -1
+
+        /** The area of half a degree, about 50 km, around a position. Nothing finer goes into it. */
+        fun areaAround(latitude: Double, longitude: Double): SkyPlace {
+            val east = toHalf(longitude)
+            // Both ends of the map are the same line.
+            return SkyPlace(ABROAD, "আপনার এলাকা", "Your area", toHalf(latitude), if (east == -180.0) 180.0 else east)
+        }
+
+        // Adding zero turns -0.0 into 0.0.
+        private fun toHalf(degrees: Double) = (degrees * 2).roundToLong() / 2.0 + 0.0
+    }
+}
 
 /** Where the place of the sky comes from. */
 enum class SkyPlaceSource {
@@ -36,27 +59,45 @@ enum class SkyPlaceSource {
 
 enum class DayTime { MORNING, NOON, EVENING, NIGHT }
 
-/** The six seasons of the Bangla calendar, each with its first day. */
-enum class Season(internal val from: MonthDay) {
+/** The six seasons of the Bangla calendar, each with its first day, and the four of the rest of the world. */
+enum class Season(internal val from: MonthDay? = null) {
     SUMMER(MonthDay.of(4, 14)),
     MONSOON(MonthDay.of(6, 15)),
     AUTUMN(MonthDay.of(8, 16)),
     LATE_AUTUMN(MonthDay.of(10, 17)),
     WINTER(MonthDay.of(12, 16)),
     SPRING(MonthDay.of(2, 14)),
+    WORLD_WINTER,
+    WORLD_SPRING,
+    WORLD_SUMMER,
+    WORLD_AUTUMN,
     ;
 
     companion object {
+        private val bangla = entries.mapNotNull { season -> season.from?.let { it to season } }.sortedBy { it.first }
+        private const val ALWAYS_SUMMER = 15
+        private val world = listOf(WORLD_WINTER, WORLD_SPRING, WORLD_SUMMER, WORLD_AUTUMN)
+
         fun on(date: LocalDate): Season {
             val day = MonthDay.from(date)
             // Winter runs over the new year, so it is also what comes before the first start.
-            return entries.filter { it.from <= day }.maxByOrNull { it.from } ?: WINTER
+            return bangla.lastOrNull { it.first <= day }?.second ?: WINTER
+        }
+
+        /**
+         * Whole months, winter from December in the north and from June in the south. Near the
+         * equator, as in Singapore, it is summer all year.
+         */
+        fun abroad(date: LocalDate, latitude: Double): Season {
+            if (abs(latitude) < ALWAYS_SUMMER) return WORLD_SUMMER
+            val month = if (latitude < 0) date.monthValue + 6 else date.monthValue
+            return world[month % 12 / 3]
         }
     }
 }
 
 enum class WeatherKind {
-    CLEAR, PARTLY_CLOUDY, CLOUDY, FOG, DRIZZLE, RAIN, HEAVY_RAIN, THUNDERSTORM, STORM_WIND, WINDY, HEAT, COLD_WAVE;
+    CLEAR, PARTLY_CLOUDY, CLOUDY, FOG, DRIZZLE, RAIN, HEAVY_RAIN, THUNDERSTORM, STORM_WIND, WINDY, HEAT, COLD_WAVE, SNOW;
 
     val isWet: Boolean get() = this == DRIZZLE || this == RAIN || this == HEAVY_RAIN || this == THUNDERSTORM || this == STORM_WIND
 
@@ -68,7 +109,11 @@ enum class WeatherKind {
 
 data class WeatherNow(val kind: WeatherKind, val temperature: Int, val fetchedAtEpochMillis: Long)
 
-data class SunTimes(val sunrise: Instant, val noon: Instant, val sunset: Instant)
+/** What the sun does on a day. Near the poles it may not cross the horizon at all. */
+enum class SunDay { RISES_AND_SETS, STAYS_UP, STAYS_DOWN }
+
+/** [sunrise] and [sunset] mean something only on a [day] on which the sun rises and sets. */
+data class SunTimes(val sunrise: Instant, val noon: Instant, val sunset: Instant, val day: SunDay = SunDay.RISES_AND_SETS)
 
 /** The sky as it is drawn: the time of day, and how far it has turned from the one before. */
 data class SkyMoment(
@@ -117,8 +162,17 @@ object SkyAlmanac {
     private const val MINUTE = 60_000L
     private const val DAY = 86_400_000L
 
-    /** The night ends and the night starts this long before sunrise and after sunset. */
+    /** The night ends and the night starts at least this long before sunrise and after sunset. */
     private const val TWILIGHT = 40 * MINUTE
+
+    /** The sun counts as risen a little before its middle reaches the horizon. */
+    private const val HORIZON = -0.833
+
+    /** Above this height of the sun it is not night yet. It matters where the sun goes down slowly. */
+    private const val STILL_LIGHT = -6.0
+
+    /** A day with less sun than this on each side of noon has no midday sky. */
+    private const val SHORTEST = 30 * MINUTE
 
     /** The midday sky starts this long before the sun is highest. */
     private const val NOON_AHEAD = 60 * MINUTE
@@ -136,7 +190,8 @@ object SkyAlmanac {
 
     fun moment(now: Instant, place: SkyPlace, zone: ZoneId, weather: WeatherKind): SkyMoment {
         val today = now.atZone(zone).toLocalDate()
-        val turns = (-1L..1L).flatMap { turnsOn(today.plusDays(it), place) }
+        val sunToday = dayOfSun(now, place.longitude)
+        val turns = (-1L..1L).flatMap { turnsOn(sunToday.plusDays(it), place) }
         val index = turns.indexOfLast { it.first <= now.toEpochMilli() }.coerceAtLeast(0)
         val (since, time) = turns[index]
         return SkyMoment(
@@ -144,22 +199,41 @@ object SkyAlmanac {
             before = turns.getOrNull(index - 1)?.second ?: time,
             arrived = ((now.toEpochMilli() - since).toFloat() / TURN).coerceIn(0f, 1f),
             moon = moon(now),
-            season = Season.on(today),
-            kites = MonthDay.from(today) == KITE_DAY && !weather.isWet,
+            season = if (place.abroad) Season.abroad(today, place.latitude) else Season.on(today),
+            kites = !place.abroad && MonthDay.from(today) == KITE_DAY && !weather.isWet,
         )
     }
 
+    /**
+     * The day by the sun at this longitude. Near the date line the calendar can be a day ahead of
+     * the sun, or a day behind it.
+     */
+    private fun dayOfSun(now: Instant, longitude: Double): LocalDate =
+        LocalDate.ofEpochDay(Math.floorDiv(now.toEpochMilli() + (longitude / 360 * DAY).toLong(), DAY))
+
+    /** The skies of one day in their order, however short or long its light is. */
     private fun turnsOn(day: LocalDate, place: SkyPlace): List<Pair<Long, DayTime>> {
-        val sun = sunTimes(day, place.latitude, place.longitude)
-        val rise = sun.sunrise.toEpochMilli()
-        val set = sun.sunset.toEpochMilli()
-        return listOf(
-            rise - TWILIGHT to DayTime.MORNING,
-            // Near eleven: before that nobody would call it midday.
-            sun.noon.toEpochMilli() - NOON_AHEAD to DayTime.NOON,
-            set - EVENING_AHEAD to DayTime.EVENING,
-            set + TWILIGHT to DayTime.NIGHT,
-        )
+        val sun = sunOn(day, place.longitude)
+        val noon = instant(sun.transit).toEpochMilli()
+        val up = (sun.halfAbove(HORIZON, place.latitude) * DAY).toLong()
+        val halfLit = (sun.halfAbove(STILL_LIGHT, place.latitude) * DAY).toLong()
+        val light = if (up > 0) maxOf(up + TWILIGHT, halfLit) else halfLit
+        val midnight = noon - DAY / 2
+        // Deep in the polar night there is no morning.
+        if (light < TURN) return listOf(midnight to DayTime.NIGHT)
+        // A night too short for its own sky is none: the evening goes over into the morning.
+        val hasNight = light + TURN / 2 <= DAY / 2
+        return buildList {
+            add((if (hasNight) noon - light else midnight) to DayTime.MORNING)
+            if (up >= SHORTEST) {
+                // Near eleven: before that nobody would call it midday.
+                add(noon - minOf(NOON_AHEAD, up / 2) to DayTime.NOON)
+                add(noon + maxOf(up - EVENING_AHEAD, up / 3) to DayTime.EVENING)
+            } else {
+                add(noon to DayTime.EVENING)
+            }
+            if (hasNight) add(noon + light to DayTime.NIGHT)
+        }
     }
 
     fun moon(now: Instant): Float {
@@ -167,22 +241,47 @@ object SkyAlmanac {
         return (days / MOON_DAYS).mod(1.0).toFloat()
     }
 
+    /** Sunrise and sunset of the day it is now by the sun at this place. */
+    fun sunTimes(now: Instant, place: SkyPlace): SunTimes = sunTimes(dayOfSun(now, place.longitude), place.latitude, place.longitude)
+
     /**
-     * Sunrise and sunset by the sunrise equation, right to about two minutes anywhere people live.
-     * Near the poles, where the sun may not set, the day is held within bounds.
+     * Sunrise and sunset by the sunrise equation, right to about two minutes anywhere people live
+     * and a little less near the polar circles.
      */
     fun sunTimes(day: LocalDate, latitude: Double, longitude: Double): SunTimes {
+        val sun = sunOn(day, longitude)
+        val half = sun.halfAbove(HORIZON, latitude)
+        return SunTimes(
+            sunrise = instant(sun.transit - half),
+            noon = instant(sun.transit),
+            sunset = instant(sun.transit + half),
+            day = when (half) {
+                0.0 -> SunDay.STAYS_DOWN
+                0.5 -> SunDay.STAYS_UP
+                else -> SunDay.RISES_AND_SETS
+            },
+        )
+    }
+
+    /** When the sun is highest, in days since noon of 1 January 2000, and how far north it stands. */
+    private class Sun(val transit: Double, val declination: Double) {
+        /** Half of the time the sun is higher than [height] degrees, in days: 0 for never, 0.5 for always. */
+        fun halfAbove(height: Double, latitude: Double): Double {
+            val angle = (sin(rad(height)) - sin(rad(latitude)) * sin(declination)) / (cos(rad(latitude)) * cos(declination))
+            return acos(angle.coerceIn(-1.0, 1.0)) / (2 * PI)
+        }
+    }
+
+    private fun sunOn(day: LocalDate, longitude: Double): Sun {
         // Days since noon of 1 January 2000, moved to the noon of this longitude.
         val noon = day.toEpochDay() - LocalDate.of(2000, 1, 1).toEpochDay() - longitude / 360 + 0.0008
         val anomaly = rad((357.5291 + 0.98560028 * noon).mod(360.0))
         val center = 1.9148 * sin(anomaly) + 0.02 * sin(2 * anomaly) + 0.0003 * sin(3 * anomaly)
         val ecliptic = rad((Math.toDegrees(anomaly) + center + 180 + 102.9372).mod(360.0))
-        val transit = noon + 0.0053 * sin(anomaly) - 0.0069 * sin(2 * ecliptic)
-        val declination = asin(sin(ecliptic) * sin(rad(23.4397)))
-        // The sun counts as risen a little before its middle reaches the horizon.
-        val angle = (sin(rad(-0.833)) - sin(rad(latitude)) * sin(declination)) / (cos(rad(latitude)) * cos(declination))
-        val half = acos(angle.coerceIn(-0.95, 0.95)) / (2 * PI)
-        return SunTimes(instant(transit - half), instant(transit), instant(transit + half))
+        return Sun(
+            transit = noon + 0.0053 * sin(anomaly) - 0.0069 * sin(2 * ecliptic),
+            declination = asin(sin(ecliptic) * sin(rad(23.4397))),
+        )
     }
 
     private val EPOCH = Instant.parse("2000-01-01T12:00:00Z").toEpochMilli()

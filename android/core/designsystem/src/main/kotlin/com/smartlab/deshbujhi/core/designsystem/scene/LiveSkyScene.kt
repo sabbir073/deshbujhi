@@ -174,7 +174,7 @@ fun DrawScope.drawNearClouds(look: SkyLook, clock: Long, horizon: Float) =
     drawClouds(FrontClouds.take(look.weather.frontClouds), look.frontCloud, clock, horizon, drift = -1f)
 
 /**
- * Fog, lightning, rain and wind over the land, under what the player can touch. The fog lies above
+ * Fog, lightning, rain, snow and wind over the land, under what the player can touch. The fog lies above
  * [bottom]; the rain falls from [top] to [rainBottom].
  */
 fun DrawScope.drawWeather(look: SkyLook, clock: Long, top: Float, bottom: Float, rainBottom: Float = bottom) {
@@ -192,6 +192,7 @@ fun DrawScope.drawWeather(look: SkyLook, clock: Long, top: Float, bottom: Float,
     }
     if (weather.bolt) drawBolts(clock, bottom - GROUND)
     weather.rain?.let { drawRain(look, it, clock, top, rainBottom) }
+    if (weather.flakes > 0) drawSnow(look, clock, top, rainBottom)
     if (weather.wind > 0f) drawWind(look, clock, bottom - GROUND)
     if (weather.shimmer && look.night < 1f) {
         ShimmerSpots.forEach { spot ->
@@ -219,6 +220,32 @@ private fun DrawScope.drawRain(look: SkyLook, rain: RainLook, clock: Long, top: 
             alpha = rain.alpha,
         )
     }
+}
+
+/** Two sizes of flakes: the large ones are nearer, so they fall twice as fast. */
+private fun DrawScope.drawSnow(look: SkyLook, clock: Long, top: Float, bottom: Float) {
+    val span = bottom - top
+    if (span <= 0f) return
+    val fallen = if (clock == STILL) 0f else (clock % SNOW_MILLIS) / SNOW_MILLIS.toFloat()
+    val random = Scatter()
+    repeat((look.weather.flakes * span / RAIN_SPAN).toInt()) { index ->
+        val near = index % 3 == 0
+        val x = (index % 9) * 48f + random.next() * 44f + wave(clock, SNOW_MILLIS / 2, index * 0.17f) * SNOW_SWAY
+        val y = top + (random.next() + fallen * if (near) 2 else 1).mod(1f) * span
+        drawCircle(look.snow, if (near) 3.4f else 2.2f, Offset(x, y), alpha = if (near) 0.95f else 0.75f)
+    }
+}
+
+/** A hill of this sky: when it snows, a white cover lies along its top. */
+fun DrawScope.drawHill(look: SkyLook, color: Color, y: Float) {
+    if (look.weather.flakes > 0) drawHill(look.snow, y - SNOW_DEPTH)
+    drawHill(color, y)
+}
+
+/** A row of trees of this sky: when it snows, their tops are white. */
+fun DrawScope.drawTrees(look: SkyLook, color: Color, y: Float, phase: Int = 0) {
+    if (look.weather.flakes > 0) drawTrees(look.snow, y - SNOW_DEPTH / 2, phase)
+    drawTrees(color, y, phase)
 }
 
 /** Lightning comes softly and at most once in 20 seconds. In a still picture it stays. */
@@ -300,9 +327,20 @@ private fun DrawScope.drawSeasonBack(look: SkyLook, dy: Float) {
                     }) { drawPath(SilkFlowerPath, look.seasonal(if (index % 3 == 0) FlameDark else Flame)) }
                 }
             }
+            Season.WORLD_WINTER -> drawPath(BareTreePath, near, style = Stroke(5.5f, cap = StrokeCap.Round))
+            Season.WORLD_SPRING -> drawRoundTree(look, Blossom, BlossomLight)
+            Season.WORLD_SUMMER -> drawRoundTree(look, TaroDark, LeafGreen)
+            Season.WORLD_AUTUMN -> drawRoundTree(look, RustLeaf, GoldLeaf)
             Season.MONSOON, Season.AUTUMN, null -> Unit
         }
     }
+}
+
+/** The tree of the seasons abroad. It has the shape of the flame tree, in the colours of the season. */
+private fun DrawScope.drawRoundTree(look: SkyLook, crown: Color, tufts: Color) {
+    drawPath(FlameTreePath, look.palette.nearGround, style = Stroke(7f, cap = StrokeCap.Round))
+    FlameCrown.forEach { drawCircle(look.seasonal(crown), it.radius, it.center) }
+    FlameFlowers.forEach { drawCircle(look.seasonal(tufts), 8f, it) }
 }
 
 /** What grows on the near hill and flies over it in this season. */
@@ -331,32 +369,36 @@ private fun DrawScope.drawSeasonFront(look: SkyLook, clock: Long, dy: Float) {
                     drawPath(KashFlower, blend(Color(0xFFFFF6EC), Color(0xFFA9A2DD), look.night))
                 }
             }
-            Season.LATE_AUTUMN -> Birds.forEach { bird ->
-                withTransform({ translate(bird.x, bird.y) }) {
-                    drawPath(BirdPath, blend(Color(0xFFFFF0E0), Color(0xFF8F86D6), look.night), style = Stroke(2.6f, cap = StrokeCap.Round))
-                }
+            Season.LATE_AUTUMN -> drawBirds(look)
+            Season.WORLD_AUTUMN -> {
+                FallenFlowers.forEachIndexed { index, leaf -> drawCircle(look.seasonal(if (index == 1) GoldLeaf else RustLeaf), 3.4f, leaf) }
+                drawBirds(look)
             }
-            Season.SPRING -> {
-                val fallen = if (clock == STILL) null else (clock % PETAL_MILLIS) / PETAL_MILLIS.toFloat()
-                Petals.forEachIndexed { index, petal ->
-                    // Every petal is at another point of its fall, and fades at both ends of it.
-                    val part = fallen?.let { (it + index / Petals.size.toFloat()).mod(1f) }
-                    withTransform({
-                        translate(petal.x + (part?.let { sin(it * 2 * PI).toFloat() * 8f } ?: 0f), petal.y + (part?.let { (it - 0.5f) * PETAL_FALL } ?: 0f))
-                        rotate(index * 50f + (part ?: 0f) * 180f, Offset.Zero)
-                    }) {
-                        drawOval(
-                            look.seasonal(Flame),
-                            Offset(-5.5f, -3f),
-                            Size(11f, 6f),
-                            alpha = part?.let { sin(it * PI).toFloat() } ?: 1f,
-                        )
-                    }
-                }
-            }
-            Season.WINTER, null -> Unit
+            Season.SPRING -> drawPetals(look, Flame, clock)
+            Season.WORLD_SPRING -> drawPetals(look, Blossom, clock)
+            Season.WINTER, Season.WORLD_WINTER, Season.WORLD_SUMMER, null -> Unit
         }
         if (look.moment.kites) Kites.forEach { drawFlyingKite(it) }
+    }
+}
+
+private fun DrawScope.drawBirds(look: SkyLook) = Birds.forEach { bird ->
+    withTransform({ translate(bird.x, bird.y) }) {
+        drawPath(BirdPath, blend(Color(0xFFFFF0E0), Color(0xFF8F86D6), look.night), style = Stroke(2.6f, cap = StrokeCap.Round))
+    }
+}
+
+private fun DrawScope.drawPetals(look: SkyLook, color: Color, clock: Long) {
+    val fallen = if (clock == STILL) null else (clock % PETAL_MILLIS) / PETAL_MILLIS.toFloat()
+    Petals.forEachIndexed { index, petal ->
+        // Every petal is at another point of its fall, and fades at both ends of it.
+        val part = fallen?.let { (it + index / Petals.size.toFloat()).mod(1f) }
+        withTransform({
+            translate(petal.x + (part?.let { sin(it * 2 * PI).toFloat() * 8f } ?: 0f), petal.y + (part?.let { (it - 0.5f) * PETAL_FALL } ?: 0f))
+            rotate(index * 50f + (part ?: 0f) * 180f, Offset.Zero)
+        }) {
+            drawOval(look.seasonal(color), Offset(-5.5f, -3f), Size(11f, 6f), alpha = part?.let { sin(it * PI).toFloat() } ?: 1f)
+        }
     }
 }
 
@@ -396,7 +438,7 @@ fun DrawScope.drawLiveLandscape(
     val horizon = HORIZON + dy
     val palette = look.palette
     drawHeavens(look, clock, horizon, ringScale = ringScale)
-    drawTrees(palette.farGround, horizon, phase = 2)
+    drawTrees(look, palette.farGround, horizon, phase = 2)
     // Trees that belong to a season stand where the palm stands in the others.
     if (look.season == null || look.season == Season.MONSOON || look.season == Season.AUTUMN || look.season == Season.LATE_AUTUMN) {
         withTransform({ if (look.weather.wind >= 1f) rotate(16f, Offset(24f, 484f + dy)) }) {
@@ -406,7 +448,10 @@ fun DrawScope.drawLiveLandscape(
     drawSeasonBack(look, dy)
     if (landmark != null) drawLandmark(landmark, palette, landmarkX, 444f + dy, 0.95f)
     drawNearClouds(look, clock, horizon)
-    drawHill(palette.nearGround, 478f + dy)
+    drawHill(look, palette.nearGround, 478f + dy)
+    if (look.weather.flakes > 0) {
+        SnowPatches.forEach { drawOval(look.snow, Offset(it.x - it.half, it.y + dy - 4f), Size(it.half * 2, 8f), alpha = 0.85f) }
+    }
     if (look.weather.puddles) {
         Puddles.forEach { drawOval(look.puddle, Offset(it.x - it.half, it.y + dy - 5f), Size(it.half * 2, 10f)) }
     }
@@ -431,6 +476,9 @@ private const val FOG_DRIFT = 16f
 private const val WIND_MILLIS = 3_000L
 private const val WIND_DRIFT = 14f
 private const val RAIN_MILLIS = 900L
+private const val SNOW_MILLIS = 12_000L
+private const val SNOW_SWAY = 7f
+private const val SNOW_DEPTH = 9f
 private const val BOLT_EVERY = 20_000L
 private const val BOLT_DELAY = 2_000L
 private const val BOLT_FADE = 400L
@@ -492,6 +540,9 @@ private class Puddle(val x: Float, val y: Float, val half: Float)
 
 private val Puddles = listOf(Puddle(70f, 500f, 34f), Puddle(180f, 520f, 26f), Puddle(330f, 526f, 38f))
 
+// Snow that stayed on the near hill, clear of the route.
+private val SnowPatches = listOf(Puddle(150f, 500f, 30f), Puddle(226f, 524f, 24f), Puddle(340f, 520f, 34f))
+
 // Summer: the flame tree.
 private val Flame = Color(0xFFFF6B4A)
 private val FlameDark = Color(0xFFD93A2B)
@@ -549,6 +600,12 @@ private val SilkFlowerPath = path("M0 0C-12 -4 -12 -16 0 -14C12 -16 12 -4 0 0C12
 private val Petals = listOf(
     Offset(92f, 398f), Offset(128f, 430f), Offset(74f, 440f), Offset(188f, 300f), Offset(356f, 404f), Offset(150f, 350f),
 )
+
+// The seasons outside Bangladesh.
+private val Blossom = Color(0xFFF28DB2)
+private val BlossomLight = Color(0xFFFFCADB)
+private val RustLeaf = Color(0xFFC75B2A)
+private val GoldLeaf = Color(0xFFF2A73B)
 
 // The kites of Poush Sankranti.
 private class FlyingKite(val x: Float, val y: Float, val turn: Float, val scale: Float, val body: Color, val top: Color)

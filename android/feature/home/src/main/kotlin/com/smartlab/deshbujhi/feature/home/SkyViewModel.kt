@@ -8,7 +8,6 @@ import com.smartlab.deshbujhi.core.model.AppError
 import com.smartlab.deshbujhi.core.model.District
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +19,7 @@ import kotlinx.coroutines.launch
 data class SkyPlaceUiState(
     /** False while it asks for the place of the phone, true while a district is picked by hand. */
     val choosing: Boolean = false,
-    /** The phone was asked but did not know its place, or is outside the country. */
+    /** The phone was asked but did not know its place. */
     val notFound: Boolean = false,
     val searching: Boolean = false,
     /** Null while the districts load. */
@@ -44,8 +43,7 @@ class SkyViewModel @Inject constructor(
     /** Keeps the weather fresh for as long as it is called, which is while the screen is in front. */
     suspend fun keepFresh() {
         while (true) {
-            sky.refresh()
-            delay(REFRESH_EVERY)
+            delay(sky.refresh().toMillis())
         }
     }
 
@@ -107,10 +105,5 @@ class SkyViewModel @Inject constructor(
             if (sky.sky.value.askPlace) sky.useProfile()
             _place.update { it.copy(done = true) }
         }
-    }
-
-    private companion object {
-        /** How often to look whether it is time to ask again. The repository knows when that is. */
-        val REFRESH_EVERY = 5.minutes
     }
 }
