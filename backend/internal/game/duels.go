@@ -26,6 +26,9 @@ var (
 	ErrDuelPartDone    = errors.New("duel part already played")
 	ErrDuelNotStarted  = errors.New("duel part not started")
 	ErrDuelWrongTurn   = errors.New("not the next duel question")
+	ErrDuelNotAccepted = errors.New("the called player has not said yes")
+	ErrDuelNotYours    = errors.New("only the called player can accept a duel")
+	ErrDuelAccepted    = errors.New("duel is already accepted")
 )
 
 const (
@@ -33,7 +36,8 @@ const (
 	DuelSize = 5
 	// DuelTimeLimit is the time one player has for their part.
 	DuelTimeLimit = 2 * time.Minute
-	// DuelOpenFor is how long the two have to play their parts.
+	// DuelOpenFor is how long an invitation waits for an answer, and after a yes how long
+	// the two have to play their parts.
 	DuelOpenFor = 24 * time.Hour
 	// DuelPaidPerDay is how many duels a day pay XP and coins. More can be
 	// played for fun, so two friends cannot farm the league with duels.
@@ -53,6 +57,7 @@ const (
 	duelCodeAlphabet   = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 	duelCodeTries      = 5
 	duelListSize       = 20
+	duelSweepSize      = 100
 	maxDuelAnswerItems = 8
 	coinReasonDuel     = "duel"
 )
@@ -104,8 +109,12 @@ type Duel struct {
 	LevelTitleEn *string
 	State        string
 	// Outcome is empty until the duel is settled, and after one that ran out.
-	Outcome   string
-	Sent      bool
+	Outcome string
+	Sent    bool
+	// Accepted is true once the called player said yes. Nobody plays before that.
+	Accepted bool
+	// Declined is true when the called player said no or the challenger took the duel back.
+	Declined  bool
 	CreatedAt time.Time
 	ExpiresAt time.Time
 	Me        DuelSide
@@ -123,7 +132,8 @@ type DuelPlay struct {
 }
 
 // CreateDuel challenges another player. Two players have one open duel at a
-// time: a second challenge hands back the one that is still open.
+// time: a second challenge hands back the one that is still open. Challenging a
+// player whose own invitation waits for an answer is a yes to that one.
 func (s *Service) CreateDuel(ctx context.Context, userID, opponentID uuid.UUID, levelNumber *int) (Duel, error) {
 	if userID == opponentID {
 		return Duel{}, ErrDuelSelf
@@ -134,6 +144,9 @@ func (s *Service) CreateDuel(ctx context.Context, userID, opponentID uuid.UUID, 
 	var code string
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := store.New(tx)
+		if err := q.LockPlayerPair(ctx, store.LockPlayerPairParams{One: userID, Other: opponentID}); err != nil {
+			return fmt.Errorf("lock player pair: %w", err)
+		}
 		me, err := duelPlayer(ctx, q, userID)
 		if err != nil {
 			return err
@@ -194,20 +207,86 @@ func (s *Service) CreateDuel(ctx context.Context, userID, opponentID uuid.UUID, 
 				return fmt.Errorf("save duel: %w", err)
 			}
 			if inserted == 1 {
-				return inviteByPush(ctx, q, me.DisplayName, opponentID)
+				return notify(ctx, q, now, duelNotice(noticeDuelInvite, userID, me.DisplayName, opponentID, code))
 			}
-			// The code was taken, or the other player challenged at the same moment.
-			if open, err := q.GetOpenDuelOfPair(ctx, pair); err == nil {
-				code = open
-				return nil
-			}
+			// The code was taken.
 		}
 		return errors.New("no free duel code")
 	})
 	if err != nil {
 		return Duel{}, err
 	}
-	return s.Duel(ctx, userID, code)
+	var duel Duel
+	err = s.withDuel(ctx, userID, code, func(d *duelTurn) error {
+		if d.duel.OpponentID == userID && d.duel.SettledAt == nil {
+			if err := d.accept(ctx); err != nil {
+				return err
+			}
+		}
+		var err error
+		duel, err = d.view(ctx)
+		return err
+	})
+	return duel, err
+}
+
+// AcceptDuel says yes to an invitation. From then on the two have a day to play.
+func (s *Service) AcceptDuel(ctx context.Context, userID uuid.UUID, code string) (Duel, error) {
+	var duel Duel
+	err := s.withDuel(ctx, userID, code, func(d *duelTurn) error {
+		if d.duel.ChallengerID == userID {
+			return ErrDuelNotYours
+		}
+		if d.duel.SettledAt != nil {
+			return ErrDuelOver
+		}
+		if err := d.accept(ctx); err != nil {
+			return err
+		}
+		var err error
+		duel, err = d.view(ctx)
+		return err
+	})
+	return duel, err
+}
+
+// DeclineDuel turns an invitation down, or takes it back when the challenger asks.
+func (s *Service) DeclineDuel(ctx context.Context, userID uuid.UUID, code string) error {
+	return s.withDuel(ctx, userID, code, func(d *duelTurn) error {
+		if d.duel.AcceptedAt != nil {
+			return ErrDuelAccepted
+		}
+		if d.duel.SettledAt != nil {
+			// Declined before, or it ran out: the invitation is gone either way.
+			return nil
+		}
+		if err := d.q.DeclineDuel(ctx, store.DeclineDuelParams{ID: d.duel.ID, DeclinedAt: d.now}); err != nil {
+			return fmt.Errorf("decline duel: %w", err)
+		}
+		if d.duel.ChallengerID == userID {
+			return withdrawNotice(ctx, d.q, noticeDuelInvite, userID, d.duel.Code, d.duel.OpponentID)
+		}
+		return d.tell(ctx, noticeDuelDeclined, userID, d.duel.ChallengerID)
+	})
+}
+
+// settleDueDuels closes the duels and parts whose time ran out while nobody looked, so the
+// other player hears of it.
+func (s *Service) settleDueDuels(ctx context.Context) error {
+	now := s.now()
+	due, err := store.New(s.db).ListDueDuels(ctx, store.ListDueDuelsParams{
+		Now: now, PartCutoff: now.Add(-duelGrace), MaxCount: duelSweepSize,
+	})
+	if err != nil {
+		return fmt.Errorf("list due duels: %w", err)
+	}
+	var failed []error
+	for _, duel := range due {
+		if err := s.withDuel(ctx, duel.ChallengerID, duel.Code, func(*duelTurn) error { return nil }); err != nil {
+			failed = append(failed, fmt.Errorf("close duel %s: %w", duel.Code, err))
+		}
+	}
+	return errors.Join(failed...)
 }
 
 // closeRunOutDuel settles the open duel of a pair when its day is over. Nobody may have looked
@@ -222,25 +301,6 @@ func (s *Service) closeRunOutDuel(ctx context.Context, userID, opponentID uuid.U
 	}
 	return s.withDuel(ctx, userID, code, func(*duelTurn) error { return nil })
 }
-
-// inviteByPush leaves a push for the challenged player with the delivery worker.
-// The admin panel can switch these off; the worker checks that.
-func inviteByPush(ctx context.Context, q *store.Queries, challenger string, opponentID uuid.UUID) error {
-	// A long name is cut so the whole line fits a notification.
-	if name := []rune(challenger); len(name) > maxPushName {
-		challenger = string(name[:maxPushName]) + "…"
-	}
-	err := q.EnqueuePush(ctx, store.EnqueuePushParams{
-		Kind: "duels", UserID: &opponentID, TitleBn: challenger + " আপনাকে ডুয়েলে ডেকেছে", Opens: "home",
-	})
-	if err != nil {
-		return fmt.Errorf("queue duel push: %w", err)
-	}
-	return nil
-}
-
-// The most letters of a player's name a push shows.
-const maxPushName = 30
 
 // Duel returns one duel of the player.
 func (s *Service) Duel(ctx context.Context, userID uuid.UUID, code string) (Duel, error) {
@@ -283,6 +343,13 @@ func (s *Service) StartDuel(ctx context.Context, userID uuid.UUID, code string) 
 		case part == nil:
 			if !d.now.Before(d.duel.ExpiresAt) {
 				return ErrDuelOver
+			}
+			if d.duel.AcceptedAt == nil && d.duel.ChallengerID == userID {
+				return ErrDuelNotAccepted
+			}
+			// Apps from before 0.5.0 have no button to accept: their player says yes by playing.
+			if err := d.accept(ctx); err != nil {
+				return err
 			}
 			created := store.DuelPart{
 				DuelID: d.duel.ID, UserID: userID, StartedAt: d.now, DeadlineAt: d.now.Add(DuelTimeLimit),
@@ -409,10 +476,36 @@ func (d *duelTurn) part(userID uuid.UUID) *store.DuelPart {
 }
 
 func (d *duelTurn) otherID() uuid.UUID {
-	if d.duel.ChallengerID == d.userID {
+	return d.rivalOf(d.userID)
+}
+
+func (d *duelTurn) rivalOf(userID uuid.UUID) uuid.UUID {
+	if d.duel.ChallengerID == userID {
 		return d.duel.OpponentID
 	}
 	return d.duel.ChallengerID
+}
+
+// accept is the yes of the called player. It does nothing when they said yes before.
+func (d *duelTurn) accept(ctx context.Context) error {
+	if d.duel.AcceptedAt != nil {
+		return nil
+	}
+	expires := d.now.Add(DuelOpenFor)
+	if err := d.q.AcceptDuel(ctx, store.AcceptDuelParams{ID: d.duel.ID, AcceptedAt: d.now, ExpiresAt: expires}); err != nil {
+		return fmt.Errorf("accept duel: %w", err)
+	}
+	d.duel.AcceptedAt, d.duel.ExpiresAt = &d.now, expires
+	return d.tell(ctx, noticeDuelAccepted, d.duel.OpponentID, d.duel.ChallengerID)
+}
+
+// tell leaves a notification about this duel, from one of its players to the other.
+func (d *duelTurn) tell(ctx context.Context, kind string, from, to uuid.UUID) error {
+	player, err := d.q.GetDuelPlayer(ctx, from)
+	if err != nil {
+		return fmt.Errorf("load duel player: %w", err)
+	}
+	return notify(ctx, d.q, d.now, duelNotice(kind, from, player.DisplayName, to, d.duel.Code))
 }
 
 // withDuel locks the duel, closes the parts whose time ran out while the app
@@ -462,6 +555,13 @@ func (d *duelTurn) finishPart(ctx context.Context, part *store.DuelPart, at time
 		return fmt.Errorf("finish duel part: %w", err)
 	}
 	part.FinishedAt = &at
+	// The other player hears that it is their turn, unless they are playing or have no time left.
+	rival := d.rivalOf(part.UserID)
+	if d.duel.SettledAt == nil && d.part(rival) == nil && d.now.Before(d.duel.ExpiresAt) {
+		if err := d.tell(ctx, noticeDuelTurn, part.UserID, rival); err != nil {
+			return err
+		}
+	}
 	if len(part.Marks) == 0 {
 		return nil
 	}
@@ -524,7 +624,25 @@ func (d *duelTurn) settle(ctx context.Context, first, second *store.DuelPart) er
 			return err
 		}
 	}
-	return nil
+	return d.tellResult(ctx, first, second, winner)
+}
+
+// tellResult tells the player who finished first how the duel ended. The other one was
+// there for the end.
+func (d *duelTurn) tellResult(ctx context.Context, one, two *store.DuelPart, winner *uuid.UUID) error {
+	waited := one
+	if two.FinishedAt.Before(*one.FinishedAt) || (two.FinishedAt.Equal(*one.FinishedAt) && one.UserID == d.userID) {
+		waited = two
+	}
+	kind := noticeDuelDraw
+	switch {
+	case winner == nil:
+	case *winner == waited.UserID:
+		kind = noticeDuelWon
+	default:
+		kind = noticeDuelLost
+	}
+	return d.tell(ctx, kind, d.rivalOf(waited.UserID), waited.UserID)
 }
 
 func (d *duelTurn) pay(ctx context.Context, part *store.DuelPart, winner *uuid.UUID, at time.Time) error {
@@ -613,6 +731,8 @@ func (d *duelTurn) view(ctx context.Context) (Duel, error) {
 		Code:      d.duel.Code,
 		State:     DuelOpen,
 		Sent:      d.duel.ChallengerID == d.userID,
+		Accepted:  d.duel.AcceptedAt != nil,
+		Declined:  d.duel.DeclinedAt != nil,
 		CreatedAt: d.duel.CreatedAt,
 		ExpiresAt: d.duel.ExpiresAt,
 	}

@@ -202,6 +202,7 @@ FROM duels d
          JOIN duel_parts rival ON rival.duel_id = d.id AND rival.user_id <> $1
 WHERE d.code = $2
   AND d.settled_at IS NOT NULL
+  AND NOT d.expired
 `
 
 type GetSharedDuelParams struct {

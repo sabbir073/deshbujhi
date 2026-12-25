@@ -105,6 +105,26 @@ func (s *Server) GetClass(w http.ResponseWriter, r *http.Request, classId uuid.U
 	})
 }
 
+func (s *Server) ListClassMembers(w http.ResponseWriter, r *http.Request, classId uuid.UUID) {
+	people, err := s.game.ClassMembers(r.Context(), identityFrom(r.Context()).UserID, classId)
+	if err != nil {
+		s.playError(w, r, "list class members", err)
+		return
+	}
+	out := ClassMembers{Teacher: toClassMember(people.Teacher), Members: make([]ClassMember, 0, len(people.Members))}
+	for _, member := range people.Members {
+		out.Members = append(out.Members, toClassMember(member))
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func toClassMember(m game.ClassMember) ClassMember {
+	return ClassMember{
+		UserId: m.UserID, Username: m.Username, DisplayName: m.DisplayName, Avatar: m.Avatar, Frame: m.Frame,
+		Level: m.Level, Relation: string(m.Relation),
+	}
+}
+
 func (s *Server) GetClassProgress(w http.ResponseWriter, r *http.Request, classId uuid.UUID) {
 	report, err := s.game.ClassReport(r.Context(), identityFrom(r.Context()).UserID, classId)
 	if err != nil {

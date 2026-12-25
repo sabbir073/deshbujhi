@@ -4517,8 +4517,10 @@ components:
 
     PushSwitches:
       type: object
-      description: Which pushes the server sends on its own. No player gets more than two pushes a day.
-      required: [daily_reminder, streak_warning, new_levels, duels, league_result, report_fixed]
+      description: >
+        Which pushes the server sends on its own. No player gets more than two pushes a day,
+        besides those about friends, duels and classes.
+      required: [daily_reminder, streak_warning, new_levels, friends, duels, classes, league_result, report_fixed]
       properties:
         daily_reminder:
           type: boolean
@@ -4526,7 +4528,11 @@ components:
           type: boolean
         new_levels:
           type: boolean
+        friends:
+          type: boolean
         duels:
+          type: boolean
+        classes:
           type: boolean
         league_result:
           type: boolean

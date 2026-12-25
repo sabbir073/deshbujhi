@@ -66,7 +66,9 @@ type FriendList struct {
 	// Code is the player's own friend code.
 	Code     string
 	Requests []Friend
-	Friends  []Friend
+	// Sent are the player's own requests the others have not answered.
+	Sent    []Friend
+	Friends []Friend
 }
 
 // Friends returns the player's friends and the requests that wait for an answer.
@@ -86,18 +88,33 @@ func (s *Service) Friends(ctx context.Context, userID uuid.UUID) (FriendList, er
 	if err != nil {
 		return FriendList{}, fmt.Errorf("list friend requests: %w", err)
 	}
+	sent, err := q.ListSentFriendRequests(ctx, store.ListSentFriendRequestsParams{UserID: userID, WeekStart: week})
+	if err != nil {
+		return FriendList{}, fmt.Errorf("list sent friend requests: %w", err)
+	}
 	friends, err := q.ListFriends(ctx, store.ListFriendsParams{UserID: userID, WeekStart: week})
 	if err != nil {
 		return FriendList{}, fmt.Errorf("list friends: %w", err)
 	}
 
-	list := FriendList{Code: code, Requests: make([]Friend, 0, len(requests)), Friends: make([]Friend, 0, len(friends))}
+	list := FriendList{
+		Code: code, Requests: make([]Friend, 0, len(requests)),
+		Sent: make([]Friend, 0, len(sent)), Friends: make([]Friend, 0, len(friends)),
+	}
 	for _, r := range requests {
 		list.Requests = append(list.Requests, Friend{
 			UserID: r.UserID, Username: r.Username, DisplayName: r.DisplayName, Avatar: r.Avatar, Frame: r.Frame,
 			DistrictBn: r.DistrictBn, DistrictEn: r.DistrictEn, Level: int(r.CurrentLevel),
 			StreakCurrent: liveStreak(int(r.StreakCurrent), r.LastPlayedDate, today), WeekXP: int(r.WeekXp),
 			PlayedToday: playedOn(r.LastPlayedDate, today), Relation: RelationIncoming,
+		})
+	}
+	for _, r := range sent {
+		list.Sent = append(list.Sent, Friend{
+			UserID: r.UserID, Username: r.Username, DisplayName: r.DisplayName, Avatar: r.Avatar, Frame: r.Frame,
+			DistrictBn: r.DistrictBn, DistrictEn: r.DistrictEn, Level: int(r.CurrentLevel),
+			StreakCurrent: liveStreak(int(r.StreakCurrent), r.LastPlayedDate, today), WeekXP: int(r.WeekXp),
+			PlayedToday: playedOn(r.LastPlayedDate, today), Relation: RelationRequested,
 		})
 	}
 	for _, f := range friends {
@@ -157,7 +174,14 @@ func (s *Service) AddFriend(ctx context.Context, userID uuid.UUID, target *uuid.
 		if other == userID {
 			return ErrCannotAddSelf
 		}
+		if err := q.LockPlayerPair(ctx, store.LockPlayerPairParams{One: userID, Other: other}); err != nil {
+			return fmt.Errorf("lock player pair: %w", err)
+		}
 		if _, err := playerCard(ctx, q, other); err != nil {
+			return err
+		}
+		me, err := playerCard(ctx, q, userID)
+		if err != nil {
 			return err
 		}
 		blocks, err := q.GetBlocks(ctx, store.GetBlocksParams{UserID: userID, OtherID: other})
@@ -173,27 +197,23 @@ func (s *Service) AddFriend(ctx context.Context, userID uuid.UUID, target *uuid.
 		existing, err := q.GetFriendship(ctx, pair)
 		if errors.Is(err, pgx.ErrNoRows) {
 			var acceptedAt *time.Time
+			relation = RelationRequested
+			kind := noticeFriendRequest
 			if byCode {
 				if err := requireRoom(ctx, q, userID, other); err != nil {
 					return err
 				}
 				acceptedAt = &now
+				relation = RelationFriends
+				kind = noticeFriendAccepted
 			}
-			inserted, err := q.InsertFriendship(ctx, store.InsertFriendshipParams{
+			_, err := q.InsertFriendship(ctx, store.InsertFriendshipParams{
 				RequesterID: userID, AddresseeID: other, RequestedAt: now, AcceptedAt: acceptedAt,
 			})
 			if err != nil {
 				return fmt.Errorf("save friend request: %w", err)
 			}
-			if inserted == 1 {
-				relation = RelationRequested
-				if byCode {
-					relation = RelationFriends
-				}
-				return nil
-			}
-			// The other player asked in the same moment: answer their request instead.
-			existing, err = q.GetFriendship(ctx, pair)
+			return notify(ctx, q, now, friendNotice(kind, userID, me.DisplayName, other))
 		}
 		if err != nil {
 			return fmt.Errorf("load friendship: %w", err)
@@ -212,6 +232,7 @@ func (s *Service) AddFriend(ctx context.Context, userID uuid.UUID, target *uuid.
 				return fmt.Errorf("accept friend request: %w", err)
 			}
 			relation = RelationFriends
+			return notify(ctx, q, now, friendNotice(noticeFriendAccepted, userID, me.DisplayName, other))
 		}
 		return nil
 	})
@@ -247,6 +268,9 @@ func requireRoom(ctx context.Context, q *store.Queries, players ...uuid.UUID) er
 func (s *Service) AcceptFriend(ctx context.Context, userID, other uuid.UUID) error {
 	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := store.New(tx)
+		if err := q.LockPlayerPair(ctx, store.LockPlayerPairParams{One: userID, Other: other}); err != nil {
+			return fmt.Errorf("lock player pair: %w", err)
+		}
 		existing, err := q.GetFriendship(ctx, store.GetFriendshipParams{One: userID, Other: other})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNoFriendRequest
@@ -267,18 +291,37 @@ func (s *Service) AcceptFriend(ctx context.Context, userID, other uuid.UUID) err
 		if _, err := q.AcceptFriendship(ctx, store.AcceptFriendshipParams{One: userID, Other: other, AcceptedAt: &now}); err != nil {
 			return fmt.Errorf("accept friend request: %w", err)
 		}
-		return nil
+		me, err := playerCard(ctx, q, userID)
+		if err != nil {
+			return err
+		}
+		return notify(ctx, q, now, friendNotice(noticeFriendAccepted, userID, me.DisplayName, other))
 	})
 }
 
 // RemoveFriend ends a friendship, turns a request down or takes one back.
-// Nothing tells the other player.
+// Nothing tells the other player, and a request taken back leaves their notifications.
 func (s *Service) RemoveFriend(ctx context.Context, userID, other uuid.UUID) error {
-	err := store.New(s.db).DeleteFriendship(ctx, store.DeleteFriendshipParams{One: userID, Other: other})
-	if err != nil {
-		return fmt.Errorf("remove friend: %w", err)
-	}
-	return nil
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := store.New(tx)
+		if err := q.LockPlayerPair(ctx, store.LockPlayerPairParams{One: userID, Other: other}); err != nil {
+			return fmt.Errorf("lock player pair: %w", err)
+		}
+		existing, err := q.GetFriendship(ctx, store.GetFriendshipParams{One: userID, Other: other})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("load friendship: %w", err)
+		}
+		if err := q.DeleteFriendship(ctx, store.DeleteFriendshipParams{One: userID, Other: other}); err != nil {
+			return fmt.Errorf("remove friend: %w", err)
+		}
+		if existing.AcceptedAt == nil && existing.RequesterID == userID {
+			return withdrawNotice(ctx, q, noticeFriendRequest, userID, userID.String(), other)
+		}
+		return nil
+	})
 }
 
 // SearchPlayers finds players by the start of their username or a part of their name.
@@ -338,13 +381,17 @@ func relationTo(ctx context.Context, q *store.Queries, userID, other uuid.UUID) 
 	}
 }
 
-// BlockPlayer hides the two players from each other and ends their friendship.
+// BlockPlayer hides the two players from each other. It ends their friendship and their open
+// duel, and takes away what they told each other.
 func (s *Service) BlockPlayer(ctx context.Context, userID, other uuid.UUID) error {
 	if userID == other {
 		return ErrCannotAddSelf
 	}
 	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := store.New(tx)
+		if err := q.LockPlayerPair(ctx, store.LockPlayerPairParams{One: userID, Other: other}); err != nil {
+			return fmt.Errorf("lock player pair: %w", err)
+		}
 		if _, err := playerCard(ctx, q, other); err != nil {
 			return err
 		}
@@ -353,6 +400,12 @@ func (s *Service) BlockPlayer(ctx context.Context, userID, other uuid.UUID) erro
 		}
 		if err := q.DeleteFriendship(ctx, store.DeleteFriendshipParams{One: userID, Other: other}); err != nil {
 			return fmt.Errorf("end friendship: %w", err)
+		}
+		if err := q.EndOpenDuelOfPair(ctx, store.EndOpenDuelOfPairParams{One: userID, Other: other, At: s.now()}); err != nil {
+			return fmt.Errorf("end duel: %w", err)
+		}
+		if err := q.DeleteNotificationsBetween(ctx, store.DeleteNotificationsBetweenParams{One: userID, Other: other}); err != nil {
+			return fmt.Errorf("delete notifications: %w", err)
 		}
 		return nil
 	})

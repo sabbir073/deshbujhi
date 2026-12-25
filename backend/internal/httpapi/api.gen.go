@@ -671,6 +671,25 @@ type ClassLevels struct {
 	Levels []DuelLevel `json:"levels"`
 }
 
+// ClassMember defines model for ClassMember.
+type ClassMember struct {
+	Avatar      *string `json:"avatar,omitempty"`
+	DisplayName string  `json:"display_name"`
+	Frame       *string `json:"frame,omitempty"`
+	Level       int     `json:"level"`
+
+	// Relation One of self, none, requested, incoming, friends, blocked.
+	Relation string             `json:"relation"`
+	UserId   openapi_types.UUID `json:"user_id"`
+	Username string             `json:"username"`
+}
+
+// ClassMembers defines model for ClassMembers.
+type ClassMembers struct {
+	Members []ClassMember `json:"members"`
+	Teacher ClassMember   `json:"teacher"`
+}
+
 // ClassReport defines model for ClassReport.
 type ClassReport struct {
 	// AverageScore The average number of right answers in the rounds of this week.
@@ -883,8 +902,13 @@ type DistrictSummary struct {
 
 // Duel defines model for Duel.
 type Duel struct {
+	// Accepted True once the called player said yes. Nobody plays before that.
+	Accepted  bool      `json:"accepted"`
 	Code      string    `json:"code"`
 	CreatedAt time.Time `json:"created_at"`
+
+	// Declined True when the invitation was turned down or taken back. The state is then expired.
+	Declined  bool      `json:"declined"`
 	ExpiresAt time.Time `json:"expires_at"`
 
 	// LevelNumber Null for a mix of the levels both players have opened.
@@ -1106,6 +1130,9 @@ type FriendList struct {
 	Friends    []Friend `json:"friends"`
 	MaxFriends int      `json:"max_friends"`
 	Requests   []Friend `json:"requests"`
+
+	// Sent The player's own requests that wait for an answer, the newest first.
+	Sent []Friend `json:"sent"`
 }
 
 // FriendStatus defines model for FriendStatus.
@@ -1397,6 +1424,44 @@ type NewClass struct {
 
 	// ShowBoard Whether students see how their classmates rank. True when left out.
 	ShowBoard *bool `json:"show_board,omitempty"`
+}
+
+// Notification defines model for Notification.
+type Notification struct {
+	// Actionable True while the request or invitation still waits for this player's answer.
+	Actionable bool               `json:"actionable"`
+	Actor      *NotificationActor `json:"actor,omitempty"`
+
+	// BodyBn May be empty.
+	BodyBn string `json:"body_bn"`
+
+	// BodyEn May be empty.
+	BodyEn    string             `json:"body_en"`
+	CreatedAt time.Time          `json:"created_at"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// Kind One of friend_request, friend_accepted, duel_invite, duel_accepted, duel_declined, duel_turn, duel_result, class_joined, class_work, class_note, class_due, class_removed.
+	Kind string `json:"kind"`
+	Read bool   `json:"read"`
+
+	// Ref The id of the player or the class, or the code of the duel. Missing for class_removed.
+	Ref     *string `json:"ref,omitempty"`
+	TitleBn string  `json:"title_bn"`
+	TitleEn string  `json:"title_en"`
+}
+
+// NotificationActor defines model for NotificationActor.
+type NotificationActor struct {
+	Avatar      *string            `json:"avatar,omitempty"`
+	DisplayName string             `json:"display_name"`
+	Frame       *string            `json:"frame,omitempty"`
+	UserId      openapi_types.UUID `json:"user_id"`
+}
+
+// NotificationList defines model for NotificationList.
+type NotificationList struct {
+	Items  []Notification `json:"items"`
+	Unread int            `json:"unread"`
 }
 
 // Office defines model for Office.
@@ -1981,6 +2046,9 @@ type ServerInterface interface {
 	// SetClassWork Give the class a level to work on until a day
 	// (POST /v1/classes/{classId}/assignments)
 	SetClassWork(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID)
+	// ListClassMembers The people of a class, for its teacher and its students
+	// (GET /v1/classes/{classId}/members)
+	ListClassMembers(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID)
 	// LeaveClass Leave a class the player studies in
 	// (DELETE /v1/classes/{classId}/members/me)
 	LeaveClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID)
@@ -2023,9 +2091,15 @@ type ServerInterface interface {
 	// GetDuel One duel of the player
 	// (GET /v1/duels/{code})
 	GetDuel(w http.ResponseWriter, r *http.Request, code DuelCode)
+	// AcceptDuel Say yes to a duel
+	// (POST /v1/duels/{code}/accept)
+	AcceptDuel(w http.ResponseWriter, r *http.Request, code DuelCode)
 	// AnswerDuel Lock the answer to the next question of the player's part
 	// (POST /v1/duels/{code}/answers)
 	AnswerDuel(w http.ResponseWriter, r *http.Request, code DuelCode)
+	// DeclineDuel Turn a duel down, or take back one's own invitation
+	// (POST /v1/duels/{code}/decline)
+	DeclineDuel(w http.ResponseWriter, r *http.Request, code DuelCode)
 	// StartDuel Start the player's part of a duel, or pick up the part still running
 	// (POST /v1/duels/{code}/start)
 	StartDuel(w http.ResponseWriter, r *http.Request, code DuelCode)
@@ -2095,6 +2169,12 @@ type ServerInterface interface {
 	// ListMistakes Questions the player got wrong and has not learned yet
 	// (GET /v1/mistakes)
 	ListMistakes(w http.ResponseWriter, r *http.Request)
+	// ListNotifications What other players and classes did that concerns the player
+	// (GET /v1/notifications)
+	ListNotifications(w http.ResponseWriter, r *http.Request)
+	// ReadNotifications Mark all notifications as read
+	// (POST /v1/notifications/read)
+	ReadNotifications(w http.ResponseWriter, r *http.Request)
 	// ListOffices Every office of the directory, with the cards the player has won
 	// (GET /v1/offices)
 	ListOffices(w http.ResponseWriter, r *http.Request)
@@ -2289,6 +2369,12 @@ func (_ Unimplemented) SetClassWork(w http.ResponseWriter, r *http.Request, clas
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// ListClassMembers The people of a class, for its teacher and its students
+// (GET /v1/classes/{classId}/members)
+func (_ Unimplemented) ListClassMembers(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // LeaveClass Leave a class the player studies in
 // (DELETE /v1/classes/{classId}/members/me)
 func (_ Unimplemented) LeaveClass(w http.ResponseWriter, r *http.Request, classId openapi_types.UUID) {
@@ -2373,9 +2459,21 @@ func (_ Unimplemented) GetDuel(w http.ResponseWriter, r *http.Request, code Duel
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// AcceptDuel Say yes to a duel
+// (POST /v1/duels/{code}/accept)
+func (_ Unimplemented) AcceptDuel(w http.ResponseWriter, r *http.Request, code DuelCode) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // AnswerDuel Lock the answer to the next question of the player's part
 // (POST /v1/duels/{code}/answers)
 func (_ Unimplemented) AnswerDuel(w http.ResponseWriter, r *http.Request, code DuelCode) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// DeclineDuel Turn a duel down, or take back one's own invitation
+// (POST /v1/duels/{code}/decline)
+func (_ Unimplemented) DeclineDuel(w http.ResponseWriter, r *http.Request, code DuelCode) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2514,6 +2612,18 @@ func (_ Unimplemented) GetMedia(w http.ResponseWriter, r *http.Request, mediaId 
 // ListMistakes Questions the player got wrong and has not learned yet
 // (GET /v1/mistakes)
 func (_ Unimplemented) ListMistakes(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ListNotifications What other players and classes did that concerns the player
+// (GET /v1/notifications)
+func (_ Unimplemented) ListNotifications(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// ReadNotifications Mark all notifications as read
+// (POST /v1/notifications/read)
+func (_ Unimplemented) ReadNotifications(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3065,6 +3175,32 @@ func (siw *ServerInterfaceWrapper) SetClassWork(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// ListClassMembers operation middleware
+func (siw *ServerInterfaceWrapper) ListClassMembers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "classId" -------------
+	var classId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "classId", chi.URLParam(r, "classId"), &classId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "classId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClassMembers(w, r, classId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // LeaveClass operation middleware
 func (siw *ServerInterfaceWrapper) LeaveClass(w http.ResponseWriter, r *http.Request) {
 
@@ -3349,6 +3485,32 @@ func (siw *ServerInterfaceWrapper) GetDuel(w http.ResponseWriter, r *http.Reques
 	handler.ServeHTTP(w, r)
 }
 
+// AcceptDuel operation middleware
+func (siw *ServerInterfaceWrapper) AcceptDuel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code DuelCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", chi.URLParam(r, "code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AcceptDuel(w, r, code)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AnswerDuel operation middleware
 func (siw *ServerInterfaceWrapper) AnswerDuel(w http.ResponseWriter, r *http.Request) {
 
@@ -3366,6 +3528,32 @@ func (siw *ServerInterfaceWrapper) AnswerDuel(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AnswerDuel(w, r, code)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeclineDuel operation middleware
+func (siw *ServerInterfaceWrapper) DeclineDuel(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code DuelCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", chi.URLParam(r, "code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeclineDuel(w, r, code)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3828,6 +4016,34 @@ func (siw *ServerInterfaceWrapper) ListMistakes(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListMistakes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListNotifications operation middleware
+func (siw *ServerInterfaceWrapper) ListNotifications(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListNotifications(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReadNotifications operation middleware
+func (siw *ServerInterfaceWrapper) ReadNotifications(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReadNotifications(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -4426,6 +4642,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Get(options.BaseURL+"/v1/photos/{photoId}", wrapper.GetPhoto)
 	})
 	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/notifications", wrapper.ListNotifications)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/notifications/read", wrapper.ReadNotifications)
+	})
+	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/announcements", wrapper.ListAnnouncements)
 	})
 	r.Group(func(r chi.Router) {
@@ -4496,6 +4718,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/duels/{code}/start", wrapper.StartDuel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/duels/{code}/accept", wrapper.AcceptDuel)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/duels/{code}/decline", wrapper.DeclineDuel)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/duels/{code}/answers", wrapper.AnswerDuel)
@@ -4595,6 +4823,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/classes/{classId}/assignments", wrapper.SetClassWork)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/classes/{classId}/members", wrapper.ListClassMembers)
 	})
 	r.Group(func(r chi.Router) {
 		r.Delete(options.BaseURL+"/v1/classes/{classId}/members/me", wrapper.LeaveClass)

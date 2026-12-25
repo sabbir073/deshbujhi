@@ -142,12 +142,12 @@ func drawMap(card Card, format Format) (*image.RGBA, error) {
 		outline(card.Map.Mine, 4, white)
 	}
 
-	pen.write(card.Title, at.title, textStyle{size: at.titleSize, minSize: 34, weight: 800, color: white, lines: 3})
+	pen.write(card.Title, at.title, textStyle{size: at.titleSize, minSize: 34, weight: 700, color: white, lines: 3})
 	pen.write(card.Line, at.line, textStyle{size: 34, minSize: 24, weight: 500, color: pale, lines: 2})
-	pen.write(card.Big, at.big, textStyle{size: 52, minSize: 30, weight: 800, color: light, lines: 2})
+	pen.write(card.Big, at.big, textStyle{size: 52, minSize: 30, weight: 700, color: light, lines: 2})
 	pen.avatar(card, at.avatar)
 	pen.write(card.Name, at.name, textStyle{size: 34, minSize: 24, weight: 700, color: white, lines: 1})
-	pen.write(brandName, at.brand, textStyle{size: 36, minSize: 30, weight: 800, color: pale, lines: 1})
+	pen.write(brandName, at.brand, textStyle{size: 36, minSize: 30, weight: 700, color: pale, lines: 1})
 	return canvas, nil
 }
 
@@ -183,11 +183,11 @@ func stroke(v *vector.Rasterizer, ring []point, scale, width float32) {
 }
 
 type mapPlaces struct {
-	size                           image.Point
-	origin                         image.Point
-	scale                          float32
+	size                                  image.Point
+	origin                                image.Point
+	scale                                 float32
 	title, big, line, avatar, name, brand image.Rectangle
-	titleSize float32
+	titleSize                             float32
 }
 
 func (f Format) mapPlaces() mapPlaces {

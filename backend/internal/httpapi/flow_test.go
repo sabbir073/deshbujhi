@@ -26,11 +26,11 @@ func TestDuelFromInvitationToSharedResult(t *testing.T) {
 	}
 
 	code := env.challenge(t, ashaToken, babul, nil).Code
-	if _, err := env.delivery(sender).DeliverDue(t.Context()); err != nil {
+	if _, err := env.delivery(sender).DeliverPersonal(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	if len(sender.sent) != 1 || sender.sent[0].tokens[0] != "phone-babul" || !strings.Contains(sender.sent[0].title, "Asha") {
-		t.Fatalf("pushes = %+v", sender.sent)
+	if len(sender.data) != 1 || sender.data[0].tokens[0] != "phone-babul" || !strings.Contains(sender.data[0].data["title_bn"], "Asha") {
+		t.Fatalf("pushes = %+v", sender.data)
 	}
 	if page := env.page(t, "/d/"+strings.ToLower(code), http.StatusOK, code, "&lt;b&gt;Asha"); strings.Contains(page, "<b>Asha") {
 		t.Error("the name is on the invitation as markup")
@@ -42,6 +42,7 @@ func TestDuelFromInvitationToSharedResult(t *testing.T) {
 		t.Fatalf("invited player's duels = %+v", list.Duels)
 	}
 
+	env.accept(t, babulToken, code)
 	env.playDuel(t, ashaToken, code, 1, 30*time.Second)
 	if res := env.share(t, ashaToken, CreateShareRequestKindDuel, code); res.status != http.StatusNotFound {
 		t.Errorf("a duel still open was shared: status = %d", res.status)

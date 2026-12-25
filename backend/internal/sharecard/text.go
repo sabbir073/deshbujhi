@@ -20,7 +20,7 @@ import (
 // The font of the app, which has Bangla and Latin letters in every weight. Bangla letters join
 // and change places, so the text goes through a real shaper and not letter by letter.
 var loadFont = sync.OnceValues(func() (*font.Font, error) {
-	raw, err := art.ReadFile("art/anek_bangla.ttf")
+	raw, err := art.ReadFile("art/noto_serif_bengali.ttf")
 	if err != nil {
 		return nil, err
 	}

@@ -17,7 +17,7 @@ const chrome = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application
 const out = join(root, "backend/internal/sharecard/art");
 const work = mkdtempSync(join(tmpdir(), "sharecard-"));
 
-const font = pathToFileURL(join(root, "android/core/designsystem/src/main/res/font/anek_bangla.ttf"));
+const font = pathToFileURL(join(root, "android/core/designsystem/src/main/res/font/noto_serif_bengali.ttf"));
 const mascot = pathToFileURL(join(root, "web/static/mascot.svg"));
 
 const formats = {
@@ -52,11 +52,11 @@ function drawing(scene, { width, height, sun, panel }) {
   }
   const hill = `M${left} 380Q${(left + 206) / 2} 366 206 378T${right} 372V${bottom}H${left}Z`;
   return `<!doctype html><meta charset="utf-8"><style>
-@font-face{font-family:Anek;src:url("${font}");font-weight:100 800}
+@font-face{font-family:Noto;src:url("${font}");font-weight:400 700}
 *{margin:0;box-sizing:border-box}body{width:${width}px;height:${height}px;overflow:hidden;position:relative}
 svg.scene{position:absolute;inset:0}
 .panel{position:absolute;left:${panel.x}px;top:${panel.y}px;width:${panel.w}px;height:${panel.h}px;background:#fff;border-radius:40px}
-.brand{position:absolute;left:36px;bottom:26px;display:flex;align-items:center;gap:12px;font:800 32px/1 Anek;color:#4b32d6}
+.brand{position:absolute;left:36px;bottom:26px;display:flex;align-items:center;gap:12px;font:700 32px/1 Noto;color:#4b32d6}
 .brand img{width:52px;height:52px;border-radius:50%}
 </style><svg class="scene" xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${left} ${top} ${right - left} ${bottom - top}">
 <rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" fill="${sky}"/>

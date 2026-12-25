@@ -55,6 +55,23 @@ func (s *Server) GetDuel(w http.ResponseWriter, r *http.Request, code DuelCode) 
 	writeJSON(w, http.StatusOK, toDuel(duel))
 }
 
+func (s *Server) AcceptDuel(w http.ResponseWriter, r *http.Request, code DuelCode) {
+	duel, err := s.game.AcceptDuel(r.Context(), identityFrom(r.Context()).UserID, code)
+	if err != nil {
+		s.playError(w, r, "accept duel", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, toDuel(duel))
+}
+
+func (s *Server) DeclineDuel(w http.ResponseWriter, r *http.Request, code DuelCode) {
+	if err := s.game.DeclineDuel(r.Context(), identityFrom(r.Context()).UserID, code); err != nil {
+		s.playError(w, r, "decline duel", err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (s *Server) StartDuel(w http.ResponseWriter, r *http.Request, code DuelCode) {
 	play, err := s.game.StartDuel(r.Context(), identityFrom(r.Context()).UserID, code)
 	if err != nil {
@@ -89,6 +106,8 @@ func toDuel(duel game.Duel) Duel {
 		LevelTitleEn:     duel.LevelTitleEn,
 		State:            duel.State,
 		Sent:             duel.Sent,
+		Accepted:         duel.Accepted,
+		Declined:         duel.Declined,
 		CreatedAt:        duel.CreatedAt.UTC(),
 		ExpiresAt:        duel.ExpiresAt.UTC(),
 		QuestionCount:    game.DuelSize,

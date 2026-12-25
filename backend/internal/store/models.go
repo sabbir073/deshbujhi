@@ -1017,6 +1017,8 @@ type Duel struct {
 	SettledAt    *time.Time
 	WinnerID     *uuid.UUID
 	Expired      bool
+	AcceptedAt   *time.Time
+	DeclinedAt   *time.Time
 }
 
 type DuelPart struct {
@@ -1153,6 +1155,20 @@ type Medium struct {
 	CreatedAt   time.Time
 }
 
+type Notification struct {
+	ID        uuid.UUID
+	UserID    uuid.UUID
+	Kind      string
+	ActorID   *uuid.UUID
+	Ref       *string
+	TitleBn   string
+	TitleEn   string
+	BodyBn    string
+	BodyEn    string
+	CreatedAt time.Time
+	ReadAt    *time.Time
+}
+
 type Office struct {
 	Key            string
 	LevelNumber    int32
@@ -1253,18 +1269,20 @@ type Push struct {
 }
 
 type PushCount struct {
-	UserID uuid.UUID
-	Day    time.Time
-	Sent   int32
+	UserID   uuid.UUID
+	Day      time.Time
+	Sent     int32
+	Personal int32
 }
 
 type PushOutbox struct {
-	ID        uuid.UUID
-	Kind      string
-	UserID    *uuid.UUID
-	TitleBn   string
-	Opens     string
-	CreatedAt time.Time
+	ID             uuid.UUID
+	Kind           string
+	UserID         *uuid.UUID
+	TitleBn        string
+	Opens          string
+	CreatedAt      time.Time
+	NotificationID *uuid.UUID
 }
 
 type PushRun struct {

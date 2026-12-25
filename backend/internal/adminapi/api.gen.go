@@ -1940,7 +1940,7 @@ type PushOpens string
 
 // PushPage defines model for PushPage.
 type PushPage struct {
-	// Automatic Which pushes the server sends on its own. No player gets more than two pushes a day.
+	// Automatic Which pushes the server sends on its own. No player gets more than two pushes a day, besides those about friends, duels and classes.
 	Automatic PushSwitches `json:"automatic"`
 
 	// DailyLimit The most pushes one player gets in a day.
@@ -1959,10 +1959,12 @@ type PushReach struct {
 // PushStatus defines model for PushStatus.
 type PushStatus string
 
-// PushSwitches Which pushes the server sends on its own. No player gets more than two pushes a day.
+// PushSwitches Which pushes the server sends on its own. No player gets more than two pushes a day, besides those about friends, duels and classes.
 type PushSwitches struct {
+	Classes       bool `json:"classes"`
 	DailyReminder bool `json:"daily_reminder"`
 	Duels         bool `json:"duels"`
+	Friends       bool `json:"friends"`
 	LeagueResult  bool `json:"league_result"`
 	NewLevels     bool `json:"new_levels"`
 	ReportFixed   bool `json:"report_fixed"`

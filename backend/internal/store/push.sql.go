@@ -338,6 +338,7 @@ func (q *Queries) LockDuePushes(ctx context.Context, arg LockDuePushesParams) ([
 const lockPushOutbox = `-- name: LockPushOutbox :many
 SELECT id, kind, user_id, title_bn, opens
 FROM push_outbox
+WHERE notification_id IS NULL
 ORDER BY id
 LIMIT $1
     FOR UPDATE SKIP LOCKED
@@ -351,6 +352,7 @@ type LockPushOutboxRow struct {
 	Opens   string
 }
 
+// The pushes without a notification; LockPersonalPushes takes the others.
 func (q *Queries) LockPushOutbox(ctx context.Context, maxRows int32) ([]LockPushOutboxRow, error) {
 	rows, err := q.db.Query(ctx, lockPushOutbox, maxRows)
 	if err != nil {

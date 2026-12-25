@@ -20,6 +20,13 @@ import (
 type fakeSender struct {
 	mu   sync.Mutex
 	sent []sentPush
+	data []dataPush
+}
+
+// dataPush is a push the app draws itself.
+type dataPush struct {
+	tokens []string
+	data   map[string]string
 }
 
 type sentPush struct {
@@ -33,6 +40,13 @@ func (f *fakeSender) Send(_ context.Context, tokens []string, title, opens strin
 	sorted := append([]string(nil), tokens...)
 	sort.Strings(sorted)
 	f.sent = append(f.sent, sentPush{tokens: sorted, title: title, opens: opens})
+	return nil
+}
+
+func (f *fakeSender) SendData(_ context.Context, tokens []string, data map[string]string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.data = append(f.data, dataPush{tokens: tokens, data: data})
 	return nil
 }
 
@@ -205,11 +219,15 @@ func TestAutomaticPushes(t *testing.T) {
 
 	t.Run("a duel invite reaches the challenged player", func(t *testing.T) {
 		env.challenge(t, challenger.Tokens.AccessToken, opponent, nil)
-		if sent, err := delivery.DeliverDue(ctx); err != nil || sent != 1 {
+		// The worker of the team's pushes leaves it to the one for pushes about players.
+		if sent, err := delivery.DeliverDue(ctx); err != nil || sent != 0 {
 			t.Fatalf("sent = %d, err = %v", sent, err)
 		}
-		got := sender.sent[0]
-		if len(got.tokens) != 1 || got.tokens[0] != "phone-b" || got.opens != "home" {
+		if sent, err := delivery.DeliverPersonal(ctx); err != nil || sent != 1 {
+			t.Fatalf("sent = %d, err = %v", sent, err)
+		}
+		got := sender.data[0]
+		if len(got.tokens) != 1 || got.tokens[0] != "phone-b" || got.data["kind"] != "duel_invite" {
 			t.Fatalf("push = %+v", got)
 		}
 	})

@@ -59,6 +59,7 @@ func TestItemIDsKeepTheAnswerToThemselves(t *testing.T) {
 		hidden(t, env.startDaily(t, token).Questions)
 		hidden(t, env.startEvent(t, token).Questions)
 		duel := env.challenge(t, token, babul, nil)
+		env.accept(t, babul.Tokens.AccessToken, duel.Code)
 		res := env.do(t, http.MethodPost, "/v1/duels/"+duel.Code+"/start", nil, bearer(token))
 		var play DuelPlay
 		res.decode(t, &play)

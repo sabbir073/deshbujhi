@@ -2776,12 +2776,14 @@ export interface components {
         DailyCandidates: {
             items: components["schemas"]["DailyQuestion"][];
         };
-        /** @description Which pushes the server sends on its own. No player gets more than two pushes a day. */
+        /** @description Which pushes the server sends on its own. No player gets more than two pushes a day, besides those about friends, duels and classes. */
         PushSwitches: {
             daily_reminder: boolean;
             streak_warning: boolean;
             new_levels: boolean;
+            friends: boolean;
             duels: boolean;
+            classes: boolean;
             league_result: boolean;
             report_fixed: boolean;
         };

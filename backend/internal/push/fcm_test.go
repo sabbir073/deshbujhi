@@ -114,6 +114,21 @@ func TestFCMSend(t *testing.T) {
 		t.Fatalf("message = %+v", message)
 	}
 
+	t.Run("a push the app draws itself carries data only", func(t *testing.T) {
+		before := len(google.messages)
+		if err := fcm.SendData(ctx, []string{"phone-a"}, map[string]string{"kind": "friend_request"}); err != nil {
+			t.Fatalf("send: %v", err)
+		}
+		got := google.messages[before].Message
+		if got.Notification != nil || got.Android.Notification != nil || got.Data["kind"] != "friend_request" ||
+			got.Android.Priority != "high" || got.Android.TTL != "86400s" {
+			t.Fatalf("message = %+v", got)
+		}
+		if first := google.messages[0].Message; first.Android.Priority != "" || first.Android.TTL != "" {
+			t.Fatalf("a push of the team changed its form: %+v", first)
+		}
+	})
+
 	t.Run("the pass is used again until it is about to run out", func(t *testing.T) {
 		if err := fcm.Send(ctx, []string{"phone-a"}, "x", "home"); err != nil {
 			t.Fatalf("send: %v", err)

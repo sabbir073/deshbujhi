@@ -511,6 +511,37 @@ paths:
         "404":
           $ref: "#/components/responses/Problem"
 
+  /v1/notifications:
+    get:
+      operationId: listNotifications
+      tags: [social]
+      summary: What other players and classes did that concerns the player
+      description: The newest 50 of the last 30 days.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The notifications, the newest first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationList"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /v1/notifications/read:
+    post:
+      operationId: readNotifications
+      tags: [social]
+      summary: Mark all notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Nothing is unread any more.
+        "401":
+          $ref: "#/components/responses/Problem"
+
   /v1/announcements:
     get:
       operationId: listAnnouncements
@@ -1016,9 +1047,11 @@ paths:
       tags: [social]
       summary: Challenge another player to a duel
       description: >
-        Both players answer the same five questions, each within two minutes,
-        at any time in the next 24 hours. Two players have one open duel at a
-        time: a second challenge answers with the one still open.
+        Both players answer the same five questions, each within two minutes.
+        The called player says yes first; an invitation nobody answers runs out
+        after 24 hours. Two players have one open duel at a time: a second
+        challenge answers with the one still open, and a challenge to a player
+        whose own invitation waits accepts that one.
       security:
         - bearerAuth: []
       requestBody:
@@ -1102,6 +1135,10 @@ paths:
       operationId: startDuel
       tags: [social]
       summary: Start the player's part of a duel, or pick up the part still running
+      description: >
+        The challenger waits for the yes of the called player and gets 409
+        duel_not_accepted before it. When the called player starts, that is
+        their yes.
       security:
         - bearerAuth: []
       parameters:
@@ -1113,6 +1150,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DuelPlay"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/duels/{code}/accept:
+    post:
+      operationId: acceptDuel
+      tags: [social]
+      summary: Say yes to a duel
+      description: >
+        Only the called player can; the challenger gets 409 duel_not_yours_to_accept.
+        From now on both have 24 hours to play. Saying yes twice changes nothing.
+        409 duel_over when the duel was declined, taken back or ran out.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DuelCode"
+      responses:
+        "200":
+          description: The duel, ready to play.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Duel"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/duels/{code}/decline:
+    post:
+      operationId: declineDuel
+      tags: [social]
+      summary: Turn a duel down, or take back one's own invitation
+      description: >
+        Only while nobody has said yes: after that it answers 409
+        duel_already_accepted. Declining twice, or an invitation that ran out,
+        changes nothing.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DuelCode"
+      responses:
+        "204":
+          description: The invitation is gone.
         "401":
           $ref: "#/components/responses/Problem"
         "404":
@@ -1937,6 +2024,37 @@ paths:
         "422":
           $ref: "#/components/responses/Problem"
 
+  /v1/classes/{classId}/members:
+    get:
+      operationId: listClassMembers
+      tags: [social]
+      summary: The people of a class, for its teacher and its students
+      description: >
+        Students are in the order of their names. Two students with a block
+        between them are left out for each other.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: classId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The teacher and the students.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassMembers"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
   /v1/classes/{classId}/members/me:
     delete:
       operationId: leaveClass
@@ -2546,6 +2664,100 @@ components:
         rounds_passed:
           type: integer
           description: Rounds of the class's level the student has passed. Teacher only, else 0.
+
+    ClassMember:
+      type: object
+      required: [user_id, username, display_name, level, relation]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        display_name:
+          type: string
+        avatar:
+          type: string
+        frame:
+          type: string
+        level:
+          type: integer
+        relation:
+          type: string
+          description: One of self, none, requested, incoming, friends, blocked.
+
+    ClassMembers:
+      type: object
+      required: [teacher, members]
+      properties:
+        teacher:
+          $ref: "#/components/schemas/ClassMember"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassMember"
+
+    NotificationActor:
+      type: object
+      required: [user_id, display_name]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        avatar:
+          type: string
+        frame:
+          type: string
+
+    Notification:
+      type: object
+      required: [id, kind, title_bn, title_en, body_bn, body_en, actionable, created_at, read]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          description: >
+            One of friend_request, friend_accepted, duel_invite, duel_accepted,
+            duel_declined, duel_turn, duel_result, class_joined, class_work,
+            class_note, class_due, class_removed.
+        title_bn:
+          type: string
+        title_en:
+          type: string
+        body_bn:
+          type: string
+          description: May be empty.
+        body_en:
+          type: string
+          description: May be empty.
+        actor:
+          $ref: "#/components/schemas/NotificationActor"
+        ref:
+          type: string
+          description: The id of the player or the class, or the code of the duel. Missing for class_removed.
+        actionable:
+          type: boolean
+          description: True while the request or invitation still waits for this player's answer.
+        created_at:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+
+    NotificationList:
+      type: object
+      required: [items, unread]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        unread:
+          type: integer
 
     MissedQuestion:
       type: object
@@ -3530,6 +3742,8 @@ components:
         - state
         - outcome
         - sent
+        - accepted
+        - declined
         - created_at
         - expires_at
         - question_count
@@ -3561,6 +3775,12 @@ components:
         sent:
           type: boolean
           description: True when the player sent the challenge.
+        accepted:
+          type: boolean
+          description: True once the called player said yes. Nobody plays before that.
+        declined:
+          type: boolean
+          description: True when the invitation was turned down or taken back. The state is then expired.
         created_at:
           type: string
           format: date-time
@@ -3681,7 +3901,7 @@ components:
 
     FriendList:
       type: object
-      required: [friend_code, max_friends, requests, friends]
+      required: [friend_code, max_friends, requests, sent, friends]
       properties:
         friend_code:
           type: string
@@ -3690,6 +3910,11 @@ components:
           type: integer
         requests:
           type: array
+          items:
+            $ref: "#/components/schemas/Friend"
+        sent:
+          type: array
+          description: The player's own requests that wait for an answer, the newest first.
           items:
             $ref: "#/components/schemas/Friend"
         friends:

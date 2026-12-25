@@ -92,6 +92,24 @@ type ClassStudent struct {
 	RoundsPassed int
 }
 
+// ClassMember is a person of a class as the list of its people shows them.
+type ClassMember struct {
+	UserID      uuid.UUID
+	Username    string
+	DisplayName string
+	Avatar      *string
+	Frame       *string
+	Level       int
+	Relation    Relation
+}
+
+// ClassMembers are the people of a class. The students are in the order of their names, so
+// the list gives away no ranking the teacher has hidden.
+type ClassMembers struct {
+	Teacher ClassMember
+	Members []ClassMember
+}
+
 // MissedQuestion is a question many students of a class got wrong.
 type MissedQuestion struct {
 	PromptBn     string
@@ -334,7 +352,18 @@ func (s *Service) JoinClass(ctx context.Context, userID uuid.UUID, code string) 
 			return ErrAlreadyInClass
 		}
 		card.Students++
-		return nil
+		blocks, err := q.GetBlocks(ctx, store.GetBlocksParams{UserID: userID, OtherID: class.TeacherID})
+		if err != nil {
+			return fmt.Errorf("load blocks: %w", err)
+		}
+		if blocks.ByMe || blocks.ByThem {
+			return nil
+		}
+		student, err := playerCard(ctx, q, userID)
+		if err != nil {
+			return err
+		}
+		return notify(ctx, q, s.now(), classJoinedNotice(class.ID, class.TeacherID, userID, student.DisplayName))
 	})
 	return card, err
 }
@@ -375,6 +404,58 @@ func (s *Service) ClassRoom(ctx context.Context, userID, classID uuid.UUID) (Cla
 		})
 	}
 	return room, nil
+}
+
+// ClassMembers lists the people of a class for its teacher and its students.
+func (s *Service) ClassMembers(ctx context.Context, userID, classID uuid.UUID) (ClassMembers, error) {
+	q := store.New(s.db)
+	class, err := loadClass(ctx, q, classID)
+	if err != nil {
+		return ClassMembers{}, err
+	}
+	teaches := class.TeacherID == userID
+	if !teaches {
+		member, err := q.IsClassMember(ctx, store.IsClassMemberParams{ClassID: classID, UserID: userID})
+		if err != nil {
+			return ClassMembers{}, fmt.Errorf("check class member: %w", err)
+		}
+		if !member {
+			return ClassMembers{}, ErrNotInClass
+		}
+	}
+	rows, err := q.ListClassPeople(ctx, store.ListClassPeopleParams{ClassID: classID, Viewer: userID})
+	if err != nil {
+		return ClassMembers{}, fmt.Errorf("list class members: %w", err)
+	}
+	people := ClassMembers{Members: make([]ClassMember, 0, len(rows))}
+	for _, r := range rows {
+		person := ClassMember{
+			UserID: r.UserID, Username: r.Username, DisplayName: r.DisplayName, Avatar: r.Avatar, Frame: r.Frame,
+			Level: int(r.CurrentLevel), Relation: RelationNone,
+		}
+		switch {
+		case r.UserID == userID:
+			person.Relation = RelationSelf
+		case r.BlockedByMe:
+			person.Relation = RelationBlocked
+		case r.RequesterID == nil:
+		case r.AcceptedAt != nil:
+			person.Relation = RelationFriends
+		case *r.RequesterID == userID:
+			person.Relation = RelationRequested
+		default:
+			person.Relation = RelationIncoming
+		}
+		switch {
+		case r.Teacher:
+			people.Teacher = person
+		case !teaches && (r.BlockedByMe || r.BlockedByThem):
+			// Two students with a block between them do not see each other here either.
+		default:
+			people.Members = append(people.Members, person)
+		}
+	}
+	return people, nil
 }
 
 // ClassReport returns a class for its teacher.
@@ -446,7 +527,7 @@ func (s *Service) ClassReport(ctx context.Context, userID, classID uuid.UUID) (C
 func (s *Service) UpdateClass(ctx context.Context, userID, classID uuid.UUID, change ClassChange) error {
 	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := store.New(tx)
-		class, err := loadOwnClass(ctx, q, userID, classID)
+		class, err := lockOwnClass(ctx, q, userID, classID)
 		if err != nil {
 			return err
 		}
@@ -466,6 +547,12 @@ func (s *Service) UpdateClass(ctx context.Context, userID, classID uuid.UUID, ch
 		}
 		if err := q.UpdateClass(ctx, update); err != nil {
 			return fmt.Errorf("update class: %w", err)
+		}
+		if update.Note != "" && update.Note != class.Note {
+			err := tellStudents(ctx, q, s.now(), classID, func(to []uuid.UUID) notice { return classNoteNotice(classID, update.Note, to) })
+			if err != nil {
+				return err
+			}
 		}
 		if !change.ResetCode {
 			return nil
@@ -490,73 +577,114 @@ func (s *Service) UpdateClass(ctx context.Context, userID, classID uuid.UUID, ch
 // SetClassWork gives the class a level to work on until a day. A zero day
 // means a week from today.
 func (s *Service) SetClassWork(ctx context.Context, userID, classID uuid.UUID, level int, dueOn time.Time) error {
-	q := store.New(s.db)
-	if _, err := loadOwnClass(ctx, q, userID, classID); err != nil {
-		return err
-	}
 	now := s.now()
 	today := dhakaDay(now)
 	if dueOn.IsZero() {
 		dueOn = today.AddDate(0, 0, ClassWorkDays)
 	}
 	dueOn = dateOnly(dueOn)
-	if dueOn.Before(today) || dueOn.After(today.AddDate(0, 0, classWorkMaxAhead)) {
-		return ErrInvalidClass
-	}
-	published, err := q.ListPublishedLevelNumbers(ctx, []int32{int32(level)})
-	if err != nil {
-		return fmt.Errorf("check level: %w", err)
-	}
-	if len(published) == 0 {
-		return ErrInvalidClass
-	}
-	err = q.UpsertClassAssignment(ctx, store.UpsertClassAssignmentParams{
-		ClassID: classID, LevelNumber: int32(level), DueOn: dueOn, CreatedAt: now,
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := store.New(tx)
+		class, err := lockOwnClass(ctx, q, userID, classID)
+		if err != nil {
+			return err
+		}
+		if dueOn.Before(today) || dueOn.After(today.AddDate(0, 0, classWorkMaxAhead)) {
+			return ErrInvalidClass
+		}
+		published, err := q.ListPublishedLevelNumbers(ctx, []int32{int32(level)})
+		if err != nil {
+			return fmt.Errorf("check level: %w", err)
+		}
+		if len(published) == 0 {
+			return ErrInvalidClass
+		}
+		// The same work sent twice, after a slow answer for example, is no news.
+		before, err := q.GetClassWorkDay(ctx, store.GetClassWorkDayParams{ClassID: classID, LevelNumber: int32(level)})
+		if err == nil && sameDay(before, dueOn) {
+			return nil
+		}
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("load class work: %w", err)
+		}
+		err = q.UpsertClassAssignment(ctx, store.UpsertClassAssignmentParams{
+			ClassID: classID, LevelNumber: int32(level), DueOn: dueOn, CreatedAt: now,
+		})
+		if err != nil {
+			return fmt.Errorf("save class work: %w", err)
+		}
+		return tellStudents(ctx, q, now, classID, func(to []uuid.UUID) notice { return classWorkNotice(classID, class.Name, level, to) })
 	})
+}
+
+// tellStudents leaves a notification with every student of a class.
+func tellStudents(ctx context.Context, q *store.Queries, now time.Time, classID uuid.UUID, about func(to []uuid.UUID) notice) error {
+	students, err := q.ListClassStudentIDs(ctx, classID)
 	if err != nil {
-		return fmt.Errorf("save class work: %w", err)
+		return fmt.Errorf("list class students: %w", err)
 	}
-	return nil
+	return notify(ctx, q, now, about(students))
 }
 
 // LeaveClass takes the player out of a class they study in.
 func (s *Service) LeaveClass(ctx context.Context, userID, classID uuid.UUID) error {
-	removed, err := store.New(s.db).DeleteClassMember(ctx, store.DeleteClassMemberParams{ClassID: classID, UserID: userID})
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		return takeOutOfClass(ctx, store.New(tx), classID, userID)
+	})
+}
+
+// takeOutOfClass ends a membership. What the class told the student goes too: they can no
+// longer open the class it leads to.
+func takeOutOfClass(ctx context.Context, q *store.Queries, classID, studentID uuid.UUID) error {
+	removed, err := q.DeleteClassMember(ctx, store.DeleteClassMemberParams{ClassID: classID, UserID: studentID})
 	if err != nil {
-		return fmt.Errorf("leave class: %w", err)
+		return fmt.Errorf("take student out of class: %w", err)
 	}
 	if removed == 0 {
 		return ErrNotInClass
+	}
+	if err := q.DeleteClassNotifications(ctx, store.DeleteClassNotificationsParams{Ref: classID.String(), UserID: &studentID}); err != nil {
+		return fmt.Errorf("delete class notifications: %w", err)
 	}
 	return nil
 }
 
 // RemoveClassStudent lets the teacher take a student out of the class.
 func (s *Service) RemoveClassStudent(ctx context.Context, userID, classID, studentID uuid.UUID) error {
-	q := store.New(s.db)
-	if _, err := loadOwnClass(ctx, q, userID, classID); err != nil {
-		return err
-	}
-	removed, err := q.DeleteClassMember(ctx, store.DeleteClassMemberParams{ClassID: classID, UserID: studentID})
-	if err != nil {
-		return fmt.Errorf("remove class student: %w", err)
-	}
-	if removed == 0 {
-		return ErrNotInClass
-	}
-	return nil
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := store.New(tx)
+		class, err := lockOwnClass(ctx, q, userID, classID)
+		if err != nil {
+			return err
+		}
+		if err := takeOutOfClass(ctx, q, classID, studentID); err != nil {
+			return err
+		}
+		return notify(ctx, q, s.now(), classRemovedNotice(class.Name, []uuid.UUID{studentID}))
+	})
 }
 
-// DeleteClass closes a class for good. Its students keep all they earned.
+// DeleteClass closes a class for good. Its students keep all they earned, and hear that they
+// are no longer in it.
 func (s *Service) DeleteClass(ctx context.Context, userID, classID uuid.UUID) error {
-	q := store.New(s.db)
-	if _, err := loadOwnClass(ctx, q, userID, classID); err != nil {
-		return err
-	}
-	if err := q.DeleteClass(ctx, classID); err != nil {
-		return fmt.Errorf("delete class: %w", err)
-	}
-	return nil
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := store.New(tx)
+		class, err := lockOwnClass(ctx, q, userID, classID)
+		if err != nil {
+			return err
+		}
+		err = tellStudents(ctx, q, s.now(), classID, func(to []uuid.UUID) notice { return classRemovedNotice(class.Name, to) })
+		if err != nil {
+			return err
+		}
+		if err := q.DeleteClassNotifications(ctx, store.DeleteClassNotificationsParams{Ref: classID.String()}); err != nil {
+			return fmt.Errorf("delete class notifications: %w", err)
+		}
+		if err := q.DeleteClass(ctx, classID); err != nil {
+			return fmt.Errorf("delete class: %w", err)
+		}
+		return nil
+	})
 }
 
 // NormalizeClassCode turns a code as a person types it ("k7p 4q2") into the stored form.
@@ -589,6 +717,14 @@ func loadOwnClass(ctx context.Context, q *store.Queries, userID, classID uuid.UU
 		return store.GetClassRow{}, ErrNotClassOwner
 	}
 	return class, nil
+}
+
+// lockOwnClass is loadOwnClass for a change: two changes of a class run one after the other.
+func lockOwnClass(ctx context.Context, q *store.Queries, userID, classID uuid.UUID) (store.GetClassRow, error) {
+	if _, err := q.LockClass(ctx, classID); err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return store.GetClassRow{}, fmt.Errorf("lock class: %w", err)
+	}
+	return loadOwnClass(ctx, q, userID, classID)
 }
 
 func classCard(class store.GetClassRow) ClassCard {

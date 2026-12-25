@@ -309,6 +309,26 @@ func (q *Queries) GetClassWeek(ctx context.Context, arg GetClassWeekParams) (Get
 	return i, err
 }
 
+const getClassWorkDay = `-- name: GetClassWorkDay :one
+SELECT due_on
+FROM class_assignments
+WHERE class_id = $1
+  AND level_number = $2
+`
+
+type GetClassWorkDayParams struct {
+	ClassID     uuid.UUID
+	LevelNumber int32
+}
+
+// The last day of a level the class already has as work.
+func (q *Queries) GetClassWorkDay(ctx context.Context, arg GetClassWorkDayParams) (time.Time, error) {
+	row := q.db.QueryRow(ctx, getClassWorkDay, arg.ClassID, arg.LevelNumber)
+	var due_on time.Time
+	err := row.Scan(&due_on)
+	return due_on, err
+}
+
 const insertClass = `-- name: InsertClass :execrows
 INSERT INTO classes (code, teacher_id, name, school, show_board, created_at)
 VALUES ($1, $2, $3, $4, $5, $6)
@@ -504,6 +524,108 @@ func (q *Queries) ListClassMostMissed(ctx context.Context, arg ListClassMostMiss
 	return items, nil
 }
 
+const listClassPeople = `-- name: ListClassPeople :many
+SELECT p.user_id,
+       p.username,
+       p.display_name,
+       p.avatar,
+       p.frame,
+       p.current_level,
+       (p.user_id = c.teacher_id)::bool                                                              AS teacher,
+       EXISTS (SELECT 1 FROM player_blocks b WHERE b.user_id = $1 AND b.blocked_id = p.user_id) AS blocked_by_me,
+       EXISTS (SELECT 1 FROM player_blocks b WHERE b.user_id = p.user_id AND b.blocked_id = $1) AS blocked_by_them,
+       f.requester_id,
+       f.accepted_at
+FROM classes c
+         JOIN profiles p ON p.user_id = c.teacher_id
+    OR p.user_id IN (SELECT m.user_id FROM class_members m WHERE m.class_id = c.id)
+         JOIN users u ON u.id = p.user_id AND u.status = 'active'
+         LEFT JOIN friendships f ON (f.requester_id = $1 AND f.addressee_id = p.user_id)
+    OR (f.requester_id = p.user_id AND f.addressee_id = $1)
+WHERE c.id = $2
+ORDER BY lower(p.display_name), p.user_id
+`
+
+type ListClassPeopleParams struct {
+	Viewer  uuid.UUID
+	ClassID uuid.UUID
+}
+
+type ListClassPeopleRow struct {
+	UserID        uuid.UUID
+	Username      string
+	DisplayName   string
+	Avatar        *string
+	Frame         *string
+	CurrentLevel  int32
+	Teacher       bool
+	BlockedByMe   bool
+	BlockedByThem bool
+	RequesterID   *uuid.UUID
+	AcceptedAt    *time.Time
+}
+
+// The teacher and the students by name, with how the player who asks stands to each.
+func (q *Queries) ListClassPeople(ctx context.Context, arg ListClassPeopleParams) ([]ListClassPeopleRow, error) {
+	rows, err := q.db.Query(ctx, listClassPeople, arg.Viewer, arg.ClassID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListClassPeopleRow
+	for rows.Next() {
+		var i ListClassPeopleRow
+		if err := rows.Scan(
+			&i.UserID,
+			&i.Username,
+			&i.DisplayName,
+			&i.Avatar,
+			&i.Frame,
+			&i.CurrentLevel,
+			&i.Teacher,
+			&i.BlockedByMe,
+			&i.BlockedByThem,
+			&i.RequesterID,
+			&i.AcceptedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listClassStudentIDs = `-- name: ListClassStudentIDs :many
+SELECT m.user_id
+FROM class_members m
+         JOIN users u ON u.id = m.user_id AND u.status = 'active'
+WHERE m.class_id = $1
+ORDER BY m.user_id
+`
+
+func (q *Queries) ListClassStudentIDs(ctx context.Context, classID uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listClassStudentIDs, classID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []uuid.UUID
+	for rows.Next() {
+		var user_id uuid.UUID
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listClassStudents = `-- name: ListClassStudents :many
 SELECT p.user_id,
        p.display_name,
@@ -553,6 +675,50 @@ func (q *Queries) ListClassStudents(ctx context.Context, arg ListClassStudentsPa
 			&i.RoundsPassed,
 			&i.WeekXp,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listClassWorkToRemind = `-- name: ListClassWorkToRemind :many
+SELECT a.class_id, a.level_number, m.user_id
+FROM class_assignments a
+         JOIN levels l ON l.number = a.level_number AND l.is_published
+         JOIN classes c ON c.id = a.class_id
+         JOIN users t ON t.id = c.teacher_id AND t.status = 'active'
+         JOIN class_members m ON m.class_id = a.class_id
+         JOIN users u ON u.id = m.user_id AND u.status = 'active'
+WHERE a.due_on = $1::date
+  AND NOT EXISTS (SELECT 1
+                  FROM user_level_progress g
+                  WHERE g.user_id = m.user_id
+                    AND g.level_id = l.id
+                    AND g.passed_at IS NOT NULL)
+ORDER BY a.class_id, a.level_number, m.user_id
+`
+
+type ListClassWorkToRemindRow struct {
+	ClassID     uuid.UUID
+	LevelNumber int32
+	UserID      uuid.UUID
+}
+
+// The students who have not passed the work that is due on a day.
+func (q *Queries) ListClassWorkToRemind(ctx context.Context, dueOn time.Time) ([]ListClassWorkToRemindRow, error) {
+	rows, err := q.db.Query(ctx, listClassWorkToRemind, dueOn)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListClassWorkToRemindRow
+	for rows.Next() {
+		var i ListClassWorkToRemindRow
+		if err := rows.Scan(&i.ClassID, &i.LevelNumber, &i.UserID); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

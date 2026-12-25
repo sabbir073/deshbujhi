@@ -82,7 +82,8 @@ FROM duels d
          JOIN duel_parts mine ON mine.duel_id = d.id AND mine.user_id = sqlc.arg(user_id)
          JOIN duel_parts rival ON rival.duel_id = d.id AND rival.user_id <> sqlc.arg(user_id)
 WHERE d.code = sqlc.arg(code)
-  AND d.settled_at IS NOT NULL;
+  AND d.settled_at IS NOT NULL
+  AND NOT d.expired;
 
 -- name: GetSharedDistrict :one
 SELECT name_bn, name_en

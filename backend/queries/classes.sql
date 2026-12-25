@@ -220,3 +220,56 @@ SELECT number
 FROM levels
 WHERE is_published
   AND number = ANY (sqlc.arg(numbers)::int[]);
+
+-- name: ListClassPeople :many
+-- The teacher and the students by name, with how the player who asks stands to each.
+SELECT p.user_id,
+       p.username,
+       p.display_name,
+       p.avatar,
+       p.frame,
+       p.current_level,
+       (p.user_id = c.teacher_id)::bool                                                              AS teacher,
+       EXISTS (SELECT 1 FROM player_blocks b WHERE b.user_id = sqlc.arg(viewer) AND b.blocked_id = p.user_id) AS blocked_by_me,
+       EXISTS (SELECT 1 FROM player_blocks b WHERE b.user_id = p.user_id AND b.blocked_id = sqlc.arg(viewer)) AS blocked_by_them,
+       f.requester_id,
+       f.accepted_at
+FROM classes c
+         JOIN profiles p ON p.user_id = c.teacher_id
+    OR p.user_id IN (SELECT m.user_id FROM class_members m WHERE m.class_id = c.id)
+         JOIN users u ON u.id = p.user_id AND u.status = 'active'
+         LEFT JOIN friendships f ON (f.requester_id = sqlc.arg(viewer) AND f.addressee_id = p.user_id)
+    OR (f.requester_id = p.user_id AND f.addressee_id = sqlc.arg(viewer))
+WHERE c.id = sqlc.arg(class_id)
+ORDER BY lower(p.display_name), p.user_id;
+
+-- name: ListClassStudentIDs :many
+SELECT m.user_id
+FROM class_members m
+         JOIN users u ON u.id = m.user_id AND u.status = 'active'
+WHERE m.class_id = $1
+ORDER BY m.user_id;
+
+-- name: GetClassWorkDay :one
+-- The last day of a level the class already has as work.
+SELECT due_on
+FROM class_assignments
+WHERE class_id = $1
+  AND level_number = $2;
+
+-- name: ListClassWorkToRemind :many
+-- The students who have not passed the work that is due on a day.
+SELECT a.class_id, a.level_number, m.user_id
+FROM class_assignments a
+         JOIN levels l ON l.number = a.level_number AND l.is_published
+         JOIN classes c ON c.id = a.class_id
+         JOIN users t ON t.id = c.teacher_id AND t.status = 'active'
+         JOIN class_members m ON m.class_id = a.class_id
+         JOIN users u ON u.id = m.user_id AND u.status = 'active'
+WHERE a.due_on = sqlc.arg(due_on)::date
+  AND NOT EXISTS (SELECT 1
+                  FROM user_level_progress g
+                  WHERE g.user_id = m.user_id
+                    AND g.level_id = l.id
+                    AND g.passed_at IS NOT NULL)
+ORDER BY a.class_id, a.level_number, m.user_id;

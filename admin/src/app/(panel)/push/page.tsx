@@ -108,6 +108,9 @@ export default function PushPage() {
                   <h2 className="text-base leading-[22px] font-semibold text-ink">Automatic pushes</h2>
                   <Badge tone="gold">Max {data.daily_limit} a day per player</Badge>
                 </div>
+                <p className="text-xs leading-[17px] text-ink-3">
+                  Friends, duels and classes do not count against this limit. Switched off, they still show in the list inside the app.
+                </p>
                 {automaticPushes.map((push) => (
                   <div key={push.key} className="flex items-center justify-between gap-3">
                     <div className="min-w-0">

@@ -73,8 +73,8 @@ func Draw(card Card, format Format) ([]byte, error) {
 
 	pen.avatar(card, at.avatar)
 	pen.write(card.Name, at.name, textStyle{size: 36, minSize: 26, weight: 700, color: ink2, lines: 1})
-	pen.write(card.Title, at.title, textStyle{size: at.titleSize, minSize: 32, weight: 800, color: ink, lines: 2})
-	bigEnd := pen.write(card.Big, at.big, textStyle{size: at.bigSize, minSize: 56, weight: 800, color: brand, lines: 1})
+	pen.write(card.Title, at.title, textStyle{size: at.titleSize, minSize: 32, weight: 700, color: ink, lines: 2})
+	bigEnd := pen.write(card.Big, at.big, textStyle{size: at.bigSize, minSize: 56, weight: 700, color: brand, lines: 1})
 	if card.Stars >= 0 {
 		pen.stars(card.Stars, image.Pt(bigEnd+at.starGap, at.big.Min.Y+at.big.Dy()/2), at.starSize)
 	}

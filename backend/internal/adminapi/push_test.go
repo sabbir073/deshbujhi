@@ -49,9 +49,17 @@ func TestPushPage(t *testing.T) {
 		}
 	})
 
+	t.Run("a switch that is newer than the saved ones is on", func(t *testing.T) {
+		env.exec(t, `INSERT INTO app_config (key, value, updated_at) VALUES ('push', '{"daily_reminder": true, "streak_warning": true, "new_levels": true, "duels": false, "league_result": true, "report_fixed": true}', now())`)
+		if got := page().Automatic; !got.Friends || !got.Classes || got.Duels {
+			t.Errorf("switches = %+v", got)
+		}
+		env.exec(t, `DELETE FROM app_config WHERE key = 'push'`)
+	})
+
 	t.Run("the people who write to players turn the automatic pushes off and on", func(t *testing.T) {
 		switches := defaultPushSwitches()
-		switches.Duels, switches.LeagueResult = false, false
+		switches.Friends, switches.Duels, switches.Classes, switches.LeagueResult = false, false, false, false
 		const automatic = "/admin/v1/push/automatic"
 		expect(t, support.do(t, http.MethodPut, automatic, switches), http.StatusForbidden, "not_allowed")
 		expect(t, editor.do(t, http.MethodPut, automatic, switches), http.StatusOK, "")
@@ -111,7 +119,7 @@ func TestPushPage(t *testing.T) {
 		want := []string{
 			`Cancelled the push "আজকের রাউন্ড এখনো বাকি!"`,
 			`Scheduled the push "আজকের রাউন্ড এখনো বাকি!" for streak_7`,
-			"Automatic pushes: duels off, league result off",
+			"Automatic pushes: friends off, duels off, classes off, league result off",
 		}
 		log := supportLog(t, env)
 		if len(log) != len(want) {

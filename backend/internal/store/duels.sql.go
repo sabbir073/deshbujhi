@@ -12,6 +12,25 @@ import (
 	"github.com/google/uuid"
 )
 
+const acceptDuel = `-- name: AcceptDuel :exec
+UPDATE duels
+SET accepted_at = $1::timestamptz,
+    expires_at  = $2
+WHERE id = $3
+`
+
+type AcceptDuelParams struct {
+	AcceptedAt time.Time
+	ExpiresAt  time.Time
+	ID         uuid.UUID
+}
+
+// The day the two have to play begins with the yes.
+func (q *Queries) AcceptDuel(ctx context.Context, arg AcceptDuelParams) error {
+	_, err := q.db.Exec(ctx, acceptDuel, arg.AcceptedAt, arg.ExpiresAt, arg.ID)
+	return err
+}
+
 const countDuelRecord = `-- name: CountDuelRecord :one
 SELECT count(*) FILTER (WHERE winner_id = $1::uuid)::int   AS wins,
        count(*) FILTER (WHERE winner_id = $2::uuid)::int AS losses
@@ -60,6 +79,47 @@ func (q *Queries) CountPaidDuelsSince(ctx context.Context, arg CountPaidDuelsSin
 	var column_1 int32
 	err := row.Scan(&column_1)
 	return column_1, err
+}
+
+const declineDuel = `-- name: DeclineDuel :exec
+UPDATE duels
+SET declined_at = $1::timestamptz,
+    settled_at  = $1::timestamptz,
+    expired     = true
+WHERE id = $2
+`
+
+type DeclineDuelParams struct {
+	DeclinedAt time.Time
+	ID         uuid.UUID
+}
+
+// Turned down by the called player or taken back by the challenger. It has no winner.
+func (q *Queries) DeclineDuel(ctx context.Context, arg DeclineDuelParams) error {
+	_, err := q.db.Exec(ctx, declineDuel, arg.DeclinedAt, arg.ID)
+	return err
+}
+
+const endOpenDuelOfPair = `-- name: EndOpenDuelOfPair :exec
+UPDATE duels
+SET settled_at  = $1::timestamptz,
+    declined_at = CASE WHEN accepted_at IS NULL THEN $1::timestamptz END,
+    expired     = true
+WHERE settled_at IS NULL
+  AND LEAST(challenger_id, opponent_id) = LEAST($2::uuid, $3::uuid)
+  AND GREATEST(challenger_id, opponent_id) = GREATEST($2::uuid, $3::uuid)
+`
+
+type EndOpenDuelOfPairParams struct {
+	At    time.Time
+	One   uuid.UUID
+	Other uuid.UUID
+}
+
+// After a block the two do not go on playing each other.
+func (q *Queries) EndOpenDuelOfPair(ctx context.Context, arg EndOpenDuelOfPairParams) error {
+	_, err := q.db.Exec(ctx, endOpenDuelOfPair, arg.At, arg.One, arg.Other)
+	return err
 }
 
 const finishDuelPart = `-- name: FinishDuelPart :exec
@@ -205,6 +265,52 @@ func (q *Queries) InsertDuelPart(ctx context.Context, arg InsertDuelPartParams) 
 	return err
 }
 
+const listDueDuels = `-- name: ListDueDuels :many
+SELECT d.code, d.challenger_id
+FROM duels d
+WHERE d.settled_at IS NULL
+  AND d.expires_at <= $2
+UNION
+SELECT d.code, d.challenger_id
+FROM duel_parts p
+         JOIN duels d ON d.id = p.duel_id
+WHERE p.finished_at IS NULL
+  AND p.deadline_at < $3
+LIMIT $1
+`
+
+type ListDueDuelsParams struct {
+	MaxCount   int32
+	Now        time.Time
+	PartCutoff time.Time
+}
+
+type ListDueDuelsRow struct {
+	Code         string
+	ChallengerID uuid.UUID
+}
+
+// Duels whose day is over, and duels with a part whose time ran out.
+func (q *Queries) ListDueDuels(ctx context.Context, arg ListDueDuelsParams) ([]ListDueDuelsRow, error) {
+	rows, err := q.db.Query(ctx, listDueDuels, arg.MaxCount, arg.Now, arg.PartCutoff)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListDueDuelsRow
+	for rows.Next() {
+		var i ListDueDuelsRow
+		if err := rows.Scan(&i.Code, &i.ChallengerID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listDuelCodes = `-- name: ListDuelCodes :many
 SELECT code
 FROM duels
@@ -313,7 +419,7 @@ func (q *Queries) ListDuelParts(ctx context.Context, duelID uuid.UUID) ([]DuelPa
 }
 
 const lockDuel = `-- name: LockDuel :one
-SELECT id, code, challenger_id, opponent_id, level_number, question_ids, created_at, expires_at, settled_at, winner_id, expired
+SELECT id, code, challenger_id, opponent_id, level_number, question_ids, created_at, expires_at, settled_at, winner_id, expired, accepted_at, declined_at
 FROM duels
 WHERE code = $1
     FOR UPDATE
@@ -335,6 +441,8 @@ func (q *Queries) LockDuel(ctx context.Context, code string) (Duel, error) {
 		&i.SettledAt,
 		&i.WinnerID,
 		&i.Expired,
+		&i.AcceptedAt,
+		&i.DeclinedAt,
 	)
 	return i, err
 }

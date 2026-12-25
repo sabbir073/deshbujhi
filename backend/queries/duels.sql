@@ -117,3 +117,42 @@ FROM levels
 WHERE is_published
   AND number <= sqlc.arg(max_level)::int
 ORDER BY number;
+
+-- name: AcceptDuel :exec
+-- The day the two have to play begins with the yes.
+UPDATE duels
+SET accepted_at = sqlc.arg(accepted_at)::timestamptz,
+    expires_at  = sqlc.arg(expires_at)
+WHERE id = sqlc.arg(id);
+
+-- name: DeclineDuel :exec
+-- Turned down by the called player or taken back by the challenger. It has no winner.
+UPDATE duels
+SET declined_at = sqlc.arg(declined_at)::timestamptz,
+    settled_at  = sqlc.arg(declined_at)::timestamptz,
+    expired     = true
+WHERE id = sqlc.arg(id);
+
+-- name: EndOpenDuelOfPair :exec
+-- After a block the two do not go on playing each other.
+UPDATE duels
+SET settled_at  = sqlc.arg(at)::timestamptz,
+    declined_at = CASE WHEN accepted_at IS NULL THEN sqlc.arg(at)::timestamptz END,
+    expired     = true
+WHERE settled_at IS NULL
+  AND LEAST(challenger_id, opponent_id) = LEAST(sqlc.arg(one)::uuid, sqlc.arg(other)::uuid)
+  AND GREATEST(challenger_id, opponent_id) = GREATEST(sqlc.arg(one)::uuid, sqlc.arg(other)::uuid);
+
+-- name: ListDueDuels :many
+-- Duels whose day is over, and duels with a part whose time ran out.
+SELECT d.code, d.challenger_id
+FROM duels d
+WHERE d.settled_at IS NULL
+  AND d.expires_at <= sqlc.arg(now)
+UNION
+SELECT d.code, d.challenger_id
+FROM duel_parts p
+         JOIN duels d ON d.id = p.duel_id
+WHERE p.finished_at IS NULL
+  AND p.deadline_at < sqlc.arg(part_cutoff)
+LIMIT sqlc.arg(max_count);

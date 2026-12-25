@@ -14,7 +14,9 @@ export const automaticPushes: { key: keyof Switches; title: string; when: string
   { key: "daily_reminder", title: "Daily reminder", when: "If no round is done by the player's reminder time (default 8 PM)" },
   { key: "streak_warning", title: "Streak warning", when: "At the streak warning hour, only if the streak is about to break" },
   { key: "new_levels", title: "New levels", when: "To every player, when a level is published" },
-  { key: "duels", title: "Duel challenge", when: "When a friend challenges the player" },
+  { key: "friends", title: "Friends", when: "When someone sends the player a friend request or accepts theirs" },
+  { key: "duels", title: "Duels", when: "When a duel is offered, accepted, declined or over, and when it is the player's turn" },
+  { key: "classes", title: "Classes", when: "To students: new work, a new notice, work due tomorrow, removal. To teachers: a new student" },
   { key: "league_result", title: "League result", when: "Sunday morning, to the players of the league week that ended" },
   { key: "report_fixed", title: "Report fixed", when: "To players who reported a fixed question" },
 ];

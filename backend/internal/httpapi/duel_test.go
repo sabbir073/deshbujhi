@@ -28,6 +28,18 @@ func (e *testEnv) challenge(t *testing.T, token string, opponent AuthSession, le
 	return duel
 }
 
+// accept says yes to a duel as the called player.
+func (e *testEnv) accept(t *testing.T, token, code string) Duel {
+	t.Helper()
+	res := e.do(t, http.MethodPost, "/v1/duels/"+code+"/accept", nil, bearer(token))
+	if res.status != http.StatusOK {
+		t.Fatalf("accept duel: status = %d, body = %s", res.status, res.body)
+	}
+	var duel Duel
+	res.decode(t, &duel)
+	return duel
+}
+
 // playDuel plays a whole part with the given number of wrong answers and
 // lets some time pass first, so that parts can differ in speed.
 func (e *testEnv) playDuel(t *testing.T, token, code string, wrong int, took time.Duration) Duel {
@@ -64,13 +76,18 @@ func TestDuels(t *testing.T) {
 	t.Run("a challenge opens one duel for the pair", func(t *testing.T) {
 		duel := env.challenge(t, ashaToken, babul, &levelOne)
 		code = duel.Code
-		if duel.State != "open" || !duel.Sent || duel.QuestionCount != 5 || duel.TimeLimitSeconds != 120 {
+		if duel.State != "open" || !duel.Sent || duel.Accepted || duel.Declined || duel.QuestionCount != 5 || duel.TimeLimitSeconds != 120 {
 			t.Fatalf("duel = %+v", duel)
 		}
 		if duel.Me.State != "waiting" || duel.Opponent.State != "waiting" || duel.Opponent.UserId != babul.Me.Id {
 			t.Fatalf("sides = %+v / %+v", duel.Me, duel.Opponent)
 		}
-		if again := env.challenge(t, babulToken, asha, nil); again.Code != code || again.Sent {
+		// Asking twice hands back the same duel, and is no yes.
+		if again := env.challenge(t, ashaToken, babul, nil); again.Code != code || again.Accepted {
+			t.Fatalf("challenge sent twice = %+v", again)
+		}
+		// Challenging the player who already asked is a yes.
+		if again := env.challenge(t, babulToken, asha, nil); again.Code != code || again.Sent || !again.Accepted {
 			t.Fatalf("second challenge = %+v", again)
 		}
 	})
@@ -166,6 +183,7 @@ func TestDuels(t *testing.T) {
 			if duel.Code == code {
 				t.Fatal("a settled duel was handed back")
 			}
+			env.accept(t, babulToken, duel.Code)
 			env.playDuel(t, ashaToken, duel.Code, 0, 30*time.Second)
 			done := env.playDuel(t, babulToken, duel.Code, 0, 50*time.Second)
 			if done.Outcome == nil || *done.Outcome != "lost" {
@@ -190,6 +208,7 @@ func TestDuels(t *testing.T) {
 
 	t.Run("a duel nobody finishes runs out without a winner", func(t *testing.T) {
 		duel := env.challenge(t, ashaToken, stranger, nil)
+		env.accept(t, stranger.Tokens.AccessToken, duel.Code)
 		env.playDuel(t, ashaToken, duel.Code, 0, 10*time.Second)
 		env.clock.Advance(25 * time.Hour)
 		ashaToken = env.signInAgain(t, asha)

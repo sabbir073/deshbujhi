@@ -1,16 +1,19 @@
 # Fonts
 
-The app bundles one open font (SIL Open Font License 1.1): Anek Bangla from
-[google/fonts](https://github.com/google/fonts/tree/main/ofl/anekbangla). It is a
-variable font, so one file serves every weight from 500 to 800.
+The app and the share cards of the server use one open font: Noto Serif Bengali from
+[google/fonts](https://github.com/google/fonts/tree/main/ofl/notoserifbengali), under the
+SIL Open Font License 1.1 (`OFL.txt`). It is a variable font, so one file serves every
+weight from 400 to 700. Its letters look like those of newspapers and school books.
 
-To keep the app small the font is cut down to Bengali, basic Latin and the symbols
-the app uses. `subset.sh` does this with fonttools. Put the original file in
-`in/AnekBangla.ttf` next to the script and run:
+The fonts of lipighor.com may not be handed out with an app: their terms forbid passing
+the font files on. Ask them for written permission before using one.
+
+To cut the original file down, in an empty folder:
 
 ```sh
-docker run --rm -v "$PWD:/fonts" python:3.13-alpine sh /fonts/subset.sh
+npm install subset-font fontkit
+node subset.mjs NotoSerifBengali.ttf noto_serif_bengali.ttf
 ```
 
-Copy `out/anek_bangla.ttf` to `android/core/designsystem/src/main/res/font/`.
-The original is 1.3 MB, the subset about 400 KB.
+Copy the result to `android/core/designsystem/src/main/res/font/` and to
+`backend/internal/sharecard/art/`. The original is 980 KB, the result about 391 KB.

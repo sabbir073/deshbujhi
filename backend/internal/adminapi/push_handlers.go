@@ -42,7 +42,10 @@ type PushSender interface {
 
 // A fresh installation sends every automatic push.
 func defaultPushSwitches() PushSwitches {
-	return PushSwitches{DailyReminder: true, StreakWarning: true, NewLevels: true, Duels: true, LeagueResult: true, ReportFixed: true}
+	return PushSwitches{
+		DailyReminder: true, StreakWarning: true, NewLevels: true, Friends: true, Duels: true, Classes: true,
+		LeagueResult: true, ReportFixed: true,
+	}
 }
 
 // loadPushSwitches reads the switches over the defaults, so a missing or broken row never breaks the page.
@@ -56,7 +59,8 @@ func loadPushSwitches(ctx context.Context, q *store.Queries) (PushSwitches, erro
 		if row.Key != configPush {
 			continue
 		}
-		var saved PushSwitches
+		// A switch that is newer than the saved row is on.
+		saved := defaultPushSwitches()
 		if json.Unmarshal(row.Value, &saved) == nil {
 			switches = saved
 		}
@@ -111,7 +115,9 @@ func switchChanges(before, after PushSwitches) string {
 		{"daily reminder", before.DailyReminder, after.DailyReminder},
 		{"streak warning", before.StreakWarning, after.StreakWarning},
 		{"new levels", before.NewLevels, after.NewLevels},
+		{"friends", before.Friends, after.Friends},
 		{"duels", before.Duels, after.Duels},
+		{"classes", before.Classes, after.Classes},
 		{"league result", before.LeagueResult, after.LeagueResult},
 		{"report fixed", before.ReportFixed, after.ReportFixed},
 	}

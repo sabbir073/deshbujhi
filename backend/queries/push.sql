@@ -94,8 +94,10 @@ INSERT INTO push_outbox (kind, user_id, title_bn, opens)
 SELECT sqlc.arg(kind), unnest(sqlc.arg(user_ids)::uuid[]), sqlc.arg(title_bn), sqlc.arg(opens);
 
 -- name: LockPushOutbox :many
+-- The pushes without a notification; LockPersonalPushes takes the others.
 SELECT id, kind, user_id, title_bn, opens
 FROM push_outbox
+WHERE notification_id IS NULL
 ORDER BY id
 LIMIT sqlc.arg(max_rows)
     FOR UPDATE SKIP LOCKED;

@@ -19,8 +19,15 @@ import (
 const (
 	// DailyLimit is the most pushes one player gets in a day, automatic and one-off together.
 	DailyLimit = 2
+	// PersonalLimit is the most pushes about other players one player gets in a day. They do not
+	// count against DailyLimit, which would swallow a friend request.
+	PersonalLimit = 30
 	// One round of the worker takes this many pushes of each sort at most.
 	dueBatch = 20
+	// A class can have 200 students, who all hear of new work at once.
+	personalBatch = 200
+	// A push about another player that could not leave for this long is no news any more.
+	personalLife = 24 * time.Hour
 	// The counts and runs of older days are of no use to anyone.
 	daysKept = 7 * 24 * time.Hour
 
@@ -34,6 +41,8 @@ const (
 	KindDuels       = "duels"
 	KindNewLevels   = "new_levels"
 	KindReportFixed = "report_fixed"
+	KindFriends     = "friends"
+	KindClasses     = "classes"
 
 	runStreakWarning = "streak_warning"
 	runLeagueResult  = "league_result"
@@ -42,7 +51,7 @@ const (
 	audienceLeague   = "league_ended"
 
 	streakWarningTitle = "আজ না খেললে আপনার স্ট্রিক ভেঙে যাবে!"
-	leagueResultTitle  = "গত সপ্তাহের লিগের ফল এসেছে! দেখে নিন"
+	leagueResultTitle  = "গত সপ্তাহের লিগের রেজাল্ট এসেছে! দেখে নিন"
 	// The league result goes out in the morning of the day a new week starts.
 	leagueResultHour = 9
 )
@@ -50,6 +59,8 @@ const (
 // Sender hands a push to the push service.
 type Sender interface {
 	Send(ctx context.Context, tokens []string, title, opens string) error
+	// SendData hands over a push without a notification: the app draws it, with its buttons.
+	SendData(ctx context.Context, tokens []string, data map[string]string) error
 }
 
 // Delivery sends the pushes whose time has come.
@@ -330,6 +341,8 @@ type settings struct {
 	StreakWarning     bool `json:"streak_warning"`
 	NewLevels         bool `json:"new_levels"`
 	Duels             bool `json:"duels"`
+	Friends           bool `json:"friends"`
+	Classes           bool `json:"classes"`
 	ReportFixed       bool `json:"report_fixed"`
 	LeagueResult      bool `json:"league_result"`
 	StreakWarningHour int  `json:"streak_warning_hour"`
@@ -339,6 +352,10 @@ func (s settings) allows(kind string) bool {
 	switch kind {
 	case KindDuels:
 		return s.Duels
+	case KindFriends:
+		return s.Friends
+	case KindClasses:
+		return s.Classes
 	case KindNewLevels:
 		return s.NewLevels
 	case KindReportFixed:
@@ -351,7 +368,10 @@ func (s settings) allows(kind string) bool {
 // loadSettings reads the switches over the defaults of a fresh installation: every push on,
 // the streak warning at ten in the evening.
 func loadSettings(ctx context.Context, q *store.Queries) (settings, error) {
-	s := settings{StreakWarning: true, NewLevels: true, Duels: true, ReportFixed: true, LeagueResult: true, StreakWarningHour: 22}
+	s := settings{
+		StreakWarning: true, NewLevels: true, Duels: true, Friends: true, Classes: true,
+		ReportFixed: true, LeagueResult: true, StreakWarningHour: 22,
+	}
 	for _, key := range []string{"push", "game"} {
 		raw, err := q.GetAppConfig(ctx, key)
 		if errors.Is(err, pgx.ErrNoRows) {

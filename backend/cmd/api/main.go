@@ -35,6 +35,12 @@ const usageTablesInterval = 6 * time.Hour
 // How often the pushes that are due are looked for.
 const pushInterval = 30 * time.Second
 
+// A push about another player leaves within seconds: a friend may be waiting for the answer.
+const personalPushInterval = 2 * time.Second
+
+// How often duels whose time ran out and class reminders are looked for.
+const notificationsInterval = 5 * time.Second
+
 // One district is asked about at a time, so all 64 take about 20 minutes.
 const weatherInterval = 20 * time.Second
 
@@ -148,9 +154,11 @@ func run(logger *slog.Logger, cfg config.Config) error {
 	// Accounts deleted more than a week ago are removed for good here.
 	go authService.RunPurge(ctx, purgeInterval, logger)
 	go gameService.RunUsageTables(ctx, usageTablesInterval)
+	go gameService.RunNotifications(ctx, notificationsInterval)
 	if delivery != nil {
 		// One-off pushes written in the admin panel leave here when their time has come.
 		go delivery.Run(ctx, pushInterval)
+		go delivery.RunPersonal(ctx, personalPushInterval)
 	}
 	if cfg.WeatherUserAgent != "" {
 		source := weather.NewMETNorway(cfg.WeatherUserAgent)

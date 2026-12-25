@@ -153,3 +153,30 @@ ON CONFLICT (reporter_id, reported_id) WHERE resolved_at IS NULL
     DO UPDATE SET reason     = EXCLUDED.reason,
                   note       = EXCLUDED.note,
                   created_at = now();
+
+-- name: LockPlayerPair :exec
+-- Asking, accepting, taking back, blocking and challenging run one at a time for two players.
+SELECT pg_advisory_xact_lock(hashtextextended(LEAST(sqlc.arg(one)::uuid, sqlc.arg(other)::uuid)::text ||
+                                              GREATEST(sqlc.arg(one)::uuid, sqlc.arg(other)::uuid)::text, 0));
+
+-- name: ListSentFriendRequests :many
+-- The requests the player sent that still wait, the newest first.
+SELECT p.user_id,
+       p.username,
+       p.display_name,
+       p.avatar,
+       p.frame,
+       d.name_bn               AS district_bn,
+       d.name_en               AS district_en,
+       p.current_level,
+       p.streak_current,
+       p.last_played_date,
+       COALESCE(w.xp, 0)::int  AS week_xp
+FROM friendships f
+         JOIN profiles p ON p.user_id = f.addressee_id
+         JOIN users u ON u.id = p.user_id AND u.status = 'active'
+         LEFT JOIN districts d ON d.id = p.district_id
+         LEFT JOIN weekly_xp w ON w.user_id = p.user_id AND w.week_start = sqlc.arg(week_start)
+WHERE f.accepted_at IS NULL
+  AND f.requester_id = sqlc.arg(user_id)
+ORDER BY f.requested_at DESC, p.user_id;

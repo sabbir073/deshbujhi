@@ -31,6 +31,8 @@ const (
 	httpTimeout = 15 * time.Second
 	// The notification channel of the app that pushes arrive in.
 	androidChannel = "messages"
+	// A push the app draws itself waits this long for a phone that is off.
+	dataLife = "86400s"
 )
 
 // serviceAccount is the part of a Firebase service-account file the sender needs.
@@ -130,10 +132,12 @@ func (f *FCM) accessToken(ctx context.Context) (string, error) {
 type fcmMessage struct {
 	Message struct {
 		Token        string            `json:"token"`
-		Notification map[string]string `json:"notification"`
+		Notification map[string]string `json:"notification,omitempty"`
 		Data         map[string]string `json:"data"`
 		Android      struct {
-			Notification map[string]string `json:"notification"`
+			Notification map[string]string `json:"notification,omitempty"`
+			Priority     string            `json:"priority,omitempty"`
+			TTL          string            `json:"ttl,omitempty"`
 		} `json:"android"`
 	} `json:"message"`
 }
@@ -142,6 +146,25 @@ type fcmMessage struct {
 // A phone that cannot be reached does not fail the others; only when none could be reached
 // is that an error.
 func (f *FCM) Send(ctx context.Context, tokens []string, title, opens string) error {
+	var message fcmMessage
+	message.Message.Notification = map[string]string{"title": title}
+	message.Message.Data = map[string]string{"opens": opens}
+	message.Message.Android.Notification = map[string]string{"channel_id": androidChannel}
+	return f.sendAll(ctx, tokens, message)
+}
+
+// SendData delivers a push the app draws itself. Its priority wakes a sleeping phone, so a
+// friend request does not wait until the screen is on.
+func (f *FCM) SendData(ctx context.Context, tokens []string, data map[string]string) error {
+	var message fcmMessage
+	message.Message.Data = data
+	message.Message.Android.Priority = "high"
+	message.Message.Android.TTL = dataLife
+	return f.sendAll(ctx, tokens, message)
+}
+
+// sendAll sends the message to each of the phones.
+func (f *FCM) sendAll(ctx context.Context, tokens []string, message fcmMessage) error {
 	if len(tokens) == 0 {
 		return nil
 	}
@@ -163,7 +186,7 @@ func (f *FCM) Send(ctx context.Context, tokens []string, title, opens string) er
 		go func() {
 			defer wg.Done()
 			for token := range queue {
-				if err := f.sendOne(ctx, endpoint, pass, token, title, opens); err != nil {
+				if err := f.sendOne(ctx, endpoint, pass, token, message); err != nil {
 					mu.Lock()
 					failed++
 					lastErr = err
@@ -184,12 +207,8 @@ func (f *FCM) Send(ctx context.Context, tokens []string, title, opens string) er
 	return nil
 }
 
-func (f *FCM) sendOne(ctx context.Context, endpoint, pass, token, title, opens string) error {
-	var message fcmMessage
+func (f *FCM) sendOne(ctx context.Context, endpoint, pass, token string, message fcmMessage) error {
 	message.Message.Token = token
-	message.Message.Notification = map[string]string{"title": title}
-	message.Message.Data = map[string]string{"opens": opens}
-	message.Message.Android.Notification = map[string]string{"channel_id": androidChannel}
 	body, err := json.Marshal(message)
 	if err != nil {
 		return err

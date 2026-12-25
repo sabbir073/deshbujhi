@@ -18,6 +18,7 @@ func (s *Server) ListFriends(w http.ResponseWriter, r *http.Request) {
 		FriendCode: list.Code,
 		MaxFriends: game.MaxFriends,
 		Requests:   toFriends(list.Requests),
+		Sent:       toFriends(list.Sent),
 		Friends:    toFriends(list.Friends),
 	})
 }
