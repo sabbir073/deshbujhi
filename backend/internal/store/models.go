@@ -322,6 +322,7 @@ const (
 	PlayerReportReasonCheating   PlayerReportReason = "cheating"
 	PlayerReportReasonHarassment PlayerReportReason = "harassment"
 	PlayerReportReasonOther      PlayerReportReason = "other"
+	PlayerReportReasonPhoto      PlayerReportReason = "photo"
 )
 
 func (e *PlayerReportReason) Scan(src interface{}) error {
@@ -1158,6 +1159,13 @@ type PlayerFlag struct {
 	FlaggedAt time.Time
 }
 
+type PlayerPhoto struct {
+	ID        uuid.UUID
+	UserID    uuid.UUID
+	Bytes     []byte
+	CreatedAt time.Time
+}
+
 type PlayerReport struct {
 	ID         uuid.UUID
 	ReporterID uuid.UUID
@@ -1190,6 +1198,9 @@ type Profile struct {
 	Frame              *string
 	FriendCode         string
 	LeagueTier         int16
+	PhotoBlockedUntil  *time.Time
+	PhotoUploads       int16
+	PhotoUploadsDay    *time.Time
 }
 
 type Push struct {

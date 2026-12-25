@@ -979,6 +979,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/player-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Players other players reported
+         * @description Only open reports count. The most reported player comes first.
+         */
+        get: operations["adminListReportedPlayers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/players/{playerId}/reports-settled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the open reports about a player */
+        post: operations["adminSettlePlayerReports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/players/{playerId}/photo-removal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take the photo off a profile
+         * @description The photo is deleted. The player shows a drawn picture and cannot upload a new photo for 30 days.
+         */
+        post: operations["adminRemovePlayerPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/players/{playerId}/shield": {
         parameters: {
             query?: never;
@@ -2195,6 +2252,22 @@ export interface components {
             flagged: boolean;
             teacher: boolean;
         };
+        ReportedPlayer: {
+            /** Format: uuid */
+            player_id: string;
+            name: string;
+            username: string;
+            /** @description The same value as on the page of the player. */
+            avatar: string;
+            suspended: boolean;
+            reports: number;
+            /** @description What was picked - name, photo, cheating, harassment or other. */
+            reasons: string[];
+            /** @description The newest note a player wrote. Empty when nobody wrote one. */
+            note: string;
+            /** Format: date-time */
+            last_reported_at: string;
+        };
         PlayerList: {
             /** @description All players, whatever the search and the filter. */
             players: number;
@@ -2232,7 +2305,7 @@ export interface components {
             id: string;
             name: string;
             username: string;
-            /** @description The key of the avatar the player picked. Empty when they picked none. */
+            /** @description The key of the avatar the player picked, or photo/ and the id of an uploaded photo. Empty when they picked none. */
             avatar: string;
             /** Format: date-time */
             joined_at: string;
@@ -2458,7 +2531,7 @@ export interface components {
         ClassReport: {
             /** Format: uuid */
             id: string;
-            /** @description What the player picked - name, cheating, harassment or other. */
+            /** @description What the player picked - name, photo, cheating, harassment or other. */
             reason: string;
             note: string;
             /** Format: date-time */
@@ -4120,6 +4193,71 @@ export interface operations {
         };
     };
     adminLiftPlayerSuspension: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Player"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminListReportedPlayers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reported players. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportedPlayer"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminSettlePlayerReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["PlayerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description The reports are closed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adminRemovePlayerPhoto: {
         parameters: {
             query?: never;
             header?: never;

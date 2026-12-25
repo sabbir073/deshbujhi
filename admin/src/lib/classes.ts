@@ -58,8 +58,8 @@ export function wrongShare(percent: number): string {
   return `${percent}% wrong`;
 }
 
-/** What a player picked when they reported the teacher of a class. */
+/** What a player picked when they reported another player. */
 export function reportReasonName(reason: string): string {
-  const names: Record<string, string> = { name: "Name", cheating: "Cheating", harassment: "Harassment", other: "Other" };
+  const names: Record<string, string> = { name: "Name", photo: "Photo", cheating: "Cheating", harassment: "Harassment", other: "Other" };
   return names[reason] ?? reason;
 }

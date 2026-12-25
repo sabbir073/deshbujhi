@@ -20,6 +20,7 @@ const config: NextConfig = {
     return [
       { source: "/admin/v1/:path*", destination: `${devApiUrl}/admin/v1/:path*`, basePath: false },
       // Uploaded pictures are served by the player API.
+      { source: "/v1/photos/:path*", destination: `${devApiUrl}/v1/photos/:path*`, basePath: false },
       { source: "/v1/media/:path*", destination: `${devApiUrl}/v1/media/:path*`, basePath: false },
     ];
   },

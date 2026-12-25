@@ -1027,7 +1027,7 @@ type Level struct {
 type Me struct {
 	AreaType *AreaType `json:"area_type"`
 
-	// Avatar Key of one of the avatar pictures drawn into the app.
+	// Avatar Key of one of the avatar pictures drawn into the app, or photo/ and the id of an uploaded photo.
 	Avatar       *string `json:"avatar"`
 	AvatarUrl    *string `json:"avatar_url"`
 	Coins        int     `json:"coins"`
@@ -1203,7 +1203,7 @@ type PlayerCard struct {
 type PlayerReportRequest struct {
 	Note *string `json:"note,omitempty"`
 
-	// Reason One of name, cheating, harassment, other.
+	// Reason One of name, photo, cheating, harassment, other.
 	Reason string `json:"reason"`
 }
 
@@ -1419,7 +1419,9 @@ type StreakDayKind string
 // UpdateProfileRequest defines model for UpdateProfileRequest.
 type UpdateProfileRequest struct {
 	AreaType *AreaType `json:"area_type,omitempty"`
-	Avatar   *string   `json:"avatar,omitempty"`
+
+	// Avatar Key of a drawn picture, or the value the photo upload answered with.
+	Avatar *string `json:"avatar,omitempty"`
 
 	// CompleteSetup Sent by the profile setup form, so the app does not show it again.
 	CompleteSetup *bool     `json:"complete_setup,omitempty"`
@@ -1429,6 +1431,12 @@ type UpdateProfileRequest struct {
 
 	// Username Three to twenty of a-z, 0-9 and underscore. Capitals and a leading @ are accepted.
 	Username *string `json:"username,omitempty"`
+}
+
+// UploadedPhoto defines model for UploadedPhoto.
+type UploadedPhoto struct {
+	// Avatar The value to save as the avatar of the profile.
+	Avatar string `json:"avatar"`
 }
 
 // UsernameAvailability defines model for UsernameAvailability.
@@ -1736,6 +1744,9 @@ type ServerInterface interface {
 	// UpdateMe Change the player's own profile
 	// (PATCH /v1/me)
 	UpdateMe(w http.ResponseWriter, r *http.Request)
+	// UploadMyPhoto Upload a photo for the profile
+	// (POST /v1/me/photo)
+	UploadMyPhoto(w http.ResponseWriter, r *http.Request)
 	// GetMedia A picture the team uploaded
 	// (GET /v1/media/{mediaId})
 	GetMedia(w http.ResponseWriter, r *http.Request, mediaId openapi_types.UUID)
@@ -1745,6 +1756,9 @@ type ServerInterface interface {
 	// ListOffices Every office of the directory, with the cards the player has won
 	// (GET /v1/offices)
 	ListOffices(w http.ResponseWriter, r *http.Request)
+	// GetPhoto The photo of a player
+	// (GET /v1/photos/{photoId})
+	GetPhoto(w http.ResponseWriter, r *http.Request, photoId openapi_types.UUID)
 	// SearchPlayers Find players by username or name
 	// (GET /v1/players)
 	SearchPlayers(w http.ResponseWriter, r *http.Request, params SearchPlayersParams)
@@ -2125,6 +2139,12 @@ func (_ Unimplemented) UpdateMe(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// UploadMyPhoto Upload a photo for the profile
+// (POST /v1/me/photo)
+func (_ Unimplemented) UploadMyPhoto(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // GetMedia A picture the team uploaded
 // (GET /v1/media/{mediaId})
 func (_ Unimplemented) GetMedia(w http.ResponseWriter, r *http.Request, mediaId openapi_types.UUID) {
@@ -2140,6 +2160,12 @@ func (_ Unimplemented) ListMistakes(w http.ResponseWriter, r *http.Request) {
 // ListOffices Every office of the directory, with the cards the player has won
 // (GET /v1/offices)
 func (_ Unimplemented) ListOffices(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetPhoto The photo of a player
+// (GET /v1/photos/{photoId})
+func (_ Unimplemented) GetPhoto(w http.ResponseWriter, r *http.Request, photoId openapi_types.UUID) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -3338,6 +3364,20 @@ func (siw *ServerInterfaceWrapper) UpdateMe(w http.ResponseWriter, r *http.Reque
 	handler.ServeHTTP(w, r)
 }
 
+// UploadMyPhoto operation middleware
+func (siw *ServerInterfaceWrapper) UploadMyPhoto(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UploadMyPhoto(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMedia operation middleware
 func (siw *ServerInterfaceWrapper) GetMedia(w http.ResponseWriter, r *http.Request) {
 
@@ -3383,6 +3423,32 @@ func (siw *ServerInterfaceWrapper) ListOffices(w http.ResponseWriter, r *http.Re
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListOffices(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPhoto operation middleware
+func (siw *ServerInterfaceWrapper) GetPhoto(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "photoId" -------------
+	var photoId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "photoId", chi.URLParam(r, "photoId"), &photoId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "photoId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPhoto(w, r, photoId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3848,6 +3914,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/media/{mediaId}", wrapper.GetMedia)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/me/photo", wrapper.UploadMyPhoto)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/v1/photos/{photoId}", wrapper.GetPhoto)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/announcements", wrapper.ListAnnouncements)

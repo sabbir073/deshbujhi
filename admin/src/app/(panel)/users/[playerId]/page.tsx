@@ -9,6 +9,7 @@ import { ProfileCardDialog } from "@/components/players/ProfileCardDialog";
 import { SupportDialog } from "@/components/players/SupportDialog";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageError, PageLoading } from "@/components/shell/PageState";
+import { Avatar, photoUrl } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card, CardTitle } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
@@ -150,6 +151,7 @@ export default function PlayerPage() {
         <div className="flex flex-col gap-4">
           <Card className="flex flex-col gap-3.5">
             <CardTitle>Profile</CardTitle>
+            {photoUrl(data.avatar) && <Avatar name={data.name} size={72} picture={data.avatar} />}
             <dl className="flex flex-col gap-[10px]">
               {data.email && <ProfileRow label="E-mail">{data.email}</ProfileRow>}
               <ProfileRow label="District" lang="bn">
@@ -175,6 +177,11 @@ export default function PlayerPage() {
           {canSupport && (
             <Card className="flex flex-col gap-3.5">
               <CardTitle>Support actions</CardTitle>
+              {photoUrl(data.avatar) && (
+                <Button variant="secondary" icon="remove" className={supportButton} onClick={() => ask("photo")}>
+                  Remove the photo
+                </Button>
+              )}
               <Button variant="secondary" icon="shield_f" className={supportButton} onClick={() => ask("shield")}>
                 Give a streak shield
               </Button>

@@ -27,9 +27,9 @@ var optionalAuthRoutes = map[string]bool{
 
 func (s *Server) authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// An uploaded picture is shown on the opening screen, before anyone has signed in.
-		isMedia := r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, mediaPath)
-		if isMedia || publicRoutes[r.Method+" "+r.URL.Path] {
+		// Pictures are shown on the opening screen and behind shared links, where nobody has signed in.
+		isPicture := r.Method == http.MethodGet && (strings.HasPrefix(r.URL.Path, mediaPath) || strings.HasPrefix(r.URL.Path, photoPath))
+		if isPicture || publicRoutes[r.Method+" "+r.URL.Path] {
 			next.ServeHTTP(w, r)
 			return
 		}

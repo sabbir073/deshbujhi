@@ -1181,6 +1181,63 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /admin/v1/player-reports:
+    get:
+      operationId: adminListReportedPlayers
+      tags: [players]
+      summary: Players other players reported
+      description: Only open reports count. The most reported player comes first.
+      responses:
+        "200":
+          description: The reported players.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReportedPlayer"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/players/{playerId}/reports-settled:
+    post:
+      operationId: adminSettlePlayerReports
+      tags: [players]
+      summary: Close the open reports about a player
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "204":
+          description: The reports are closed.
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /admin/v1/players/{playerId}/photo-removal:
+    post:
+      operationId: adminRemovePlayerPhoto
+      tags: [players]
+      summary: Take the photo off a profile
+      description: The photo is deleted. The player shows a drawn picture and cannot upload a new photo for 30 days.
+      parameters:
+        - $ref: "#/components/parameters/PlayerId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Player"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /admin/v1/players/{playerId}/shield:
     post:
       operationId: adminGivePlayerShield
@@ -3404,6 +3461,36 @@ components:
         teacher:
           type: boolean
 
+    ReportedPlayer:
+      type: object
+      required: [player_id, name, username, avatar, suspended, reports, reasons, note, last_reported_at]
+      properties:
+        player_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        username:
+          type: string
+        avatar:
+          type: string
+          description: The same value as on the page of the player.
+        suspended:
+          type: boolean
+        reports:
+          type: integer
+        reasons:
+          type: array
+          items:
+            type: string
+          description: What was picked - name, photo, cheating, harassment or other.
+        note:
+          type: string
+          description: The newest note a player wrote. Empty when nobody wrote one.
+        last_reported_at:
+          type: string
+          format: date-time
+
     PlayerList:
       type: object
       required: [players, with_google, total, items]
@@ -3505,7 +3592,7 @@ components:
           type: string
         avatar:
           type: string
-          description: The key of the avatar the player picked. Empty when they picked none.
+          description: The key of the avatar the player picked, or photo/ and the id of an uploaded photo. Empty when they picked none.
         joined_at:
           type: string
           format: date-time
@@ -3958,7 +4045,7 @@ components:
           format: uuid
         reason:
           type: string
-          description: What the player picked - name, cheating, harassment or other.
+          description: What the player picked - name, photo, cheating, harassment or other.
         note:
           type: string
         at:

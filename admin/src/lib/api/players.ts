@@ -18,10 +18,13 @@ export type PlayerQuery = {
   sort: PlayerSort;
 };
 
+export type ReportedPlayer = Schemas["ReportedPlayer"];
+
 export const PLAYERS_PER_PAGE = 25;
 
 const keys = {
   players: ["players"] as const,
+  reported: ["players", "reported"] as const,
   list: (query: PlayerQuery, page: number) => ["players", "list", query, page] as const,
   one: (id: string) => ["players", "one", id] as const,
 };
@@ -62,8 +65,25 @@ export function usePlayer(id: string) {
   });
 }
 
+/** The players other players reported, the most reported first. */
+export function useReportedPlayers() {
+  return useQuery({ queryKey: keys.reported, queryFn: () => unwrap(api.GET("/admin/v1/player-reports", {})) });
+}
+
+/** Closes the open reports about a player. The reason goes to the audit log. */
+export function useSettlePlayerReports() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ playerId, reason }: { playerId: string; reason: string }) => {
+      await unwrap(api.POST("/admin/v1/players/{playerId}/reports-settled", { params: { path: { playerId } }, body: { reason } }));
+    },
+    onSuccess: () =>
+      Promise.all([keys.reported, ["audit"], ["overview"]].map((queryKey) => client.invalidateQueries({ queryKey }))),
+  });
+}
+
 /** The changes support can make to a player. Each needs a reason. */
-export type SupportAction = "suspend" | "unsuspend" | "shield" | "reset" | "export" | "delete";
+export type SupportAction = "suspend" | "unsuspend" | "photo" | "shield" | "reset" | "export" | "delete";
 
 /** What an action gives back: the player as they stand, their data, or nothing once they are deleted. */
 type SupportResult = { player?: Player; data?: Record<string, unknown> };
@@ -75,6 +95,8 @@ async function runSupportAction(playerId: string, action: SupportAction, reason:
       return { player: await unwrap(api.PUT("/admin/v1/players/{playerId}/suspension", request)) };
     case "unsuspend":
       return { player: await unwrap(api.DELETE("/admin/v1/players/{playerId}/suspension", request)) };
+    case "photo":
+      return { player: await unwrap(api.POST("/admin/v1/players/{playerId}/photo-removal", request)) };
     case "shield":
       return { player: await unwrap(api.POST("/admin/v1/players/{playerId}/shield", request)) };
     case "reset":

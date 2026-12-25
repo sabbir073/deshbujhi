@@ -23,12 +23,18 @@ const (
 	playerExportPage = 500
 	// How many finished rounds the page of a player shows.
 	playerRecentRounds = 10
+	// How long a player whose photo was removed cannot upload another.
+	// How many reported players the queue lists.
+	reportedPlayerRows = 200
+	photoBlock         = 30 * 24 * time.Hour
 )
 
 var (
 	errPlayerGone          = refusal{http.StatusNotFound, "player_not_found"}
 	errAlreadySuspended    = refusal{http.StatusConflict, "player_already_suspended"}
 	errNotSuspended        = refusal{http.StatusConflict, "player_not_suspended"}
+	errNoPlayerReports     = refusal{http.StatusConflict, "player_not_reported"}
+	errNoPhoto             = refusal{http.StatusConflict, "player_has_no_photo"}
 	errShieldsFull         = refusal{http.StatusConflict, "shields_full"}
 	likeWildcards          = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 	playerExportCSVColumns = []string{"name", "username", "district", "level", "streak", "weekly_xp", "account", "last_active", "status"}
@@ -358,6 +364,70 @@ func (s *Server) AdminLiftPlayerSuspension(w http.ResponseWriter, r *http.Reques
 				return change{}, err
 			}
 			return change{action: "player.unsuspend", summary: "Lifted the suspension of " + playerLabel(player)}, nil
+		},
+	})
+	if done {
+		s.writePlayer(w, r, playerId)
+	}
+}
+
+func (s *Server) AdminListReportedPlayers(w http.ResponseWriter, r *http.Request) {
+	rows, err := store.New(s.db).AdminListReportedPlayers(r.Context(), reportedPlayerRows)
+	if err != nil {
+		s.internalError(w, r, "list reported players", err)
+		return
+	}
+	out := make([]ReportedPlayer, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, ReportedPlayer{
+			PlayerId:       row.UserID,
+			Name:           row.DisplayName,
+			Username:       row.Username,
+			Avatar:         row.Avatar,
+			Suspended:      row.Suspended,
+			Reports:        int(row.Reports),
+			Reasons:        row.Reasons,
+			Note:           row.Note,
+			LastReportedAt: row.LastReportedAt,
+		})
+	}
+	httpx.WriteJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) AdminSettlePlayerReports(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	done := s.supportPlayer(w, r, playerId, supportAction{
+		what: "settle player reports",
+		run: func(ctx context.Context, q *store.Queries, player store.AdminLockPlayerRow) (change, error) {
+			settled, err := q.AdminSettlePlayerReports(ctx, store.AdminSettlePlayerReportsParams{PlayerID: player.ID, Now: s.now()})
+			if err != nil {
+				return change{}, err
+			}
+			if settled == 0 {
+				return change{}, errNoPlayerReports
+			}
+			return change{action: "player.settle_reports", summary: fmt.Sprintf("Closed %d reports about %s", settled, playerLabel(player))}, nil
+		},
+	})
+	if done {
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+func (s *Server) AdminRemovePlayerPhoto(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	done := s.supportPlayer(w, r, playerId, supportAction{
+		what: "remove player photo",
+		run: func(ctx context.Context, q *store.Queries, player store.AdminLockPlayerRow) (change, error) {
+			removed, err := q.RemovePlayerPhoto(ctx, store.RemovePlayerPhotoParams{UserID: player.ID, BlockedUntil: ptr(s.now().Add(photoBlock))})
+			if err != nil {
+				return change{}, err
+			}
+			if removed == 0 {
+				return change{}, errNoPhoto
+			}
+			if err := q.DeleteUnusedPhotos(ctx, store.DeleteUnusedPhotosParams{UserID: player.ID}); err != nil {
+				return change{}, err
+			}
+			return change{action: "player.remove_photo", summary: "Removed the photo of " + playerLabel(player)}, nil
 		},
 	})
 	if done {

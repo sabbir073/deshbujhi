@@ -50,9 +50,20 @@ func (s *Server) UpdateMe(w http.ResponseWriter, r *http.Request) {
 		}
 		params.Username = &username
 	}
-	if req.Avatar != nil && !avatarPattern.MatchString(*req.Avatar) {
-		writeProblem(w, http.StatusUnprocessableEntity, "invalid_avatar", "")
-		return
+	if req.Avatar != nil {
+		known := avatarPattern.MatchString(*req.Avatar)
+		if photo := photoID(*req.Avatar); photo != nil {
+			var err error
+			known, err = store.New(s.db).OwnsPhoto(r.Context(), store.OwnsPhotoParams{ID: *photo, UserID: userID})
+			if err != nil {
+				s.internalError(w, r, "look up photo", err)
+				return
+			}
+		}
+		if !known {
+			writeProblem(w, http.StatusUnprocessableEntity, "invalid_avatar", "")
+			return
+		}
 	}
 	if req.DistrictId != nil {
 		id := int16(*req.DistrictId)
@@ -92,6 +103,14 @@ func (s *Server) UpdateMe(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		s.internalError(w, r, "update profile", err)
 		return
+	}
+
+	if req.Avatar != nil {
+		err := store.New(s.db).DeleteUnusedPhotos(r.Context(), store.DeleteUnusedPhotosParams{UserID: userID})
+		if err != nil {
+			s.internalError(w, r, "delete unused photos", err)
+			return
+		}
 	}
 
 	me, err := s.loadMe(r.Context(), userID)

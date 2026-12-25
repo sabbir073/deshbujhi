@@ -986,7 +986,7 @@ type ClassReport struct {
 	Id   openapi_types.UUID `json:"id"`
 	Note string             `json:"note"`
 
-	// Reason What the player picked - name, cheating, harassment or other.
+	// Reason What the player picked - name, photo, cheating, harassment or other.
 	Reason string `json:"reason"`
 }
 
@@ -1635,7 +1635,7 @@ type Player struct {
 	// AreaType city_corporation, pourashava or union_parishad. Empty when not given.
 	AreaType string `json:"area_type"`
 
-	// Avatar The key of the avatar the player picked. Empty when they picked none.
+	// Avatar The key of the avatar the player picked, or photo/ and the id of an uploaded photo. Empty when they picked none.
 	Avatar string `json:"avatar"`
 	Badges int    `json:"badges"`
 
@@ -2074,6 +2074,24 @@ type ReportSourceChange struct {
 // ReportState defines model for ReportState.
 type ReportState string
 
+// ReportedPlayer defines model for ReportedPlayer.
+type ReportedPlayer struct {
+	// Avatar The same value as on the page of the player.
+	Avatar         string    `json:"avatar"`
+	LastReportedAt time.Time `json:"last_reported_at"`
+	Name           string    `json:"name"`
+
+	// Note The newest note a player wrote. Empty when nobody wrote one.
+	Note     string             `json:"note"`
+	PlayerId openapi_types.UUID `json:"player_id"`
+
+	// Reasons What was picked - name, photo, cheating, harassment or other.
+	Reasons   []string `json:"reasons"`
+	Reports   int      `json:"reports"`
+	Suspended bool     `json:"suspended"`
+	Username  string   `json:"username"`
+}
+
 // ReportedQuestion defines model for ReportedQuestion.
 type ReportedQuestion struct {
 	// Comments The reports that came with a note, the latest first. Fifty at most.
@@ -2491,8 +2509,14 @@ type AdminDeletePlayerJSONRequestBody = ReasonRequest
 // AdminExportPlayerDataJSONRequestBody defines body for AdminExportPlayerData for application/json ContentType.
 type AdminExportPlayerDataJSONRequestBody = ReasonRequest
 
+// AdminRemovePlayerPhotoJSONRequestBody defines body for AdminRemovePlayerPhoto for application/json ContentType.
+type AdminRemovePlayerPhotoJSONRequestBody = ReasonRequest
+
 // AdminResetPlayerProgressJSONRequestBody defines body for AdminResetPlayerProgress for application/json ContentType.
 type AdminResetPlayerProgressJSONRequestBody = ReasonRequest
+
+// AdminSettlePlayerReportsJSONRequestBody defines body for AdminSettlePlayerReports for application/json ContentType.
+type AdminSettlePlayerReportsJSONRequestBody = ReasonRequest
 
 // AdminGivePlayerShieldJSONRequestBody defines body for AdminGivePlayerShield for application/json ContentType.
 type AdminGivePlayerShieldJSONRequestBody = ReasonRequest
@@ -2709,6 +2733,9 @@ type ServerInterface interface {
 	// AdminGetOverview Health of the game at a glance
 	// (GET /admin/v1/overview)
 	AdminGetOverview(w http.ResponseWriter, r *http.Request)
+	// AdminListReportedPlayers Players other players reported
+	// (GET /admin/v1/player-reports)
+	AdminListReportedPlayers(w http.ResponseWriter, r *http.Request)
 	// AdminListPlayers The players, with search, a filter and a sort
 	// (GET /admin/v1/players)
 	AdminListPlayers(w http.ResponseWriter, r *http.Request, params AdminListPlayersParams)
@@ -2724,9 +2751,15 @@ type ServerInterface interface {
 	// AdminExportPlayerData Everything the game holds about a player, as a JSON file
 	// (POST /admin/v1/players/{playerId}/data-export)
 	AdminExportPlayerData(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminRemovePlayerPhoto Take the photo off a profile
+	// (POST /admin/v1/players/{playerId}/photo-removal)
+	AdminRemovePlayerPhoto(w http.ResponseWriter, r *http.Request, playerId PlayerId)
 	// AdminResetPlayerProgress Put a player back at level 1
 	// (POST /admin/v1/players/{playerId}/progress-reset)
 	AdminResetPlayerProgress(w http.ResponseWriter, r *http.Request, playerId PlayerId)
+	// AdminSettlePlayerReports Close the open reports about a player
+	// (POST /admin/v1/players/{playerId}/reports-settled)
+	AdminSettlePlayerReports(w http.ResponseWriter, r *http.Request, playerId PlayerId)
 	// AdminGivePlayerShield Give a player one streak shield
 	// (POST /admin/v1/players/{playerId}/shield)
 	AdminGivePlayerShield(w http.ResponseWriter, r *http.Request, playerId PlayerId)
@@ -3176,6 +3209,12 @@ func (_ Unimplemented) AdminGetOverview(w http.ResponseWriter, r *http.Request) 
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// AdminListReportedPlayers Players other players reported
+// (GET /admin/v1/player-reports)
+func (_ Unimplemented) AdminListReportedPlayers(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // AdminListPlayers The players, with search, a filter and a sort
 // (GET /admin/v1/players)
 func (_ Unimplemented) AdminListPlayers(w http.ResponseWriter, r *http.Request, params AdminListPlayersParams) {
@@ -3206,9 +3245,21 @@ func (_ Unimplemented) AdminExportPlayerData(w http.ResponseWriter, r *http.Requ
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
+// AdminRemovePlayerPhoto Take the photo off a profile
+// (POST /admin/v1/players/{playerId}/photo-removal)
+func (_ Unimplemented) AdminRemovePlayerPhoto(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
 // AdminResetPlayerProgress Put a player back at level 1
 // (POST /admin/v1/players/{playerId}/progress-reset)
 func (_ Unimplemented) AdminResetPlayerProgress(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// AdminSettlePlayerReports Close the open reports about a player
+// (POST /admin/v1/players/{playerId}/reports-settled)
+func (_ Unimplemented) AdminSettlePlayerReports(w http.ResponseWriter, r *http.Request, playerId PlayerId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -4548,6 +4599,20 @@ func (siw *ServerInterfaceWrapper) AdminGetOverview(w http.ResponseWriter, r *ht
 	handler.ServeHTTP(w, r)
 }
 
+// AdminListReportedPlayers operation middleware
+func (siw *ServerInterfaceWrapper) AdminListReportedPlayers(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminListReportedPlayers(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AdminListPlayers operation middleware
 func (siw *ServerInterfaceWrapper) AdminListPlayers(w http.ResponseWriter, r *http.Request) {
 
@@ -4770,6 +4835,32 @@ func (siw *ServerInterfaceWrapper) AdminExportPlayerData(w http.ResponseWriter, 
 	handler.ServeHTTP(w, r)
 }
 
+// AdminRemovePlayerPhoto operation middleware
+func (siw *ServerInterfaceWrapper) AdminRemovePlayerPhoto(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminRemovePlayerPhoto(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // AdminResetPlayerProgress operation middleware
 func (siw *ServerInterfaceWrapper) AdminResetPlayerProgress(w http.ResponseWriter, r *http.Request) {
 
@@ -4787,6 +4878,32 @@ func (siw *ServerInterfaceWrapper) AdminResetPlayerProgress(w http.ResponseWrite
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AdminResetPlayerProgress(w, r, playerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdminSettlePlayerReports operation middleware
+func (siw *ServerInterfaceWrapper) AdminSettlePlayerReports(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "playerId" -------------
+	var playerId PlayerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "playerId", chi.URLParam(r, "playerId"), &playerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "playerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdminSettlePlayerReports(w, r, playerId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -6263,6 +6380,15 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Put(options.BaseURL+"/admin/v1/players/{playerId}/suspension", wrapper.AdminSuspendPlayer)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/admin/v1/player-reports", wrapper.AdminListReportedPlayers)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/players/{playerId}/reports-settled", wrapper.AdminSettlePlayerReports)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/admin/v1/players/{playerId}/photo-removal", wrapper.AdminRemovePlayerPhoto)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/admin/v1/players/{playerId}/shield", wrapper.AdminGivePlayerShield)

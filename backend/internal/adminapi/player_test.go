@@ -378,3 +378,52 @@ func TestPlayerSupport(t *testing.T) {
 		t.Errorf("audit log = %q", got)
 	}
 }
+
+func TestReportedPlayersAndPhotos(t *testing.T) {
+	env := newTestEnv(t, Options{})
+	seedPlayers(t, env)
+	env.addMember(t, "support", "support")
+	env.addMember(t, "editor", "editor")
+	support := env.signIn(t, "support")
+	editor := env.signIn(t, "editor")
+
+	env.exec(t, `INSERT INTO player_photos (id, user_id, bytes) VALUES ('`+speedy+`', '`+speedy+`', '\x00')`)
+	env.exec(t, `UPDATE profiles SET avatar = 'photo/`+speedy+`' WHERE user_id = '`+speedy+`'`)
+	env.exec(t, `
+		INSERT INTO player_reports (reporter_id, reported_id, reason, note) VALUES
+			('`+ayesha+`', '`+speedy+`', 'photo', 'ছবিটি ঠিক নয়'), ('`+karimSir+`', '`+speedy+`', 'name', ''),
+			('`+speedy+`', '`+guest+`', 'other', '')`)
+
+	reported := func() []ReportedPlayer {
+		t.Helper()
+		var rows []ReportedPlayer
+		res := support.do(t, http.MethodGet, "/admin/v1/player-reports", nil)
+		expect(t, res, http.StatusOK, "")
+		res.decode(t, &rows)
+		return rows
+	}
+	rows := reported()
+	if len(rows) != 2 || rows[0].PlayerId.String() != speedy || rows[0].Reports != 2 || len(rows[0].Reasons) != 2 ||
+		rows[0].Note != "ছবিটি ঠিক নয়" || rows[0].Avatar != "photo/"+speedy {
+		t.Fatalf("reported players = %+v", rows)
+	}
+
+	removal := "/admin/v1/players/" + speedy + "/photo-removal"
+	reason := ReasonRequest{Reason: "Not a suitable photo"}
+	expect(t, editor.do(t, http.MethodPost, removal, reason), http.StatusForbidden, "not_allowed")
+	var player Player
+	res := support.do(t, http.MethodPost, removal, reason)
+	expect(t, res, http.StatusOK, "")
+	res.decode(t, &player)
+	if player.Avatar != "" {
+		t.Errorf("avatar after the removal = %q", player.Avatar)
+	}
+	expect(t, support.do(t, http.MethodPost, removal, reason), http.StatusConflict, "player_has_no_photo")
+
+	settle := "/admin/v1/players/" + speedy + "/reports-settled"
+	expect(t, support.do(t, http.MethodPost, settle, reason), http.StatusNoContent, "")
+	expect(t, support.do(t, http.MethodPost, settle, reason), http.StatusConflict, "player_not_reported")
+	if rows := reported(); len(rows) != 1 || rows[0].PlayerId.String() != guest {
+		t.Errorf("reported players afterwards = %+v", rows)
+	}
+}

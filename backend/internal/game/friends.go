@@ -366,7 +366,7 @@ func (s *Service) UnblockPlayer(ctx context.Context, userID, other uuid.UUID) er
 }
 
 // PlayerReportReasons are the reasons a player can be reported for.
-var PlayerReportReasons = []string{"name", "cheating", "harassment", "other"}
+var PlayerReportReasons = []string{"name", "photo", "cheating", "harassment", "other"}
 
 const maxReportNote = 500
 

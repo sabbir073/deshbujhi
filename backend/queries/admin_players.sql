@@ -232,3 +232,28 @@ SELECT jsonb_build_object(
                'classes_taught', COALESCE((SELECT jsonb_agg(jsonb_build_object('class', c.name, 'school', c.school, 'created_at', c.created_at))
                                            FROM classes c WHERE c.teacher_id = sqlc.arg(user_id)), '[]'::jsonb)
        )::jsonb AS rows;
+
+-- name: AdminListReportedPlayers :many
+-- Players with open reports, the most reported first, with what was picked and the newest note.
+SELECT p.user_id,
+       p.display_name,
+       p.username,
+       COALESCE(p.avatar, '')::text                                       AS avatar,
+       (u.status = 'banned')::bool                                        AS suspended,
+       count(*)::int                                                      AS reports,
+       array_agg(DISTINCT r.reason::text ORDER BY r.reason::text)::text[] AS reasons,
+       COALESCE((array_agg(r.note ORDER BY r.created_at DESC) FILTER (WHERE r.note <> ''))[1], '')::text AS note,
+       max(r.created_at)::timestamptz                                     AS last_reported_at
+FROM player_reports r
+         JOIN users u ON u.id = r.reported_id AND u.status <> 'deleted'
+         JOIN profiles p ON p.user_id = u.id
+WHERE r.resolved_at IS NULL
+GROUP BY p.user_id, p.display_name, p.username, p.avatar, u.status
+ORDER BY reports DESC, last_reported_at DESC
+LIMIT sqlc.arg(max_rows);
+
+-- name: AdminSettlePlayerReports :execrows
+UPDATE player_reports
+SET resolved_at = sqlc.arg(now)::timestamptz
+WHERE reported_id = sqlc.arg(player_id)
+  AND resolved_at IS NULL;

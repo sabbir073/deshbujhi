@@ -23,6 +23,12 @@ const texts: Record<SupportAction, { title: string; explains: string; confirm: s
     explains: "The player can sign in and play again.",
     confirm: "Lift suspension",
   },
+  photo: {
+    title: "Remove the photo",
+    explains: "The photo is deleted and the player shows a drawn picture. They cannot upload a new photo for 30 days.",
+    confirm: "Remove photo",
+    danger: true,
+  },
   shield: {
     title: "Give a streak shield",
     explains: "A shield saves the streak on a day the player misses. A player holds five at most.",

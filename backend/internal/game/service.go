@@ -162,6 +162,9 @@ type Service struct {
 	now    func() time.Time
 }
 
+// Now is the clock the rules of the game go by.
+func (s *Service) Now() time.Time { return s.now() }
+
 func NewService(db *pgxpool.Pool, logger *slog.Logger, now func() time.Time) *Service {
 	return &Service{db: db, logger: logger, now: now}
 }

@@ -321,6 +321,66 @@ paths:
         "404":
           $ref: "#/components/responses/Problem"
 
+  /v1/me/photo:
+    post:
+      operationId: uploadMyPhoto
+      tags: [me]
+      summary: Upload a photo for the profile
+      description: >
+        Takes a JPEG or PNG of up to 1 MB. The server keeps the middle square as a small picture
+        and drops everything else in the file. The profile shows the photo once it is saved with
+        the avatar from the answer. Up to ten uploads a day.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "201":
+          description: The photo is stored.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadedPhoto"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "413":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+
+  /v1/photos/{photoId}:
+    get:
+      operationId: getPhoto
+      tags: [system]
+      summary: The photo of a player
+      description: Works without signing in. The path is the avatar of the player with /v1/photos/ for photo/.
+      parameters:
+        - name: photoId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The picture.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/Problem"
+
   /v1/announcements:
     get:
       operationId: listAnnouncements
@@ -1986,7 +2046,8 @@ components:
           description: Three to twenty of a-z, 0-9 and underscore. Capitals and a leading @ are accepted.
         avatar:
           type: string
-          maxLength: 32
+          maxLength: 64
+          description: Key of a drawn picture, or the value the photo upload answered with.
         district_id:
           type: integer
         area_type:
@@ -1996,6 +2057,14 @@ components:
         complete_setup:
           type: boolean
           description: Sent by the profile setup form, so the app does not show it again.
+
+    UploadedPhoto:
+      type: object
+      required: [avatar]
+      properties:
+        avatar:
+          type: string
+          description: The value to save as the avatar of the profile.
 
     UsernameAvailability:
       type: object
@@ -2064,7 +2133,7 @@ components:
         avatar:
           type: string
           nullable: true
-          description: Key of one of the avatar pictures drawn into the app.
+          description: Key of one of the avatar pictures drawn into the app, or photo/ and the id of an uploaded photo.
         avatar_url:
           type: string
           nullable: true
@@ -3361,7 +3430,7 @@ components:
       properties:
         reason:
           type: string
-          description: One of name, cheating, harassment, other.
+          description: One of name, photo, cheating, harassment, other.
         note:
           type: string
           maxLength: 500

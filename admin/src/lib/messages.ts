@@ -81,6 +81,8 @@ const messages: Record<string, string> = {
   player_not_found: "This player is no longer there.",
   player_already_suspended: "This player is already suspended.",
   player_not_suspended: "This player is not suspended.",
+  player_has_no_photo: "This player shows a drawn picture already.",
+  player_not_reported: "The reports about this player are closed already.",
   shields_full: "This player already holds five shields, which is the most.",
   invalid_parameter: "Something in the request was not understood.",
 };

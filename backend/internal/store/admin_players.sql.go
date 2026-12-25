@@ -506,6 +506,68 @@ func (q *Queries) AdminListPlayers(ctx context.Context, arg AdminListPlayersPara
 	return items, nil
 }
 
+const adminListReportedPlayers = `-- name: AdminListReportedPlayers :many
+SELECT p.user_id,
+       p.display_name,
+       p.username,
+       COALESCE(p.avatar, '')::text                                       AS avatar,
+       (u.status = 'banned')::bool                                        AS suspended,
+       count(*)::int                                                      AS reports,
+       array_agg(DISTINCT r.reason::text ORDER BY r.reason::text)::text[] AS reasons,
+       COALESCE((array_agg(r.note ORDER BY r.created_at DESC) FILTER (WHERE r.note <> ''))[1], '')::text AS note,
+       max(r.created_at)::timestamptz                                     AS last_reported_at
+FROM player_reports r
+         JOIN users u ON u.id = r.reported_id AND u.status <> 'deleted'
+         JOIN profiles p ON p.user_id = u.id
+WHERE r.resolved_at IS NULL
+GROUP BY p.user_id, p.display_name, p.username, p.avatar, u.status
+ORDER BY reports DESC, last_reported_at DESC
+LIMIT $1
+`
+
+type AdminListReportedPlayersRow struct {
+	UserID         uuid.UUID
+	DisplayName    string
+	Username       string
+	Avatar         string
+	Suspended      bool
+	Reports        int32
+	Reasons        []string
+	Note           string
+	LastReportedAt time.Time
+}
+
+// Players with open reports, the most reported first, with what was picked and the newest note.
+func (q *Queries) AdminListReportedPlayers(ctx context.Context, maxRows int32) ([]AdminListReportedPlayersRow, error) {
+	rows, err := q.db.Query(ctx, adminListReportedPlayers, maxRows)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdminListReportedPlayersRow
+	for rows.Next() {
+		var i AdminListReportedPlayersRow
+		if err := rows.Scan(
+			&i.UserID,
+			&i.DisplayName,
+			&i.Username,
+			&i.Avatar,
+			&i.Suspended,
+			&i.Reports,
+			&i.Reasons,
+			&i.Note,
+			&i.LastReportedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const adminLockPlayer = `-- name: AdminLockPlayer :one
 SELECT u.id, u.status, u.is_guest, p.display_name, p.username, p.shields
 FROM users u
@@ -591,4 +653,24 @@ type AdminSetPlayerStatusParams struct {
 func (q *Queries) AdminSetPlayerStatus(ctx context.Context, arg AdminSetPlayerStatusParams) error {
 	_, err := q.db.Exec(ctx, adminSetPlayerStatus, arg.Status, arg.ID)
 	return err
+}
+
+const adminSettlePlayerReports = `-- name: AdminSettlePlayerReports :execrows
+UPDATE player_reports
+SET resolved_at = $1::timestamptz
+WHERE reported_id = $2
+  AND resolved_at IS NULL
+`
+
+type AdminSettlePlayerReportsParams struct {
+	Now      time.Time
+	PlayerID uuid.UUID
+}
+
+func (q *Queries) AdminSettlePlayerReports(ctx context.Context, arg AdminSettlePlayerReportsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, adminSettlePlayerReports, arg.Now, arg.PlayerID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

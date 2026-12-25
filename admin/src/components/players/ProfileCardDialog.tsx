@@ -23,7 +23,7 @@ export function ProfileCardDialog({ player, onClose }: { player: Player; onClose
     <Dialog open onClose={onClose} title="Profile card" description="What other players see of this player in the app.">
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
-          <Avatar name={player.name} tone={avatarTone(player.id)} />
+          <Avatar name={player.name} tone={avatarTone(player.id)} picture={player.avatar} />
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-base leading-[22px] font-semibold text-ink">{player.name}</span>
             <span className="truncate text-[13px] text-ink-3">@{player.username}</span>
